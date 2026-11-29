@@ -69,7 +69,39 @@ export function casioForArea(p: Omit<Problem, 'casio'>): CasioKeys[] {
   return items
 }
 
+/** Varios tramos o área + volumen (parcial final). */
+function casioForParcial(p: Omit<Problem, 'casio'>): CasioKeys[] {
+  const a = p.area!
+  const items: CasioKeys[] = [PREP(false)]
+  const lim = (v: number) => fmtNum(v, 6)
+  if (a.areaValue !== undefined) {
+    const reg = a.regions[0]
+    const diff = `${toCasio(reg.top)}-(${toCasio(reg.bottom)})`
+    items.push(
+      { title: 'Encontrar los cortes con SOLVE', keys: [diff, 'SHIFT', 'CALC (SOLVE)', fmtNum(reg.b + 0.2, 3), '=', '='], expect: `X ≈ ${lim(reg.b)}`, note: `Para el otro corte repite con un valor inicial cercano a ${fmtNum(reg.a, 3)}.` },
+      { title: 'Comprobar el área', keys: ['∫', diff, '▶', lim(reg.a), '▶', lim(reg.b), '='], expect: `≈ ${fmtNum(a.areaValue)}`, note: 'Integra arriba − abajo. Si el corte es una raíz, escríbelo con √ en el límite.' },
+    )
+  }
+  a.regions.forEach((reg, i) => {
+    const washer = reg.bottom !== '0'
+    const R = toCasio(reg.top)
+    const part = washer ? `(${R})²-(${toCasio(reg.bottom)})²` : `(${R})²`
+    const top = fn(reg.top)
+    const bottom = fn(reg.bottom)
+    const v = Math.PI * simpson((x) => top(x) ** 2 - bottom(x) ** 2, reg.a, reg.b)
+    items.push({
+      title: a.regions.length > 1 ? `Volumen del tramo ${i + 1} (${washer ? 'arandela' : 'disco'})` : 'Comprobar el volumen: π por la integral',
+      keys: ['SHIFT', '×10ˣ (π)', '×', '∫', part, '▶', lim(reg.a), '▶', lim(reg.b), '='],
+      expect: `≈ ${fmtNum(v, 4)}`,
+      note: a.regions.length > 1 ? 'Anota el resultado: al final se suman todos los tramos.' : 'Cada radio se eleva al cuadrado por separado.',
+    })
+  })
+  items.push({ title: 'Comparar con tu respuesta exacta', keys: ['Tu respuesta exacta', 'S⇔D'], expect: `≈ ${fmtNum(a.value)}`, note: 'El volumen total (suma de los tramos) debe coincidir con este decimal.' })
+  return items
+}
+
 export function casioForVolume(p: Omit<Problem, 'casio'>): CasioKeys[] {
+  if (p.py?.kind === 'parcial') return casioForParcial(p)
   const a = p.area!
   const reg = a.regions[0]
   const washer = reg.bottom !== '0'

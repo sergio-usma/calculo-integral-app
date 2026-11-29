@@ -8,12 +8,18 @@ export const LEVEL_LABEL: Record<Level, string> = {
   H2: 'Reto B',
 }
 
+/** Nombre del nivel; las familias del parcial final (≥ 12) usan dificultad en vez de gemela/reto. */
+export const levelLabel = (family: number, level: Level): string =>
+  family >= 12 ? { T: 'Parcial', G1: 'Básico', G2: 'Intermedio', H1: 'Avanzado', H2: 'Experto' }[level] : LEVEL_LABEL[level]
+
 export interface Step {
   title: string
   /** Explicación en lenguaje simple (admite markdown y $LaTeX$). */
   why: string
   /** Líneas de LaTeX; cada una es una "línea de código" del depurador. */
   lines: string[]
+  /** Explicación de cada línea (mismo orden y longitud que `lines`; markdown con $LaTeX$). */
+  notes?: string[]
   /** Variables que quedan definidas al terminar este paso. */
   vars?: Record<string, string>
   tip?: string
@@ -49,6 +55,8 @@ export interface AreaInfo {
   points: { x: number; y: number; label: string }[]
   view: [number, number, number, number]
   value: number
+  /** Área de la región, cuando el ejercicio pide área además del volumen. */
+  areaValue?: number
   vline?: number
   /** Columnas de la tabla de valores usada para trazar la gráfica (label en LaTeX). */
   table?: { x: number; label: string }[]
@@ -65,6 +73,8 @@ export type PyMeta =
   | { kind: 'area'; regions: [string, string][]; domain?: [string, string] }
   /** Sólido de revolución sobre el eje X: radio exterior, radio interior ('0' = disco), límites y símbolos extra. */
   | { kind: 'volume'; outer: string; inner: string; a: string; b: string; syms?: string[] }
+  /** Parcial final: tramos [R, r, a, b] que se suman; `area` pide además el área ∫(R − r). */
+  | { kind: 'parcial'; pieces: [string, string, string, string][]; area?: boolean }
 
 export interface Problem {
   id: string
@@ -106,4 +116,6 @@ export const FAMILY_TITLE: Record<number, string> = {
   9: 'Área entre curvas trigonométricas',
   10: 'Volumen por discos (sólido de revolución)',
   11: 'Volumen por arandelas (sólido con hueco)',
+  12: 'Región entre semicircunferencias (volumen por tramos)',
+  13: 'Área entre parábolas y volumen de revolución',
 }

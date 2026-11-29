@@ -200,10 +200,10 @@ function SolidView({ lo, hi, R, r, washer, view, x, dx, slices }: { lo: number; 
           <g>
             <rect x={sx(x - dx / 2)} y={cy - Rx * ys} width={wpx} height={2 * Rx * ys} className="sv-slice" />
             {face(x, wpx, Rx, 'big', 'sv-face')}
-            {washer && Number.isFinite(rx_) && face(x, wpx, rx_, 'hole', 'sv-hole')}
+            {washer && rx_ > 0 && face(x, wpx, rx_, 'hole', 'sv-hole')}
             <line x1={sx(x) + wpx / 2} x2={sx(x) + wpx / 2} y1={cy} y2={cy - Rx * ys} className="sv-radius" />
             <text x={sx(x) + wpx / 2 + 6} y={cy - (Rx * ys) / 2} className="g-label">R</text>
-            {washer && Number.isFinite(rx_) && (
+            {washer && rx_ > 0 && (
               <>
                 <line x1={sx(x) + wpx / 2 + 3} x2={sx(x) + wpx / 2 + 3} y1={cy} y2={cy - rx_ * ys} className="sv-radius sv-radius-in" />
                 <text x={sx(x) + wpx / 2 + 8} y={cy - (rx_ * ys) / 2} className="g-label">r</text>
@@ -221,12 +221,16 @@ const STAGES = 8
 /** Región, elemento de integración (disco/arandela) y sólido de revolución sobre el eje X. */
 export function VolumeViz({ p }: { p: Problem }) {
   const a = p.area!
-  const reg = a.regions[0]
-  const washer = reg.bottom !== '0'
-  const R = useMemo(() => fn(reg.top), [reg.top])
-  const r = useMemo(() => fn(reg.bottom), [reg.bottom])
-  const lo = reg.a
-  const hi = reg.b
+  const lo = a.regions[0].a
+  const hi = a.regions[a.regions.length - 1].b
+  const washer = a.regions.some((q) => q.bottom !== '0')
+  const mixed = washer && a.regions.some((q) => q.bottom === '0')
+  // R(x) y r(x) del tramo que contiene a x (los tramos van ordenados de izquierda a derecha).
+  const [R, r] = useMemo(() => {
+    const pieces = a.regions.map((q) => ({ b: q.b, top: fn(q.top), bottom: fn(q.bottom) }))
+    const at = (v: number) => pieces.find((q) => v <= q.b) ?? pieces[pieces.length - 1]
+    return [(v: number) => at(v).top(v), (v: number) => at(v).bottom(v)]
+  }, [a.regions])
   const span = hi - lo
   const [x, setX] = useState(lo + span * 0.35)
   const [dxf, setDxf] = useState(0.06)
@@ -265,7 +269,7 @@ export function VolumeViz({ p }: { p: Problem }) {
     '**5. Marca y rotula los puntos de corte.** Son los límites de integración a y b.',
     '**6. Sombrea la región** encerrada entre las fronteras.',
     '**7. Dibuja el elemento de integración:** un rectángulo vertical muy angosto (ancho dx). Muévelo con el control de posición.',
-    washer ? '**8. Gira alrededor del eje X:** el rectángulo dibuja una arandela (disco con agujero) y la región entera forma el sólido con hueco.' : '**8. Gira alrededor del eje X:** el rectángulo dibuja un disco y la región entera forma el sólido.',
+    mixed ? '**8. Gira alrededor del eje X:** según la posición, el rectángulo dibuja un **disco** (si llega al eje) o una **arandela** (si no llega). Mueve el control para verlo.' : washer ? '**8. Gira alrededor del eje X:** el rectángulo dibuja una arandela (disco con agujero) y la región entera forma el sólido con hueco.' : '**8. Gira alrededor del eje X:** el rectángulo dibuja un disco y la región entera forma el sólido.',
   ]
   const g = (k: number) => stage >= k
   return (
@@ -283,7 +287,7 @@ export function VolumeViz({ p }: { p: Problem }) {
       </div>
       <Graph
         curves={shownCurves}
-        regions={g(5) ? [{ ...reg, color: '#9ec5f4' }] : []}
+        regions={g(5) ? a.regions.map((q) => ({ ...q, color: '#9ec5f4' })) : []}
         points={[...tablePts, ...(g(4) ? a.points : [])]}
         view={a.view}
         vline={g(3) ? a.vline : undefined}
@@ -355,17 +359,17 @@ export function VolumeViz({ p }: { p: Problem }) {
         )}
         {g(6) && (
           <label className="check">
-            <input type="checkbox" checked={showSum} onChange={(e) => setShowSum(e.target.checked)} /> Mostrar la suma de {washer ? 'arandelas' : 'discos'} (idea de la integral)
+            <input type="checkbox" checked={showSum} onChange={(e) => setShowSum(e.target.checked)} /> Mostrar la suma de {mixed ? 'rebanadas' : washer ? 'arandelas' : 'discos'} (idea de la integral)
           </label>
         )}
         {showSum && g(6) && (
           <>
             <label>
-              Número de {washer ? 'arandelas' : 'discos'}: <b>{n}</b>
+              Número de {mixed ? 'rebanadas' : washer ? 'arandelas' : 'discos'}: <b>{n}</b>
               <input type="range" min={2} max={60} value={n} onChange={(e) => setN(Number(e.target.value))} />
             </label>
             <p className="calc">
-              Suma de {washer ? 'arandelas' : 'discos'} ≈ <b>{fmtNum(sum, 4)}</b> · Volumen exacto = <b>{fmtNum(a.value, 4)}</b> · Más rebanadas ⇒ más cerca: eso es integrar.
+              Suma de {mixed ? 'rebanadas' : washer ? 'arandelas' : 'discos'} ≈ <b>{fmtNum(sum, 4)}</b> · Volumen exacto = <b>{fmtNum(a.value, 4)}</b> · Más rebanadas ⇒ más cerca: eso es integrar.
             </p>
           </>
         )}

@@ -64,5 +64,5 @@ describe('volúmenes: contenido', () => {
           }
         }
   })
-  it('hay 11 familias en total', () => expect(ALL_FAMILIES.length).toBe(11))
+  it('hay 13 familias en total', () => expect(ALL_FAMILIES.length).toBe(13))
 })

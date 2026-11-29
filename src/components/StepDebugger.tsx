@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Step } from '../engine/types'
 import { Md, Tex } from './Tex'
 
@@ -7,18 +7,21 @@ interface Flat {
   step: number
   tex: string
   first: boolean
+  note?: string
 }
 
 export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; startAt?: number }) {
   const flat = useMemo<Flat[]>(() => {
     const out: Flat[] = []
-    steps.forEach((s, si) => s.lines.forEach((tex, li) => out.push({ n: out.length + 1, step: si, tex, first: li === 0 })))
+    steps.forEach((s, si) => s.lines.forEach((tex, li) => out.push({ n: out.length + 1, step: si, tex, first: li === 0, note: s.notes?.[li] })))
     return out
   }, [steps])
   const [cur, setCur] = useState(() => Math.max(0, Math.min(startAt, steps.reduce((n, st) => n + st.lines.length, 0)))) // 0 = no ejecutado; k = líneas 1..k visibles
   const [bps, setBps] = useState<Set<number>>(new Set())
   const [sel, setSel] = useState<number | null>(null)
   const [focus, setFocus] = useState(false)
+  const [inline, setInline] = useState(false)
+  const codeRef = useRef<HTMLDivElement>(null)
   const total = flat.length
 
   useEffect(() => {
@@ -64,7 +67,16 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
     return () => window.removeEventListener('keydown', h)
   }, [next, prev, nextStep, run])
 
-  const curStepIdx = cur === 0 ? 0 : flat[cur - 1].step
+  // Al avanzar, la explicación vuelve a la línea actual y esa línea se mantiene a la vista.
+  useEffect(() => {
+    setSel(null)
+    if (cur > 0) codeRef.current?.querySelector('.dbg-line.current')?.scrollIntoView({ block: 'nearest' })
+  }, [cur])
+
+  // Línea que se explica: la que se pulsó (si ya está visible) o la actual.
+  const shownLine = sel !== null && sel <= cur ? sel : cur
+  const line = shownLine > 0 ? flat[shownLine - 1] : undefined
+  const curStepIdx = line?.step ?? 0
   const step = steps[curStepIdx]
   const vars = useMemo(() => {
     const acc: Record<string, string> = {}
@@ -92,12 +104,15 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
         <label className="check">
           <input type="checkbox" checked={focus} onChange={(e) => setFocus(e.target.checked)} /> Modo foco (solo el paso actual)
         </label>
+        <label className="check">
+          <input type="checkbox" checked={inline} onChange={(e) => setInline(e.target.checked)} /> Explicación debajo de cada línea
+        </label>
         <span className="muted">
           Línea {cur}/{total} · atajos: → ← ↓ F5
         </span>
       </div>
       <div className="dbg-body">
-        <div className="dbg-code" role="list">
+        <div className="dbg-code" role="list" ref={codeRef}>
           {steps.map((s, si) => {
             const lines = flat.filter((l) => l.step === si)
             const started = cur >= lines[0].n
@@ -110,8 +125,8 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
                 {lines.map((l) => {
                   const shown = cur >= l.n
                   return (
+                    <Fragment key={l.n}>
                     <div
-                      key={l.n}
                       role="listitem"
                       className={`dbg-line ${cur === l.n ? 'current' : ''} ${sel === l.n ? 'selected' : ''} ${shown ? '' : 'hidden'}`}
                       onClick={() => {
@@ -124,6 +139,8 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
                       <span className="arrow">{cur === l.n ? '▶' : ''}</span>
                       <span className="code">{shown ? <Tex>{l.tex}</Tex> : <span className="placeholder">· · ·</span>}</span>
                     </div>
+                    {inline && shown && l.note && <div className="dbg-note"><Md>{l.note}</Md></div>}
+                    </Fragment>
                   )
                 })}
               </div>
@@ -131,14 +148,21 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
           })}
         </div>
         <aside className="dbg-side">
-          <div className="panel">
-            <h4>¿Qué pasa en este paso?</h4>
-            {cur === 0 ? <p className="muted">Pulsa <b>▶ Siguiente línea</b> para empezar. Un paso = una idea.</p> : (
+          <div className="panel dbg-explain" aria-live="polite">
+            <h4>¿Qué pasa en esta línea?</h4>
+            {!line ? <p className="muted">Pulsa <b>▶ Siguiente línea</b> para empezar. Cada línea tiene su propia explicación.</p> : (
               <>
-                <p className="step-name"><span className="badge">Paso {curStepIdx + 1}</span> {step.title}</p>
-                <Md>{step.why}</Md>
+                <p className="step-name"><span className="badge">L{line.n}</span> <span className="badge badge-alt">Paso {curStepIdx + 1}</span> {step.title}</p>
+                <div className="dbg-focus"><Tex block>{line.tex}</Tex></div>
+                {line.note && <Md>{line.note}</Md>}
+                <details key={curStepIdx} open={line.first}>
+                  <summary>Idea general del paso {curStepIdx + 1}</summary>
+                  <Md>{step.why}</Md>
+                </details>
                 {step.tip && <div className="note tip"><b>💡 Truco:</b> <Md>{step.tip}</Md></div>}
                 {step.warn && <div className="note warn"><b>⚠ Cuidado:</b> <Md>{step.warn}</Md></div>}
+                {onAsk && <button className="btn" onClick={() => onAsk(line.n)}>🤖 Pregúntale al agente sobre L{line.n}</button>}
+                <p className="muted">Pulsa cualquier línea visible para ver su explicación. En el chat puedes citarla como @L{line.n}.</p>
               </>
             )}
           </div>
@@ -158,14 +182,6 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
               </table>
             )}
           </div>
-          {sel !== null && (
-            <div className="panel">
-              <h4>Línea seleccionada: L{sel}</h4>
-              <Tex block>{flat[sel - 1].tex}</Tex>
-              {onAsk && <button className="btn btn-primary" onClick={() => onAsk(sel)}>🤖 Pregúntale al agente sobre L{sel}</button>}
-              <p className="muted">También puedes escribir @L{sel} en el chat del agente.</p>
-            </div>
-          )}
         </aside>
       </div>
     </div>

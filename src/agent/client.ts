@@ -47,27 +47,40 @@ export function friendlyError(status: number, body: string): string {
   return `Error ${status}. ${msg}`
 }
 
+export const newSessionId = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+
 export async function streamChat(opts: {
   settings: Settings
   messages: ChatMessage[]
   signal?: AbortSignal
   onDelta: (text: string) => void
+  /** Identificador estable de la conversación (lo exige opencode Go; solo se envía al proxy). */
+  sessionId?: string
 }): Promise<void> {
-  const { settings, messages, signal, onDelta } = opts
+  const { settings, messages, signal, onDelta, sessionId } = opts
+  const proxy = settings.provider === 'proxy'
   const url = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`
   let res: Response
   try {
     res = await fetch(url, {
       method: 'POST',
       signal,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${settings.apiKey.trim()}` },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${settings.apiKey.trim()}`,
+        ...(proxy ? { 'x-opencode-session': sessionId ?? newSessionId() } : {}),
+      },
       body: JSON.stringify({ model: settings.model.trim(), messages, stream: true }),
     })
   } catch (e) {
     if ((e as Error).name === 'AbortError') return
     throw new Error('No se pudo conectar. Puede ser falta de internet o que el proveedor no permita llamadas desde el navegador (CORS).')
   }
-  if (!res.ok) throw new Error(friendlyError(res.status, await res.text()))
+  if (!res.ok) {
+    const body = await res.text()
+    if (proxy && res.status === 401) throw new Error('El código de acceso no es correcto. Revísalo en Configuración.')
+    throw new Error(friendlyError(res.status, body))
+  }
   if (!res.body) {
     const j = await res.json()
     onDelta(j.choices?.[0]?.message?.content ?? '')

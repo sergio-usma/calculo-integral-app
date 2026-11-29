@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAgent } from '../agent/AgentContext'
 import { streamChat } from '../agent/client'
-import { DEFAULT_SETTINGS, PROVIDERS } from '../agent/settings'
+import { DEFAULT_SETTINGS, PROVIDERS, PROXY_MODEL, PROXY_URL } from '../agent/settings'
 import type { ProviderId } from '../agent/settings'
 
 export function Config() {
@@ -9,6 +9,7 @@ export function Config() {
   const [show, setShow] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const [testing, setTesting] = useState(false)
+  const proxy = settings.provider === 'proxy'
   const set = (p: Partial<typeof settings>) => setSettings({ ...settings, ...p })
 
   const test = async () => {
@@ -28,7 +29,7 @@ export function Config() {
     <div className="page">
       <h1>Configuración del agente de IA</h1>
       <p className="lead">
-        Pega tu propia API key. El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
+        {PROXY_URL ? 'Usa el agente incluido con tu código de acceso, o pega tu propia API key.' : 'Pega tu propia API key.'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
       </p>
       <div className="panel">
         <label className="field">
@@ -37,33 +38,44 @@ export function Config() {
             value={settings.provider}
             onChange={(e) => {
               const pv = e.target.value as ProviderId
-              set({ provider: pv, baseUrl: PROVIDERS[pv].baseUrl || settings.baseUrl })
+              // El código de acceso y las API keys no se mezclan al cambiar de proveedor.
+              const crossing = (pv === 'proxy') !== proxy
+              set({
+                provider: pv,
+                baseUrl: PROVIDERS[pv].baseUrl || settings.baseUrl,
+                ...(crossing ? { apiKey: '', model: pv === 'proxy' ? PROXY_MODEL : '' } : {}),
+              })
             }}
           >
-            {Object.entries(PROVIDERS).map(([k, v]) => (
+            {Object.entries(PROVIDERS).filter(([k]) => k !== 'proxy' || PROXY_URL).map(([k, v]) => (
               <option key={k} value={k}>
                 {v.label}
               </option>
             ))}
           </select>
         </label>
+        {!proxy && (
         <label className="field">
           URL base (editable)
           <input value={settings.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })} placeholder="https://…/v1" spellCheck={false} />
           <small className="muted">Se llama a <code>{'{URL base}'}/chat/completions</code> (formato compatible con OpenAI, con streaming).</small>
         </label>
+        )}
         <label className="field">
-          API key
+          {proxy ? 'Código de acceso' : 'API key'}
           <span className="inline">
-            <input type={show ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder="sk-…" autoComplete="off" spellCheck={false} />
+            <input type={show ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder={proxy ? 'el código que te dieron' : 'sk-…'} autoComplete="off" spellCheck={false} />
             <button className="btn-tiny" onClick={() => setShow(!show)}>{show ? 'Ocultar' : 'Mostrar'}</button>
           </span>
         </label>
+        {!proxy && (
         <label className="field">
           ID del modelo (texto libre)
           <input value={settings.model} onChange={(e) => set({ model: e.target.value })} placeholder={PROVIDERS[settings.provider].modelHint} spellCheck={false} />
           <small className="muted">Escribe exactamente el ID que quieras usar; no hay lista cerrada.</small>
         </label>
+        )}
+        {proxy && <p className="muted">Modelo: <code>{PROXY_MODEL}</code> (opencode Go).</p>}
         <div className="row">
           <button className="btn btn-primary" onClick={test} disabled={!configured || testing}>
             {testing ? 'Probando…' : 'Probar conexión'}
@@ -75,11 +87,11 @@ export function Config() {
       <div className="panel note warn">
         <b>Privacidad y seguridad</b>
         <ul>
-          <li>Tu clave se guarda <b>solo en este navegador</b> (localStorage). No se sube a GitHub ni está dentro del código publicado.</li>
-          <li>Las preguntas se envían <b>directamente desde tu navegador</b> al proveedor que elijas, junto con el ejercicio abierto. No hay servidor intermedio.</li>
+          <li>Tu clave o código de acceso se guarda <b>solo en este navegador</b> (localStorage). No se sube a GitHub ni está dentro del código publicado.</li>
+          <li>Con tu propia API key, las preguntas van <b>directamente desde tu navegador</b> al proveedor. Con el <b>agente incluido</b> pasan por un servidor intermedio (Cloudflare Worker) que añade la clave y las reenvía a opencode Go; no guarda las conversaciones.</li>
           <li>No uses este equipo si es compartido, o pulsa “Borrar clave” al terminar. Usa una clave con límite de gasto.</li>
           <li>Si el proveedor bloquea llamadas desde el navegador (CORS), verás un mensaje de conexión: en ese caso usa otra URL base compatible.</li>
-          <li>La URL de opencode Go (<code>https://opencode.ai/zen/go/v1</code>) viene de fuentes de terceros y no la verifiqué en la documentación oficial: si falla, corrígela con la de tu plan.</li>
+          <li>La URL de opencode Go (<code>https://opencode.ai/inference/go/v1</code>) puede cambiar: si falla, corrígela con la de tu plan.</li>
         </ul>
       </div>
     </div>

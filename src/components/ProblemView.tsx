@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { pythonFor } from '../engine/python'
-import { LEVEL_LABEL } from '../engine/types'
+import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
 import { KeyChips } from './KeyChips'
 import { PythonView } from './PythonView'
@@ -38,7 +38,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
         <span className="io">In[{label ?? p.id}]:=</span>
         <div>
           <div className="problem-meta">
-            <span className="badge">{LEVEL_LABEL[p.level]}</span> <span className="badge badge-alt">{p.method}</span>
+            <span className="badge">{levelLabel(p.family, p.level)}</span> <span className="badge badge-alt">{p.method}</span>
           </div>
           <Tex block>{p.kind === 'integral' ? p.statement + '\\,' : p.statement}</Tex>
           {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}

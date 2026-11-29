@@ -347,6 +347,63 @@ print("✔ Todo coincide")`,
   ]
 }
 
+function parcialScript(p: Problem): PyBlock[] {
+  const a = p.area!
+  const m = p.py as Extract<NonNullable<Problem['py']>, { kind: 'parcial' }>
+  const tramos = m.pieces.map(([R, r, lo, hi]) => `    (${q(R)}, ${q(r)}, ${q(lo)}, ${q(hi)}),`).join('\n')
+  return [
+    {
+      title: 'Preparación: los tramos de la región',
+      math: p.statement,
+      note: 'Cada tramo es (radio exterior R, radio interior r, límite inferior, límite superior). Un radio interior 0 significa disco; si no, arandela.',
+      code: `${IMPORTS}
+
+x = symbols('x', real=True)
+
+def leer(texto):
+    return sympify(texto, locals={"x": x})
+
+TRAMOS = [
+${tramos}
+]
+tramos = [tuple(leer(t) for t in tramo) for tramo in TRAMOS]`,
+    },
+    {
+      title: 'Paso 1 — Reconocer cada elemento de integración',
+      math: 'dV=\\pi\\left(R^{2}-r^{2}\\right)dx',
+      note: 'Miramos el radio interior de cada tramo para decidir si es disco o arandela.',
+      code: `for R, r_, a_, b_ in tramos:
+    tipo = "disco" if r_ == 0 else "arandela"
+    print(f"de {a_} a {b_}: {tipo};  R = {R};  r = {r_}")`,
+    },
+    {
+      title: m.area ? 'Paso 2 — Área: integrar arriba − abajo' : 'Paso 2 — Integrando de cada tramo',
+      math: m.area ? 'A=\\int_a^b\\left(G-f\\right)dx' : 'R^{2}-r^{2}',
+      note: m.area ? 'La altura del rectángulo es R − r.' : 'Al elevar al cuadrado las raíces desaparecen.',
+      code: m.area
+        ? `A = simplify(sum(integrate(R - r_, (x, a_, b_)) for R, r_, a_, b_ in tramos))
+print("ÁREA =", A, "≈", N(A))
+assert abs(float(N(A)) - ${a.areaValue?.toPrecision(12)}) < 1e-8`
+        : `for R, r_, a_, b_ in tramos:
+    print("R² - r² =", simplify(R**2 - r_**2))`,
+    },
+    {
+      title: 'Paso 3 — Volumen: integrar cada tramo y sumar',
+      math: 'V=\\sum\\pi\\int_{a}^{b}\\left(R^{2}-r^{2}\\right)dx',
+      note: 'Una integral por tramo; el volumen total es la suma.',
+      code: `V = 0
+for R, r_, a_, b_ in tramos:
+    Vi = simplify(pi * integrate(simplify(R**2 - r_**2), (x, a_, b_)))
+    print(f"tramo de {a_} a {b_}: V = {Vi}")
+    V += Vi
+V = simplify(V)
+print("VOLUMEN =", V, "≈", N(V))
+assert abs(float(N(V)) - ${a.value.toPrecision(12)}) < 1e-8
+print("✔ Todo coincide")`,
+    },
+  ]
+}
+
 function volumeScript(p: Problem): PyBlock[] {
   const a = p.area!
   const m = p.py as Extract<NonNullable<Problem['py']>, { kind: 'volume' }>
@@ -419,7 +476,7 @@ print("✔ Todo coincide")`,
 export function pythonFor(p: Problem): PyScript {
   const k = p.py?.kind
   const blocks =
-    p.kind === 'area' ? areaScript(p) : p.kind === 'volume' ? volumeScript(p) : k === 'subst' ? substScript(p) : k === 'parts' ? partsScript(p) : k === 'trig' ? trigScript(p) : pfScript(p)
+    p.kind === 'area' ? areaScript(p) : k === 'parcial' ? parcialScript(p) : p.kind === 'volume' ? volumeScript(p) : k === 'subst' ? substScript(p) : k === 'parts' ? partsScript(p) : k === 'trig' ? trigScript(p) : pfScript(p)
   const head = `# ${p.method} — ${p.title.replace(/\$/g, '')}\n# Ejecuta con:  pip install sympy  &&  python ejercicio.py\n`
   const starts: number[] = []
   let line = head.split('\n').length

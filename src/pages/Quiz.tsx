@@ -5,7 +5,7 @@ import { Md, Tex } from '../components/Tex'
 import { ALL_FAMILIES, FAMILY_TITLE, LEVELS, TALLER_LABEL, generate } from '../engine'
 import { buildQuiz, ghostOf, texPreview } from '../engine/quiz'
 import type { Question } from '../engine/quiz'
-import { LEVEL_LABEL } from '../engine/types'
+import { levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
 
 const POMO = 15 * 60
@@ -40,7 +40,7 @@ export function Quiz() {
         <div className="seg" role="group" aria-label="Nivel">
           {LEVELS.map((l) => (
             <button key={l} className={l === lv ? 'seg-b on' : 'seg-b'} onClick={() => { nav(`/quiz/${f}/${l}`); setSeed(1) }}>
-              {LEVEL_LABEL[l]}
+              {levelLabel(f, l)}
             </button>
           ))}
         </div>

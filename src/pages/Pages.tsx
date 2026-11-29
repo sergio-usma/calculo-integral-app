@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
 import { Md, Tex } from '../components/Tex'
-import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
-import { LEVEL_LABEL } from '../engine/types'
+import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
+import { levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
 
 export function Home() {
@@ -82,6 +82,29 @@ export function Taller() {
     <div className="page">
       <h1>Taller de Cálculo Integral</h1>
       <p className="lead">Escuela Naval de Cadetes “Almirante Padilla” · Identifica el método y resuelve cada integral.</p>
+      <h2>🎯 Parcial final</h2>
+      <p className="lead">Dos ejercicios tipo, justificados paso a paso. Estudia primero el resuelto y luego sube de nivel; en cada nivel puedes pedir más variantes con 🎲.</p>
+      <div className="grid-3">
+        {PARCIAL_FAMILIES_IDS.map((f) => {
+          const p = generate(f, 'T')
+          return (
+            <div key={f} className="card">
+              <span className="badge">{itemName(f)}</span>
+              <div className="card-tex">
+                <Tex>{p.statement}</Tex>
+              </div>
+              <small>{FAMILY_TITLE[f]}</small>
+              <div className="row">
+                <Link className="btn btn-primary" to={`/taller/${f}`}>Resuelto</Link>
+                {LEVELS.filter((l) => l !== 'T').map((l) => (
+                  <Link key={l} className="btn" to={`/practica/${f}/${l}`}>{levelLabel(f, l)}</Link>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <h2>Taller de integrales y áreas</h2>
       <div className="grid-3">
         {FAMILIES.map((f) => {
           const p = generate(f, 'T')
@@ -116,6 +139,8 @@ export function Taller() {
   )
 }
 
+const itemName = (f: number) => (f >= 12 ? `Parcial ${TALLER_LABEL[f].replace('P-', '')}` : f >= 10 ? `Volumen ${TALLER_LABEL[f].replace('V-', '')}` : `Ejercicio ${TALLER_LABEL[f]}`)
+
 export function TallerItem() {
   const { fam } = useParams()
   const f = Number(fam)
@@ -124,16 +149,16 @@ export function TallerItem() {
   return (
     <div className="page">
       <div className="crumbs">
-        <Link to="/taller">← Taller</Link> / {f >= 10 ? 'Volumen' : 'Ejercicio'} {f >= 10 ? TALLER_LABEL[f].replace('V-', '') : TALLER_LABEL[f]}
+        <Link to="/taller">← Taller</Link> / {itemName(f)}
       </div>
       <h1>
-        {f >= 10 ? 'Volumen' : 'Ejercicio'} {f >= 10 ? TALLER_LABEL[f].replace('V-', '') : TALLER_LABEL[f]} · {FAMILY_TITLE[f]}
+        {itemName(f)} · {FAMILY_TITLE[f]}
       </h1>
-      <ProblemView p={p} label={TALLER_LABEL[f]} />
+      <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} />
       <div className="row">
         {f > 1 && <button className="btn" onClick={() => nav(`/taller/${f - 1}`)}>← Anterior</button>}
         <button className="btn btn-primary" onClick={() => nav(`/practica/${f}/G1`)}>Practicar variantes de este ejercicio →</button>
-        {f < 11 && <button className="btn" onClick={() => nav(`/taller/${f + 1}`)}>Siguiente →</button>}
+        {f < 13 && <button className="btn" onClick={() => nav(`/taller/${f + 1}`)}>Siguiente →</button>}
       </div>
     </div>
   )
@@ -164,7 +189,7 @@ export function Practica() {
         <div className="seg" role="group" aria-label="Nivel">
           {LEVELS.map((l) => (
             <button key={l} className={l === lv ? 'seg-b on' : 'seg-b'} onClick={() => { nav(`/practica/${f}/${l}`); setSeed(1) }}>
-              {LEVEL_LABEL[l]}
+              {levelLabel(f, l)}
             </button>
           ))}
         </div>
@@ -173,7 +198,7 @@ export function Practica() {
         </button>
       </div>
       <p className="muted">
-        <b>Gemela</b> = misma dificultad que el taller con otros números · <b>Reto</b> = más difícil (trigonometría, π, dos pasos). Variante #{seed}.
+        {f >= 12 ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Gemela</b> = misma dificultad que el taller con otros números · <b>Reto</b> = más difícil (trigonometría, π, dos pasos).</>} Variante #{seed}.
       </p>
       <ProblemView key={p.id} p={p} label={`${TALLER_LABEL[f]}${lv}`} />
     </div>

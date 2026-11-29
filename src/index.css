@@ -139,12 +139,26 @@ main { flex: 1; min-width: 0; padding: 14px 12px 60px; }
 .dbg-line.hidden { opacity: 0.35; }
 .dbg-line .ln { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); width: 30px; flex: none; }
 .dbg-line .arrow { width: 14px; color: var(--orange); flex: none; }
-.dbg-line .code { overflow-x: auto; flex: 1; min-width: 0; }
+.dbg-line .code { overflow-x: auto; overflow-y: hidden; padding: 3px 0; flex: 1; min-width: 0; }
 .placeholder { color: var(--muted); letter-spacing: 4px; }
 .bp { width: 14px; height: 14px; border-radius: 50%; border: 1px dashed var(--line); background: transparent; padding: 0; cursor: pointer; flex: none; }
 .bp:hover { border-color: #d93025; }
 .bp.on { background: #d93025; border: 1px solid #d93025; }
 .dbg-side .panel { margin-top: 0; }
+/* Paneles flotantes: acompañan el scroll junto al procedimiento. */
+.dbg-side { position: sticky; top: calc(var(--topbar-h) + 10px); max-height: calc(100dvh - var(--topbar-h) - 20px); overflow-y: auto; overscroll-behavior: contain; }
+.dbg-focus { border: 2px solid var(--orange); border-radius: 8px; padding: 0 10px; margin: 6px 0; }
+.dbg-explain details { margin: 8px 0; }
+.dbg-explain summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.dbg-note { margin: 0 10px 6px 62px; padding: 2px 10px; border-left: 3px solid var(--tip-line); font-size: 0.9rem; overflow-wrap: anywhere; }
+.dbg-line { scroll-margin: calc(var(--topbar-h) + 10px) 0 12px; }
+/* Pantalla angosta: el panel flota abajo, sobre el procedimiento. */
+@media (max-width: 900px) {
+  .dbg-body { display: flex; flex-direction: column; align-items: stretch; }
+  .dbg-side { top: auto; bottom: 0; max-height: 45dvh; background: var(--bg); border-top: 2px solid var(--orange); z-index: 5; }
+  .dbg-line { scroll-margin-bottom: 46dvh; }
+  .dbg-note { margin-left: 24px; }
+}
 .step-name { font-weight: 600; }
 table.vars { width: 100%; border-collapse: collapse; }
 table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }

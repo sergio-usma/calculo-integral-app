@@ -274,6 +274,49 @@ export function buildQuiz(p: Problem): Question[] {
         check: (s) => { const n = numberOf(s); return n !== null && Math.abs(n - a.value) < 1e-3 * Math.max(1, Math.abs(a.value)) },
       },
     )
+  } else if (p.py?.kind === 'parcial' && p.area) {
+    const a = p.area
+    const area = a.areaValue
+    const bs = [...new Set(a.regions.flatMap((r) => [r.a, r.b]))].sort((x, y) => x - y)
+    // Tramo con hueco: el que tiene curva interior.
+    const ring = a.regions.find((r) => r.bottom !== '0')!
+    const pts = [0.2, 0.4, 0.6, 0.8].map((t) => ring.a + (ring.b - ring.a) * t)
+    const mixed = a.regions.length > 1
+    const near = (s: string, v: number) => { const n = numberOf(s); return n !== null && Math.abs(n - v) < 1e-3 * Math.max(1, Math.abs(v)) }
+    const expr = (id: string, label: string, prompt: string, expected: string, hints: string[], explain: string): Question => ({
+      id, label, prompt, kind: 'expr', v: 'x', expected: J(expected), hints, explain, chips: ['(', ')', '^', 'sqrt(', 'pi'],
+      check: (t) => sameExpr(t, expected, 'x', pts),
+    })
+    qs.push(
+      {
+        id: 'elem', label: 'Elemento de integración', prompt: 'Al girar la región alrededor del eje X, ¿qué rebanadas aparecen?', kind: 'choice',
+        choices: ['Solo discos', 'Solo arandelas', 'Discos en unos tramos y arandelas en otro'], correct: mixed ? 2 : 1, expected: mixed ? 'Discos y arandelas' : 'Arandelas',
+        hints: ['Mira dónde la región toca el eje X.', 'Donde hay una curva interior queda un hueco.', 'Recorre la región de izquierda a derecha.'],
+        explain: 'Disco: π R² dx. Arandela: π (R² − r²) dx.', check: (_a, c) => c === (mixed ? 2 : 1),
+      },
+      {
+        id: 'cuts', label: 'Límites', prompt: 'Escribe **todos** los límites de integración, de menor a mayor, separados por punto y coma.', kind: 'nums', expected: bs.map((v) => fmtNum(v, 4)).join('; '),
+        hints: [area !== undefined ? 'Iguala f(x) = G(x).' : 'Busca dónde cada curva corta al eje X.', 'Si sale una raíz, recuerda el ±.', `Son ${bs.length} valores.`],
+        explain: 'Cada cambio de frontera es un límite.', chips: [';', 'sqrt(', '/', '-'],
+        check: (t) => { const v = t.split(';').map(numberOf); return v.length === bs.length && v.every((n, i) => n !== null && Math.abs(n - bs[i]) < 1e-3) },
+      },
+    )
+    if (area !== undefined)
+      qs.push({
+        id: 'area', label: 'Área', prompt: 'Calcula el **área** entre las curvas (número o expresión como `16*sqrt(2)/3`).', kind: 'num', expected: fmtNum(area, 6),
+        hints: ['A = ∫ (arriba − abajo) dx.', 'Evalúa entre los cortes.', `Aproximadamente ${fmtNum(area, 2)}.`],
+        explain: 'dA = (G − f) dx.', chips: ['sqrt(', '/'], check: (t) => near(t, area),
+      })
+    qs.push(
+      expr('R', 'Radio exterior', 'En el tramo **con hueco**, escribe el radio exterior $R(x)$.', ring.top, ['Es la curva más lejos del eje X.', 'Prueba un punto del tramo.', 'Copia la función completa.'], 'R es el borde de afuera.'),
+      expr('r', 'Radio interior', 'En el mismo tramo, escribe el radio interior $r(x)$.', ring.bottom, ['Es la curva más cerca del eje X.', 'Es la otra función.', 'Copia la función completa.'], 'r es el borde del hueco.'),
+      expr('dV', 'Integrando R² − r²', 'Escribe $R^{2}-r^{2}$ para ese tramo (sin el π).', `(${ring.top})^2-(${ring.bottom})^2`, ['Eleva cada radio por separado.', 'La raíz al cuadrado desaparece.', 'Resta con paréntesis.'], 'dV = π (R² − r²) dx.'),
+      {
+        id: 'vol', label: 'Volumen total', prompt: 'Calcula el **volumen total** (número o expresión como `224*pi/3`).', kind: 'num', expected: fmtNum(a.value, 6),
+        hints: [mixed ? 'Suma el volumen de todos los tramos.' : 'V = π ∫ (R² − r²) dx.', 'No olvides el π.', `Aproximadamente ${fmtNum(a.value, 2)}.`],
+        explain: 'Comprueba con la Casio.', chips: ['pi', '/', 'sqrt('], check: (t) => near(t, a.value),
+      },
+    )
   } else if (p.kind === 'volume' && p.area) {
     const a = p.area
     const reg = a.regions[0]

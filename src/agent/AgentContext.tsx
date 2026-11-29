@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { streamChat } from './client'
+import { newSessionId, streamChat } from './client'
 import type { ChatMessage } from './client'
 import { isConfigured, loadSettings, saveSettings } from './settings'
 import type { Settings } from './settings'
@@ -151,7 +151,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       setMessages([...messagesRef.current.filter((m) => m.role !== 'error'), userMsg, { id: botId, role: 'assistant', content: '' }])
       setOpen(true)
       if (!isConfigured(settings)) {
-        patch(botId, () => ({ id: botId, role: 'error', content: 'Aún no has configurado el agente. Ve a **Configuración** y pega tu API key y el ID del modelo.' }))
+        patch(botId, () => ({ id: botId, role: 'error', content: 'Aún no has configurado el agente. Ve a **Configuración** y escribe tu código de acceso (o tu API key y el ID del modelo).' }))
         return
       }
       const payload: ChatMessage[] = [
@@ -163,6 +163,7 @@ ${buildContext(problem, refs, extraContext)}` },
       ]
       const ac = new AbortController()
       abort.current = ac
+      sessionId.current ??= newSessionId()
       busyRef.current = true
       setBusy(true)
       let acc = ''
@@ -170,6 +171,7 @@ ${buildContext(problem, refs, extraContext)}` },
         await streamChat({
           settings,
           messages: payload,
+          sessionId: sessionId.current,
           signal: ac.signal,
           onDelta: (d) => {
             acc += d
@@ -198,7 +200,7 @@ ${buildContext(problem, refs, extraContext)}` },
   // Guarda la conversación en el historial cuando termina de responder.
   useEffect(() => {
     if (busy || !messages.some((m) => m.role === 'user')) return
-    if (!sessionId.current) sessionId.current = `s${Date.now().toString(36)}`
+    sessionId.current ??= newSessionId()
     const first = messages.find((m) => m.role === 'user')?.content ?? 'Chat'
     setSessions((prev) => {
       const next = upsertSession(prev, {
