@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseSettings, DEFAULT_SETTINGS } from './agent/settings'
 import { loadSessions } from './agent/history'
 import { streamChat } from './agent/client'
-import { parseAlg, parseCards, parsePlan, parseStreak } from './app-storage'
+import { currentStreak, parseAlg, parseCards, parsePlan, parseStreak } from './app-storage'
 import { latexToExpr } from './engine/latex'
 import { numberOf, sameExpr } from './engine/quiz'
 import { clampMinutes, parseExam } from './exam-store'
@@ -42,6 +42,16 @@ describe('datos guardados dañados', () => {
     expect(getItem('x')).toBeNull()
     expect(() => setItem('x', '1')).not.toThrow()
     expect(loadSessions()).toEqual([])
+  })
+})
+
+describe('racha', () => {
+  const now = Date.parse('2026-03-10T12:00:00Z')
+  const s = (last: string) => ({ last, streak: 4, days: [] })
+  it('sigue si hubo actividad hoy o ayer y se pierde si no', () => {
+    expect(currentStreak(s('2026-03-10'), now)).toBe(4)
+    expect(currentStreak(s('2026-03-09'), now)).toBe(4)
+    expect(currentStreak(s('2026-03-08'), now)).toBe(0)
   })
 })
 

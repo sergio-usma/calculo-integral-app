@@ -19,7 +19,8 @@ export function AgentPanel() {
   const [hist, setHist] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    end.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
   }, [a.messages])
   if (!a.open) return null
   const submit = () => {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T01:58:38.883Z",
+  "generatedAt": "2026-11-29T22:02:35.307Z",
   "title": "Design System: Cálculo Integral desde cero",
   "extensions": {
     "colorMeta": {
@@ -679,13 +679,34 @@
       "description": "Campo estándar con etiqueta encima.",
       "html": "<label class=\"ds-field\">Tu respuesta<input type=\"text\" placeholder=\"(x^2+1)^7/14\"></label>",
       "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted, #525c6b); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); font-size: 0.9rem; } .ds-field input { min-height: 44px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line, #c9d9e6); background: var(--panel, #ffffff); color: var(--ink, #2b2b2b); font-family: var(--mono, 'Cascadia Mono', Consolas, monospace); font-size: 16px; caret-color: var(--blue, #1f3a93); } .ds-field input:focus-visible { outline: 3px solid var(--blue, #1f3a93); outline-offset: 2px; }"
+    },
+    {
+      "name": "Fila de la hoja",
+      "kind": "layout",
+      "description": "Porqué o etiqueta en el margen, trabajo a la derecha, con la línea roja entre ambos. En celular el margen va encima.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-row-margin\"><b>Método</b></div><div class=\"ds-row-body\">Cambio de variable.</div></div>",
+      "css": ".ds-row { display: flex; } .ds-row-margin { width: 220px; padding: 12px 18px 12px 0; border-right: 2px solid var(--margin, #d9534f); color: var(--muted, #525c6b); } .ds-row-margin b { color: var(--blue, #1f3a93); } .ds-row-body { flex: 1; padding: 8px 0 8px 28px; }"
+    },
+    {
+      "name": "Tecla matemática",
+      "kind": "button",
+      "description": "Tecla del teclado propio bajo el campo de fórmulas; al menos 44px.",
+      "html": "<button class=\"ds-key\">7</button>",
+      "css": ".ds-key { min-width: 44px; min-height: 44px; border: 1px solid var(--line, #c9d9e6); border-radius: 8px; background: var(--panel, #ffffff); color: var(--ink, #2b2b2b); font-size: 1.05rem; cursor: pointer; } .ds-key:hover { border-color: var(--blue, #1f3a93); } .ds-key:active { background: var(--mark, #fff1b8); }"
+    },
+    {
+      "name": "Barra de avance",
+      "kind": "navigation",
+      "description": "Acciones del paso a paso fijas abajo, con una sola principal.",
+      "html": "<div class=\"ds-actions\"><button class=\"ds-act\">Atrás</button><button class=\"ds-act ds-act-main\">Siguiente línea</button></div>",
+      "css": ".ds-actions { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line, #c9d9e6); } .ds-act { min-height: 44px; padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line, #c9d9e6); background: var(--panel, #ffffff); color: var(--ink, #2b2b2b); } .ds-act-main { flex: 1; background: var(--blue, #1f3a93); color: var(--on-blue, #ffffff); border-color: var(--blue, #1f3a93); font-weight: 700; }"
     }
   ],
   "narrative": {
     "northStar": "El cuaderno cuadriculado",
-    "overview": "La interfaz es la hoja donde la persona estaba trabajando. Papel casi blanco con una cuadrícula muy tenue, tinta azul para lo que se puede tocar, una línea de margen roja y un resaltador amarillo sobre lo que importa ahora. El texto va en Andika, una letra pensada para quien empieza a leer, y la matemática en KaTeX, grande. De noche es el mismo cuaderno sobre papel azul tinta; el cambio sigue el tema del dispositivo y no hay selector propio.\n\nLa densidad es baja y la acción siguiente es evidente. Esto responde al compromiso de producto de diseñar para dificultades de atención y memoria. El porqué de cada paso se escribe en el margen, junto a la línea que explica. Este mundo reemplaza una identidad anterior en azul marino y naranja, que ya no forma parte del sistema.\n\nEstado de adopción. El sistema completo (tokens, composición y componentes) está construido en el inicio (`src/pages/Home.tsx`), el menú (`src/App.tsx`) y los tokens (`src/index.css`). Las demás pantallas ya reciben los colores, la letra, la cuadrícula y el menú, pero todavía no se ha rediseñado su composición: siguen usando paneles y tarjetas con borde, y emojis. Eso es trabajo pendiente, no un patrón que se deba copiar.",
+    "overview": "La interfaz es la hoja donde la persona estaba trabajando. Papel casi blanco con una cuadrícula muy tenue, tinta azul para lo que se puede tocar, una línea de margen roja y un resaltador amarillo sobre lo que importa ahora. El texto va en Andika, una letra pensada para quien empieza a leer, y la matemática en KaTeX, grande. De noche es el mismo cuaderno sobre papel azul tinta; el cambio sigue el tema del dispositivo y no hay selector propio.\n\nLa densidad es baja y la acción siguiente es evidente. Esto responde al compromiso de producto de diseñar para dificultades de atención y memoria. El porqué de cada paso se escribe en el margen, junto a la línea que explica. Este mundo reemplaza una identidad anterior en azul marino y naranja, que ya no forma parte del sistema.\n\nEstado de adopción. Todas las pantallas se componen como hoja: filas con el porqué o la etiqueta en el margen y el trabajo a la derecha (`src/components/Sheet.tsx`). Quedan como cajas solo los controles, las gráficas, el procedimiento del visor, las teclas de la Casio y los bloques de código.",
     "keyCharacteristics": [
-      "Una hoja continua sobre la cuadrícula, sin cajas, en el inicio.",
+      "Una hoja continua sobre la cuadrícula, sin cajas, en todas las pantallas.",
       "Margen a la izquierda con el porqué; trabajo a la derecha.",
       "La posición actual se marca con resaltador y con forma (número en círculo lleno).",
       "Matemática grande, siempre en KaTeX.",

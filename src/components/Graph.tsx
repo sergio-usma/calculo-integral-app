@@ -205,7 +205,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
         <button className="btn-tiny" onClick={() => setV(view)}>
           Restablecer vista
         </button>
-        <span className="muted">Arrastra para mover · rueda para acercar</span>
+        <span className="muted">Arrastra para mover<span className="wheel-hint"> · rueda para acercar</span></span>
       </div>
     </div>
   )

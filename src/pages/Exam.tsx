@@ -71,6 +71,12 @@ const newExam = (minutes: number): ExamState => ({
   answers: PLAN.map(() => ({ text: '', marks: [] })),
 })
 
+const submitQuestion = (answers: Answer[]) => {
+  const empty = answers.filter((a) => !a.text.trim()).length
+  const pending = empty === 0 ? 'Todos los ejercicios tienen respuesta.' : empty === 1 ? 'Queda 1 ejercicio sin respuesta.' : `Quedan ${empty} ejercicios sin respuesta.`
+  return `${pending} ¿Entregar el examen? Después no podrás cambiarlo.`
+}
+
 export function Exam() {
   const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES))
   const [exam, setExam] = useState<ExamState | null>(() => loadExam(PLAN.length))
@@ -208,7 +214,7 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
             )
           })}
         </div>
-        <button className="btn btn-big" onClick={() => { if (confirm('¿Entregar el examen?')) setSubmitted(true) }}>Entregar</button>
+        <button className="btn btn-big" onClick={() => { if (confirm(submitQuestion(ans))) setSubmitted(true) }}>Entregar</button>
       </Row>
       <Row rule margin={<h2>Ejercicio {label(cur)}</h2>}>
         <Tex block>{p.statement}</Tex>

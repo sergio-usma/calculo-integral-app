@@ -1,4 +1,5 @@
 /* Dónde iba quien estudia y qué tanto domina cada ejercicio. Todo queda en el navegador. */
+import { touchStreak } from './app-storage'
 import { LESSONS } from './engine/algebra'
 import { ALL_FAMILIES, LEVELS, TALLER_LABEL } from './engine'
 import type { Level } from './engine/types'
@@ -129,4 +130,7 @@ export const clearWork = (id: string) => {
   set(WORK_KEY, all)
 }
 export const getMastery = () => parseMastery(get(MASTERY_KEY))
-export const markMastery = (code: string, state: Mastery) => set(MASTERY_KEY, raiseMastery(getMastery(), code, state))
+export const markMastery = (code: string, state: Mastery) => {
+  touchStreak()
+  set(MASTERY_KEY, raiseMastery(getMastery(), code, state))
+}

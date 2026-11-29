@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Inline } from '../components/Tex'
 import { Row } from '../components/Sheet'
-import { counter, getAlg, getCards, getPlan, savePlan, touchStreak } from '../app-storage'
+import { counter, getAlg, getCards, currentStreak, getPlan, savePlan } from '../app-storage'
 import { ALL_ENTRIES } from '../content/cheatsheet'
 import { LESSONS } from '../engine/algebra'
 
@@ -33,10 +33,7 @@ const TECHNIQUES = [
 
 export function Study() {
   const [done, setDone] = useState(getPlan)
-  const [streak, setStreak] = useState(0)
-  useEffect(() => {
-    setStreak(touchStreak().streak)
-  }, [])
+  const streak = currentStreak()
   const toggle = (i: number) => {
     const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i]
     setDone(n)

@@ -143,7 +143,7 @@ La densidad es baja y la acción siguiente es evidente. Esto responde al comprom
 **Estado de adopción.** Todas las pantallas se componen como hoja: filas con el porqué o la etiqueta en el margen y el trabajo a la derecha (`src/components/Sheet.tsx`). Quedan como cajas solo los controles, las gráficas, el procedimiento del visor, las teclas de la Casio y los bloques de código.
 
 **Key Characteristics:**
-- Una hoja continua sobre la cuadrícula, sin cajas, en el inicio.
+- Una hoja continua sobre la cuadrícula, sin cajas, en todas las pantallas.
 - Margen a la izquierda con el porqué; trabajo a la derecha.
 - La posición actual se marca con resaltador y con forma (número en círculo lleno).
 - Matemática grande, siempre en KaTeX.

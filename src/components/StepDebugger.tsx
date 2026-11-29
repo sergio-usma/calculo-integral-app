@@ -89,14 +89,14 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
         prev()
-      } else if (e.key === 'F5') {
+      } else if (e.key === 'F5' && bps.size > 0) {
         e.preventDefault()
         run()
       }
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
-  }, [next, prev, nextStep, run])
+  }, [next, prev, nextStep, run, bps])
 
   // Al avanzar, la explicación vuelve a la línea actual.
   useEffect(() => {
@@ -219,7 +219,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       ) : (
         <div className="dbg-options">
           {options}
-          <span className="muted dbg-keys">Teclado: → ← ↓ F5</span>
+          <span className="muted dbg-keys">Teclado: → ← ↓ (F5 continúa hasta un punto de parada)</span>
         </div>
       )}
       {compact && cur === 0 && <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. La explicación aparece debajo de cada línea.</p>}

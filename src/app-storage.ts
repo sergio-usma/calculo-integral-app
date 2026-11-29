@@ -15,6 +15,7 @@ const isCard = (v: unknown): v is Card => isRecord(v) && isCount(v.box) && v.box
 export const parseCards = (raw: string | null) => entries(parseJson(raw), isCard)
 export const getCards = () => parseCards(getItem('ci.leitner'))
 export function rateCard(id: string, rating: 'know' | 'doubt' | 'no') {
+  touchStreak()
   const cards = getCards()
   const cur = cards[id] ?? { box: 1, due: 0 }
   const box = rating === 'know' ? Math.min(4, cur.box + 1) : rating === 'doubt' ? cur.box : 1
@@ -33,6 +34,7 @@ const isScore = (v: unknown): v is AlgScore => isRecord(v) && isCount(v.ok) && i
 export const parseAlg = (raw: string | null) => entries(parseJson(raw), isScore)
 export const getAlg = () => parseAlg(getItem('ci.alg'))
 export function recordAlg(id: string, ok: boolean) {
+  touchStreak()
   const a = getAlg()
   const cur = a[id] ?? { ok: 0, total: 0 }
   a[id] = { ok: cur.ok + (ok ? 1 : 0), total: cur.total + 1 }
@@ -44,6 +46,7 @@ export const counter = (k: string) => {
   return isCount(n) ? n : 0
 }
 export function bumpCounter(k: string, by = 1) {
+  touchStreak()
   setItem(`ci.${k}`, String(counter(k) + by))
 }
 
@@ -58,7 +61,14 @@ export function parseStreak(raw: string | null): Streak {
   return { last: v.last, streak: v.streak, days: v.days.filter((d): d is string => typeof d === 'string') }
 }
 
-/** Racha de días consecutivos con actividad. */
+const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
+/** La racha vigente: se pierde si ayer no hubo actividad. */
+export function currentStreak(s: Streak = parseStreak(getItem('ci.streak')), now = Date.now()): number {
+  return s.last === day(now) || s.last === day(now - 864e5) ? s.streak : 0
+}
+
+/** Anota actividad de hoy en la racha de días consecutivos. */
 export function touchStreak(): { streak: number; days: string[] } {
   const today = new Date().toISOString().slice(0, 10)
   const s = parseStreak(getItem('ci.streak'))
