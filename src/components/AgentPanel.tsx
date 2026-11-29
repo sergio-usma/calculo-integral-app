@@ -55,7 +55,7 @@ export function AgentPanel() {
       )}
       {!a.configured && (
         <div className="note warn">
-          Falta tu API key o el ID del modelo. <Link to="/config" onClick={() => a.setOpen(false)}>Ir a Configuración</Link>
+          {a.settings.provider === 'proxy' ? 'Falta tu código de acceso.' : 'Falta tu clave de API o el ID del modelo.'} <Link to="/config" onClick={() => a.setOpen(false)}>Ir a Ajustes</Link>
         </div>
       )}
       <div className="agent-body">
@@ -78,7 +78,7 @@ export function AgentPanel() {
             <button className="btn-tiny" onClick={() => a.selectRef(null)} aria-label="Quitar referencia">Quitar</button>
           </div>
         )}
-        <div className="muted small">Haz clic en una línea (L = procedimiento, P = Python) o escribe <code>@L5</code>, <code>@P12</code> en tu mensaje.</div>
+        <div className="muted small">Toca una línea (L = procedimiento, P = Python) o escribe <code>@L5</code>, <code>@P12</code> en tu mensaje.</div>
       </div>
       <div className="quick">
         {QUICK.map(([l, q]) => (

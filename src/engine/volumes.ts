@@ -262,7 +262,7 @@ interface Spec {
 }
 
 const TASK = (bounded: string, extra = '') =>
-  `Halle el volumen del sólido que se forma al hacer girar **sobre el eje X** la región plana limitada por ${bounded}.${extra}\n\n1. Dibuje la región plana.\n2. Dibuje y defina el elemento de integración.\n3. Plantee la integral correspondiente.\n4. Resuelva la integral.`
+  `Halla el volumen del sólido que se forma al hacer girar **sobre el eje X** la región plana limitada por ${bounded}.${extra}\n\n1. Dibuja la región plana.\n2. Dibuja y define el elemento de integración.\n3. Plantea la integral correspondiente.\n4. Resuelve la integral.`
 
 const WHY_DISK =
   'Un **sólido de revolución** nace al girar una región plana alrededor de una recta (el eje). Lo cortamos en rebanadas delgadas de grosor $dx$, perpendiculares al eje; si la región **toca el eje**, cada rebanada es un **disco** de volumen $\\pi R^{2}\\,dx$ y la integral los suma todos.'
@@ -505,7 +505,7 @@ function sphereSymbolic(): Draft {
   return {
     title: 'Volumen de la esfera (r general)',
     statement: 'y=\\sqrt{r^{2}-x^{2}},\\quad y=0',
-    task: 'Encontrar el volumen del sólido formado al hacer girar **sobre el eje X** la región plana limitada por la gráfica de la función $y=\\sqrt{r^{2}-x^{2}}$ y el eje $X$. Para ello haga lo siguiente:\n\n1. Dibuje la región plana.\n2. Dibuje y defina el elemento de integración.\n3. Plantee la integral correspondiente.\n4. Resuelva la integral. *(Debe obtener $V=\\frac{4}{3}\\pi r^{3}$.)*',
+    task: 'Encontrar el volumen del sólido formado al hacer girar **sobre el eje X** la región plana limitada por la gráfica de la función $y=\\sqrt{r^{2}-x^{2}}$ y el eje $X$. Para ello haz lo siguiente:\n\n1. Dibuja la región plana.\n2. Dibuja y define el elemento de integración.\n3. Plantea la integral correspondiente.\n4. Resuelve la integral. *(Debes obtener $V=\\frac{4}{3}\\pi r^{3}$.)*',
     method: 'Volumen por discos (eje X)',
     methodWhy: WHY_DISK + ' Aquí $r$ es un **número fijo** (el radio), no la variable: la variable es $x$.',
     steps: [
@@ -701,7 +701,7 @@ function lineParab(m: number, n: number, c: number, r1: number, r2: number): Dra
   return build({
     title: 'Región entre una recta y una parábola, girada sobre el eje X',
     statement: `f(x)=${lt},\\quad g(x)=${pt}`,
-    task: TASK(`las funciones $f(x)=${lt}$ y $g(x)=${pt}$`, ' Construya la gráfica y dibuje el elemento de integración.'),
+    task: TASK(`las funciones $f(x)=${lt}$ y $g(x)=${pt}$`, ' Construye la gráfica y dibuja el elemento de integración.'),
     methodWhy: 'Las dos curvas **encierran** una región que no toca el eje X: al girarla queda un hueco.',
     outer: radLine(m, n),
     inner: radParab(c),
@@ -767,7 +767,7 @@ function rootVs(kind: 'line' | 'sq', k = 2): Draft {
   return build({
     title: line ? 'Raíz y recta: la región entre $\\sqrt{x}$ y $x/k$' : 'Raíz y parábola: la región entre $\\sqrt{x}$ y $x^{2}$',
     statement: `f(x)=\\sqrt{x},\\quad g(x)=${innerTex}`,
-    task: TASK(`las funciones $f(x)=\\sqrt{x}$ y $g(x)=${innerTex}$`, ' Construya la gráfica y dibuje el elemento de integración.'),
+    task: TASK(`las funciones $f(x)=\\sqrt{x}$ y $g(x)=${innerTex}$`, ' Construye la gráfica y dibuja el elemento de integración.'),
     methodWhy: 'La región queda **entre** dos curvas que se tocan en el origen y en otro punto: al girar se forma un hueco.',
     outer,
     inner,
@@ -814,7 +814,7 @@ function ring(R: number, h: number): Draft {
   return build({
     title: 'Esfera perforada (anillo): arco y recta horizontal',
     statement: `y=\\sqrt{${R2}-x^{2}},\\quad y=${h}`,
-    task: TASK(`la gráfica de $y=\\sqrt{${R2}-x^{2}}$ y la recta $y=${h}$`, ' Construya la gráfica y dibuje el elemento de integración.'),
+    task: TASK(`la gráfica de $y=\\sqrt{${R2}-x^{2}}$ y la recta $y=${h}$`, ' Construye la gráfica y dibuja el elemento de integración.'),
     methodWhy: 'La región (un "gorro" circular) está **por encima** de la recta $y=h$, no toca el eje: al girar queda un agujero cilíndrico de radio $h$ en una esfera.',
     outer: radArc(R),
     inner: radConst(h),
@@ -858,7 +858,7 @@ function trigWasher(): Draft {
   return {
     title: 'Coseno y seno girando sobre el eje X',
     statement: 'f(x)=\\cos x,\\quad g(x)=\\sin x,\\quad x=0',
-    task: TASK('las funciones $f(x)=\\cos x$ y $g(x)=\\sin x$ y el eje $Y$ ($x=0$)', ' Construya la gráfica y dibuje el elemento de integración.'),
+    task: TASK('las funciones $f(x)=\\cos x$ y $g(x)=\\sin x$ y el eje $Y$ ($x=0$)', ' Construye la gráfica y dibuja el elemento de integración.'),
     method: 'Volumen por arandelas (eje X)',
     methodWhy: 'La región queda entre dos curvas: al girar se forma un hueco. ' + WHY_WASHER + ' Con identidades trigonométricas el integrando se simplifica mucho. **Calculadora en radianes.**',
     steps: [

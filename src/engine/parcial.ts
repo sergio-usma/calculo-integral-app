@@ -184,7 +184,7 @@ export function semicircles(R: number, r: number, h = 0, c = 0, half = false): D
   return {
     title: 'Región entre dos semicircunferencias girando sobre el eje X',
     statement,
-    task: 'La ecuación de una semicircunferencia de radio $R$ y centro $(h,0)$ es $y=\\sqrt{R^{2}-(x-h)^{2}}$ (con centro en el origen, $h=0$). Halle el volumen del sólido generado al girar **sobre el eje X** la región limitada por las dos curvas dadas y el eje $X$' + (half ? ` y la recta $x=${h}$` : '') + ', **justificando cada paso**:\n\n1. Construya la gráfica y sombree la región.\n2. Dibuje el elemento de integración y especifique de qué se trata.\n3. Plantee y resuelva la integral correspondiente.',
+    task: 'La ecuación de una semicircunferencia de radio $R$ y centro $(h,0)$ es $y=\\sqrt{R^{2}-(x-h)^{2}}$ (con centro en el origen, $h=0$). Halla el volumen del sólido generado al girar **sobre el eje X** la región limitada por las dos curvas dadas y el eje $X$' + (half ? ` y la recta $x=${h}$` : '') + ', **justificando cada paso**:\n\n1. Construye la gráfica y sombrea la región.\n2. Dibuja el elemento de integración y especifica de qué se trata.\n3. Plantea y resuelve la integral correspondiente.',
     method: 'Volumen por discos y arandelas (por tramos)',
     methodWhy: 'La frontera de abajo de la región **cambia**: en unos tramos es el eje $X$ (rebanadas tipo **disco**, $\\pi R^{2}dx$) y en otro es la semicircunferencia pequeña (rebanadas tipo **arandela**, $\\pi(R^{2}-r^{2})dx$). Se integra por tramos y se suma.',
     steps,
@@ -387,7 +387,7 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
   return {
     title: 'Área entre parábolas y volumen al girar sobre el eje X',
     statement,
-    task: 'Halle el **área** entre las curvas dadas. Luego determine el **volumen** del sólido generado al girar **sobre el eje X** la región plana obtenida. Justifique cada paso.',
+    task: 'Halla el **área** entre las curvas dadas. Luego determina el **volumen** del sólido generado al girar **sobre el eje X** la región plana obtenida. Justifica cada paso.',
     method: 'Área entre curvas y volumen por arandelas',
     methodWhy: 'Los cortes de las dos parábolas dan los límites. Para el **área** se integra la altura $G-f$; para el **volumen** cada rectángulo gira formando una arandela y se integra $\\pi(G^{2}-f^{2})$.',
     steps,

@@ -28,8 +28,11 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
     if (this.props.fallback) return this.props.fallback(error, this.reset)
     return (
       <div className="note warn" role="alert">
-        <b>Algo falló al mostrar esta parte.</b> Tus datos están a salvo.
-        <div className="muted small">{error.message}</div>
+        <b>Algo falló al mostrar esta parte.</b> Tus datos están a salvo. Pulsa «Reintentar»; si vuelve a fallar, recarga la página.
+        <details className="muted small">
+          <summary>Detalle técnico</summary>
+          {error.message}
+        </details>
         <button className="btn" onClick={this.reset}>Reintentar</button>
       </div>
     )

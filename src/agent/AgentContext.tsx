@@ -152,7 +152,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       setMessages([...messagesRef.current.filter((m) => m.role !== 'error'), userMsg, { id: botId, role: 'assistant', content: '' }])
       setOpen(true)
       if (!isConfigured(settings)) {
-        patch(botId, () => ({ id: botId, role: 'error', content: 'Aún no has configurado el agente. Ve a **Configuración** y escribe tu código de acceso (o tu API key y el ID del modelo).' }))
+        patch(botId, () => ({ id: botId, role: 'error', content: 'Aún no has configurado el agente. Ve a **Ajustes** y escribe tu código de acceso (o tu clave de API y el ID del modelo).' }))
         return
       }
       const payload: ChatMessage[] = [

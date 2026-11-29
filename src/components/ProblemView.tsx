@@ -64,8 +64,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
         }
       >
           <Tex block>{p.kind === 'integral' ? p.statement + '\\,' : p.statement}</Tex>
-          {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
-          {p.kind === 'volume' && <Md>{p.task ?? 'Halle el volumen del sólido que se forma al hacer girar sobre el eje X la región plana limitada por las gráficas dadas.'}</Md>}
+          {p.kind === 'area' && <p className="muted">Encuentra el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
+          {p.kind === 'volume' && <Md>{p.task ?? 'Halla el volumen del sólido que se forma al hacer girar sobre el eje X la región plana limitada por las gráficas dadas.'}</Md>}
       </Row>
       {attempting ? (
         <Solve p={p} onSolution={() => setAttempt(false)} />

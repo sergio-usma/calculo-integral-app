@@ -246,7 +246,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
                           onSelectLine?.(l.n, flat)
                         }}
                       >
-                        <button className={`bp ${bps.has(l.n) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleBp(l.n) }} aria-pressed={bps.has(l.n)} title="Punto de parada (breakpoint)" aria-label={`Punto de parada en la línea ${l.n}`} />
+                        <button className={`bp ${bps.has(l.n) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleBp(l.n) }} aria-pressed={bps.has(l.n)} title="Punto de parada: «Continuar» se detiene aquí" aria-label={`Punto de parada en la línea ${l.n}`} />
                         <button type="button" className="dbg-pick" aria-current={cur === l.n ? 'step' : undefined} aria-label={shown ? `Línea ${l.n}: ${speak(l.tex)}` : `Línea ${l.n}, todavía oculta`}>
                           <span className="ln">L{l.n}</span>
                           <span className="arrow" aria-hidden="true" />

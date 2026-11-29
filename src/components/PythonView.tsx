@@ -83,7 +83,7 @@ export function PythonView({ p }: { p: Problem }) {
           Cada bloque de código hace lo mismo que un paso de papel, usando <b>SymPy</b> (matemática simbólica). Al final, el script verifica su propio resultado de dos formas: derivando y con una integral numérica escrita a mano.
         </p>
         <div className="row tight">
-          <button className="btn btn-primary" onClick={exec} disabled={running}>{running ? 'Ejecutando…' : 'Ejecutar aquí (Pyodide)'}</button>
+          <button className="btn btn-primary" onClick={exec} disabled={running}>{running ? 'Ejecutando…' : 'Ejecutar aquí'}</button>
           <button className="btn" onClick={copy}>{copied ? 'Copiado' : 'Copiar script'}</button>
           <button className="btn" onClick={download}>Descargar .py</button>
           <label className="check">
@@ -122,7 +122,7 @@ export function PythonView({ p }: { p: Problem }) {
               {lines.slice(from - 1, to).map((ln, k) => {
                 const n = from + k
                 return (
-                  <div key={n} className={`py-line ${sel === n ? 'selected' : ''}`} onClick={() => pick(n)} title="Clic: citar esta línea al agente (P{n})">
+                  <div key={n} className={`py-line ${sel === n ? 'selected' : ''}`} onClick={() => pick(n)} title={`Citar la línea P${n} al agente`}>
                     <button type="button" className="ln" aria-label={`Citar la línea ${n} al agente`} aria-pressed={sel === n}>P{n}</button>
                     <span className="src">
                       <Hl line={ln} />

@@ -15,8 +15,8 @@ export function Taller() {
   return (
     <div className="page">
       <Row>
-        <h1>Taller de Cálculo Integral</h1>
-        <p className="lead">Identifica el método y resuelve cada integral.</p>
+        <h1>Ejercicios resueltos</h1>
+        <p className="lead">Cada uno está explicado línea por línea. Míralo y después practica con otros parecidos.</p>
       </Row>
       <Row
         rule
@@ -105,7 +105,7 @@ function SolvedExercise({ f }: { f: number }) {
     <div className="page">
       <Row>
         <div className="crumbs">
-          <Link to="/taller">← Taller</Link> / {itemName(f)}
+          <Link to="/taller">← Ejercicios resueltos</Link> / {itemName(f)}
         </div>
         <h1>
           {itemName(f)}
@@ -153,7 +153,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
         </summary>
       <div className="panel selectors">
         <label>
-          Ejercicio del taller
+          Ejercicio
           <select value={f} onChange={(e) => nav(`/practica/${e.target.value}/${lv}`)}>
             {ALL_FAMILIES.map((x) => (
               <option key={x} value={x}>
@@ -175,7 +175,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
         </button>
       </div>
       <p className="muted">
-        {f >= 12 ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Gemela</b> = misma dificultad que el ejercicio base con otros números · <b>Reto</b> = más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>} Variante #{seed}.
+        {f >= 12 ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Parecido</b> = la misma dificultad del ejercicio base, con otros números · <b>Reto</b> = más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>} Variante #{seed}.
       </p>
       </details>
       {solution ? (
@@ -211,7 +211,7 @@ export function Casio() {
       <Row>
         <h1>Tu Casio fx-570ES PLUS</h1>
         <p className="lead">
-          La calculadora puede <b>verificar</b> casi todo lo del taller. No te da la antiderivada, pero sí valores numéricos para comprobar que tu respuesta es correcta.
+          La calculadora puede <b>verificar</b> casi todo lo de este curso. No te da la antiderivada, pero sí valores numéricos para comprobar que tu respuesta es correcta.
         </p>
         <div className="note warn">
           <b>Nota de fiabilidad:</b> el modo (MODE 1 COMP, MODE 7 TABLE), SETUP→Rad, CALC y SOLVE están confirmados en el manual oficial de Casio. Los nombres exactos de teclas físicas pueden variar un poco según el idioma de tu equipo (busca los símbolos impresos).

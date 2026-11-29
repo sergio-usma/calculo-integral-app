@@ -29,9 +29,9 @@ export function Config() {
   return (
     <div className="page">
       <Row>
-        <h1>Configuración del agente de IA</h1>
+        <h1>Ajustes del agente de IA</h1>
         <p className="lead">
-          {PROXY_URL ? 'Usa el agente incluido con tu código de acceso, o pega tu propia API key.' : 'Pega tu propia API key.'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
+          {PROXY_URL ? 'Usa el agente incluido con tu código de acceso, o pega tu propia clave de API (API key).' : 'Pega tu propia clave de API (API key).'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
         </p>
       </Row>
       <Row rule margin={<h2>Conexión</h2>}>
@@ -65,7 +65,7 @@ export function Config() {
         </label>
         )}
         <label className="field">
-          {proxy ? 'Código de acceso' : 'API key'}
+          {proxy ? 'Código de acceso' : 'Clave de API (API key)'}
           <span className="inline">
             <input type={show ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder={proxy ? 'el código que te dieron' : 'sk-…'} autoComplete="off" spellCheck={false} />
             <button className="btn-tiny" onClick={() => setShow(!show)}>{show ? 'Ocultar' : 'Mostrar'}</button>
@@ -89,9 +89,9 @@ export function Config() {
       </Row>
       <Row rule margin={<h2>Privacidad y seguridad</h2>}>
         <ul>
-          <li>Tu clave o código de acceso se guarda <b>solo en este navegador</b> (localStorage). No se sube a GitHub ni está dentro del código publicado.</li>
-          <li>Con tu propia API key, las preguntas van <b>directamente desde tu navegador</b> al proveedor. Con el <b>agente incluido</b> pasan por un servidor intermedio (Cloudflare Worker) que añade la clave y las reenvía a opencode Go; no guarda las conversaciones.</li>
-          <li>No uses este equipo si es compartido, o pulsa “Borrar clave” al terminar. Usa una clave con límite de gasto.</li>
+          <li>Tu clave o código de acceso se guarda <b>solo en este navegador</b>. No se sube a internet ni viene dentro de la app publicada.</li>
+          <li>Con tu propia clave, las preguntas van <b>directamente desde tu navegador</b> al proveedor. Con el <b>agente incluido</b> pasan por un servidor intermedio (Cloudflare Worker) que añade la clave y las reenvía a opencode Go; no guarda las conversaciones.</li>
+          <li>No uses este equipo si es compartido, o pulsa «Borrar clave y ajustes» al terminar. Usa una clave con límite de gasto.</li>
           <li>Si el proveedor bloquea llamadas desde el navegador (CORS), verás un mensaje de conexión: en ese caso usa otra URL base compatible.</li>
           <li>La URL de opencode Go (<code>https://opencode.ai/inference/go/v1</code>) puede cambiar: si falla, corrígela con la de tu plan.</li>
         </ul>

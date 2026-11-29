@@ -11,7 +11,7 @@ function loadScript(src: string): Promise<void> {
     const s = document.createElement('script')
     s.src = src
     s.onload = () => res()
-    s.onerror = () => rej(new Error('No se pudo descargar Pyodide (¿sin internet?)'))
+    s.onerror = () => rej(new Error('No se pudo descargar Python (¿sin internet?)'))
     document.head.appendChild(s)
   })
 }

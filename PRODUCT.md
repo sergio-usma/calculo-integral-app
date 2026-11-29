@@ -60,6 +60,16 @@ Restricciones:
 
 La app es genérica: no nombra ninguna institución.
 
+## Vocabulario
+
+Un solo nombre para cada cosa, con trato de tú:
+
+- **Ejercicios resueltos** (no "Taller").
+- Niveles: **Base**, **Parecido A/B** (misma dificultad, otros números) y **Reto A/B**. En el parcial final: Parcial, Básico, Intermedio, Avanzado y Experto.
+- **Hoja de fórmulas** (no "Cheatsheet") y **Tarjetas**.
+- **Ajustes** para la pantalla de configuración; **clave de API** y **código de acceso** para el agente.
+- **Plan y progreso**.
+
 ## Brand Commitments
 
 - Nombre actual: “Cálculo Integral desde cero”.

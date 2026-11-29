@@ -1,14 +1,14 @@
 export type Level = 'T' | 'G1' | 'G2' | 'H1' | 'H2'
 
 export const LEVEL_LABEL: Record<Level, string> = {
-  T: 'Taller',
-  G1: 'Gemela A',
-  G2: 'Gemela B',
+  T: 'Base',
+  G1: 'Parecido A',
+  G2: 'Parecido B',
   H1: 'Reto A',
   H2: 'Reto B',
 }
 
-/** Nombre del nivel; las familias del parcial final (≥ 12) usan dificultad en vez de gemela/reto. */
+/** Nombre del nivel; las familias del parcial final (≥ 12) usan dificultad en vez de parecido/reto. */
 export const levelLabel = (family: number, level: Level): string =>
   family >= 12 ? { T: 'Parcial', G1: 'Básico', G2: 'Intermedio', H1: 'Avanzado', H2: 'Experto' }[level] : LEVEL_LABEL[level]
 

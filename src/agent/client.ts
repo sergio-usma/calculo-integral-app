@@ -40,7 +40,7 @@ export function friendlyError(status: number, body: string): string {
   } catch {
     msg = body.slice(0, 200)
   }
-  if (status === 401 || status === 403) return `La clave fue rechazada (${status}). Revisa que la API key sea correcta y tenga acceso al modelo. ${msg}`
+  if (status === 401 || status === 403) return `La clave fue rechazada (${status}). Revisa que la clave de API sea correcta y tenga acceso al modelo. ${msg}`
   if (status === 404) return `No se encontró el modelo o la ruta (404). Revisa el ID del modelo y la URL base. ${msg}`
   if (status === 429) return `Demasiadas solicitudes o sin saldo (429). ${msg}`
   if (status >= 500) return `El servidor del proveedor falló (${status}). Intenta de nuevo. ${msg}`
@@ -109,7 +109,7 @@ export async function streamChat(opts: {
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '')
-    if (proxy && res.status === 401) throw new Error('El código de acceso no es correcto. Revísalo en Configuración.')
+    if (proxy && res.status === 401) throw new Error('El código de acceso no es correcto. Revísalo en Ajustes.')
     throw new Error(friendlyError(res.status, body))
   }
   if (!res.body) {

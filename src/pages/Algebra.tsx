@@ -74,7 +74,7 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
             <div className="links">{weak.map((w) => <Link key={w.id} to={`/algebra/${w.id}`}>{w.title}</Link>)}</div>
           </>
         ) : (
-          <p>¡Excelente base! Pasa directo a los ejercicios del taller.</p>
+          <p>¡Excelente base! Pasa directo a los ejercicios resueltos.</p>
         )}
         <button className="btn btn-primary btn-big" onClick={onDone}>Cerrar</button>
       </Row>

@@ -15,7 +15,7 @@ export function Cheatsheet() {
   return (
     <div className="page">
       <Row>
-        <h1>Cheatsheet explicado</h1>
+        <h1>Hoja de fórmulas</h1>
         <p className="lead">Cada fórmula con su <b>por qué</b>, un ejemplo y una <b>regla para recordarla</b>. Luego practícala con tarjetas de repaso espaciado.</p>
         <div className="seg" role="group" aria-label="Modo">
           <button aria-pressed={mode === 'read'} className={mode === 'read' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('read')}>Leer y entender</button>
@@ -121,7 +121,7 @@ function Flashcards() {
         </div>
       ) : (
         <div className="flash">
-          <div className="muted">{cur.section} · caja {cards[cur.id]?.box ?? 1}</div>
+          <div className="muted">{cur.section} · nivel de memoria {cards[cur.id]?.box ?? 1} de 4</div>
           <h2 className="flash-title">{cur.name}</h2>
           {!flip ? (
             <>

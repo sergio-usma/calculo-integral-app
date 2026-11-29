@@ -88,7 +88,7 @@ export function Exam() {
       <div className="page">
         <Row>
           <h1>Modo examen</h1>
-          <p className="lead">6 integrales, 3 áreas y 2 volúmenes de sólidos de revolución como en el taller. Sin ver la solución hasta que entregues. En las áreas debes <b>marcar los puntos de corte en la gráfica</b> y elegir qué curva queda arriba.</p>
+          <p className="lead">6 integrales, 3 áreas y 2 volúmenes de sólidos de revolución como los ejercicios resueltos. Sin ver la solución hasta que entregues. En las áreas debes <b>marcar los puntos de corte en la gráfica</b> y elegir qué curva queda arriba.</p>
         </Row>
         <Row rule margin={<b>Antes de empezar</b>}>
           <ul>
@@ -212,7 +212,7 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
       </Row>
       <Row rule margin={<h2>Ejercicio {label(cur)}</h2>}>
         <Tex block>{p.statement}</Tex>
-        {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
+        {p.kind === 'area' && <p className="muted">Encuentra el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
         {p.kind === 'volume' && <Md>{p.task ?? ''}</Md>}
       </Row>
       {p.kind === 'integral' ? (
@@ -278,7 +278,7 @@ function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answe
   const ar = p.area!
   return (
     <>
-      <Row margin={<><b>1. Marca los cortes</b><p>Haz clic en la gráfica en cada punto de corte o límite de integración, o escribe su valor de x debajo. Usa las curvas dadas. La tolerancia es de un 5 % del ancho.</p></>}>
+      <Row margin={<><b>1. Marca los cortes</b><p>Toca la gráfica en cada punto de corte o límite de integración, o escribe su valor de x debajo. Usa las curvas dadas. La tolerancia es de un 5 % del ancho.</p></>}>
         <Graph
           curves={ar.curves.map((c) => ({ expr: c.expr, color: c.color }))}
           view={ar.view}
@@ -310,7 +310,7 @@ function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Ans
   const ar = p.area!
   return (
     <>
-      <Row margin={<><b>1. Marca los límites</b><p>Haz clic en la gráfica en los dos límites de integración, o escribe sus valores de x debajo.</p></>}>
+      <Row margin={<><b>1. Marca los límites</b><p>Toca la gráfica en los dos límites de integración, o escribe sus valores de x debajo.</p></>}>
         <Graph
           curves={ar.curves.map((c) => ({ expr: c.expr, color: c.color }))}
           view={ar.view}
