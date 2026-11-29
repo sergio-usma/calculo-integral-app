@@ -9,6 +9,7 @@ import { Cheatsheet } from './pages/Cheat'
 import { Config } from './pages/Config'
 import { Exam } from './pages/Exam'
 import { Home } from './pages/Home'
+import { NotFound } from './pages/NotFound'
 import { Casio, Practica, Taller, TallerItem } from './pages/Pages'
 import { Study } from './pages/Study'
 
@@ -117,6 +118,7 @@ function Shell() {
               <Route path="/algebra" element={<AlgebraHome />} />
               <Route path="/algebra/:id" element={<AlgebraLesson />} />
               <Route path="/estudio" element={<Study />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Guard>
         </main>

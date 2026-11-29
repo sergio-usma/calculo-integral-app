@@ -8,14 +8,9 @@ import { Md, Tex } from '../components/Tex'
 import { generate } from '../engine'
 import { METHODS, derivativeIs, numberOf } from '../engine/quiz'
 import { fmtNum, fn } from '../engine/util'
+import { DEFAULT_MINUTES, MAX_MINUTES, MIN_MINUTES, clampMinutes, clearExam, loadExam, saveExam } from '../exam-store'
+import type { ExamAnswer as Answer, ExamState } from '../exam-store'
 import type { Level, Problem } from '../engine/types'
-
-interface Answer {
-  method?: number
-  text: string
-  marks: { x: number; y: number }[]
-  top?: number
-}
 
 const PLAN: [number, Level[]][] = [
   [1, ['G1', 'G2']], [2, ['G1', 'G2', 'H1']], [3, ['G1', 'G2']], [4, ['G1', 'G2', 'H1']], [5, ['G1', 'G2']], [6, ['G1', 'G2']],
@@ -65,10 +60,28 @@ function grade(p: Problem, a: Answer): Score {
   return { total: parts.reduce((s, x) => s + (x.ok ? x.pts : 0), 0), max, parts }
 }
 
+/** Estado inicial de un examen nuevo. */
+const newExam = (minutes: number): ExamState => ({
+  seed: Math.floor(Math.random() * 90000) + 1,
+  deadline: Date.now() + minutes * 60_000,
+  cur: 0,
+  submitted: false,
+  answers: PLAN.map(() => ({ text: '', marks: [] })),
+})
+
 export function Exam() {
-  const [minutes, setMinutes] = useState(90)
-  const [seed, setSeed] = useState<number | null>(null)
-  if (seed === null)
+  const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES))
+  const [exam, setExam] = useState<ExamState | null>(() => loadExam(PLAN.length))
+  const start = () => {
+    const next = newExam(clampMinutes(minutes))
+    saveExam(next)
+    setExam(next)
+  }
+  const exit = () => {
+    clearExam()
+    setExam(null)
+  }
+  if (exam === null)
     return (
       <div className="page">
         <Row>
@@ -83,41 +96,50 @@ export function Exam() {
           </ul>
           <label className="field">
             Tiempo (minutos)
-            <input type="number" min={10} max={240} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+            <input type="number" inputMode="numeric" min={MIN_MINUTES} max={MAX_MINUTES} value={minutes} onChange={(e) => setMinutes(e.target.value)} onBlur={() => setMinutes(String(clampMinutes(minutes)))} />
+            <small className="muted">Entre {MIN_MINUTES} y {MAX_MINUTES}. El reloj sigue aunque salgas de la página.</small>
           </label>
-          <button className="btn btn-primary btn-big" onClick={() => setSeed(Math.floor(Math.random() * 90000) + 1)}>Empezar examen</button>
+          <button className="btn btn-primary btn-big" onClick={start}>Empezar examen</button>
         </Row>
       </div>
     )
-  return <ExamRun seed={seed} minutes={minutes} onExit={() => setSeed(null)} />
+  return <ExamRun key={exam.seed} initial={exam} onExit={exit} />
 }
 
-function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onExit: () => void }) {
+function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }) {
+  const { seed, deadline } = initial
   const problems = useMemo(
     () => PLAN.map(([fam, lvls], i) => generate(fam, lvls[(seed + i) % lvls.length], seed + i * 13)),
     [seed],
   )
-  const [ans, setAns] = useState<Answer[]>(() => problems.map(() => ({ text: '', marks: [] })))
-  const [left, setLeft] = useState(minutes * 60)
-  const [submitted, setSubmitted] = useState(false)
-  const [cur, setCur] = useState(0)
+  const [ans, setAns] = useState<Answer[]>(initial.answers)
+  const secondsLeft = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+  const [left, setLeft] = useState(secondsLeft)
+  const [submitted, setSubmitted] = useState(() => initial.submitted || secondsLeft() === 0)
+  const [cur, setCur] = useState(initial.cur)
 
+  // El tiempo sale de la hora real: no se atrasa con la pantalla apagada ni al recargar.
   useEffect(() => {
     if (submitted) return
-    const t = setInterval(() => setLeft((s) => s - 1), 1000)
+    const tick = () => {
+      const s = secondsLeft()
+      setLeft(s)
+      if (s === 0) setSubmitted(true)
+    }
+    const t = setInterval(tick, 1000)
     return () => clearInterval(t)
-  }, [submitted])
+  }, [submitted]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (left <= 0) setSubmitted(true)
-  }, [left])
+    saveExam({ seed, deadline, cur, submitted, answers: ans })
+  }, [seed, deadline, cur, submitted, ans])
 
   const upd = (i: number, patch: Partial<Answer>) => setAns((a) => a.map((x, k) => (k === i ? { ...x, ...patch } : x)))
   const scores = useMemo(() => (submitted ? problems.map((p, i) => grade(p, ans[i])) : []), [submitted, problems, ans])
   const total = scores.reduce((s, x) => s + x.total, 0)
   const max = scores.reduce((s, x) => s + x.max, 0)
   const grade5 = max ? (total / max) * 5 : 0
-  const mm = String(Math.max(0, Math.floor(left / 60))).padStart(2, '0')
-  const ss = String(Math.max(0, left % 60)).padStart(2, '0')
+  const mm = String(Math.floor(left / 60)).padStart(2, '0')
+  const ss = String(left % 60).padStart(2, '0')
 
   if (submitted)
     return (

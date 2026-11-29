@@ -22,7 +22,9 @@ const send = (method, params = {}) => new Promise((res) => { const i = ++id; pen
 const js = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value
 const shot = async (name) => { const r = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64')) }
 const click = (text) => js(`[...document.querySelectorAll('button')].find(b => b.textContent.includes(${JSON.stringify(text)}))?.click()`)
-const nav = async (hash) => { await send('Page.navigate', { url: `http://localhost:4173/#/${hash}` }); await sleep(1400) }
+/** El primer arranque en frío puede tardar varios segundos: se espera a ver la página. */
+const ready = async (sel = 'main h1') => { for (let i = 0; i < 80 && !(await js('!!document.querySelector(' + JSON.stringify(sel) + ')')); i++) await sleep(250) }
+const nav = async (hash) => { await send('Page.navigate', { url: `http://localhost:4173/#/${hash}` }); await sleep(900); await ready(); await sleep(500) }
 const setVal = (sel, v) => js(`(()=>{const el=document.querySelector(${JSON.stringify(sel)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, ${JSON.stringify(v)}); el.dispatchEvent(new Event('input',{bubbles:true})); return true})()`)
 
 await send('Page.enable'); await send('Network.enable')

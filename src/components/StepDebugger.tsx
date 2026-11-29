@@ -52,7 +52,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
   const total = flat.length
 
   useEffect(() => {
-    setCur(Math.max(0, Math.min(startAt, total)))
+    setCur(Math.max(0, Math.min(Number(startAt) || 0, total)))
     setBps(new Set())
     setSel(null)
   }, [steps]) // eslint-disable-line react-hooks/exhaustive-deps

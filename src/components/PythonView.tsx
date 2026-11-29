@@ -35,14 +35,20 @@ export function PythonView({ p }: { p: Problem }) {
   const [sel, setSel] = useState<number | null>(null)
   const [run, setRun] = useState<{ status: string; out: string; err: string | null } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [running, setRunning] = useState(false)
 
   const bounds = (i: number) => [script.starts[i], (script.starts[i + 1] ?? lines.length + 1) - 1] as const
   const shown = all ? script.blocks.map((_, i) => i) : [cur]
 
   const copy = async () => {
-    await navigator.clipboard.writeText(script.full)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    try {
+      await navigator.clipboard.writeText(script.full)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Sin permiso o sin portapapeles: queda la descarga.
+      setRun({ status: 'No se pudo copiar. Usa «Descargar .py».', out: '', err: null })
+    }
   }
   const download = () => {
     const blob = new Blob([script.full], { type: 'text/x-python' })
@@ -53,12 +59,15 @@ export function PythonView({ p }: { p: Problem }) {
     URL.revokeObjectURL(a.href)
   }
   const exec = async () => {
+    setRunning(true)
     setRun({ status: 'Iniciando…', out: '', err: null })
     try {
       const r = await runPython(script.full, (s) => setRun((x) => ({ status: s, out: x?.out ?? '', err: null })))
       setRun({ status: r.err ? 'Terminó con error' : 'Terminó', ...r })
     } catch (e) {
-      setRun({ status: 'No se pudo ejecutar', out: '', err: (e as Error).message })
+      setRun({ status: 'No se pudo ejecutar. Python se descarga la primera vez y necesita internet.', out: '', err: (e as Error).message })
+    } finally {
+      setRunning(false)
     }
   }
   const pick = (n: number) => {
@@ -74,7 +83,7 @@ export function PythonView({ p }: { p: Problem }) {
           Cada bloque de código hace lo mismo que un paso de papel, usando <b>SymPy</b> (matemática simbólica). Al final, el script verifica su propio resultado de dos formas: derivando y con una integral numérica escrita a mano.
         </p>
         <div className="row tight">
-          <button className="btn btn-primary" onClick={exec}>Ejecutar aquí (Pyodide)</button>
+          <button className="btn btn-primary" onClick={exec} disabled={running}>{running ? 'Ejecutando…' : 'Ejecutar aquí (Pyodide)'}</button>
           <button className="btn" onClick={copy}>{copied ? 'Copiado' : 'Copiar script'}</button>
           <button className="btn" onClick={download}>Descargar .py</button>
           <label className="check">

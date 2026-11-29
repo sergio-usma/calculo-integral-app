@@ -31,7 +31,19 @@ interface Atom {
 const isDigit = (t?: string) => !!t && /^[0-9.,]$/.test(t)
 const isLetter = (t?: string) => !!t && /^[a-zA-Z]$/.test(t)
 
+/** Más allá de esto no es una respuesta de este curso. */
+const MAX_LENGTH = 2000
+
 export function latexToExpr(latex: string): string {
+  if (latex.length > MAX_LENGTH) return MISSING
+  try {
+    return convert(latex)
+  } catch {
+    return MISSING
+  }
+}
+
+function convert(latex: string): string {
   const tokens = tokenize(latex)
   let i = 0
 

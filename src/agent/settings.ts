@@ -1,3 +1,5 @@
+import { getItem, isRecord, parseJson, setItem } from '../storage'
+
 export type ProviderId = 'proxy' | 'openai' | 'opencode' | 'custom'
 
 /** Dirección pública del proxy (carpeta `proxy/`). No es secreta: la clave vive solo en el Worker. */
@@ -25,18 +27,19 @@ export const DEFAULT_SETTINGS: Settings = PROXY_URL
   ? { provider: 'proxy', baseUrl: PROXY_URL, apiKey: '', model: PROXY_MODEL }
   : { provider: 'openai', baseUrl: PROVIDERS.openai.baseUrl, apiKey: '', model: '' }
 
-export function loadSettings(): Settings {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return DEFAULT_SETTINGS
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
-  } catch {
-    return DEFAULT_SETTINGS
-  }
+/** Solo los campos con el tipo correcto; el resto queda por defecto. */
+export function parseSettings(raw: string | null): Settings {
+  const v = parseJson(raw)
+  if (!isRecord(v)) return DEFAULT_SETTINGS
+  const text = (k: 'baseUrl' | 'apiKey' | 'model') => (typeof v[k] === 'string' ? (v[k] as string) : DEFAULT_SETTINGS[k])
+  const provider = typeof v.provider === 'string' && v.provider in PROVIDERS ? (v.provider as ProviderId) : DEFAULT_SETTINGS.provider
+  return { provider, baseUrl: text('baseUrl'), apiKey: text('apiKey'), model: text('model') }
 }
 
+export const loadSettings = (): Settings => parseSettings(getItem(KEY))
+
 export function saveSettings(s: Settings) {
-  localStorage.setItem(KEY, JSON.stringify(s))
+  setItem(KEY, JSON.stringify(s))
 }
 
 export const isConfigured = (s: Settings) => s.apiKey.trim().length > 0 && s.model.trim().length > 0 && s.baseUrl.trim().length > 0

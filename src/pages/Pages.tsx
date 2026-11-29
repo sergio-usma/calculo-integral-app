@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
 import { Row } from '../components/Sheet'
+import { parseFamily, parseLevel, parseSeed } from '../params'
+import { NotFound } from './NotFound'
 import { Solve } from '../components/Solve'
 import { Inline, Md, Tex } from '../components/Tex'
 import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
@@ -90,7 +92,11 @@ const itemName = (f: number) => (f >= 12 ? `Parcial ${TALLER_LABEL[f].replace('P
 
 export function TallerItem() {
   const { fam } = useParams()
-  const f = Number(fam)
+  const f = parseFamily(fam)
+  return f === null ? <NotFound /> : <SolvedExercise key={f} f={f} />
+}
+
+function SolvedExercise({ f }: { f: number }) {
   const p = useMemo(() => generate(f, 'T'), [f])
   const nav = useNavigate()
   const [sp] = useSearchParams()
@@ -118,15 +124,19 @@ export function TallerItem() {
 
 export function Practica() {
   const { fam, level } = useParams()
+  const f = parseFamily(fam ?? '1')
+  const lv = parseLevel(level ?? 'G1')
+  return f === null || lv === null ? <NotFound /> : <Practice f={f} lv={lv} />
+}
+
+function Practice({ f, lv }: { f: number; lv: Level }) {
   const nav = useNavigate()
-  const f = Number(fam ?? 1)
-  const lv = (level ?? 'G1') as Level
   const [sp, setSp] = useSearchParams()
   // En celular el selector va plegado para que el ejercicio quede arriba.
   const [choosing, setChoosing] = useState(() => window.matchMedia('(min-width: 800px)').matches)
   // La solución se ve al pedirla (o al volver a una línea); si no, se practica.
   const solution = sp.get('intento') !== '1' && (sp.has('line') || sp.get('ver') === 'solucion')
-  const seed = Number(sp.get('seed')) || 1
+  const seed = parseSeed(sp.get('seed'))
   const another = () =>
     setSp((q) => {
       q.set('seed', String(Math.floor(Math.random() * 100000) + 1))

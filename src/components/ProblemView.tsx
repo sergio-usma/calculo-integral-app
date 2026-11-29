@@ -9,16 +9,18 @@ import type { Problem } from '../engine/types'
 import { KeyChips } from './KeyChips'
 import { PythonView } from './PythonView'
 import { Row } from './Sheet'
+import { parseLine } from '../params'
 import { StepDebugger } from './StepDebugger'
 import { Inline, Md, Tex } from './Tex'
 import { AreaViz, IntegralViz, VolumeViz } from './Viz'
 
-type Tab = 'result' | 'steps' | 'graph' | 'casio' | 'py'
+const TABS = ['steps', 'graph', 'casio', 'py', 'result'] as const
+type Tab = (typeof TABS)[number]
 
 export function ProblemView({ p, label }: { p: Problem; label?: string }) {
   const [sp, setSp] = useSearchParams()
   const attempting = sp.get('intento') === '1'
-  const [tab, setTab] = useState<Tab>((sp.get('tab') as Tab) || 'steps')
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t === sp.get('tab')) ?? 'steps')
   const [hint, setHint] = useState(0)
   const [showAns, setShowAns] = useState(false)
   const agent = useAgent()
@@ -84,7 +86,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           </button>
         ))}
       </nav>
-      {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={Number(sp.get('line') ?? 0)} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT)} />}
+      {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT)} />}
       {tab === 'graph' && (p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
       {tab === 'casio' && (
         <div className="casio-list">

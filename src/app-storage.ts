@@ -1,13 +1,7 @@
 /* Persistencia local sencilla (localStorage) para progreso y flashcards. */
-const read = <T,>(k: string, d: T): T => {
-  try {
-    const raw = localStorage.getItem(k)
-    return raw ? (JSON.parse(raw) as T) : d
-  } catch {
-    return d
-  }
-}
-const write = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v))
+import { entries, getItem, isCount, isRecord, parseJson, removeItem, setItem } from './storage'
+
+const write = (k: string, v: unknown) => setItem(k, JSON.stringify(v))
 
 export interface Card {
   box: number
@@ -16,7 +10,10 @@ export interface Card {
 /** Intervalos por caja (minutos) pensados para estudiar un día antes del examen. */
 export const BOX_MIN = [0, 0, 10, 60, 360]
 
-export const getCards = () => read<Record<string, Card>>('ci.leitner', {})
+const isCard = (v: unknown): v is Card => isRecord(v) && isCount(v.box) && v.box < BOX_MIN.length && typeof v.due === 'number'
+
+export const parseCards = (raw: string | null) => entries(parseJson(raw), isCard)
+export const getCards = () => parseCards(getItem('ci.leitner'))
 export function rateCard(id: string, rating: 'know' | 'doubt' | 'no') {
   const cards = getCards()
   const cur = cards[id] ?? { box: 1, due: 0 }
@@ -25,13 +22,16 @@ export function rateCard(id: string, rating: 'know' | 'doubt' | 'no') {
   write('ci.leitner', cards)
   return cards
 }
-export const resetCards = () => localStorage.removeItem('ci.leitner')
+export const resetCards = () => removeItem('ci.leitner')
 
 export interface AlgScore {
   ok: number
   total: number
 }
-export const getAlg = () => read<Record<string, AlgScore>>('ci.alg', {})
+const isScore = (v: unknown): v is AlgScore => isRecord(v) && isCount(v.ok) && isCount(v.total) && v.ok <= v.total && v.total > 0
+
+export const parseAlg = (raw: string | null) => entries(parseJson(raw), isScore)
+export const getAlg = () => parseAlg(getItem('ci.alg'))
 export function recordAlg(id: string, ok: boolean) {
   const a = getAlg()
   const cur = a[id] ?? { ok: 0, total: 0 }
@@ -39,15 +39,29 @@ export function recordAlg(id: string, ok: boolean) {
   write('ci.alg', a)
 }
 
-export const counter = (k: string) => Number(localStorage.getItem(`ci.${k}`)) || 0
+export const counter = (k: string) => {
+  const n = Number(getItem(`ci.${k}`))
+  return isCount(n) ? n : 0
+}
 export function bumpCounter(k: string, by = 1) {
-  localStorage.setItem(`ci.${k}`, String(counter(k) + by))
+  setItem(`ci.${k}`, String(counter(k) + by))
+}
+
+export interface Streak {
+  last: string
+  streak: number
+  days: string[]
+}
+export function parseStreak(raw: string | null): Streak {
+  const v = parseJson(raw)
+  if (!isRecord(v) || typeof v.last !== 'string' || !isCount(v.streak) || !Array.isArray(v.days)) return { last: '', streak: 0, days: [] }
+  return { last: v.last, streak: v.streak, days: v.days.filter((d): d is string => typeof d === 'string') }
 }
 
 /** Racha de días consecutivos con actividad. */
 export function touchStreak(): { streak: number; days: string[] } {
   const today = new Date().toISOString().slice(0, 10)
-  const s = read<{ last: string; streak: number; days: string[] }>('ci.streak', { last: '', streak: 0, days: [] })
+  const s = parseStreak(getItem('ci.streak'))
   if (s.last !== today) {
     const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10)
     s.streak = s.last === y ? s.streak + 1 : 1
@@ -57,3 +71,11 @@ export function touchStreak(): { streak: number; days: string[] } {
   }
   return { streak: s.streak, days: s.days }
 }
+
+/** Bloques marcados del plan de estudio. */
+export function parsePlan(raw: string | null): number[] {
+  const v = parseJson(raw)
+  return Array.isArray(v) ? v.filter(isCount) : []
+}
+export const getPlan = () => parsePlan(getItem('ci.plan'))
+export const savePlan = (done: number[]) => write('ci.plan', done)

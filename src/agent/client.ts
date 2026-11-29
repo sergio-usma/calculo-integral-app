@@ -49,6 +49,31 @@ export function friendlyError(status: number, body: string): string {
 
 export const newSessionId = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
+/** Sin ningún dato durante este tiempo, se corta: nadie debe quedarse mirando «pensando…». */
+export const IDLE_MS = 60_000
+const SLOW = 'El agente tardó demasiado en responder. Revisa tu conexión e intenta de nuevo.'
+const CUT = 'La conexión se cortó antes de terminar la respuesta. Intenta de nuevo.'
+
+/** Espera una promesa, pero no más que el límite de inactividad. */
+function within<T>(work: Promise<T>, ms: number, onTimeout: () => void): Promise<T> {
+  return new Promise((res, rej) => {
+    const timer = setTimeout(() => {
+      onTimeout()
+      rej(new Error(SLOW))
+    }, ms)
+    work.then(
+      (v) => {
+        clearTimeout(timer)
+        res(v)
+      },
+      (e) => {
+        clearTimeout(timer)
+        rej(e)
+      },
+    )
+  })
+}
+
 export async function streamChat(opts: {
   settings: Settings
   messages: ChatMessage[]
@@ -56,28 +81,34 @@ export async function streamChat(opts: {
   onDelta: (text: string) => void
   /** Identificador estable de la conversación (lo exige opencode Go; solo se envía al proxy). */
   sessionId?: string
+  idleMs?: number
 }): Promise<void> {
-  const { settings, messages, signal, onDelta, sessionId } = opts
+  const { settings, messages, signal, onDelta, sessionId, idleMs = IDLE_MS } = opts
   const proxy = settings.provider === 'proxy'
   const url = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`
+  // El corte puede venir del botón «Detener» o del límite de tiempo.
+  const ac = new AbortController()
+  signal?.addEventListener('abort', () => ac.abort())
+  if (signal?.aborted) ac.abort()
   let res: Response
   try {
-    res = await fetch(url, {
+    res = await within(fetch(url, {
       method: 'POST',
-      signal,
+      signal: ac.signal,
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${settings.apiKey.trim()}`,
         ...(proxy ? { 'x-opencode-session': sessionId ?? newSessionId() } : {}),
       },
       body: JSON.stringify({ model: settings.model.trim(), messages, stream: true }),
-    })
+    }), idleMs, () => ac.abort())
   } catch (e) {
+    if ((e as Error).message === SLOW) throw e
     if ((e as Error).name === 'AbortError') return
     throw new Error('No se pudo conectar. Puede ser falta de internet o que el proveedor no permita llamadas desde el navegador (CORS).')
   }
   if (!res.ok) {
-    const body = await res.text()
+    const body = await res.text().catch(() => '')
     if (proxy && res.status === 401) throw new Error('El código de acceso no es correcto. Revísalo en Configuración.')
     throw new Error(friendlyError(res.status, body))
   }
@@ -90,7 +121,15 @@ export async function streamChat(opts: {
   const dec = new TextDecoder()
   let buf = ''
   for (;;) {
-    const { done, value } = await reader.read()
+    let chunk: ReadableStreamReadResult<Uint8Array>
+    try {
+      chunk = await within(reader.read(), idleMs, () => ac.abort())
+    } catch (e) {
+      if ((e as Error).message === SLOW) throw e
+      if (signal?.aborted) return
+      throw new Error(CUT)
+    }
+    const { done, value } = chunk
     if (done) break
     buf += dec.decode(value, { stream: true })
     const { events, rest } = splitSSE(buf)

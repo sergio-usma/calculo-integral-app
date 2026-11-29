@@ -5,6 +5,7 @@ import type { ChatMessage } from './client'
 import { isConfigured, loadSettings, saveSettings } from './settings'
 import type { Settings } from './settings'
 import { loadSessions, saveSessions, upsertSession } from './history'
+import { getItem, setItem } from '../storage'
 import type { Session } from './history'
 
 export interface ProblemCtx {
@@ -90,10 +91,10 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const abort = useRef<AbortController | null>(null)
   const [sessions, setSessions] = useState<Session[]>(loadSessions)
   const sessionId = useRef<string | null>(null)
-  const [wide, setWideS] = useState(() => localStorage.getItem('ci.agent.wide') === '1')
+  const [wide, setWideS] = useState(() => getItem('ci.agent.wide') === '1')
   const setWide = useCallback((v: boolean) => {
     setWideS(v)
-    localStorage.setItem('ci.agent.wide', v ? '1' : '0')
+    setItem('ci.agent.wide', v ? '1' : '0')
   }, [])
 
   const setSettings = useCallback((s: Settings) => {

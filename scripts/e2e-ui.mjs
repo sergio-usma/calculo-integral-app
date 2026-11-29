@@ -24,13 +24,21 @@ const shot = async (name) => { const r = await send('Page.captureScreenshot', { 
 const click = (text) => js(`[...document.querySelectorAll('button')].find(b => b.textContent.includes(${JSON.stringify(text)}))?.click()`)
 const setInput = (sel, v) => js(`(()=>{const el=document.querySelector(${JSON.stringify(sel)}); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(el, ${JSON.stringify(v)}); el.dispatchEvent(new Event('input',{bubbles:true})); return true})()`)
 
+/** El primer arranque en frío puede tardar varios segundos: se espera a ver la página. */
+const ready = async (sel = 'main h1') => { for (let i = 0; i < 80 && !(await js('!!document.querySelector(' + JSON.stringify(sel) + ')')); i++) await sleep(250) }
 await send('Page.enable')
 await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1400, deviceScaleFactor: 1, mobile: false })
 const ok = []
 
 // --- Examen
 await send('Page.navigate', { url: 'http://localhost:4173/#/examen' })
+await ready()
 await sleep(1500)
+await js("localStorage.removeItem('ci.examen')") // sin examen de una corrida anterior
+await send('Page.reload')
+await sleep(1000)
+await ready()
+await sleep(500)
 await js('window.confirm = () => true')
 await click('Empezar examen')
 await sleep(800)

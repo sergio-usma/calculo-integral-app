@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Inline } from '../components/Tex'
 import { Row } from '../components/Sheet'
-import { counter, getAlg, getCards, touchStreak } from '../app-storage'
+import { counter, getAlg, getCards, getPlan, savePlan, touchStreak } from '../app-storage'
 import { ALL_ENTRIES } from '../content/cheatsheet'
 import { LESSONS } from '../engine/algebra'
 
@@ -32,7 +32,7 @@ const TECHNIQUES = [
 ]
 
 export function Study() {
-  const [done, setDone] = useState<number[]>(() => JSON.parse(localStorage.getItem('ci.plan') ?? '[]'))
+  const [done, setDone] = useState(getPlan)
   const [streak, setStreak] = useState(0)
   useEffect(() => {
     setStreak(touchStreak().streak)
@@ -40,7 +40,7 @@ export function Study() {
   const toggle = (i: number) => {
     const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i]
     setDone(n)
-    localStorage.setItem('ci.plan', JSON.stringify(n))
+    savePlan(n)
   }
   const cards = getCards()
   const known = ALL_ENTRIES.filter((e) => (cards[e.id]?.box ?? 1) >= 3).length

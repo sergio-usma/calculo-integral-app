@@ -6,6 +6,7 @@ import { isReturnPath } from '../engine/practice'
 import { latexToExpr } from '../engine/latex'
 import { saveLast } from '../progress'
 import { MathField } from '../components/MathField'
+import { NotFound } from './NotFound'
 import { Row } from '../components/Sheet'
 import { Md, Tex } from '../components/Tex'
 import { LESSONS, diagnostic } from '../engine/algebra'
@@ -105,7 +106,11 @@ export function AlgebraLesson() {
   // Solo rutas internas de práctica.
   const ret = params.get('volver')
   const volver = ret && isReturnPath(ret) ? ret : null
-  const l = LESSONS.find((x) => x.id === id) ?? LESSONS[0]
+  const lesson = LESSONS.find((x) => x.id === id)
+  return lesson ? <Lesson key={lesson.id} l={lesson} volver={volver} /> : <NotFound />
+}
+
+function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | null }) {
   const agent = useAgent()
   const [step, setStep] = useState(0)
   const [seed, setSeed] = useState(1)
