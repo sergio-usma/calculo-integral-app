@@ -79,9 +79,9 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       <Row margin={<><b>Método</b><p>{p.method}</p></>}>
         <Md>{p.methodWhy}</Md>
       </Row>
-      <nav className="tabs" role="tablist">
+      <nav className="tabs" aria-label="Vista del ejercicio">
         {tabs.map(([k, t]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>
+          <button key={k} aria-pressed={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>
             {t}
           </button>
         ))}

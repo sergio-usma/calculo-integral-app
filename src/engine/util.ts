@@ -1,4 +1,4 @@
-import { compile } from 'mathjs'
+import { compile } from 'mathjs/number'
 
 export interface Frac {
   n: number

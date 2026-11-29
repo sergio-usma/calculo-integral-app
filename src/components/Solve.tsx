@@ -8,6 +8,7 @@ import { diagnose, finalQuestions, lessonFor } from '../engine/practice'
 import { buildQuiz, texPreview } from '../engine/quiz'
 import type { Question } from '../engine/quiz'
 import type { Problem } from '../engine/types'
+import { speakText } from '../speak'
 import { clearWork, exerciseCode, getWork, markMastery, markSeen, saveLast, saveWork, wasSeen } from '../progress'
 import { MasteryMark } from './MasteryMark'
 import { MathField } from './MathField'
@@ -327,6 +328,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
                 <label key={k} className={`choice${choice === k ? ' on' : ''}${ok && x.correct === k ? ' right' : ''}`}>
                   <input
                     type="radio"
+                    aria-label={speakText(c)}
                     name={x.id}
                     checked={choice === k}
                     onChange={() => {

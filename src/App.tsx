@@ -1,17 +1,25 @@
-import { useEffect } from 'react'
-import type { ReactNode } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AgentProvider, useAgent } from './agent/AgentContext'
-import { AgentPanel } from './components/AgentPanel'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { AlgebraHome, AlgebraLesson } from './pages/Algebra'
-import { Cheatsheet } from './pages/Cheat'
-import { Config } from './pages/Config'
-import { Exam } from './pages/Exam'
-import { Home } from './pages/Home'
-import { NotFound } from './pages/NotFound'
-import { Casio, Practica, Taller, TallerItem } from './pages/Pages'
-import { Study } from './pages/Study'
+import { pageTitle } from './titles'
+
+/** Cada pantalla se descarga cuando se visita: la app abre antes y el campo de fórmulas solo llega donde se usa. */
+const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })))
+const AgentPanel = page(() => import('./components/AgentPanel'), 'AgentPanel')
+const AlgebraHome = page(() => import('./pages/Algebra'), 'AlgebraHome')
+const AlgebraLesson = page(() => import('./pages/Algebra'), 'AlgebraLesson')
+const Cheatsheet = page(() => import('./pages/Cheat'), 'Cheatsheet')
+const Config = page(() => import('./pages/Config'), 'Config')
+const Exam = page(() => import('./pages/Exam'), 'Exam')
+const Home = page(() => import('./pages/Home'), 'Home')
+const NotFound = page(() => import('./pages/NotFound'), 'NotFound')
+const Casio = page(() => import('./pages/Pages'), 'Casio')
+const Practica = page(() => import('./pages/Pages'), 'Practica')
+const Taller = page(() => import('./pages/Pages'), 'Taller')
+const TallerItem = page(() => import('./pages/Pages'), 'TallerItem')
+const Study = page(() => import('./pages/Study'), 'Study')
 
 interface Item {
   to: string
@@ -61,12 +69,25 @@ function Guard({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={loc.pathname}>{children}</ErrorBoundary>
 }
 
+/** El panel no se descarga hasta que se abre por primera vez. */
+function Agent() {
+  const { open } = useAgent()
+  return open ? (
+    <Suspense fallback={null}>
+      <AgentPanel />
+    </Suspense>
+  ) : null
+}
+
 function Shell() {
   const loc = useLocation()
   const { section, matches } = where(loc.pathname, loc.search)
   useEffect(() => {
     window.scrollTo(0, 0) // devuelve una promesa en Edge nuevo: no puede quedar como limpieza del efecto
   }, [loc.pathname])
+  useEffect(() => {
+    document.title = pageTitle(loc.pathname, loc.search)
+  }, [loc.pathname, loc.search])
   const nav = (className: string) => (
     <nav className={className} aria-label="Secciones">
       {SECTIONS.map((s) => (
@@ -103,6 +124,7 @@ function Shell() {
       <div className="shell">
         <main id="contenido" tabIndex={-1}>
           <Guard>
+            <Suspense fallback={<p className="loading" role="status">Cargando…</p>}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/taller" element={<Taller />} />
@@ -120,10 +142,11 @@ function Shell() {
               <Route path="/estudio" element={<Study />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </Guard>
         </main>
         <Guard>
-          <AgentPanel />
+          <Agent />
         </Guard>
       </div>
       {nav('tabbar')}

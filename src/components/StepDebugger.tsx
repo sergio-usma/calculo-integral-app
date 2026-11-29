@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { Step } from '../engine/types'
 import { Inline, Md, Tex } from './Tex'
+import { speak } from '../speak'
 
 interface Flat {
   n: number
@@ -223,7 +224,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       )}
       {compact && cur === 0 && <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. La explicación aparece debajo de cada línea.</p>}
       <div className="dbg-body">
-        <div className="dbg-code" role="list" ref={codeRef}>
+        <div className="dbg-code" ref={codeRef}>
           {steps.map((s, si) => {
             const lines = flat.filter((l) => l.step === si)
             const started = cur >= lines[0].n
@@ -239,7 +240,6 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
                   return (
                     <Fragment key={l.n}>
                       <div
-                        role="listitem"
                         className={`dbg-line ${cur === l.n ? 'current' : ''} ${sel === l.n ? 'selected' : ''} ${shown ? '' : 'hidden'}`}
                         onClick={() => {
                           setSel(l.n)
@@ -247,9 +247,11 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
                         }}
                       >
                         <button className={`bp ${bps.has(l.n) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleBp(l.n) }} aria-pressed={bps.has(l.n)} title="Punto de parada (breakpoint)" aria-label={`Punto de parada en la línea ${l.n}`} />
-                        <span className="ln">L{l.n}</span>
-                        <span className="arrow" aria-hidden="true" />
-                        <span className="code">{shown ? <Tex>{l.tex}</Tex> : <span className="placeholder">· · ·</span>}</span>
+                        <button type="button" className="dbg-pick" aria-current={cur === l.n ? 'step' : undefined} aria-label={shown ? `Línea ${l.n}: ${speak(l.tex)}` : `Línea ${l.n}, todavía oculta`}>
+                          <span className="ln">L{l.n}</span>
+                          <span className="arrow" aria-hidden="true" />
+                          <span className="code">{shown ? <Tex>{l.tex}</Tex> : <span className="placeholder">· · ·</span>}</span>
+                        </button>
                       </div>
                       {here && <div className="dbg-here" aria-live="polite">{explanation}</div>}
                       {inline && !here && shown && l.note && <div className="dbg-note"><Md>{l.note}</Md></div>}
@@ -261,9 +263,9 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
           })}
         </div>
         {!compact && (
-          <aside className="dbg-side">
+          <div className="dbg-side">
             <div className="panel dbg-explain" aria-live="polite">
-              <h4>¿Qué pasa en esta línea?</h4>
+              <h2>¿Qué pasa en esta línea?</h2>
               {!line ? <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. Cada línea tiene su propia explicación.</p> : (
                 <>
                   <p className="step-name"><span className="badge">L{line.n}</span> <span className="badge badge-alt">Paso {curStepIdx + 1}</span> <Inline>{step.title}</Inline></p>
@@ -274,10 +276,10 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
               )}
             </div>
             <div className="panel">
-              <h4>Variables</h4>
+              <h2>Variables</h2>
               {variables || <p className="muted">Aún no hay variables definidas.</p>}
             </div>
-          </aside>
+          </div>
         )}
       </div>
       {compact && hasVars && (

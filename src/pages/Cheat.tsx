@@ -17,9 +17,9 @@ export function Cheatsheet() {
       <Row>
         <h1>Cheatsheet explicado</h1>
         <p className="lead">Cada fórmula con su <b>por qué</b>, un ejemplo y una <b>regla para recordarla</b>. Luego practícala con tarjetas de repaso espaciado.</p>
-        <div className="seg" role="tablist">
-          <button role="tab" aria-selected={mode === 'read'} className={mode === 'read' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('read')}>Leer y entender</button>
-          <button role="tab" aria-selected={mode === 'cards'} className={mode === 'cards' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('cards')}>Tarjetas de memoria</button>
+        <div className="seg" role="group" aria-label="Modo">
+          <button aria-pressed={mode === 'read'} className={mode === 'read' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('read')}>Leer y entender</button>
+          <button aria-pressed={mode === 'cards'} className={mode === 'cards' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('cards')}>Tarjetas de memoria</button>
         </div>
         {mode === 'read' && (
           <label className="field">
@@ -33,7 +33,7 @@ export function Cheatsheet() {
           const es = s.entries.filter((e) => !q.trim() || `${e.name} ${e.mnemonic} ${e.why}`.toLowerCase().includes(q.toLowerCase()))
           if (!es.length) return null
           return (
-            <section key={s.id}>
+            <section key={s.id} className="cs-section">
               <Row
                 rule
                 margin={
@@ -59,13 +59,15 @@ export function Cheatsheet() {
 
 function EntryCard({ e }: { e: Entry }) {
   const agent = useAgent()
+  // El interior solo se construye al abrir la ficha: son decenas de fórmulas.
+  const [open, setOpen] = useState(false)
   return (
-    <details className="cs-card">
+    <details className="cs-card" onToggle={(ev) => setOpen(ev.currentTarget.open)}>
       <summary>
         <span className="cs-name">{e.name}</span>
         <span className="cs-tex"><Tex>{e.tex}</Tex></span>
       </summary>
-      <div className="cs-body">
+      {open && <div className="cs-body">
         <h3>¿Por qué?</h3>
         <Md>{e.why}</Md>
         <h3>Ejemplo</h3>
@@ -77,7 +79,7 @@ function EntryCard({ e }: { e: Entry }) {
         >
           Explícamela con otro ejemplo
         </button>
-      </div>
+      </div>}
     </details>
   )
 }

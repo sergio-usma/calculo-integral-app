@@ -1,5 +1,5 @@
 /* Práctica en un solo recorrido: qué se pide, qué se dice al fallar y qué ayuda se ofrece. */
-import { parse } from 'mathjs'
+import { parse } from 'mathjs/number'
 import { LESSONS } from './algebra'
 import type { Lesson } from './algebra'
 import { buildQuiz, normalizeInput } from './quiz'

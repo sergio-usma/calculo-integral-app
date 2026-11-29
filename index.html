@@ -7,9 +7,21 @@
     <meta name="theme-color" content="#0e1322" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cálculo Integral desde cero</title>
+    <style>
+      .boot { min-height: 100vh; margin: 0; padding: 0; font-family: system-ui, sans-serif; background: #fdfdfb; color: #2b2b2b; }
+      .boot header { background: #1f3a93; color: #fff; padding: 16px 12px; font-weight: 700; }
+      .boot p { padding: 0 12px; }
+      @media (prefers-color-scheme: dark) { .boot { background: #141a2a; color: #e9ebf2; } .boot header { background: #0e1322; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <header>Cálculo Integral desde cero</header>
+        <p role="status">Cargando…</p>
+        <noscript><p>La app necesita JavaScript para funcionar.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

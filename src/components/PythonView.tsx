@@ -118,12 +118,12 @@ export function PythonView({ p }: { p: Problem }) {
               </div>
             )}
             <Md>{b.note}</Md>
-            <pre className="py-code">
+            <pre className="py-code" tabIndex={0} aria-label={`Código del bloque ${i + 1}`}>
               {lines.slice(from - 1, to).map((ln, k) => {
                 const n = from + k
                 return (
                   <div key={n} className={`py-line ${sel === n ? 'selected' : ''}`} onClick={() => pick(n)} title="Clic: citar esta línea al agente (P{n})">
-                    <span className="ln">P{n}</span>
+                    <button type="button" className="ln" aria-label={`Citar la línea ${n} al agente`} aria-pressed={sel === n}>P{n}</button>
                     <span className="src">
                       <Hl line={ln} />
                     </span>

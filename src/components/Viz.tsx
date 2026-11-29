@@ -3,6 +3,7 @@ import { fn, fmtNum, simpson } from '../engine/util'
 import type { Problem } from '../engine/types'
 import { Graph } from './Graph'
 import { paint } from './paint'
+import { speak } from '../speak'
 import { Inline, Md, Tex } from './Tex'
 
 const colorOf = (i: number) => (i === 0 ? '#9ec5f4' : '#f5b7b1')
@@ -302,9 +303,9 @@ export function VolumeViz({ p }: { p: Problem }) {
             <table>
               <thead>
                 <tr>
-                  <th><Tex>{'x'}</Tex></th>
+                  <th><span aria-hidden="true"><Tex>{'x'}</Tex></span><span className="visually-hidden">x</span></th>
                   {table.map((t) => (
-                    <th key={t.x}><Tex>{t.label}</Tex></th>
+                    <th key={t.x}><span aria-hidden="true"><Tex>{t.label}</Tex></span><span className="visually-hidden">{speak(t.label)}</span></th>
                   ))}
                 </tr>
               </thead>

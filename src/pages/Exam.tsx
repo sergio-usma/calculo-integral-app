@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import { speak, speakText } from '../speak'
 import { Link } from 'react-router-dom'
 import { Graph } from '../components/Graph'
 import { MathField } from '../components/MathField'
@@ -187,6 +189,7 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
   const a = ans[cur]
   return (
     <div className="page">
+      <h1 className="visually-hidden">Examen en curso</h1>
       <Row
         margin={
           <>
@@ -241,11 +244,41 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
   )
 }
 
+/** Las marcas hechas, y la forma de añadirlas sin ratón ni dedo sobre la gráfica. */
+function Marks({ marks, upd }: { marks: Answer['marks']; upd: (x: Partial<Answer>) => void }) {
+  const [text, setText] = useState('')
+  const [error, setError] = useState(false)
+  const add = (e: FormEvent) => {
+    e.preventDefault()
+    const x = numberOf(text)
+    if (x === null) return setError(true)
+    upd({ marks: [...marks, { x, y: 0 }] })
+    setText('')
+  }
+  return (
+    <>
+      <form className="row tight" onSubmit={add}>
+        <label className="mark-x">
+          Corte en <Tex>{'x ='}</Tex>
+          <input value={text} onChange={(e) => { setText(e.target.value); setError(false) }} placeholder="2 o pi/2" aria-label="Corte en x" aria-invalid={error} autoComplete="off" />
+        </label>
+        <button type="submit" className="btn" disabled={!text.trim()}>Añadir marca</button>
+      </form>
+      {error && <p className="solve-wrong" role="alert">Eso no es un número. Escribe, por ejemplo, 2, -1.5 o pi/2.</p>}
+      <div className="row tight">
+        <span className="muted" role="status">Marcas: {marks.length ? marks.map((m) => fmtNum(m.x, 2)).join(' · ') : 'ninguna'}</span>
+        <button className="btn-tiny" onClick={() => upd({ marks: marks.slice(0, -1) })}>Deshacer</button>
+        <button className="btn-tiny" onClick={() => upd({ marks: [] })}>Borrar todas</button>
+      </div>
+    </>
+  )
+}
+
 function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answer>) => void }) {
   const ar = p.area!
   return (
     <>
-      <Row margin={<><b>1. Marca los cortes</b><p>Haz clic en la gráfica en cada punto de corte o límite de integración, sobre el eje X. Usa las curvas dadas. La tolerancia es de un 5 % del ancho.</p></>}>
+      <Row margin={<><b>1. Marca los cortes</b><p>Haz clic en la gráfica en cada punto de corte o límite de integración, o escribe su valor de x debajo. Usa las curvas dadas. La tolerancia es de un 5 % del ancho.</p></>}>
         <Graph
           curves={ar.curves.map((c) => ({ expr: c.expr, color: c.color }))}
           view={ar.view}
@@ -254,17 +287,13 @@ function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answe
           marks={a.marks}
           height={360}
         />
-        <div className="row tight">
-          <span className="muted">Marcas: {a.marks.length ? a.marks.map((m) => fmtNum(m.x, 2)).join(' · ') : 'ninguna'}</span>
-          <button className="btn-tiny" onClick={() => upd({ marks: a.marks.slice(0, -1) })}>Deshacer</button>
-          <button className="btn-tiny" onClick={() => upd({ marks: [] })}>Borrar todas</button>
-        </div>
+        <Marks marks={a.marks} upd={upd} />
       </Row>
       <Row margin={<><b>2. Curva de arriba</b><p>¿Cuál queda arriba en la primera región?</p></>}>
         <div className="choices">
           {ar.curves.map((c, k) => (
             <label key={k} className={`choice ${a.top === k ? 'on' : ''}`}>
-              <input type="radio" name="top" checked={a.top === k} onChange={() => upd({ top: k })} />
+              <input type="radio" name="top" checked={a.top === k} onChange={() => upd({ top: k })} aria-label={`${c.label}: ${speak(c.tex)}`} />
               <Md>{`$${c.tex}$`}</Md>
             </label>
           ))}
@@ -281,7 +310,7 @@ function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Ans
   const ar = p.area!
   return (
     <>
-      <Row margin={<><b>1. Marca los límites</b><p>Haz clic en la gráfica en los dos límites de integración, sobre el eje X.</p></>}>
+      <Row margin={<><b>1. Marca los límites</b><p>Haz clic en la gráfica en los dos límites de integración, o escribe sus valores de x debajo.</p></>}>
         <Graph
           curves={ar.curves.map((c) => ({ expr: c.expr, color: c.color }))}
           view={ar.view}
@@ -290,17 +319,13 @@ function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Ans
           marks={a.marks}
           height={360}
         />
-        <div className="row tight">
-          <span className="muted">Marcas: {a.marks.length ? a.marks.map((m) => fmtNum(m.x, 2)).join(' · ') : 'ninguna'}</span>
-          <button className="btn-tiny" onClick={() => upd({ marks: a.marks.slice(0, -1) })}>Deshacer</button>
-          <button className="btn-tiny" onClick={() => upd({ marks: [] })}>Borrar todas</button>
-        </div>
+        <Marks marks={a.marks} upd={upd} />
       </Row>
       <Row margin={<><b>2. Elemento de integración</b><p>¿Qué se forma al girar sobre el eje X?</p></>}>
         <div className="choices">
           {['Disco: $dV=\\pi R^{2}\\,dx$', 'Arandela: $dV=\\pi\\left(R^{2}-r^{2}\\right)dx$'].map((t, k) => (
             <label key={k} className={`choice ${a.top === k ? 'on' : ''}`}>
-              <input type="radio" name="elem" checked={a.top === k} onChange={() => upd({ top: k })} />
+              <input type="radio" name="elem" checked={a.top === k} onChange={() => upd({ top: k })} aria-label={speakText(t)} />
               <Md>{t}</Md>
             </label>
           ))}

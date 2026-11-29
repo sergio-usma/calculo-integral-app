@@ -1,6 +1,7 @@
-import { compile } from 'mathjs'
+import { compile } from 'mathjs/number'
 import { Inline } from './Tex'
 import { paint } from './paint'
+import { speak } from '../speak'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Region } from '../engine/types'
 
@@ -141,7 +142,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
 
   return (
     <div className="graph">
-      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} role="img" aria-label="Gráfica interactiva">
+      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} role="img" aria-label={`Gráfica de ${curves.map((c) => `y igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
         {xt.map((t) => (
           <g key={`x${t}`}>

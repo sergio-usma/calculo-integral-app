@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { MathfieldElement } from 'mathlive'
 import { Tex } from './Tex'
 
@@ -119,6 +120,44 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     mf.setAttribute('aria-invalid', String(!!invalid))
   }, [disabled, label, describedBy, invalid])
 
+  const pad = useRef<HTMLDivElement>(null)
+  const current = useRef<HTMLButtonElement | null>(null)
+  const visible = () => [...(pad.current?.querySelectorAll('button') ?? [])].filter((b) => !b.closest('[hidden]'))
+  const roam = (to: HTMLButtonElement) => {
+    current.current = to
+    for (const b of pad.current?.querySelectorAll('button') ?? []) b.tabIndex = b === to ? 0 : -1
+  }
+  useEffect(() => {
+    const keys = visible()
+    const keep = current.current && keys.includes(current.current) ? current.current : keys[0]
+    if (keep) roam(keep)
+  })
+  /** Flechas: a los lados la tecla vecina; arriba y abajo, la más cercana de la otra fila. */
+  const move = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys = visible()
+    const i = keys.indexOf(document.activeElement as HTMLButtonElement)
+    if (i < 0) return
+    let to: HTMLButtonElement | undefined
+    if (e.key === 'ArrowLeft') to = keys[i - 1]
+    else if (e.key === 'ArrowRight') to = keys[i + 1]
+    else if (e.key === 'Home') to = keys[0]
+    else if (e.key === 'End') to = keys[keys.length - 1]
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      const from = keys[i].getBoundingClientRect()
+      const down = e.key === 'ArrowDown'
+      const others = keys
+        .map((b) => ({ b, r: b.getBoundingClientRect() }))
+        .filter(({ r }) => (down ? r.top > from.top + 4 : r.top < from.top - 4))
+        .sort((a, c) => Math.abs(a.r.top - from.top) - Math.abs(c.r.top - from.top) || Math.abs(a.r.left - from.left) - Math.abs(c.r.left - from.left))
+      to = others[0]?.b
+    } else return
+    e.preventDefault()
+    if (to) {
+      roam(to)
+      to.focus()
+    }
+  }
+
   const press = (k: Key) => {
     const mf = field.current
     if (!mf || disabled) return
@@ -146,7 +185,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     <div className={`mathfield${invalid ? ' invalid' : ''}`}>
       <div ref={host} />
       {!disabled && (
-        <div className="keypad" role="group" aria-label="Teclado matemático">
+        <div className="keypad" role="toolbar" aria-label="Teclado matemático: muévete con las flechas" ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
           <div className="keypad-main">{keys(variable, several).map(button)}</div>
           <div className="keypad-extra">
             <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} onClick={() => setMore((m) => !m)}>

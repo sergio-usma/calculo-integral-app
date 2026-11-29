@@ -1,4 +1,4 @@
-import { compile, derivative, parse } from 'mathjs'
+import { compile, derivative, parse } from 'mathjs/number'
 import type { Problem } from './types'
 import { fmtNum, fn } from './util'
 

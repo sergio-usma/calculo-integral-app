@@ -279,6 +279,12 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 - **Curvas:** los colores de las gráficas salen de la identidad (`src/components/paint.ts`): primera curva en tinta azul y segunda en rojo, con sus versiones nocturnas.
 - **Controles:** texto, sin emojis ni símbolos como iconos. Excepción: las teclas físicas de la Casio.
 
+### Teclado, lector de pantalla y texto ampliado
+- Todo lo que se toca se alcanza con teclado: las líneas del visor y de Python son botones y los cortes del examen también se pueden escribir.
+- El teclado matemático es una sola parada de Tab; dentro se recorre con las flechas.
+- Una opción o cabecera que es solo una fórmula lleva su nombre en palabras (`src/speak.ts`).
+- El tamaño de letra del navegador se respeta. Con el texto muy grande la barra superior pasa a dos filas y la inferior se desplaza.
+
 ## Do's and Don'ts
 
 ### Do:
