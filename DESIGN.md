@@ -140,7 +140,7 @@ La interfaz es la hoja donde la persona estaba trabajando. Papel casi blanco con
 
 La densidad es baja y la acción siguiente es evidente. Esto responde al compromiso de producto de diseñar para dificultades de atención y memoria. El porqué de cada paso se escribe en el margen, junto a la línea que explica. Este mundo reemplaza una identidad anterior en azul marino y naranja, que ya no forma parte del sistema.
 
-**Estado de adopción.** El sistema completo (tokens, composición y componentes) está construido en el inicio (`src/pages/Home.tsx`), el menú (`src/App.tsx`) y los tokens (`src/index.css`). Las demás pantallas ya reciben los colores, la letra, la cuadrícula y el menú, pero **todavía no se ha rediseñado su composición**: siguen usando paneles y tarjetas con borde, y emojis. Eso es trabajo pendiente, no un patrón que se deba copiar.
+**Estado de adopción.** El sistema completo (tokens, composición y componentes) está construido en el inicio (`src/pages/Home.tsx`), el menú (`src/App.tsx`), la práctica (`src/components/Solve.tsx`), el campo de fórmulas (`src/components/MathField.tsx`) y los tokens (`src/index.css`). El visor de pasos (`src/components/StepDebugger.tsx`) ya se adapta a cada pantalla, pero conserva paneles y etiquetas heredados. Las demás pantallas reciben los colores, la letra, la cuadrícula y el menú, pero **todavía no se ha rediseñado su composición**: siguen usando paneles y tarjetas con borde, y emojis. Eso es trabajo pendiente, no un patrón que se deba copiar.
 
 **Key Characteristics:**
 - Una hoja continua sobre la cuadrícula, sin cajas, en el inicio.
@@ -185,7 +185,7 @@ Papel, tinta, margen y resaltador: cada color tiene un oficio de cuaderno. Los v
 
 **Display Font:** Andika (con Segoe UI y system-ui)
 **Body Font:** Andika (con Segoe UI y system-ui)
-**Label/Mono Font:** Cascadia Mono (con Consolas y Courier New), solo para código, respuestas escritas, teclas y temporizador
+**Label/Mono Font:** Cascadia Mono (con Consolas y Courier New), solo para código, campos de texto heredados, teclas de la Casio y temporizador del examen
 
 **Character:** Una sola familia de formas claras y distinguibles, en pesos 400 y 700, alojada en la propia app (`src/assets/fonts/`) para que funcione sin conexión. La matemática la pone KaTeX con su serif, y el contraste entre ambas separa lo que se lee de lo que se calcula.
 
@@ -198,7 +198,7 @@ Papel, tinta, margen y resaltador: cada color tiene un oficio de cuaderno. Los v
 - **Math** (KaTeX): enunciado 2rem y líneas 1.7rem en computador; 1.45rem y 1.3rem en celular. Fuera de la hoja, KaTeX va a 1.1em del texto.
 
 ### Named Rules
-**Regla de las dos voces.** Andika dice y KaTeX calcula. Una fórmula nunca se escribe como texto plano.
+**Regla de las dos voces.** Andika dice y KaTeX calcula. Toda expresión, función, fórmula o símbolo se escribe en LaTeX, también en pistas, mensajes y etiquetas de campos. Las respuestas se escriben en el campo de fórmulas, no como código. Excepciones: teclas de la Casio, código Python, etiquetas dentro de las gráficas y listas desplegables.
 
 **Regla de la línea ancha.** Una fórmula que no cabe se desplaza dentro de su propia línea; la página nunca se desplaza de lado.
 
@@ -210,7 +210,7 @@ La hoja es una pila de filas. Cada fila tiene un margen y un cuerpo.
 - **Celular (base):** una sola columna, sin línea roja. La nota del margen va encima de su bloque; la explicación de una línea va debajo de ella, con 46px de sangría. Las acciones de la hoja quedan fijas sobre la barra inferior, separadas por un borde superior de 1px `rule-line` (en computador no son fijas ni llevan borde).
 - **Ritmo:** pasos de 4, 8, 12, 16 y 24px; unos 32px entre la hoja principal y lo que va debajo. La cuadrícula del fondo es de 32px, pero el contenido no se ajusta a ella renglón por renglón.
 - **Altura táctil:** líneas de 52px (60px en computador), enlaces sueltos y botones de al menos 44px.
-- **Puntos de quiebre:** 800px es el cambio principal (barra inferior a menú superior). Hay ajustes en 359px, 900px (depurador), 979px, 1100px y 1500px (panel del agente).
+- **Puntos de quiebre:** 800px es el cambio principal (barra inferior a menú superior). Hay ajustes en 359px, 979px, 1100px y 1500px (panel del agente). El visor de pasos usa su versión angosta hasta 900px de ancho o 500px de alto; por debajo de 500px de alto la barra superior mide 52px.
 
 ## Elevation & Depth
 
@@ -243,8 +243,8 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 - **Subsección:** segunda fila sobre hoja blanca; la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
-- **Style:** borde de 1px `rule-line`, hoja blanca, 8px de radio, 16px de letra en los campos de formulario; los de respuesta usan la fuente monoespaciada.
-- **Focus:** contorno azul general; el campo de respuesta del quiz cambia su borde de 2px a tinta azul.
+- **Style:** borde de 1px `rule-line`, hoja blanca, 8px de radio y 16px de letra en los campos de formulario.
+- **Focus:** contorno azul general.
 
 ### Enlaces y listas de enlaces
 Subrayados, en tinta azul, con 3px de separación. Las rutas alternativas se listan en fila, sin tarjetas, con 44px de alto.
@@ -257,8 +257,19 @@ Subrayados, en tinta azul, con 3px de separación. Las rutas alternativas se lis
 - **Primera visita:** dos rutas apiladas en la misma hoja, cada una con la condición en el margen, una muestra de la matemática con la que empieza y su botón.
 - **Marcas de dominio:** anillo vacío, medio o lleno en tinta azul, con código y nombre del estado.
 
-### Intentar en papel
-Oculta método y pasos. Deja la instrucción, y pistas, respuesta o paso a paso solo a pedido. Hoy usa los paneles y notas heredados.
+### Práctica (intentar, paso a paso, cerrar)
+Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas graduadas. La respuesta final solo aparece después de las pistas. En computador las pistas van en el margen; en celular, debajo de la respuesta. "Comprobar" (principal) y "Pista N de M" quedan fijos sobre la barra inferior en celular. Un fallo dice qué revisar en `correction-red`; un acierto usa el lavado verde y marca el dominio.
+
+### Campo de fórmulas y teclado matemático
+- **Campo:** hoja blanca, borde de 2px, radio de 10px, mínimo 56px de alto, matemática a 1.4rem. Al enfocar, borde y contorno en tinta azul; con error, borde rojo y mensaje debajo.
+- **Teclado:** siempre visible bajo el campo, en reemplazo del teclado flotante de la librería. Teclas de al menos 44px, borde de 1px, 8px de radio, etiquetadas en KaTeX y con nombre para lectores de pantalla.
+- **Disposición:** 6 columnas en celular (como una calculadora) y 12 en computador; "Funciones" despliega las trigonométricas, logaritmo, exponencial y valor absoluto. La tecla de variable cambia según la pregunta.
+
+### Visor de pasos
+- **Barra de avance:** fija abajo en todos los tamaños, con "Siguiente línea" como acción principal y el contador de línea.
+- **Computador:** procedimiento a la izquierda; explicación y variables en un panel lateral que acompaña el desplazamiento.
+- **Angosto o bajo:** una columna; la explicación va justo debajo de la línea actual, con borde azul. Los controles secundarios están en "Más controles" y las variables en un desplegable al final.
+- **Línea:** la actual lleva resaltador y contorno azul. El punto de parada se dibuja de 14px dentro de un área táctil de 44px. Una fórmula larga se reduce hasta 0.72em antes de desplazarse.
 
 ### Pendiente (no forma parte del sistema)
 Las pantallas distintas del inicio esperan rediseño de composición. Lo siguiente existe en el código y **no debe reutilizarse en pantallas nuevas**:
