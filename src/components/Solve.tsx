@@ -451,10 +451,12 @@ function Answer({ q, label, value, disabled, onChange, onEnter, message }: { q: 
         several={q.kind === 'nums'}
         invalid={!!message}
         describedBy={`${id}-msg`}
+        feedback={
+          <div id={`${id}-msg`} className="solve-wrong">
+            {message && <Md>{message}</Md>}
+          </div>
+        }
       />
-      <div id={`${id}-msg`} className="solve-wrong" role="status">
-        {message && <Md>{message}</Md>}
-      </div>
     </div>
   )
 }

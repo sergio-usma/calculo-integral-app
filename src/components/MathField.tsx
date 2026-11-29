@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { MathfieldElement } from 'mathlive'
 import { Tex } from './Tex'
 
@@ -71,9 +71,11 @@ interface Props {
   onEnter?: () => void
   describedBy?: string
   invalid?: boolean
+  /** La corrección: va entre el campo y el teclado, donde se ve. */
+  feedback?: ReactNode
 }
 
-export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid }: Props) {
+export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const field = useRef<MathfieldElement | null>(null)
   const [more, setMore] = useState(false)
@@ -158,6 +160,15 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     }
   }
 
+  const answer = useRef<HTMLDivElement>(null)
+  const shown = useRef('')
+  // Una corrección nueva se trae a la vista (en celular podía quedar bajo las barras).
+  useEffect(() => {
+    const text = answer.current?.textContent ?? ''
+    if (text && text !== shown.current) answer.current!.scrollIntoView({ block: 'nearest' })
+    shown.current = text
+  })
+
   const press = (k: Key) => {
     const mf = field.current
     if (!mf || disabled) return
@@ -184,6 +195,9 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   return (
     <div className={`mathfield${invalid ? ' invalid' : ''}`}>
       <div ref={host} />
+      <div ref={answer} className="mf-feedback" role="status">
+        {feedback}
+      </div>
       {!disabled && (
         <div className="keypad" role="toolbar" aria-label="Teclado matemático: muévete con las flechas" ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
           <div className="keypad-main">{keys(variable, several).map(button)}</div>

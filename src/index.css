@@ -248,6 +248,7 @@ main > .page.home { max-width: 1040px; }
 .mathfield.invalid math-field { border-color: var(--red); }
 .mathfield math-field[read-only] { background: var(--bg); }
 .mathfield math-field::part(menu-toggle), .mathfield math-field::part(virtual-keyboard-toggle) { display: none; }
+.mf-feedback { scroll-margin: calc(var(--topbar-h) + 90px) 0 calc(var(--tabbar-h) + 90px); }
 .keypad { margin: 8px 0; display: grid; gap: 6px; }
 .keypad-main, .keypad-functions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .keypad-functions { grid-template-columns: repeat(4, minmax(0, 1fr)); }

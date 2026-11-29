@@ -91,8 +91,7 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
       }
     >
       <Md>{q.ex.prompt}</Md>
-      <MathField label="Tu respuesta" value={ans} variable={q.ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setShown(null) }} onEnter={() => (shown === null ? ans.trim() && submit() : next())} />
-      {shown !== null && <div className={`note ${shown ? 'tip' : 'warn'}`} role="status"><b>{shown ? 'Correcto.' : 'No exactamente.'}</b> <Md>{q.ex.explain}</Md></div>}
+      <MathField label="Tu respuesta" value={ans} variable={q.ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setShown(null) }} onEnter={() => (shown === null ? ans.trim() && submit() : next())} feedback={shown !== null && <div className={`note ${shown ? 'tip' : 'warn'}`}><b>{shown ? 'Correcto.' : 'No exactamente.'}</b> <Md>{q.ex.explain}</Md></div>} />
       <div className="row tight">
         {shown === null ? <button className="btn btn-primary btn-big" disabled={!ans.trim()} onClick={submit}>Comprobar</button> : <button className="btn btn-primary btn-big" onClick={next}>Siguiente</button>}
       </div>
@@ -172,9 +171,20 @@ function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | n
       >
         <div className="quiz-q">
           <Md>{ex.prompt}</Md>
-          <MathField key={`${l.id}-${seed}`} label="Tu respuesta" value={ans} variable={ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setRes(null) }} onEnter={() => (res ? another() : ans.trim() && check())} />
-          {hint && <div className="note tip"><b>Pista:</b> <Md>{ex.hint}</Md></div>}
-          {res !== null && <div className={`note ${res ? 'tip' : 'warn'}`} role="status"><b>{res ? '¡Bien!' : 'Todavía no.'}</b> <Md>{ex.explain}</Md></div>}
+          <MathField
+            key={`${l.id}-${seed}`}
+            label="Tu respuesta"
+            value={ans}
+            variable={ex.kind === 'expr' ? 'x' : null}
+            onChange={(v) => { setAns(v); setRes(null) }}
+            onEnter={() => (res ? another() : ans.trim() && check())}
+            feedback={
+              <>
+                {hint && <div className="note tip"><b>Pista:</b> <Md>{ex.hint}</Md></div>}
+                {res !== null && <div className={`note ${res ? 'tip' : 'warn'}`}><b>{res ? '¡Bien!' : 'Todavía no.'}</b> <Md>{ex.explain}</Md></div>}
+              </>
+            }
+          />
           <div className="row tight">
             {res ? <button className="btn btn-primary btn-big" onClick={another}>Otro ejercicio</button> : <button className="btn btn-primary btn-big" onClick={check} disabled={!ans.trim()}>Comprobar</button>}
             <button className="btn btn-big" onClick={() => setHint(true)}>Pista</button>
