@@ -1,0 +1,84 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Público general: cualquier estudiante de Cálculo Integral que llegue al enlace. La app supone que parte de cero (sin base fuerte de álgebra), que le cuesta retener y mantener la atención (posible TDAH) y que lee en español.
+
+Estudia en celular y en computador por igual.
+
+## Product Purpose
+
+Llevar a esa persona desde el álgebra base hasta resolver por su cuenta integrales, áreas y volúmenes de revolución. Cubre dos usos:
+
+- una ruta de curso completo, para todo el semestre;
+- un repaso intensivo antes de un examen.
+
+El éxito es que resuelva una variante nueva sin mirar la solución.
+
+## Positioning
+
+Cada ejercicio resuelto es a la vez un procedimiento línea por línea y un generador: variantes ilimitadas y verificadas del mismo ejercicio, con gráfica, versión en Python y teclas exactas para comprobarlo en la Casio fx-570ES PLUS.
+
+## Operating Context
+
+- Se estudia en bloques cortos (15 minutos de trabajo y 3 de pausa).
+- Se resuelve a mano en papel; la calculadora Casio fx-570ES PLUS sirve para verificar.
+- El recorrido va de ver un ejercicio resuelto, a practicar variantes, al quiz guiado y al modo examen con temporizador.
+- Los ejercicios base provienen de un taller de curso y de dos ejercicios tipo de parcial final.
+
+## Capabilities and Constraints
+
+Funciones actuales:
+
+- taller resuelto (integrales, áreas, volúmenes por discos y arandelas, ejercicios de parcial) con visor de pasos tipo depurador y breakpoints;
+- práctica con variantes y niveles de dificultad;
+- gráficas interactivas;
+- versión en Python (SymPy) por ejercicio, ejecutable en el navegador con Pyodide;
+- quiz guiado con pistas graduadas y temporizador;
+- modo examen con marcado en la gráfica y corrección con rúbrica;
+- guía de la Casio fx-570ES PLUS;
+- cheatsheet explicado con tarjetas de repaso espaciado;
+- lecciones de álgebra con diagnóstico;
+- plan de estudio, progreso y racha;
+- agente de IA opcional con la API key del propio usuario, citando líneas;
+- funcionamiento sin conexión tras la primera visita (menos el agente y Python).
+
+Restricciones:
+
+- Gratis y sin servidor: sitio estático (React, TypeScript, Vite, KaTeX), publicable en GitHub Pages con rutas `#` y `base: './'`.
+- La clave de IA vive solo en el navegador. El progreso se guarda en el navegador; no hay cuentas.
+- `proxy/` contiene un worker de Cloudflare relacionado con el agente de IA; la app no debe depender de un servidor para estudiar.
+- Las fórmulas se muestran en LaTeX (KaTeX).
+
+Decisión pendiente de aplicar: quitar de la app el nombre de la Escuela Naval de Cadetes “Almirante Padilla” (hoy aparece en la página del taller). La app debe quedar genérica, sin institución.
+
+## Brand Commitments
+
+- Nombre actual: “Cálculo Integral desde cero”.
+- Idioma: español, trato de tú, con explicaciones para quien empieza.
+- Sin institución asociada.
+
+## Evidence on Hand
+
+- Ejercicios, variantes y lecciones reales en `src/engine/`.
+- Cheatsheet en `src/content/cheatsheet.ts`.
+- Pruebas numéricas de las variantes en `src/*.test.ts` y verificación de los scripts de Python en `scripts/verify-python.py`.
+- No hay testimonios, cifras de uso, resultados de aprobación ni aval institucional. No se deben inventar.
+
+## Product Principles
+
+1. **Una cosa a la vez.** El foco de quien estudia manda: un paso, un objetivo, pistas graduadas antes de la solución, bloques cortos.
+2. **Intentar antes de mirar.** La app empuja a recordar y producir, no solo a leer.
+3. **Partir de cero.** Ningún paso se da por sabido; siempre hay camino hacia el álgebra que falta.
+4. **Gratis y autónoma.** Todo lo esencial funciona sin pagar, sin cuenta y sin servidor.
+5. **Matemática comprobable.** Lo que la app afirma se puede verificar.
+
+## Accessibility & Inclusion
+
+Diseñar para dificultades de atención y memoria (posible TDAH). Experiencia completa tanto en pantalla angosta como en computador. No se ha fijado un estándar formal (por ejemplo, un nivel WCAG).
