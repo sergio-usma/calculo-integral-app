@@ -5,12 +5,12 @@ import { ErrorBoundary } from './ErrorBoundary'
 import { Md, Tex } from './Tex'
 
 const QUICK: [string, string][] = [
-  ['🔍 Explica esta línea', 'Explícame con detalle la línea referenciada: qué hace, por qué es válida y qué álgebra hay escondida.'],
-  ['➕ ¿Por qué ese signo / número?', 'En la línea referenciada, ¿por qué aparece ese signo o ese número? Justifícalo paso a paso.'],
-  ['🧸 Ejemplo más simple', 'Dame un ejemplo con números muy simples que use la misma idea de la línea referenciada.'],
-  ['🧮 Álgebra de base', 'Qué reglas de álgebra necesito dominar para entender esta línea? Dame un mini-repaso con un ejemplo.'],
-  ['🐍 Relaciónala con Python', 'Muéstrame cómo se relaciona esta línea con el código Python del ejercicio.'],
-  ['🧠 Truco para recordarlo', 'Dame una regla mnemotécnica corta para no olvidar esta idea en el examen.'],
+  ['Explica esta línea', 'Explícame con detalle la línea referenciada: qué hace, por qué es válida y qué álgebra hay escondida.'],
+  ['¿Por qué ese signo / número?', 'En la línea referenciada, ¿por qué aparece ese signo o ese número? Justifícalo paso a paso.'],
+  ['Ejemplo más simple', 'Dame un ejemplo con números muy simples que use la misma idea de la línea referenciada.'],
+  ['Álgebra de base', 'Qué reglas de álgebra necesito dominar para entender esta línea? Dame un mini-repaso con un ejemplo.'],
+  ['Relaciónala con Python', 'Muéstrame cómo se relaciona esta línea con el código Python del ejercicio.'],
+  ['Truco para recordarlo', 'Dame una regla mnemotécnica corta para no olvidar esta idea en el examen.'],
 ]
 
 export function AgentPanel() {
@@ -31,13 +31,13 @@ export function AgentPanel() {
   return (
     <aside className={`agent${a.wide ? ' wide' : ''}`} aria-label="Agente de IA">
       <div className="agent-head">
-        <b>🤖 Agente tutor</b>
+        <b>Agente tutor</b>
         <span className="muted agent-model">{a.configured ? `${a.settings.model}` : 'sin configurar'}</span>
         <span className="spacer" />
-        <button className="btn-tiny" onClick={() => setHist((h) => !h)} aria-pressed={hist} aria-label="Historial" title="Historial">🕘</button>
-        <button className="btn-tiny" onClick={() => { a.newChat(); setHist(false) }} aria-label="Nuevo chat" title="Nuevo chat (archiva el actual)">＋</button>
-        <button className="btn-tiny expand-btn" onClick={() => a.setWide(!a.wide)} aria-pressed={a.wide} aria-label="Expandir" title="Expandir">{a.wide ? '⤡' : '⤢'}</button>
-        <button className="btn-tiny" onClick={() => a.setOpen(false)} aria-label="Cerrar">✕</button>
+        <button className="btn-tiny" onClick={() => setHist((h) => !h)} aria-pressed={hist}>Historial</button>
+        <button className="btn-tiny" onClick={() => { a.newChat(); setHist(false) }} title="Nuevo chat (archiva el actual)">Nuevo</button>
+        <button className="btn-tiny expand-btn" onClick={() => a.setWide(!a.wide)} aria-pressed={a.wide}>{a.wide ? 'Reducir' : 'Ampliar'}</button>
+        <button className="btn-tiny" onClick={() => a.setOpen(false)}>Cerrar</button>
       </div>
       {hist && (
         <div className="agent-hist" role="list">
@@ -48,7 +48,7 @@ export function AgentPanel() {
                 <b>{s.title}</b>
                 <span className="muted small">{new Date(s.updatedAt).toLocaleString()} · {s.messages.length} msj</span>
               </button>
-              <button className="btn-tiny" onClick={() => a.deleteSession(s.id)} aria-label="Borrar conversación">🗑</button>
+              <button className="btn-tiny" onClick={() => a.deleteSession(s.id)} aria-label="Borrar conversación">Borrar</button>
             </div>
           ))}
         </div>
@@ -75,7 +75,7 @@ export function AgentPanel() {
               {a.ref.n}
             </b>
             {a.ref.kind === 'L' ? <Tex>{a.ref.text}</Tex> : <code>{a.ref.text}</code>}
-            <button className="btn-tiny" onClick={() => a.selectRef(null)} aria-label="Quitar referencia">✕</button>
+            <button className="btn-tiny" onClick={() => a.selectRef(null)} aria-label="Quitar referencia">Quitar</button>
           </div>
         )}
         <div className="muted small">Haz clic en una línea (L = procedimiento, P = Python) o escribe <code>@L5</code>, <code>@P12</code> en tu mensaje.</div>
@@ -127,7 +127,7 @@ export function AgentPanel() {
           }}
         />
         {a.busy ? (
-          <button className="btn" onClick={a.stop}>⏹ Detener</button>
+          <button className="btn" onClick={a.stop}>Detener</button>
         ) : (
           <button className="btn btn-primary" onClick={submit}>Enviar</button>
         )}

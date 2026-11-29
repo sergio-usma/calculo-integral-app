@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { fn, fmtNum, simpson } from '../engine/util'
 import type { Problem } from '../engine/types'
 import { Graph } from './Graph'
+import { paint } from './paint'
 import { Inline, Md, Tex } from './Tex'
 
 const colorOf = (i: number) => (i === 0 ? '#9ec5f4' : '#f5b7b1')
@@ -49,7 +50,7 @@ export function AreaViz({ p }: { p: Problem }) {
       <div className="panel controls">
         <div className="legend-tex">
           {a.curves.map((c) => (
-            <span key={c.label} style={{ color: c.color }}>
+            <span key={c.label} style={{ color: paint(c.color) }}>
               <Tex>{c.tex}</Tex>
             </span>
           ))}
@@ -140,7 +141,7 @@ export function IntegralViz({ p }: { p: Problem }) {
           Área sombreada (con signo) <Tex>{'\\int_a^b f(x)\\,dx'}</Tex> ≈ <b>{fmtNum(area, 5)}</b>
         </p>
         <p className="calc">
-          Con la antiderivada: <Tex>{'F(b)-F(a)'}</Tex> = <b>{fmtNum(diff, 5)}</b> {Math.abs(area - diff) < 1e-4 ? '✓ coinciden' : '(distintos: revisa el dominio)'}
+          Con la antiderivada: <Tex>{'F(b)-F(a)'}</Tex> = <b>{fmtNum(diff, 5)}</b> {Math.abs(area - diff) < 1e-4 ? '(coinciden)' : '(distintos: revisa el dominio)'}
         </p>
         <p className="muted">Lo sombreado por debajo del eje x cuenta como negativo. La curva punteada es F: su pendiente en cada punto es el valor de f.</p>
       </div>
@@ -277,10 +278,10 @@ export function VolumeViz({ p }: { p: Problem }) {
       <div className="panel stage-bar">
         <b>Construye la gráfica paso a paso</b>
         <div className="stage-row">
-          <button className="btn" onClick={() => setStage(0)} disabled={stage === 0}>⏮ Empezar</button>
-          <button className="btn" onClick={() => setStage((k) => Math.max(0, k - 1))} disabled={stage === 0}>◀ Atrás</button>
-          <button className="btn btn-primary" onClick={() => setStage((k) => Math.min(STAGES - 1, k + 1))} disabled={stage === STAGES - 1}>Siguiente ▶</button>
-          <button className="btn" onClick={() => setStage(STAGES - 1)} disabled={stage === STAGES - 1}>⏭ Terminar</button>
+          <button className="btn" onClick={() => setStage(0)} disabled={stage === 0}>Empezar</button>
+          <button className="btn" onClick={() => setStage((k) => Math.max(0, k - 1))} disabled={stage === 0}>Atrás</button>
+          <button className="btn btn-primary" onClick={() => setStage((k) => Math.min(STAGES - 1, k + 1))} disabled={stage === STAGES - 1}>Siguiente</button>
+          <button className="btn" onClick={() => setStage(STAGES - 1)} disabled={stage === STAGES - 1}>Terminar</button>
           <span className="muted">Etapa {stage + 1} de {STAGES}</span>
         </div>
         <Md>{captions[stage]}</Md>
@@ -310,7 +311,7 @@ export function VolumeViz({ p }: { p: Problem }) {
               <tbody>
                 {a.curves.map((c, i) => (
                   <tr key={c.label}>
-                    <th style={{ color: c.color }}>{c.label === 'f' || c.label === 'g' ? `${c.label}(x)` : 'y'}</th>
+                    <th style={{ color: paint(c.color) }}>{c.label === 'f' || c.label === 'g' ? `${c.label}(x)` : 'y'}</th>
                     {table.map((t) => {
                       const y = fns[i](t.x)
                       return <td key={t.x}>{Number.isFinite(y) ? fmtNum(y, 2) : '—'}</td>
@@ -326,7 +327,7 @@ export function VolumeViz({ p }: { p: Problem }) {
       <div className="panel controls">
         <div className="legend-tex">
           {a.curves.map((c) => (
-            <span key={c.label} style={{ color: c.color }}>
+            <span key={c.label} style={{ color: paint(c.color) }}>
               <Tex>{c.tex}</Tex>
             </span>
           ))}

@@ -19,7 +19,6 @@ export interface Entry {
 export interface Section {
   id: string
   title: string
-  icon: string
   intro: string
   entries: Entry[]
 }
@@ -28,7 +27,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'alg',
     title: 'Potencias, raíces y álgebra',
-    icon: '🧱',
     intro: 'Aquí está el 80 % de los errores de examen. Dominar esto vale más que cualquier fórmula de integrales.',
     entries: [
       { id: 'pow-mul', name: 'Multiplicar potencias', tex: 'x^{a}\\cdot x^{b}=x^{a+b}', why: 'Misma base: **se suman** los exponentes. Es lo que haces cuando "distribuyes" $u\\cdot u^{5}=u^{6}$.', example: ['x^{3}\\cdot x^{4}=x^{7}', 'u\\cdot u^{5}=u^{1+5}=u^{6}'], mnemonic: 'Multiplicar $\\to$ SUMAR arriba. (M de multiplicar, S de sumar: “Mi Suma”.)', chk: { kind: 'id', l: 'x^1.3*x^0.7', r: 'x^2' } },
@@ -42,7 +40,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'log',
     title: 'Logaritmos y exponenciales',
-    icon: '📈',
     intro: 'El logaritmo natural $\\ln$ y el número $e$ son inversos: se "deshacen" mutuamente.',
     entries: [
       { id: 'ln-e', name: 'Inversos', tex: '\\ln e^{x}=x\\qquad e^{\\ln x}=x', why: 'Se anulan. También: $\\ln 1=0$, $\\ln e=1$, $e^{0}=1$.', example: ['\\ln e^{3}=3', 'e^{\\ln 5}=5'], mnemonic: 'ln y e son como poner y quitar el abrigo: uno deshace al otro.', chk: { kind: 'id', l: 'log(exp(x))', r: 'x' } },
@@ -53,7 +50,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'trig',
     title: 'Trigonometría',
-    icon: '📐',
     intro: 'Con la Casio en RADIANES. Estas identidades son las herramientas de las integrales con seno y coseno.',
     entries: [
       { id: 'pyth', name: 'Identidad pitagórica', tex: '\\sin^{2}x+\\cos^{2}x=1', why: 'Es el teorema de Pitágoras en el círculo de radio 1. De aquí salen $1-\\sin^{2}=\\cos^{2}$ y $1+\\tan^{2}=\\sec^{2}$.', example: ['1-\\sin^{2}\\theta=\\cos^{2}\\theta'], mnemonic: 'El círculo unitario: seno y coseno son los catetos, el radio es 1.', chk: { kind: 'id', l: 'sin(x)^2+cos(x)^2', r: '1' } },
@@ -67,7 +63,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'der',
     title: 'Derivadas (para verificar)',
-    icon: '🔍',
     intro: 'Derivar tu respuesta es la mejor forma de comprobar una integral. Solo debes recordar pocas derivadas.',
     entries: [
       { id: 'd-pow', name: 'Potencia', tex: '\\frac{d}{dx}x^{n}=nx^{n-1}', why: '"Baja el exponente y réstale 1". Es la regla inversa de integrar potencias.', example: ['\\frac{d}{dx}x^{5}=5x^{4}'], mnemonic: 'El exponente BAJA como multiplicador y el nuevo exponente es uno menos.', chk: { kind: 'der', f: 'x^5', d: '5*x^4' } },
@@ -81,7 +76,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'int',
     title: 'Integrales básicas',
-    icon: '∫',
     intro: 'Cada integral básica es una derivada leída al revés. Si recuerdas la derivada, recuerdas la integral.',
     entries: [
       { id: 'i-pow', name: 'Regla de la potencia', tex: '\\int u^{n}du=\\frac{u^{n+1}}{n+1}+C\\quad(n\\neq-1)', why: 'Sube el exponente en 1 y divide entre el nuevo exponente. Con raíces: pasa a potencia fraccionaria primero.', example: ['\\int u^{-1/2}du=\\frac{u^{1/2}}{1/2}=2\\sqrt{u}'], mnemonic: '"Sube uno y divide": al derivar bajabas; al integrar subes.', chk: { kind: 'int', f: 'x^3', F: 'x^4/4' } },
@@ -96,7 +90,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'tec',
     title: 'Técnicas de integración',
-    icon: '🧰',
     intro: 'Antes de resolver, identifica el método. Esta tabla es tu brújula.',
     entries: [
       { id: 't-sub', name: 'Sustitución', tex: 'u=g(x),\\quad du=g^{\\prime}(x)\\,dx\\Rightarrow\\int f(g(x))g^{\\prime}(x)dx=\\int f(u)du', why: 'Úsala cuando una función está "dentro" de otra y su derivada aparece multiplicando (salvo constantes).', example: ['\\int x e^{-x^{2}}dx:\\ u=-x^{2},\\ du=-2x\\,dx'], mnemonic: 'U = lo de ADENTRO (paréntesis, raíz, exponente, ángulo). “U de Unidad interna”.' },
@@ -109,7 +102,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'area',
     title: 'Áreas',
-    icon: '🗺',
     intro: 'La regla de oro: arriba menos abajo, y parte donde las curvas se cruzan.',
     entries: [
       { id: 'a-between', name: 'Área entre curvas', tex: 'A=\\int_{a}^{b}\\left[f(x)-g(x)\\right]dx\\quad(f\\geq g)', why: 'Cada rectángulo mide $h\\,dx$ con $h$ = arriba $-$ abajo. Los límites son los cortes.', example: ['\\int_{0}^{2}\\left[(-x+4)-x\\right]dx=4'], mnemonic: 'ARRIBA $-$ ABAJO. Y ponle paréntesis a la resta.' },
@@ -120,7 +112,6 @@ export const CHEATSHEET: Section[] = [
   {
     id: 'vol',
     title: 'Volúmenes de sólidos de revolución',
-    icon: '🌀',
     intro: 'Al girar una región plana alrededor del eje X se forma un sólido. Lo cortas en rebanadas de grosor $dx$: cada una es un **disco** o una **arandela**. Suma (integra) sus volúmenes.',
     entries: [
       { id: 'v-disk', name: 'Método de los discos (eje X)', tex: 'V=\\pi\\int_{a}^{b}\\left[f(x)\\right]^{2}dx', why: 'Cada rebanada es un cilindro muy delgado: área del círculo $\\pi R^{2}$ por grosor $dx$, con el radio $R=f(x)$. Úsalo cuando la región **toca el eje de giro**.', example: ['\\int_{-r}^{r}\\pi\\left(r^{2}-x^{2}\\right)dx=\\frac{4}{3}\\pi r^{3}'], mnemonic: 'DISCO = "$\\pi$ por el radio al CUADRADO": el $\\pi$ y el cuadrado siempre van juntos.', chk: { kind: 'int', f: 'pi*(9-x^2)', F: 'pi*(9*x-x^3/3)' } },

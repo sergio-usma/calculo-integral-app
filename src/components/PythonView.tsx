@@ -56,7 +56,7 @@ export function PythonView({ p }: { p: Problem }) {
     setRun({ status: 'Iniciando…', out: '', err: null })
     try {
       const r = await runPython(script.full, (s) => setRun((x) => ({ status: s, out: x?.out ?? '', err: null })))
-      setRun({ status: r.err ? 'Terminó con error' : '✔ Terminó', ...r })
+      setRun({ status: r.err ? 'Terminó con error' : 'Terminó', ...r })
     } catch (e) {
       setRun({ status: 'No se pudo ejecutar', out: '', err: (e as Error).message })
     }
@@ -69,14 +69,14 @@ export function PythonView({ p }: { p: Problem }) {
   return (
     <div className="pyview">
       <div className="panel">
-        <b>🐍 El mismo ejercicio, en Python</b>
+        <b>El mismo ejercicio, en Python</b>
         <p>
           Cada bloque de código hace lo mismo que un paso de papel, usando <b>SymPy</b> (matemática simbólica). Al final, el script verifica su propio resultado de dos formas: derivando y con una integral numérica escrita a mano.
         </p>
         <div className="row tight">
-          <button className="btn btn-primary" onClick={exec}>▶ Ejecutar aquí (Pyodide)</button>
-          <button className="btn" onClick={copy}>{copied ? '✔ Copiado' : '📋 Copiar script'}</button>
-          <button className="btn" onClick={download}>⬇ Descargar .py</button>
+          <button className="btn btn-primary" onClick={exec}>Ejecutar aquí (Pyodide)</button>
+          <button className="btn" onClick={copy}>{copied ? 'Copiado' : 'Copiar script'}</button>
+          <button className="btn" onClick={download}>Descargar .py</button>
           <label className="check">
             <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Ver todo el script
           </label>
@@ -88,8 +88,8 @@ export function PythonView({ p }: { p: Problem }) {
 
       {!all && (
         <div className="dbg-bar">
-          <button className="btn" onClick={() => setCur(Math.max(0, cur - 1))} disabled={cur === 0}>◀ Bloque anterior</button>
-          <button className="btn btn-primary" onClick={() => setCur(Math.min(script.blocks.length - 1, cur + 1))} disabled={cur === script.blocks.length - 1}>Siguiente bloque ▶</button>
+          <button className="btn" onClick={() => setCur(Math.max(0, cur - 1))} disabled={cur === 0}>Bloque anterior</button>
+          <button className="btn btn-primary" onClick={() => setCur(Math.min(script.blocks.length - 1, cur + 1))} disabled={cur === script.blocks.length - 1}>Siguiente bloque</button>
           <span className="muted">Bloque {cur + 1} de {script.blocks.length}</span>
         </div>
       )}
@@ -130,7 +130,7 @@ export function PythonView({ p }: { p: Problem }) {
         <div className="panel">
           <b>Línea P{sel}</b> <code>{lines[sel - 1]}</code>
           <div className="row tight">
-            <button className="btn" onClick={() => void agent.send(`Explícame con detalle la línea @P${sel} del código: qué hace y a qué paso matemático corresponde.` + LATEX_HINT)}>🤖 Explícame @P{sel}</button>
+            <button className="btn" onClick={() => void agent.send(`Explícame con detalle la línea @P${sel} del código: qué hace y a qué paso matemático corresponde.` + LATEX_HINT)}>Explícame @P{sel}</button>
           </div>
         </div>
       )}

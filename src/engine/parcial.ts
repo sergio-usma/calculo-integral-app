@@ -147,7 +147,7 @@ export function semicircles(R: number, r: number, h = 0, c = 0, half = false): D
       '1d. Construir la gráfica y sombrear la región',
       '1. Dibuja los ejes con la **misma escala** (para que los arcos se vean redondos).\n\n2. Marca los puntos de la tabla y traza el arco grande $f$ y el arco pequeño $g$.\n\n3. **Sombrea** lo que queda **debajo de $f$, encima de $g$** (donde $g$ existe) y **encima del eje X** (donde $g$ no existe).\n\n4. Resalta el eje X: es el eje de giro.',
       [`\\text{región: }g(x)\\le y\\le f(x)\\ \\text{en }[${i0},${i1}]`, `\\text{región: }0\\le y\\le f(x)\\ \\text{en el resto de }[${lo},${hi}]`],
-      { tip: 'La pestaña ② Gráfica la construye etapa por etapa.' },
+      { tip: 'La pestaña Gráfica la construye etapa por etapa.' },
     ),
     S(
       '2a. El elemento de integración: ¿disco o arandela?',

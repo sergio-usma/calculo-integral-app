@@ -248,7 +248,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
                       >
                         <button className={`bp ${bps.has(l.n) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleBp(l.n) }} aria-pressed={bps.has(l.n)} title="Punto de parada (breakpoint)" aria-label={`Punto de parada en la línea ${l.n}`} />
                         <span className="ln">L{l.n}</span>
-                        <span className="arrow">{cur === l.n ? '▶' : ''}</span>
+                        <span className="arrow" aria-hidden="true" />
                         <span className="code">{shown ? <Tex>{l.tex}</Tex> : <span className="placeholder">· · ·</span>}</span>
                       </div>
                       {here && <div className="dbg-here" aria-live="polite">{explanation}</div>}

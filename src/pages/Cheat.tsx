@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { bumpCounter, getCards, rateCard, resetCards } from '../app-storage'
+import { Row } from '../components/Sheet'
 import { Md, Tex } from '../components/Tex'
 import { ALL_ENTRIES, CHEATSHEET } from '../content/cheatsheet'
 import type { Entry } from '../content/cheatsheet'
@@ -13,32 +14,42 @@ export function Cheatsheet() {
   const setMode = (m: 'read' | 'cards') => setSp(m === 'cards' ? { modo: 'tarjetas' } : {}, { replace: true })
   return (
     <div className="page">
-      <h1>Cheatsheet explicado</h1>
-      <p className="lead">Cada fórmula con su <b>por qué</b>, un ejemplo y una <b>regla para recordarla</b>. Luego practícala con tarjetas de repaso espaciado.</p>
-      <div className="seg" role="tablist">
-        <button className={mode === 'read' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('read')}>📖 Leer y entender</button>
-        <button className={mode === 'cards' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('cards')}>🃏 Tarjetas de memoria</button>
-      </div>
-      {mode === 'read' ? (
-        <>
+      <Row>
+        <h1>Cheatsheet explicado</h1>
+        <p className="lead">Cada fórmula con su <b>por qué</b>, un ejemplo y una <b>regla para recordarla</b>. Luego practícala con tarjetas de repaso espaciado.</p>
+        <div className="seg" role="tablist">
+          <button role="tab" aria-selected={mode === 'read'} className={mode === 'read' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('read')}>Leer y entender</button>
+          <button role="tab" aria-selected={mode === 'cards'} className={mode === 'cards' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('cards')}>Tarjetas de memoria</button>
+        </div>
+        {mode === 'read' && (
           <label className="field">
             Buscar
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="p. ej. seno, partes, logaritmo…" />
           </label>
-          {CHEATSHEET.map((s) => {
-            const es = s.entries.filter((e) => !q.trim() || `${e.name} ${e.mnemonic} ${e.why}`.toLowerCase().includes(q.toLowerCase()))
-            if (!es.length) return null
-            return (
-              <section key={s.id} className="cs-section">
-                <h2>{s.icon} {s.title}</h2>
-                <Md>{s.intro}</Md>
+        )}
+      </Row>
+      {mode === 'read' ? (
+        CHEATSHEET.map((s) => {
+          const es = s.entries.filter((e) => !q.trim() || `${e.name} ${e.mnemonic} ${e.why}`.toLowerCase().includes(q.toLowerCase()))
+          if (!es.length) return null
+          return (
+            <section key={s.id}>
+              <Row
+                rule
+                margin={
+                  <>
+                    <h2>{s.title}</h2>
+                    <Md>{s.intro}</Md>
+                  </>
+                }
+              >
                 {es.map((e) => (
                   <EntryCard key={e.id} e={e} />
                 ))}
-              </section>
-            )
-          })}
-        </>
+              </Row>
+            </section>
+          )
+        })
       ) : (
         <Flashcards />
       )}
@@ -55,16 +66,16 @@ function EntryCard({ e }: { e: Entry }) {
         <span className="cs-tex"><Tex>{e.tex}</Tex></span>
       </summary>
       <div className="cs-body">
-        <h4>¿Por qué?</h4>
+        <h3>¿Por qué?</h3>
         <Md>{e.why}</Md>
-        <h4>Ejemplo</h4>
+        <h3>Ejemplo</h3>
         {e.example.map((t, i) => <Tex key={i} block>{t}</Tex>)}
-        <div className="note tip"><b>🧠 Para recordarlo:</b> <Md>{e.mnemonic}</Md></div>
+        <div className="note tip"><b>Para recordarlo:</b> <Md>{e.mnemonic}</Md></div>
         <button
           className="btn"
           onClick={() => void agent.send(`Explícame con otras palabras y con un ejemplo distinto esta fórmula: ${e.name}: $${e.tex}$. ¿Cuándo la uso y cómo no confundirla?` + LATEX_HINT)}
         >
-          🤖 Explícamela con otro ejemplo
+          Explícamela con otro ejemplo
         </button>
       </div>
     </details>
@@ -91,16 +102,19 @@ function Flashcards() {
   }
 
   return (
-    <div>
-      <div className="panel quiz-bar">
-        <div className="progress"><i style={{ width: `${(known / ALL_ENTRIES.length) * 100}%` }} /></div>
-        <span className="muted">Dominadas: {known} de {ALL_ENTRIES.length} · Por repasar ahora: {deck.length}</span>
-        <span className="spacer" />
-        <button className="btn-tiny" onClick={() => { resetCards(); setCards({}) }}>Reiniciar progreso</button>
-      </div>
+    <Row
+      rule
+      margin={
+        <>
+          <p>Dominadas: {known} de {ALL_ENTRIES.length}<br />Por repasar ahora: {deck.length}</p>
+          <div className="progress"><i style={{ width: `${(known / ALL_ENTRIES.length) * 100}%` }} /></div>
+          <button className="btn-tiny" onClick={() => { resetCards(); setCards({}) }}>Reiniciar progreso</button>
+        </>
+      }
+    >
       {!cur ? (
-        <div className="panel ok">
-          <h3>🎉 ¡Al día!</h3>
+        <div className="note tip">
+          <h2>¡Al día!</h2>
           <p>No hay tarjetas pendientes. Vuelve en unos minutos: el repaso espaciado funciona mejor con pausas (10 min, 1 h, 6 h).</p>
         </div>
       ) : (
@@ -110,21 +124,21 @@ function Flashcards() {
           {!flip ? (
             <>
               <p className="muted">Intenta recordar la fórmula (o escríbela en papel) antes de mirar.</p>
-              <button className="btn btn-primary" onClick={() => setFlip(true)}>Mostrar respuesta</button>
+              <button className="btn btn-primary btn-big" onClick={() => setFlip(true)}>Mostrar respuesta</button>
             </>
           ) : (
             <>
               <Tex block>{cur.tex}</Tex>
-              <div className="note tip"><b>🧠</b> <Md>{cur.mnemonic}</Md></div>
+              <div className="note tip"><b>Para recordarlo:</b> <Md>{cur.mnemonic}</Md></div>
               <div className="row tight">
-                <button className="btn" onClick={() => rate('no')}>😵 No la sabía</button>
-                <button className="btn" onClick={() => rate('doubt')}>🤔 Dudé</button>
-                <button className="btn btn-primary" onClick={() => rate('know')}>✅ La sabía</button>
+                <button className="btn btn-big" onClick={() => rate('no')}>No la sabía</button>
+                <button className="btn btn-big" onClick={() => rate('doubt')}>Dudé</button>
+                <button className="btn btn-primary btn-big" onClick={() => rate('know')}>La sabía</button>
               </div>
             </>
           )}
         </div>
       )}
-    </div>
+    </Row>
   )
 }

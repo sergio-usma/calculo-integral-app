@@ -140,7 +140,7 @@ La interfaz es la hoja donde la persona estaba trabajando. Papel casi blanco con
 
 La densidad es baja y la acción siguiente es evidente. Esto responde al compromiso de producto de diseñar para dificultades de atención y memoria. El porqué de cada paso se escribe en el margen, junto a la línea que explica. Este mundo reemplaza una identidad anterior en azul marino y naranja, que ya no forma parte del sistema.
 
-**Estado de adopción.** El sistema completo (tokens, composición y componentes) está construido en el inicio (`src/pages/Home.tsx`), el menú (`src/App.tsx`), la práctica (`src/components/Solve.tsx`), el campo de fórmulas (`src/components/MathField.tsx`) y los tokens (`src/index.css`). El visor de pasos (`src/components/StepDebugger.tsx`) ya se adapta a cada pantalla, pero conserva paneles y etiquetas heredados. Las demás pantallas reciben los colores, la letra, la cuadrícula y el menú, pero **todavía no se ha rediseñado su composición**: siguen usando paneles y tarjetas con borde, y emojis. Eso es trabajo pendiente, no un patrón que se deba copiar.
+**Estado de adopción.** Todas las pantallas se componen como hoja: filas con el porqué o la etiqueta en el margen y el trabajo a la derecha (`src/components/Sheet.tsx`). Quedan como cajas solo los controles, las gráficas, el procedimiento del visor, las teclas de la Casio y los bloques de código.
 
 **Key Characteristics:**
 - Una hoja continua sobre la cuadrícula, sin cajas, en el inicio.
@@ -224,7 +224,7 @@ El sistema es plano. La profundidad se expresa con la cuadrícula al fondo, bord
 
 ## Shapes
 
-Esquinas suaves y pequeñas, de herramienta y no de juguete: 8px en botones, campos, resaltado y subnavegación; 6px en etiquetas y notas pequeñas; 10 a 12px en los contenedores de las pantallas aún sin rediseñar; píldora (999px) solo en las sugerencias del agente. Los círculos se reservan para posición y dominio: número de línea actual (30px) y marca de dominio (16px). Los trazos son de 1px; la línea de margen, de 2px.
+Esquinas suaves y pequeñas, de herramienta y no de juguete: 8px en botones, campos, resaltado y subnavegación; 6px en etiquetas y notas pequeñas; 10 a 12px en gráficas y bloques de código; píldora (999px) solo en las sugerencias del agente. Los círculos se reservan para posición y dominio: número de línea actual (30px) y marca de dominio (16px). Los trazos son de 1px; la línea de margen, de 2px.
 
 ## Components
 
@@ -271,13 +271,13 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 - **Angosto o bajo:** una columna; la explicación va justo debajo de la línea actual, con borde azul. Los controles secundarios están en "Más controles" y las variables en un desplegable al final.
 - **Línea:** la actual lleva resaltador y contorno azul. El punto de parada se dibuja de 14px dentro de un área táctil de 44px. Una fórmula larga se reduce hasta 0.72em antes de desplazarse.
 
-### Pendiente (no forma parte del sistema)
-Las pantallas distintas del inicio esperan rediseño de composición. Lo siguiente existe en el código y **no debe reutilizarse en pantallas nuevas**:
-- Paneles, celdas y rejillas de tarjetas con borde; tarjetas que se levantan con sombra al pasar el puntero.
-- Emojis y números en círculo como iconos o numeración en títulos, pestañas y botones.
-- Subtítulos en mayúsculas espaciadas en la hoja de fórmulas.
-- Colores fijos fuera de los tokens en las gráficas (`src/components/Viz.tsx`). Las teclas Casio y los bloques de Python tienen su propia paleta fija, que imita la calculadora y un editor.
-- Etiquetas del selector de nivel que se parten a media palabra en celular.
+### La hoja en las demás pantallas
+- **Fila:** margen y cuerpo. Desde 800px el margen mide 220px (280px desde 980px), con la línea roja a su derecha; en celular va encima del cuerpo, sin línea.
+- **Separación:** una línea de 1px `rule-line` entre secciones. Sin tarjetas, sombras ni elevación.
+- **Listas:** renglones separados por líneas; todo el renglón es el enlace y mide al menos 44px.
+- **Qué va al margen:** el porqué de una regla o de un paso, la instrucción numerada del examen, el nombre de la sección o el estado (nota, racha, tiempo).
+- **Curvas:** los colores de las gráficas salen de la identidad (`src/components/paint.ts`): primera curva en tinta azul y segunda en rojo, con sus versiones nocturnas.
+- **Controles:** texto, sin emojis ni símbolos como iconos. Excepción: las teclas físicas de la Casio.
 
 ## Do's and Don'ts
 

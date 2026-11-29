@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
+import { Row } from '../components/Sheet'
 import { Solve } from '../components/Solve'
 import { Inline, Md, Tex } from '../components/Tex'
 import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
@@ -11,62 +12,77 @@ import type { Level } from '../engine/types'
 export function Taller() {
   return (
     <div className="page">
-      <h1>Taller de Cálculo Integral</h1>
-      <p className="lead">Identifica el método y resuelve cada integral.</p>
-      <h2>🎯 Parcial final</h2>
-      <p className="lead">Dos ejercicios tipo, justificados paso a paso. Estudia primero el resuelto y luego sube de nivel; en cada nivel puedes pedir más variantes con 🎲.</p>
-      <div className="grid-3">
-        {PARCIAL_FAMILIES_IDS.map((f) => {
-          const p = generate(f, 'T')
-          return (
-            <div key={f} className="card">
-              <span className="badge">{itemName(f)}</span>
-              <div className="card-tex">
-                <Tex>{p.statement}</Tex>
-              </div>
-              <small>{FAMILY_TITLE[f]}</small>
-              <div className="row">
-                <Link className="btn btn-primary" to={`/taller/${f}`}>Resuelto</Link>
-                {LEVELS.filter((l) => l !== 'T').map((l) => (
-                  <Link key={l} className="btn" to={`/practica/${f}/${l}`}>{levelLabel(f, l)}</Link>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <h2>Taller de integrales y áreas</h2>
-      <div className="grid-3">
-        {FAMILIES.map((f) => {
-          const p = generate(f, 'T')
-          return (
-            <Link key={f} className="card" to={`/taller/${f}`}>
-              <span className="badge">Ejercicio {TALLER_LABEL[f]}</span>
-              <div className="card-tex">
-                <Tex>{p.kind === 'integral' ? p.statement : p.statement.split(',\\quad')[0] + ',\\ \\dots'}</Tex>
-              </div>
-              <small>{p.method}</small>
-            </Link>
-          )
-        })}
-      </div>
-      <h2>Taller de volúmenes: sólidos de revolución</h2>
-      <p className="lead">Gira una región plana sobre el eje X y calcula el volumen del sólido: <b>I</b> con discos (la esfera) y <b>II</b> con arandelas (región entre dos curvas).</p>
-      <div className="grid-3">
-        {VOLUME_FAMILIES_IDS.map((f) => {
-          const p = generate(f, 'T')
-          return (
-            <Link key={f} className="card" to={`/taller/${f}`}>
-              <span className="badge">Volumen {TALLER_LABEL[f].replace('V-', '')}</span>
-              <div className="card-tex">
-                <Tex>{p.statement}</Tex>
-              </div>
-              <small>{p.method}</small>
-            </Link>
-          )
-        })}
-      </div>
+      <Row>
+        <h1>Taller de Cálculo Integral</h1>
+        <p className="lead">Identifica el método y resuelve cada integral.</p>
+      </Row>
+      <Row
+        rule
+        margin={
+          <>
+            <h2>Parcial final</h2>
+            <p>Dos ejercicios tipo, justificados paso a paso. Estudia primero el resuelto y luego sube de nivel; en cada nivel puedes pedir otra variante.</p>
+          </>
+        }
+      >
+        <ul className="nb-list">
+          {PARCIAL_FAMILIES_IDS.map((f) => {
+            const p = generate(f, 'T')
+            return (
+              <li key={f} className="nb-entry">
+                <b className="nb-code">{itemName(f)}</b>
+                <div className="nb-tex">
+                  <Tex>{p.statement}</Tex>
+                </div>
+                <small className="muted">{FAMILY_TITLE[f]}</small>
+                <div className="row tight">
+                  <Link className="btn btn-primary btn-big" to={`/taller/${f}`}>Resuelto</Link>
+                  {LEVELS.filter((l) => l !== 'T').map((l) => (
+                    <Link key={l} className="btn btn-big" to={`/practica/${f}/${l}`}>{levelLabel(f, l)}</Link>
+                  ))}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </Row>
+      <Row rule margin={<h2>Integrales y áreas</h2>}>
+        <ExerciseList families={FAMILIES} />
+      </Row>
+      <Row
+        rule
+        margin={
+          <>
+            <h2>Volúmenes de revolución</h2>
+            <p>Gira una región plana sobre el eje X y calcula el volumen del sólido: <b>I</b> con discos (la esfera) y <b>II</b> con arandelas (región entre dos curvas).</p>
+          </>
+        }
+      >
+        <ExerciseList families={VOLUME_FAMILIES_IDS} />
+      </Row>
     </div>
+  )
+}
+
+/** Ejercicios resueltos como renglones: cada uno es un enlace completo. */
+function ExerciseList({ families }: { families: readonly number[] }) {
+  return (
+    <ul className="nb-list">
+      {families.map((f) => {
+        const p = generate(f, 'T')
+        return (
+          <li key={f}>
+            <Link className="nb-item" to={`/taller/${f}`}>
+              <span className="nb-title">{itemName(f)}</span>
+              <span className="muted">{p.method}</span>
+              <span className="nb-tex">
+                <Tex>{p.kind === 'area' ? p.statement.split(',\\quad')[0] + ',\\ \\dots' : p.statement}</Tex>
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -81,18 +97,20 @@ export function TallerItem() {
   const attempting = sp.get('intento') === '1'
   return (
     <div className="page">
-      <div className="crumbs">
-        <Link to="/taller">← Taller</Link> / {itemName(f)}
-      </div>
-      <h1>
-        {itemName(f)}
-        {!attempting && ` · ${FAMILY_TITLE[f]}`}
-      </h1>
+      <Row>
+        <div className="crumbs">
+          <Link to="/taller">← Taller</Link> / {itemName(f)}
+        </div>
+        <h1>
+          {itemName(f)}
+          {!attempting && ` · ${FAMILY_TITLE[f]}`}
+        </h1>
+      </Row>
       <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} />
       <div className="row">
-        {f > 1 && <button className="btn" onClick={() => nav(`/taller/${f - 1}`)}>← Anterior</button>}
-        <button className="btn" onClick={() => nav(`/practica/${f}/G1`)}>Practicar variantes de este ejercicio →</button>
-        {f < 13 && <button className="btn" onClick={() => nav(`/taller/${f + 1}`)}>Siguiente →</button>}
+        {f > 1 && <button className="btn" onClick={() => nav(`/taller/${f - 1}`)}>Anterior</button>}
+        <button className="btn" onClick={() => nav(`/practica/${f}/G1`)}>Practicar variantes de este ejercicio</button>
+        {f < 13 && <button className="btn" onClick={() => nav(`/taller/${f + 1}`)}>Siguiente</button>}
       </div>
     </div>
   )
@@ -180,13 +198,15 @@ export function Practica() {
 export function Casio() {
   return (
     <div className="page">
-      <h1>Tu Casio fx-570ES PLUS</h1>
-      <p className="lead">
-        La calculadora puede <b>verificar</b> casi todo lo del taller. No te da la antiderivada, pero sí valores numéricos para comprobar que tu respuesta es correcta.
-      </p>
-      <div className="note warn">
-        <b>Nota de fiabilidad:</b> el modo (MODE 1 COMP, MODE 7 TABLE), SETUP→Rad, CALC y SOLVE están confirmados en el manual oficial de Casio. Los nombres exactos de teclas físicas pueden variar un poco según el idioma de tu equipo (busca los símbolos impresos).
-      </div>
+      <Row>
+        <h1>Tu Casio fx-570ES PLUS</h1>
+        <p className="lead">
+          La calculadora puede <b>verificar</b> casi todo lo del taller. No te da la antiderivada, pero sí valores numéricos para comprobar que tu respuesta es correcta.
+        </p>
+        <div className="note warn">
+          <b>Nota de fiabilidad:</b> el modo (MODE 1 COMP, MODE 7 TABLE), SETUP→Rad, CALC y SOLVE están confirmados en el manual oficial de Casio. Los nombres exactos de teclas físicas pueden variar un poco según el idioma de tu equipo (busca los símbolos impresos).
+        </div>
+      </Row>
       <Block title="1. Antes de empezar: modo y radianes" keys={['MODE', '1 (COMP)']} text={'Todo se hace en modo COMP. Si vas a usar seno, coseno o $\\pi$ en una integral, pon RADIANES:'} keys2={['SHIFT', 'MODE (SETUP)', '4 (Rad)']} text2="Verás una R pequeña en la pantalla. Si olvidas esto, las integrales con seno/coseno darán mal. Es el error número 1." />
       <Block title={'2. Integral numérica $\\int$'} keys={['∫', 'f(X)', '▶', 'límite inferior', '▶', 'límite superior', '=']} text={'Escribe la variable con ALPHA + ) (aparece X). Ejemplo: $\\int_{0}^{2}(-X+4-X)\\,dX$ da $4$. Si sale “Time Out” o tarda, parte el intervalo en trozos. Con funciones con cruce, integra por separado cada región.'} />
       <Block title={'3. Derivada numérica $\\frac{d}{dx}$ (verificar tu antiderivada)'} keys={['SHIFT', '∫ (d/dx)', 'F(X)', '▶', 'a', '=']} text={'Escribe tu respuesta $F(X)$ y el punto $a$. El resultado debe ser igual a $f(a)$, el integrando evaluado en $a$. Si coincide en $2$ o $3$ puntos distintos, tu antiderivada es correcta. (Casio: no se pueden anidar $\\int$ ni $\\frac{d}{dx}$ dentro de otros.)'} />
@@ -195,8 +215,7 @@ export function Casio() {
       <Block title="6. TABLE: ver quién está arriba" keys={['MODE', '7 (TABLE)', 'f(X) − g(X)', '=', 'Start', '=', 'End', '=', 'Step', '=']} text={'Muestra una tabla de valores. Positivo: $f$ está arriba; negativo: $g$ está arriba. Máximo $30$ filas (si ves Stack ERROR, aumenta el paso). Para volver: MODE 1.'} />
       <Block title={'7. Volumen de un sólido de revolución: $\\pi\\times\\int$'} keys={['SHIFT', '×10ˣ (π)', '×', '∫', '(R(X))² − (r(X))²', '▶', 'a', '▶', 'b', '=']} text={'Para discos usa solo $(R(X))^{2}$; para arandelas $(R(X))^{2}-(r(X))^{2}$, siempre cada radio elevado al cuadrado por separado y con paréntesis. Multiplica por $\\pi$ fuera de la integral. Compara con tu resultado exacto usando la tecla S⇔D. Si hay seno o coseno, ¡radianes!'} />
       <Block title={'8. Fracciones, $\\pi$, $e$, raíces y logaritmos'} keys={['a b/c', 'SHIFT', '×10ˣ (π)', 'SHIFT', 'ln (eˣ)', '√', 'ln']} text={'La tecla de fracción pone una fracción en la pantalla. $\\pi$ está en SHIFT + la tecla de potencia de diez. $e^{x}$ está en SHIFT + ln. Para convertir un resultado a decimal o fracción usa la tecla S⇔D.'} />
-      <div className="panel">
-        <h3>Estrategia para el examen</h3>
+      <Row rule margin={<h2>Estrategia para el examen</h2>}>
         <ol>
           <li>Resuelve <b>a mano</b> (eso da los puntos del procedimiento).</li>
           <li>Verifica la antiderivada con <b><Tex>{'\\frac{d}{dx}'}</Tex></b> en un punto.</li>
@@ -206,20 +225,19 @@ export function Casio() {
         <p className="muted">
           Fórmula guía: <Tex>{'\\int_a^b f(x)\\,dx\\approx\\text{Casio}'}</Tex>
         </p>
-      </div>
-      <Md>{'_Cada ejercicio de la app trae su sección “Comprueba con tu Casio” con las teclas y el valor esperado exactos._'}</Md>
+        <Md>{'_Cada ejercicio de la app trae su sección “Comprueba con tu Casio” con las teclas y el valor esperado exactos._'}</Md>
+      </Row>
     </div>
   )
 }
 
 function Block({ title, keys, text, keys2, text2 }: { title: string; keys: string[]; text: string; keys2?: string[]; text2?: string }) {
   return (
-    <div className="panel casio-card">
-      <h3><Inline>{title}</Inline></h3>
+    <Row rule margin={<h2><Inline>{title}</Inline></h2>}>
       <KeyChips keys={keys} />
       <p><Inline>{text}</Inline></p>
       {keys2 && <KeyChips keys={keys2} />}
       {text2 && <p><Inline>{text2}</Inline></p>}
-    </div>
+    </Row>
   )
 }

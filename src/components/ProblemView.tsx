@@ -8,6 +8,7 @@ import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
 import { KeyChips } from './KeyChips'
 import { PythonView } from './PythonView'
+import { Row } from './Sheet'
 import { StepDebugger } from './StepDebugger'
 import { Inline, Md, Tex } from './Tex'
 import { AreaViz, IntegralViz, VolumeViz } from './Viz'
@@ -43,38 +44,39 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       return q
     }, { replace: true })
   const tabs: [Tab, string][] = [
-    ['steps', '① Paso a paso'],
-    ['graph', '② Gráfica'],
-    ['casio', '③ Comprueba con tu Casio'],
-    ['py', '④ 🐍 Python paso a paso'],
-    ['result', '⑤ Resultado y pistas'],
+    ['steps', 'Paso a paso'],
+    ['graph', 'Gráfica'],
+    ['casio', 'Casio'],
+    ['py', 'Python'],
+    ['result', 'Resultado y pistas'],
   ]
   return (
     <section className="notebook">
-      <div className="cell cell-in">
-        <span className="io">{label ? exerciseCode(p.family, p.level) : p.id}</span>
-        <div>
-          <div className="problem-meta">
-            <span className="badge">{levelLabel(p.family, p.level)}</span> {!attempting && <span className="badge badge-alt">{p.method}</span>}
-          </div>
+      <Row
+        rule
+        margin={
+          <>
+            <b>{label ? exerciseCode(p.family, p.level) : p.id}</b>
+            <p>{levelLabel(p.family, p.level)}</p>
+          </>
+        }
+      >
           <Tex block>{p.kind === 'integral' ? p.statement + '\\,' : p.statement}</Tex>
           {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
           {p.kind === 'volume' && <Md>{p.task ?? 'Halle el volumen del sólido que se forma al hacer girar sobre el eje X la región plana limitada por las gráficas dadas.'}</Md>}
-        </div>
-      </div>
+      </Row>
       {attempting ? (
         <Solve p={p} onSolution={() => setAttempt(false)} />
       ) : (
         <>
-      <div className="row tight">
-        <button className="btn" onClick={() => setAttempt(true)}>
+      <Row>
+        <button className="btn btn-big" onClick={() => setAttempt(true)}>
           Lo intento en papel
         </button>
-      </div>
-      <div className="cell card-method">
-        <b>🎯 Método: {p.method}</b>
+      </Row>
+      <Row margin={<><b>Método</b><p>{p.method}</p></>}>
         <Md>{p.methodWhy}</Md>
-      </div>
+      </Row>
       <nav className="tabs" role="tablist">
         {tabs.map(([k, t]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>
@@ -91,9 +93,9 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           </p>
           {p.casio.map((c, i) => (
             <div key={i} className="panel casio-card">
-              <h4>
+              <h3>
                 {i + 1}. <Inline>{c.title}</Inline>
-              </h4>
+              </h3>
               <KeyChips keys={c.keys} />
               {c.expect && (
                 <p className="calc">
@@ -109,7 +111,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       {tab === 'result' && (
         <div>
           <div className="panel">
-            <h4>💭 ¿Atascado? Pide una pista (sin ver la solución)</h4>
+            <h3>¿Atascado? Pide una pista sin ver la solución</h3>
             {p.hints.slice(0, hint).map((h, i) => (
               <div key={i} className="note tip">
                 <b>Pista {i + 1}:</b> <Md>{h}</Md>
@@ -123,9 +125,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
               <p className="muted">Ya no hay más pistas: ¡revisa el paso a paso!</p>
             )}
           </div>
-          <div className="cell cell-out">
-            <span className="io">Respuesta</span>
-            <div>
+          <div className="panel">
+            <h3>Respuesta</h3>
               {showAns ? (
                 <Tex block>{p.answer}</Tex>
               ) : (
@@ -133,11 +134,10 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
                   Mostrar la respuesta final
                 </button>
               )}
-            </div>
           </div>
           {showAns && (
             <div className="panel ok">
-              <h4>✅ Verificación (derivar la respuesta / comprobar)</h4>
+              <h3>Verificación (derivar la respuesta y comprobar)</h3>
               {p.verification.map((v, i) => (
                 <Tex key={i} block>
                   {v}

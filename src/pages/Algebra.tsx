@@ -6,6 +6,7 @@ import { isReturnPath } from '../engine/practice'
 import { latexToExpr } from '../engine/latex'
 import { saveLast } from '../progress'
 import { MathField } from '../components/MathField'
+import { Row } from '../components/Sheet'
 import { Md, Tex } from '../components/Tex'
 import { LESSONS, diagnostic } from '../engine/algebra'
 import { rng } from '../engine/util'
@@ -16,26 +17,31 @@ export function AlgebraHome() {
   const [diag, setDiag] = useState(sp.get('diagnostico') === '1')
   return (
     <div className="page">
-      <h1>Álgebra desde cero</h1>
-      <p className="lead">Si el cálculo se te enreda, casi siempre es por el álgebra. Aquí repasas solo lo que necesitas, con ejemplos mínimos y práctica inmediata.</p>
-      <div className="row">
-        <button className="btn btn-primary" onClick={() => setDiag(true)}>🩺 Hacer diagnóstico (7 preguntas)</button>
-      </div>
+      <Row>
+        <h1>Álgebra desde cero</h1>
+        <p className="lead">Si el cálculo se te enreda, casi siempre es por el álgebra. Aquí repasas solo lo que necesitas, con ejemplos mínimos y práctica inmediata.</p>
+        {!diag && (
+          <button className="btn btn-primary btn-big" onClick={() => setDiag(true)}>Hacer diagnóstico (7 preguntas)</button>
+        )}
+      </Row>
       {diag && <Diagnostic onDone={() => { setAlg(getAlg()); setDiag(false) }} />}
-      <div className="grid-3">
-        {LESSONS.map((l) => {
-          const s = alg[l.id]
-          const pct = s ? Math.round((s.ok / s.total) * 100) : null
-          return (
-            <Link key={l.id} className="card" to={`/algebra/${l.id}`}>
-              <h3>{l.icon} {l.title}</h3>
-              <p className="muted">{s ? `Aciertos: ${s.ok}/${s.total}` : 'Sin practicar todavía'}</p>
-              {pct !== null && <div className="progress"><i style={{ width: `${pct}%`, background: pct >= 70 ? 'var(--ok-line)' : 'var(--blue)' }} /></div>}
-              {pct !== null && pct < 70 && <small className="weak">Conviene repasarla</small>}
-            </Link>
-          )
-        })}
-      </div>
+      <Row rule margin={<h2>Lecciones</h2>}>
+        <ul className="nb-list">
+          {LESSONS.map((l) => {
+            const s = alg[l.id]
+            const pct = s ? Math.round((s.ok / s.total) * 100) : null
+            return (
+              <li key={l.id}>
+                <Link className="nb-item" to={`/algebra/${l.id}`}>
+                  <span className="nb-title">{l.title}</span>
+                  <span className="muted">{s ? `Aciertos: ${s.ok}/${s.total}` : 'Sin practicar todavía'}</span>
+                  {pct !== null && pct < 70 && <span className="weak">Conviene repasarla</span>}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </Row>
     </div>
   )
 }
@@ -59,23 +65,37 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
   if (done) {
     const weak = qs.filter((_, k) => !res[k]).map((x) => x.lesson)
     return (
-      <div className="panel ok">
+      <Row rule margin={<h2>Diagnóstico</h2>}>
         <h3>Resultado: {res.filter(Boolean).length} de {qs.length}</h3>
-        {weak.length ? <p>Te recomiendo repasar: {weak.map((w) => <Link key={w.id} to={`/algebra/${w.id}`}> {w.icon} {w.title} ·</Link>)}</p> : <p>¡Excelente base! Pasa directo a los ejercicios del taller.</p>}
-        <button className="btn btn-primary" onClick={onDone}>Cerrar</button>
-      </div>
+        {weak.length ? (
+          <>
+            <p>Te recomiendo repasar:</p>
+            <div className="links">{weak.map((w) => <Link key={w.id} to={`/algebra/${w.id}`}>{w.title}</Link>)}</div>
+          </>
+        ) : (
+          <p>¡Excelente base! Pasa directo a los ejercicios del taller.</p>
+        )}
+        <button className="btn btn-primary btn-big" onClick={onDone}>Cerrar</button>
+      </Row>
     )
   }
   return (
-    <div className="panel">
-      <span className="badge">{q.lesson.icon} {q.lesson.title}</span> <span className="muted">Pregunta {i + 1}/{qs.length}</span>
+    <Row
+      rule
+      margin={
+        <>
+          <h2>Diagnóstico</h2>
+          <p>Pregunta {i + 1} de {qs.length}<br />{q.lesson.title}</p>
+        </>
+      }
+    >
       <Md>{q.ex.prompt}</Md>
       <MathField label="Tu respuesta" value={ans} variable={q.ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setShown(null) }} onEnter={() => (shown === null ? ans.trim() && submit() : next())} />
-      {shown !== null && <div className={`note ${shown ? 'tip' : 'warn'}`}>{shown ? '✅ Correcto.' : '❌ No exactamente.'} <Md>{q.ex.explain}</Md></div>}
+      {shown !== null && <div className={`note ${shown ? 'tip' : 'warn'}`} role="status"><b>{shown ? 'Correcto.' : 'No exactamente.'}</b> <Md>{q.ex.explain}</Md></div>}
       <div className="row tight">
-        {shown === null ? <button className="btn btn-primary" disabled={!ans.trim()} onClick={submit}>Comprobar</button> : <button className="btn btn-primary" onClick={next}>Siguiente</button>}
+        {shown === null ? <button className="btn btn-primary btn-big" disabled={!ans.trim()} onClick={submit}>Comprobar</button> : <button className="btn btn-primary btn-big" onClick={next}>Siguiente</button>}
       </div>
-    </div>
+    </Row>
   )
 }
 
@@ -104,43 +124,60 @@ export function AlgebraLesson() {
   const another = () => { setSeed(seed + 1); setAns(''); setRes(null); setHint(false) }
   return (
     <div className="page">
-      <div className="crumbs"><Link to="/algebra">← Álgebra</Link></div>
-      {volver && <p><Link className="btn btn-primary btn-big" to={volver}>Volver a tu ejercicio</Link></p>}
-      <h1>{l.icon} {l.title}</h1>
-      <div className="panel"><b>¿Por qué importa?</b> <Md>{l.why}</Md></div>
-      <h3>Reglas</h3>
+      <Row>
+        <div className="crumbs"><Link to="/algebra">← Álgebra</Link></div>
+        {volver && <p><Link className="btn btn-primary btn-big" to={volver}>Volver a tu ejercicio</Link></p>}
+        <h1>{l.title}</h1>
+      </Row>
+      <Row margin={<b>Por qué importa</b>}>
+        <Md>{l.why}</Md>
+      </Row>
+      <Row rule margin={<h2>Reglas</h2>} />
       {l.rules.map((r, i) => (
-        <div key={i} className="panel rule">
+        <Row key={i} margin={<Md>{r.say}</Md>}>
           <Tex block>{r.tex}</Tex>
-          <Md>{r.say}</Md>
-        </div>
+        </Row>
       ))}
-      <h3>Ejemplo paso a paso</h3>
-      <div className="panel">
+      <Row rule margin={<h2>Ejemplo paso a paso</h2>}>
         <Md>{l.example.title}</Md>
-        {l.example.steps.slice(0, step + 1).map((s, i) => (
-          <div key={i} className="ex-step">
-            <Tex block>{s.tex}</Tex>
-            <Md>{s.say}</Md>
+      </Row>
+      {l.example.steps.slice(0, step + 1).map((s, i) => (
+        <Row key={i} margin={<Md>{s.say}</Md>}>
+          <Tex block>{s.tex}</Tex>
+        </Row>
+      ))}
+      <Row>
+        {step < l.example.steps.length - 1 ? (
+          <button className="btn btn-primary btn-big" onClick={() => { saveLast({ kind: 'algebra', id: l.id }); setStep(step + 1) }}>Siguiente paso</button>
+        ) : (
+          <button className="btn btn-big" onClick={() => setStep(0)}>Ver otra vez</button>
+        )}
+      </Row>
+      <Row margin={<b>Para recordarlo</b>}>
+        <div className="note tip"><Md>{l.memory}</Md></div>
+      </Row>
+      <Row
+        rule
+        margin={
+          <>
+            <h2>Practica</h2>
+            <p>Racha: {streak}</p>
+          </>
+        }
+      >
+        <div className="quiz-q">
+          <Md>{ex.prompt}</Md>
+          <MathField key={`${l.id}-${seed}`} label="Tu respuesta" value={ans} variable={ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setRes(null) }} onEnter={() => (res ? another() : ans.trim() && check())} />
+          {hint && <div className="note tip"><b>Pista:</b> <Md>{ex.hint}</Md></div>}
+          {res !== null && <div className={`note ${res ? 'tip' : 'warn'}`} role="status"><b>{res ? '¡Bien!' : 'Todavía no.'}</b> <Md>{ex.explain}</Md></div>}
+          <div className="row tight">
+            {res ? <button className="btn btn-primary btn-big" onClick={another}>Otro ejercicio</button> : <button className="btn btn-primary btn-big" onClick={check} disabled={!ans.trim()}>Comprobar</button>}
+            <button className="btn btn-big" onClick={() => setHint(true)}>Pista</button>
+            <button className="btn btn-big" onClick={another}>Saltar</button>
+            <button className="btn btn-big" onClick={() => void agent.send(`Soy principiante. Explícame paso a paso, con un ejemplo distinto, esta idea de álgebra: ${l.title}. Mi ejercicio actual era: ${ex.prompt}` + LATEX_HINT)}>Explícame más</button>
           </div>
-        ))}
-        {step < l.example.steps.length - 1 ? <button className="btn btn-primary" onClick={() => { saveLast({ kind: 'algebra', id: l.id }); setStep(step + 1) }}>Siguiente paso ▶</button> : <button className="btn" onClick={() => setStep(0)}>Ver otra vez</button>}
-      </div>
-      <div className="note tip"><b>🧠 Para recordarlo:</b> <Md>{l.memory}</Md></div>
-      <h3>Practica</h3>
-      <div className="panel quiz-q">
-        <span className="badge">Racha: {streak}</span>
-        <Md>{ex.prompt}</Md>
-        <MathField key={`${l.id}-${seed}`} label="Tu respuesta" value={ans} variable={ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setRes(null) }} onEnter={() => (res ? another() : ans.trim() && check())} />
-        {hint && <div className="note tip"><b>Pista:</b> <Md>{ex.hint}</Md></div>}
-        {res !== null && <div className={`note ${res ? 'tip' : 'warn'}`}>{res ? '✅ ¡Bien!' : '❌ Todavía no.'} <Md>{ex.explain}</Md></div>}
-        <div className="row tight">
-          {res ? <button className="btn btn-primary" onClick={another}>Otro ejercicio ▶</button> : <button className="btn btn-primary" onClick={check} disabled={!ans.trim()}>Comprobar</button>}
-          <button className="btn" onClick={() => setHint(true)}>💡 Pista</button>
-          <button className="btn" onClick={another}>Saltar</button>
-          <button className="btn" onClick={() => void agent.send(`Soy principiante. Explícame paso a paso, con un ejemplo distinto, esta idea de álgebra: ${l.title}. Mi ejercicio actual era: ${ex.prompt}` + LATEX_HINT)}>🤖 Explícame más</button>
         </div>
-      </div>
+      </Row>
     </div>
   )
 }

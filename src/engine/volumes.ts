@@ -325,7 +325,7 @@ function build(s: Spec): Draft {
     ].join('\n\n'),
     [...pointsTxt, `\\text{Cortes (límites): }a=${a},\\quad b=${b}`],
     { a: `${a}`, b: `${b}` },
-    { tip: 'En la pestaña ② Gráfica puedes ver esta construcción etapa por etapa con los botones ◀ ▶.' },
+    { tip: 'En la pestaña Gráfica puedes ver esta construcción etapa por etapa con los botones Atrás y Siguiente.' },
   )
 
   const regionStep: Step =
@@ -342,14 +342,14 @@ function build(s: Spec): Draft {
         'Elige un $x$ cualquiera entre los límites y dibuja un **rectángulo vertical muy angosto** (ancho $dx$). Su borde de **arriba** toca la curva de afuera y su borde de **abajo** toca la curva de adentro: no llega hasta el eje, porque entre el eje y la región hay un hueco.',
         [`x\\in[${a},${b}]\\ \\text{(posición del rectángulo)}`, '\\text{ancho}=dx', `\\text{borde de arriba (más lejos del eje): }R(x)=${R}`, `\\text{borde de abajo (más cerca del eje): }r(x)=${r}`],
         { R, r: r! },
-        { tip: 'En ② Gráfica mueve el control "Posición del elemento": verás que el rectángulo siempre va de $r(x)$ a $R(x)$.' },
+        { tip: 'En la pestaña Gráfica mueve el control "Posición del elemento": verás que el rectángulo siempre va de $r(x)$ a $R(x)$.' },
       )
     : S(
         'Dibujar el elemento de integración (el rectángulo)',
         'Elige un $x$ cualquiera entre los límites y dibuja un **rectángulo vertical muy angosto** (ancho $dx$). Su base descansa sobre el eje $X$ y su altura llega hasta la curva.',
         [`x\\in[${a},${b}]\\ \\text{(posición del rectángulo)}`, '\\text{ancho}=dx', `\\text{altura}=y=${R}`],
         { R },
-        { tip: 'En ② Gráfica mueve el control "Posición del elemento": la altura del rectángulo cambia según la curva.' },
+        { tip: 'En la pestaña Gráfica mueve el control "Posición del elemento": la altura del rectángulo cambia según la curva.' },
       )
 
   const spin: Step = washer
@@ -439,7 +439,7 @@ function build(s: Spec): Draft {
       S('Respuesta final', 'Escribe la respuesta **con unidades**: un volumen se mide en unidades cúbicas.', [`V=${piTex(V)}\\ \\text{unidades}^{3}`, `V\\approx ${value.toFixed(3)}\\ \\text{unidades}^{3}`]),
     ],
     answer: `${piTex(V)}\\ \\text{unidades}^{3}\\approx ${value.toFixed(3)}`,
-    verification: [...s.verification, `\\text{Casio (pestaña ③): }\\pi\\int${intLim}\\ldots\\approx ${value.toFixed(4)}`],
+    verification: [...s.verification, `\\text{Casio (pestaña Casio): }\\pi\\int${intLim}\\ldots\\approx ${value.toFixed(4)}`],
     hints: s.hints,
     py: s.py,
     area: { curves: s.curves, regions, points: s.points, view: s.view, value, vline: s.vline, note: s.note, table: cols },
@@ -535,7 +535,7 @@ function sphereSymbolic(): Draft {
         ['1. **Ejes:** dibuja el eje $X$ y el eje $Y$ con la **misma escala** (así el arco se ve circular, no ovalado).', '2. **Puntos:** marca $(-r,0)$, $(r,0)$ y $(0,r)$, y los puntos intermedios de la tabla.', '3. **Unir:** traza un arco suave de circunferencia que pase por $(-r,0)$, suba hasta $(0,r)$ y baje hasta $(r,0)$. Debe ser perpendicular al eje $X$ en los extremos.', '4. **Rotular:** escribe $y=\\sqrt{r^{2}-x^{2}}$ junto a la curva.', '5. **Sombrear:** pinta el semicírculo entre el arco y el eje $X$ (esa es la región plana).', '6. **Eje de giro:** resalta el eje $X$.'].join('\n\n'),
         ['\\text{puntos clave: }(-r,0),\\ (0,r),\\ (r,0)', '\\text{región: semicírculo de radio }r\\text{ sobre el eje }X'],
         { a: '-r', b: 'r' },
-        { tip: 'La pestaña ② Gráfica dibuja esta misma figura (con r = 3) y la va construyendo con los botones ◀ ▶.' },
+        { tip: 'La pestaña Gráfica dibuja esta misma figura (con r = 3) y la va construyendo con los botones Atrás y Siguiente.' },
       ),
       S(
         '2a. ¿Hay hueco? La región toca el eje de giro',

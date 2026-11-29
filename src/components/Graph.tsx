@@ -1,5 +1,6 @@
 import { compile } from 'mathjs'
 import { Inline } from './Tex'
+import { paint } from './paint'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Region } from '../engine/types'
 
@@ -161,7 +162,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
         <line x1={0} x2={W} y1={axisY} y2={axisY} className="g-axis" />
         <line x1={axisX} x2={axisX} y1={0} y2={H} className="g-axis" />
         {regions.map((r, i) => (
-          <path key={i} d={regionPath(i)} fill={r.fill ?? r.color} fillOpacity={0.55} stroke="none" />
+          <path key={i} d={regionPath(i)} style={{ fill: paint(r.fill ?? r.color) }} fillOpacity={0.55} stroke="none" />
         ))}
         {rects.map((r, i) => (
           <rect key={i} x={sx(r.x0)} y={sy(Math.max(r.y0, r.y1))} width={Math.max(0, sx(r.x1) - sx(r.x0))} height={Math.abs(sy(r.y0) - sy(r.y1))} className="g-rect" />
@@ -171,7 +172,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
         )}
         {vline !== undefined && <line x1={sx(vline)} x2={sx(vline)} y1={0} y2={H} className="g-vline" />}
         {fns.map((f, i) => (
-          <path key={i} d={path(f)} fill="none" stroke={curves[i].color} strokeWidth={2.4} strokeDasharray={curves[i].dashed ? '6 5' : undefined} />
+          <path key={i} d={path(f)} fill="none" style={{ stroke: paint(curves[i].color) }} strokeWidth={2.4} strokeDasharray={curves[i].dashed ? '6 5' : undefined} />
         ))}
         {marks.map((m, i) => (
           <g key={`m${i}`}>
@@ -195,15 +196,15 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
           .filter((c) => c.label)
           .map((c, i) => (
             <span key={i}>
-              <i style={{ background: c.color }} /> <Inline>{c.label ?? ''}</Inline>
+              <i style={{ background: paint(c.color ?? '') }} /> <Inline>{c.label ?? ''}</Inline>
             </span>
           ))}
-        <button className="btn-tiny" onClick={() => zoomBy(1 / 1.4)} aria-label="Acercar">＋</button>
-        <button className="btn-tiny" onClick={() => zoomBy(1.4)} aria-label="Alejar">－</button>
+        <button className="btn-tiny" onClick={() => zoomBy(1 / 1.4)} >Acercar</button>
+        <button className="btn-tiny" onClick={() => zoomBy(1.4)} >Alejar</button>
         <button className="btn-tiny" onClick={() => setV(view)}>
-          ⟲ restablecer vista
+          Restablecer vista
         </button>
-        <span className="muted">Arrastra para mover · ＋/－ o rueda para zoom</span>
+        <span className="muted">Arrastra para mover · rueda para acercar</span>
       </div>
     </div>
   )

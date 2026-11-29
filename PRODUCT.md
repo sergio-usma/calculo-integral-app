@@ -29,7 +29,7 @@ Cada ejercicio resuelto es a la vez un procedimiento línea por línea y un gene
 
 - Se estudia en bloques cortos (15 minutos de trabajo y 3 de pausa).
 - Se resuelve a mano en papel; la calculadora Casio fx-570ES PLUS sirve para verificar.
-- El recorrido va de ver un ejercicio resuelto, a practicar variantes, al quiz guiado y al modo examen con temporizador.
+- El recorrido va de ver un ejercicio resuelto, a practicar variantes y al modo examen con temporizador.
 - Los ejercicios base provienen de un taller de curso y de dos ejercicios tipo de parcial final.
 
 ## Capabilities and Constraints
@@ -40,7 +40,7 @@ Funciones actuales:
 - práctica con variantes y niveles de dificultad;
 - gráficas interactivas;
 - versión en Python (SymPy) por ejercicio, ejecutable en el navegador con Pyodide;
-- quiz guiado con pistas graduadas y temporizador;
+- práctica en un solo recorrido: intentar el resultado, pistas graduadas y paso a paso;
 - modo examen con marcado en la gráfica y corrección con rúbrica;
 - guía de la Casio fx-570ES PLUS;
 - cheatsheet explicado con tarjetas de repaso espaciado;
@@ -58,7 +58,7 @@ Restricciones:
 - Las respuestas matemáticas se escriben en un campo de fórmulas (MathLive) con teclado matemático propio, no como texto de código.
 - Excepciones: las teclas físicas de la calculadora Casio, el código Python y las etiquetas dibujadas dentro de las gráficas.
 
-Decisión pendiente de aplicar: quitar de la app el nombre de la Escuela Naval de Cadetes “Almirante Padilla” (hoy aparece en la página del taller). La app debe quedar genérica, sin institución.
+La app es genérica: no nombra ninguna institución.
 
 ## Brand Commitments
 

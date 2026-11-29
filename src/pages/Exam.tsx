@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Graph } from '../components/Graph'
 import { MathField } from '../components/MathField'
+import { Row } from '../components/Sheet'
 import { latexToExpr } from '../engine/latex'
 import { Md, Tex } from '../components/Tex'
 import { generate } from '../engine'
@@ -70,20 +71,22 @@ export function Exam() {
   if (seed === null)
     return (
       <div className="page">
-        <h1>Modo examen</h1>
-        <p className="lead">6 integrales, 3 áreas y 2 volúmenes de sólidos de revolución como en el taller. Sin ver la solución hasta que entregues. En las áreas debes <b>marcar los puntos de corte en la gráfica</b> y elegir qué curva queda arriba.</p>
-        <div className="panel">
-          <label className="field">
-            Tiempo (minutos)
-            <input type="number" min={10} max={240} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
-          </label>
+        <Row>
+          <h1>Modo examen</h1>
+          <p className="lead">6 integrales, 3 áreas y 2 volúmenes de sólidos de revolución como en el taller. Sin ver la solución hasta que entregues. En las áreas debes <b>marcar los puntos de corte en la gráfica</b> y elegir qué curva queda arriba.</p>
+        </Row>
+        <Row rule margin={<b>Antes de empezar</b>}>
           <ul>
             <li>Escribe las respuestas como en tu cuaderno: cada campo tiene un teclado matemático.</li>
             <li>Para integrales: tu respuesta se corrige <b>derivándola</b> (la constante <Tex>{'+C'}</Tex> no hace falta).</li>
             <li>Puedes tener tu Casio al lado. ¡Ensáyala!</li>
           </ul>
-          <button className="btn btn-primary" onClick={() => setSeed(Math.floor(Math.random() * 90000) + 1)}>🚀 Empezar examen</button>
-        </div>
+          <label className="field">
+            Tiempo (minutos)
+            <input type="number" min={10} max={240} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+          </label>
+          <button className="btn btn-primary btn-big" onClick={() => setSeed(Math.floor(Math.random() * 90000) + 1)}>Empezar examen</button>
+        </Row>
       </div>
     )
   return <ExamRun seed={seed} minutes={minutes} onExit={() => setSeed(null)} />
@@ -119,32 +122,42 @@ function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onE
   if (submitted)
     return (
       <div className="page">
-        <h1>Resultados del examen</h1>
-        <div className="panel ok">
-          <h2>
-            Nota: {grade5.toFixed(1)} / 5.0 <small className="muted">({total} de {max} puntos)</small>
-          </h2>
-        </div>
+        <Row>
+          <h1>Resultados del examen</h1>
+          <p className="exam-grade">
+            Nota: <b>{grade5.toFixed(1)} / 5.0</b> <span className="muted">({total} de {max} puntos)</span>
+          </p>
+        </Row>
         {problems.map((p, i) => (
-          <div key={p.id} className="panel">
-            <span className="badge">Ejercicio {label(i)}</span> <span className="badge badge-alt">{scores[i].total}/{scores[i].max}</span>
+          <Row
+            key={p.id}
+            rule
+            margin={
+              <>
+                <h2>Ejercicio {label(i)}</h2>
+                <p>{scores[i].total} de {scores[i].max} puntos</p>
+              </>
+            }
+          >
             <Tex block>{p.statement}</Tex>
             <ul className="rubric">
               {scores[i].parts.map((r) => (
                 <li key={r.name} className={r.ok ? 'ok' : 'bad'}>
-                  {r.ok ? '✔' : '✘'} {r.name} <span className="muted">({r.pts} pt)</span>
+                  <b>{r.ok ? 'Bien:' : 'Falta:'}</b> {r.name} <span className="muted">({r.pts} pt)</span>
                 </li>
               ))}
             </ul>
-            <details>
+            <details className="nb-details">
               <summary>Ver respuesta y procedimiento</summary>
               <Tex block>{p.answer}</Tex>
               <p className="muted">Tu respuesta: {ans[i].text ? <Tex>{ans[i].text.replace(/\\placeholder\{\}/g, '\\square ')}</Tex> : '(vacía)'}</p>
-              <Link className="btn" to={`/practica/${p.family}/${p.level}?seed=${p.id.split('-')[2]}`}>Abrir paso a paso →</Link>
+              <Link className="btn btn-big" to={`/practica/${p.family}/${p.level}?seed=${p.id.split('-')[2]}`}>Abrir paso a paso</Link>
             </details>
-          </div>
+          </Row>
         ))}
-        <div className="row"><button className="btn btn-primary" onClick={onExit}>Nuevo examen</button></div>
+        <Row>
+          <button className="btn btn-primary btn-big" onClick={onExit}>Nuevo examen</button>
+        </Row>
       </div>
     )
 
@@ -152,29 +165,33 @@ function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onE
   const a = ans[cur]
   return (
     <div className="page">
-      <div className="panel quiz-bar">
-        <b>Examen</b>
-        <span className={`pomo ${left < 300 ? 'zero' : ''}`}>⏱ {mm}:{ss}</span>
-        <span className="spacer" />
-        <button className="btn btn-primary" onClick={() => { if (confirm('¿Entregar el examen?')) setSubmitted(true) }}>Entregar</button>
-      </div>
-      <div className="seg exam-nav" role="group">
-        {problems.map((_, i) => (
-          <button key={i} className={`seg-b ${i === cur ? 'on' : ''} ${ans[i].text || ans[i].marks.length ? 'done' : ''}`} onClick={() => setCur(i)}>
-            {label(i)}
-          </button>
-        ))}
-      </div>
-      <div className="cell cell-in">
-        <span className="io">{label(cur)}.</span>
-        <div>
-          <Tex block>{p.statement}</Tex>
-          {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
-          {p.kind === 'volume' && <Md>{p.task ?? ''}</Md>}
+      <Row
+        margin={
+          <>
+            <b>Examen</b>
+            <p className={`pomo ${left < 300 ? 'zero' : ''}`} role="timer" aria-label={`Quedan ${mm} minutos y ${ss} segundos`}>{mm}:{ss}</p>
+          </>
+        }
+      >
+        <div className="exam-nav" role="group" aria-label="Ejercicios">
+          {problems.map((_, i) => {
+            const done = !!(ans[i].text || ans[i].marks.length)
+            return (
+              <button key={i} className={`seg-b ${i === cur ? 'on' : ''} ${done ? 'done' : ''}`} aria-current={i === cur} aria-label={`Ejercicio ${label(i)}${done ? ', con respuesta' : ''}`} onClick={() => setCur(i)}>
+                {label(i)}
+              </button>
+            )
+          })}
         </div>
-      </div>
+        <button className="btn btn-big" onClick={() => { if (confirm('¿Entregar el examen?')) setSubmitted(true) }}>Entregar</button>
+      </Row>
+      <Row rule margin={<h2>Ejercicio {label(cur)}</h2>}>
+        <Tex block>{p.statement}</Tex>
+        {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
+        {p.kind === 'volume' && <Md>{p.task ?? ''}</Md>}
+      </Row>
       {p.kind === 'integral' ? (
-        <div className="panel">
+        <Row>
           <label className="field">
             Método (identifícalo antes de resolver)
             <select value={a.method ?? ''} onChange={(e) => upd(cur, { method: e.target.value === '' ? undefined : Number(e.target.value) })}>
@@ -186,16 +203,18 @@ function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onE
             <span>Resultado <Tex>{'F(x)'}</Tex> (sin la constante)</span>
             <MathField key={cur} label="Resultado F(x)" value={a.text} onChange={(text) => upd(cur, { text })} />
           </div>
-        </div>
+        </Row>
       ) : p.kind === 'volume' ? (
         <VolumeExam p={p} a={a} upd={(patch) => upd(cur, patch)} />
       ) : (
         <AreaExam p={p} a={a} upd={(patch) => upd(cur, patch)} />
       )}
-      <div className="row">
-        <button className="btn" disabled={cur === 0} onClick={() => setCur(cur - 1)}>← Anterior</button>
-        <button className="btn" disabled={cur === problems.length - 1} onClick={() => setCur(cur + 1)}>Siguiente →</button>
-      </div>
+      <Row>
+        <div className="row tight">
+          <button className="btn btn-big" disabled={cur === 0} onClick={() => setCur(cur - 1)}>Anterior</button>
+          <button className="btn btn-big" disabled={cur === problems.length - 1} onClick={() => setCur(cur + 1)}>Siguiente</button>
+        </div>
+      </Row>
     </div>
   )
 }
@@ -203,9 +222,8 @@ function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onE
 function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answer>) => void }) {
   const ar = p.area!
   return (
-    <div>
-      <div className="panel">
-        <b>① Grafica: haz clic en el gráfico para marcar cada punto de corte / límite de integración</b> (sobre el eje x).
+    <>
+      <Row margin={<><b>1. Marca los cortes</b><p>Haz clic en la gráfica en cada punto de corte o límite de integración, sobre el eje X. Usa las curvas dadas. La tolerancia es de un 5 % del ancho.</p></>}>
         <Graph
           curves={ar.curves.map((c) => ({ expr: c.expr, color: c.color }))}
           view={ar.view}
@@ -219,10 +237,8 @@ function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answe
           <button className="btn-tiny" onClick={() => upd({ marks: a.marks.slice(0, -1) })}>Deshacer</button>
           <button className="btn-tiny" onClick={() => upd({ marks: [] })}>Borrar todas</button>
         </div>
-        <p className="muted">Usa las <b>curvas dadas</b> para ubicar los cruces. La tolerancia es de ~5 % del ancho de la ventana.</p>
-      </div>
-      <div className="panel">
-        <b>② ¿Cuál curva queda arriba en la primera región?</b>
+      </Row>
+      <Row margin={<><b>2. Curva de arriba</b><p>¿Cuál queda arriba en la primera región?</p></>}>
         <div className="choices">
           {ar.curves.map((c, k) => (
             <label key={k} className={`choice ${a.top === k ? 'on' : ''}`}>
@@ -231,23 +247,19 @@ function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answe
             </label>
           ))}
         </div>
-      </div>
-      <div className="panel">
-        <div className="field">
-          <span>③ Área (número o expresión)</span>
-          <MathField key={p.id} label="Área" variable={null} value={a.text} onChange={(text) => upd({ text })} />
-        </div>
-      </div>
-    </div>
+      </Row>
+      <Row margin={<><b>3. Área</b><p>Un número o una expresión.</p></>}>
+        <MathField key={p.id} label="Área" variable={null} value={a.text} onChange={(text) => upd({ text })} />
+      </Row>
+    </>
   )
 }
 
 function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answer>) => void }) {
   const ar = p.area!
   return (
-    <div>
-      <div className="panel">
-        <b>① Grafica: haz clic en el gráfico para marcar los dos límites de integración</b> (sobre el eje x).
+    <>
+      <Row margin={<><b>1. Marca los límites</b><p>Haz clic en la gráfica en los dos límites de integración, sobre el eje X.</p></>}>
         <Graph
           curves={ar.curves.map((c) => ({ expr: c.expr, color: c.color }))}
           view={ar.view}
@@ -261,9 +273,8 @@ function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Ans
           <button className="btn-tiny" onClick={() => upd({ marks: a.marks.slice(0, -1) })}>Deshacer</button>
           <button className="btn-tiny" onClick={() => upd({ marks: [] })}>Borrar todas</button>
         </div>
-      </div>
-      <div className="panel">
-        <b>② ¿Qué elemento de integración se forma al girar sobre el eje X?</b>
+      </Row>
+      <Row margin={<><b>2. Elemento de integración</b><p>¿Qué se forma al girar sobre el eje X?</p></>}>
         <div className="choices">
           {['Disco: $dV=\\pi R^{2}\\,dx$', 'Arandela: $dV=\\pi\\left(R^{2}-r^{2}\\right)dx$'].map((t, k) => (
             <label key={k} className={`choice ${a.top === k ? 'on' : ''}`}>
@@ -272,13 +283,10 @@ function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Ans
             </label>
           ))}
         </div>
-      </div>
-      <div className="panel">
-        <div className="field">
-          <span>③ Volumen (número o expresión)</span>
-          <MathField key={p.id} label="Volumen" variable={null} value={a.text} onChange={(text) => upd({ text })} />
-        </div>
-      </div>
-    </div>
+      </Row>
+      <Row margin={<><b>3. Volumen</b><p>Un número o una expresión.</p></>}>
+        <MathField key={p.id} label="Volumen" variable={null} value={a.text} onChange={(text) => upd({ text })} />
+      </Row>
+    </>
   )
 }

@@ -15,7 +15,6 @@ export interface AlgEx {
 export interface Lesson {
   id: string
   title: string
-  icon: string
   why: string
   rules: { tex: string; say: string }[]
   example: { title: string; steps: { tex: string; say: string }[] }
@@ -35,7 +34,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'signos',
     title: 'Signos y paréntesis',
-    icon: '➕',
     why: 'Un menos mal puesto arruina toda la integral. Aquí se cometen la mayoría de los errores al restar funciones (áreas) y al derivar.',
     rules: [
       { tex: '-(a+b)=-a-b', say: 'El signo menos delante de un paréntesis **cambia el signo de todo** lo de adentro.' },
@@ -62,7 +60,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'fracciones',
     title: 'Fracciones',
-    icon: '➗',
     why: 'Las integrales dan resultados como $\\frac{1}{14}$ o $-\\frac{3}{2}$. Y dividir entre $\\frac12$ aparece en cada integral con raíces.',
     rules: [
       { tex: '\\frac{a}{b}+\\frac{c}{d}=\\frac{ad+bc}{bd}', say: 'Para sumar: denominador común (multiplica en cruz).' },
@@ -97,7 +94,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'potencias',
     title: 'Potencias y raíces',
-    icon: '⚡',
     why: 'Para integrar una raíz hay que verla como potencia. Y al distribuir $(u-1)u^{5}$ hay que saber sumar exponentes.',
     rules: [
       { tex: 'x^{a}x^{b}=x^{a+b}\\qquad\\frac{x^{a}}{x^{b}}=x^{a-b}', say: 'Multiplicar suma exponentes; dividir los resta.' },
@@ -130,7 +126,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'factorizar',
     title: 'Factorizar',
-    icon: '🧩',
     why: 'En fracciones parciales y al hallar cortes de curvas hay que factorizar. Es también la forma más rápida de resolver $x^{2}-4=0$.',
     rules: [
       { tex: 'a^{2}-b^{2}=(a-b)(a+b)', say: 'Diferencia de cuadrados.' },
@@ -159,7 +154,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'despejar',
     title: 'Despejar una incógnita',
-    icon: '🔓',
     why: 'Se usa en los valores convenientes de fracciones parciales, al hallar cortes y al despejar $x\\,dx$ en las sustituciones.',
     rules: [
       { tex: 'ax+b=c\\Rightarrow x=\\frac{c-b}{a}', say: 'Pasa lo que suma o resta al otro lado (cambia su signo) y luego divide entre el coeficiente.' },
@@ -183,7 +177,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'trig',
     title: 'Trigonometría básica (círculo unitario)',
-    icon: '🧭',
     why: 'Al evaluar $F(b)-F(a)$ con senos y cosenos necesitas valores como $\\sin\\frac{\\pi}{6}$ sin calculadora (o para comprobar la tuya).',
     rules: [
       { tex: '\\sin\\theta:\\ 0,\\ \\tfrac12,\\ \\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt3}{2},\\ 1\\quad(0,\\tfrac{\\pi}{6},\\tfrac{\\pi}{4},\\tfrac{\\pi}{3},\\tfrac{\\pi}{2})', say: 'El seno SUBE: $0,\\ \\frac12,\\ \\frac{\\sqrt2}{2},\\ \\frac{\\sqrt3}{2},\\ 1$.' },
@@ -211,7 +204,6 @@ export const LESSONS: Lesson[] = [
   {
     id: 'logs',
     title: 'Logaritmos y e',
-    icon: '🌱',
     why: 'Las fracciones parciales y $\\int\\frac{1}{u}$ terminan en $\\ln$, y las exponenciales en $e$.',
     rules: [
       { tex: '\\ln e^{x}=x\\qquad e^{\\ln x}=x', say: 'Son inversos: se cancelan.' },
