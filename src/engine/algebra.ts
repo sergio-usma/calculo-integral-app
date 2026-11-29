@@ -55,8 +55,8 @@ export const LESSONS: Lesson[] = [
       const a = r.int(2, 6), b = r.int(1, 7), c = r.int(1, 5)
       const mode = r.int(0, 1)
       if (mode === 0)
-        return { prompt: `Simplifica: $-(${a}x-${b})$ . Escribe el resultado como expresión en x (usa \`*\`).`, expected: `-${a}*x+${b}`, kind: 'expr', hint: 'El menos cambia el signo de cada término de adentro.', explain: `$-(${a}x-${b})=-${a}x+${b}$`, check: (s) => sameExpr(s, `-${a}*x+${b}`, 'x') }
-      return { prompt: `Simplifica: $(${a}x+${b})-(${c}x-${b})$ . Escribe la expresión en x.`, expected: `${a - c}*x+${2 * b}`, kind: 'expr', hint: 'Cambia TODOS los signos del segundo paréntesis y junta.', explain: `$${a}x+${b}-${c}x+${b}=${a - c}x+${2 * b}$`, check: (s) => sameExpr(s, `${a - c}*x+${2 * b}`, 'x') }
+        return { prompt: `Simplifica: $-(${a}x-${b})$ . Escribe el resultado como expresión en $x$.`, expected: `-${a}*x+${b}`, kind: 'expr', hint: 'El menos cambia el signo de cada término de adentro.', explain: `$-(${a}x-${b})=-${a}x+${b}$`, check: (s) => sameExpr(s, `-${a}*x+${b}`, 'x') }
+      return { prompt: `Simplifica: $(${a}x+${b})-(${c}x-${b})$ . Escribe la expresión en $x$.`, expected: `${a - c}*x+${2 * b}`, kind: 'expr', hint: 'Cambia TODOS los signos del segundo paréntesis y junta.', explain: `$${a}x+${b}-${c}x+${b}=${a - c}x+${2 * b}$`, check: (s) => sameExpr(s, `${a - c}*x+${2 * b}`, 'x') }
     },
   },
   {
@@ -84,7 +84,7 @@ export const LESSONS: Lesson[] = [
         const [b, d] = [r.pick([2, 3, 4, 5, 6]), r.pick([3, 4, 5, 7])]
         const a = r.int(1, b - 1 || 1), c = r.int(1, d - 1 || 1)
         const n = a * d + c * b, m = b * d
-        return { prompt: `Calcula $\\frac{${a}}{${b}}+\\frac{${c}}{${d}}$ . Escribe una fracción como \`7/6\` o un decimal.`, expected: `${n}/${m}`, kind: 'num', hint: 'Multiplica en cruz: $ad+bc$ sobre $bd$.', explain: `$${fracTex(n, m)}${gcd(n, m) > 1 ? `=${fracTex(n / gcd(n, m), m / gcd(n, m))}` : ''}$`, check: num(n / m) }
+        return { prompt: `Calcula $\\frac{${a}}{${b}}+\\frac{${c}}{${d}}$ . Puedes responder con una fracción o un decimal.`, expected: `${n}/${m}`, kind: 'num', hint: 'Multiplica en cruz: $ad+bc$ sobre $bd$.', explain: `$${fracTex(n, m)}${gcd(n, m) > 1 ? `=${fracTex(n / gcd(n, m), m / gcd(n, m))}` : ''}$`, check: num(n / m) }
       }
       if (mode === 1) {
         const k = r.pick([2, 3, 4])
@@ -121,7 +121,7 @@ export const LESSONS: Lesson[] = [
       }
       if (mode === 1) {
         const m = r.pick([3, 5, 7]), n = 2
-        return { prompt: `Escribe $\\sqrt{x^{${m}}}=x^{k}$. ¿Cuánto vale $k$? (como \`${m}/2\` o decimal)`, expected: `${m}/${n}`, kind: 'num', hint: 'La raíz cuadrada es elevar a 1/2: $(x^{m})^{1/2}$.', explain: `$k=${m}\\cdot\\frac12=\\frac{${m}}{2}$`, check: num(m / n) }
+        return { prompt: `Escribe $\\sqrt{x^{${m}}}=x^{k}$. ¿Cuánto vale $k$? (fracción o decimal)`, expected: `${m}/${n}`, kind: 'num', hint: 'La raíz cuadrada es elevar a 1/2: $(x^{m})^{1/2}$.', explain: `$k=${m}\\cdot\\frac12=\\frac{${m}}{2}$`, check: num(m / n) }
       }
       const k = r.pick([2, 3, 4])
       return { prompt: `$\\dfrac{1}{x^{${k}}}=x^{k}$. ¿Cuánto vale $k$ (con signo)?`, expected: `${-k}`, kind: 'num', hint: 'Pasar de denominador a numerador cambia el signo del exponente.', explain: `$k=-${k}$`, check: num(-k) }
@@ -186,26 +186,26 @@ export const LESSONS: Lesson[] = [
     icon: '🧭',
     why: 'Al evaluar $F(b)-F(a)$ con senos y cosenos necesitas valores como $\\sin\\frac{\\pi}{6}$ sin calculadora (o para comprobar la tuya).',
     rules: [
-      { tex: '\\sin\\theta:\\ 0,\\ \\tfrac12,\\ \\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt3}{2},\\ 1\\quad(0,\\tfrac{\\pi}{6},\\tfrac{\\pi}{4},\\tfrac{\\pi}{3},\\tfrac{\\pi}{2})', say: 'El seno SUBE: 0, 1/2, √2/2, √3/2, 1.' },
+      { tex: '\\sin\\theta:\\ 0,\\ \\tfrac12,\\ \\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt3}{2},\\ 1\\quad(0,\\tfrac{\\pi}{6},\\tfrac{\\pi}{4},\\tfrac{\\pi}{3},\\tfrac{\\pi}{2})', say: 'El seno SUBE: $0,\\ \\frac12,\\ \\frac{\\sqrt2}{2},\\ \\frac{\\sqrt3}{2},\\ 1$.' },
       { tex: '\\cos\\theta:\\ 1,\\ \\tfrac{\\sqrt3}{2},\\ \\tfrac{\\sqrt2}{2},\\ \\tfrac12,\\ 0', say: 'El coseno BAJA: es el seno al revés.' },
       { tex: '\\sin\\pi=0,\\ \\cos\\pi=-1,\\ \\sin2\\pi=0,\\ \\cos2\\pi=1', say: 'Valores de media vuelta y vuelta completa.' },
     ],
     example: {
       title: 'Evaluar $\\left[-2\\cos x\\right]_{0}^{\\pi}$',
       steps: [
-        { tex: '-2\\cos\\pi-(-2\\cos0)', say: 'F(b) − F(a), con paréntesis.' },
+        { tex: '-2\\cos\\pi-(-2\\cos0)', say: '$F(b)-F(a)$, con paréntesis.' },
         { tex: '=-2(-1)+2(1)', say: '$\\cos\\pi=-1$ y $\\cos0=1$.' },
         { tex: '=2+2=4', say: 'Menos por menos da más.' },
       ],
     },
-    memory: 'Mano izquierda: dedo meñique = 0°, anular = 30°, medio = 45°, índice = 60°, pulgar = 90°. Seno = √(dedos hacia abajo)/2; coseno = √(dedos hacia arriba)/2.',
+    memory: 'Mano izquierda: dedo meñique = $0^{\\circ}$, anular = $30^{\\circ}$, medio = $45^{\\circ}$, índice = $60^{\\circ}$, pulgar = $90^{\\circ}$. Seno = $\\frac{\\sqrt{\\text{dedos hacia abajo}}}{2}$; coseno = $\\frac{\\sqrt{\\text{dedos hacia arriba}}}{2}$.',
     gen: (r) => {
       const t = r.pick([
         { a: '\\frac{\\pi}{6}', f: 'sin', v: 0.5 }, { a: '\\frac{\\pi}{3}', f: 'cos', v: 0.5 }, { a: '\\frac{\\pi}{2}', f: 'sin', v: 1 },
         { a: '\\pi', f: 'cos', v: -1 }, { a: '\\pi', f: 'sin', v: 0 }, { a: '0', f: 'cos', v: 1 }, { a: '2\\pi', f: 'cos', v: 1 },
         { a: '\\frac{\\pi}{4}', f: 'sin', v: Math.SQRT1_2 }, { a: '\\frac{\\pi}{3}', f: 'sin', v: Math.sqrt(3) / 2 },
       ])
-      return { prompt: `Calcula $\\${t.f}\\left(${t.a}\\right)$ . Puedes escribir \`sqrt(2)/2\`, \`1/2\`, un decimal…`, expected: `${Number(t.v.toFixed(4))}`, kind: 'num', hint: 'Usa el círculo unitario: cos es la coordenada x, sen la y.', explain: `$\\${t.f}\\left(${t.a}\\right)\\approx ${Number(t.v.toFixed(4))}$`, check: num(t.v, 1e-4) }
+      return { prompt: `Calcula $\\${t.f}\\left(${t.a}\\right)$ . Puedes escribir una raíz, una fracción o un decimal.`, expected: `${Number(t.v.toFixed(4))}`, kind: 'num', hint: 'Usa el círculo unitario: cos es la coordenada x, sen la y.', explain: `$\\${t.f}\\left(${t.a}\\right)\\approx ${Number(t.v.toFixed(4))}$`, check: num(t.v, 1e-4) }
     },
   },
   {
@@ -216,12 +216,12 @@ export const LESSONS: Lesson[] = [
     rules: [
       { tex: '\\ln e^{x}=x\\qquad e^{\\ln x}=x', say: 'Son inversos: se cancelan.' },
       { tex: '\\ln1=0\\qquad\\ln e=1\\qquad e^{0}=1', say: 'Tres valores que debes saber de memoria.' },
-      { tex: '\\ln(ab)=\\ln a+\\ln b\\qquad\\ln a^{n}=n\\ln a', say: 'Producto → suma; el exponente baja.' },
+      { tex: '\\ln(ab)=\\ln a+\\ln b\\qquad\\ln a^{n}=n\\ln a', say: 'Producto $\\to$ suma; el exponente baja.' },
     ],
     example: {
       title: 'Evaluar $\\left[\\ln x\\right]_{1}^{e}$',
       steps: [
-        { tex: '\\ln e-\\ln 1', say: 'F(b) − F(a).' },
+        { tex: '\\ln e-\\ln 1', say: '$F(b)-F(a)$.' },
         { tex: '=1-0=1', say: '$\\ln e=1$ y $\\ln1=0$.' },
       ],
     },

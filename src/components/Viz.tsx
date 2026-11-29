@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { fn, fmtNum, simpson } from '../engine/util'
 import type { Problem } from '../engine/types'
 import { Graph } from './Graph'
-import { Md, Tex } from './Tex'
+import { Inline, Md, Tex } from './Tex'
 
 const colorOf = (i: number) => (i === 0 ? '#9ec5f4' : '#f5b7b1')
 
@@ -117,8 +117,8 @@ export function IntegralViz({ p }: { p: Problem }) {
     <div>
       <Graph
         curves={[
-          { expr: p.fExpr!, color: '#1f5fa8', label: 'f(x): el integrando' },
-          { expr: p.FExpr!, color: '#c0392b', label: 'F(x): tu antiderivada', dashed: true },
+          { expr: p.fExpr!, color: '#1f5fa8', label: '$f(x)$: el integrando' },
+          { expr: p.FExpr!, color: '#c0392b', label: '$F(x)$: tu antiderivada', dashed: true },
         ]}
         regions={regions}
         points={[
@@ -331,7 +331,7 @@ export function VolumeViz({ p }: { p: Problem }) {
             </span>
           ))}
         </div>
-        {a.note && <p className="muted">{a.note}</p>}
+        {a.note && <p className="muted"><Inline>{a.note}</Inline></p>}
         {g(6) && (
           <>
             <label>

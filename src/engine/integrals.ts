@@ -31,7 +31,7 @@ function f1Poly(c: number, n: number): Draft {
       S('Elegir u', 'Escogemos como $u$ la expresión "de adentro": la que está dentro del paréntesis.', [`u=${inner}`], { u: inner }),
       S('Calcular du', 'Derivamos $u$ respecto a $x$ y multiplicamos por $dx$. Luego despejamos el pedazo $x\\,dx$, que es el que aparece en la integral.',
         ['\\frac{du}{dx}=2x', 'du=2x\\,dx', 'x\\,dx=\\frac{du}{2}'], { du: '2x\\,dx' }),
-      S('Separar x³ y despejar x²', 'Como $x^{3}=x^{2}\\cdot x$, reservamos un $x\\,dx$ para el $du$ y nos sobra un $x^{2}$. Ese $x^{2}$ se escribe usando $u$ (despejando de $u=' + inner + '$).',
+      S('Separar $x^{3}$ y despejar $x^{2}$', 'Como $x^{3}=x^{2}\\cdot x$, reservamos un $x\\,dx$ para el $du$ y nos sobra un $x^{2}$. Ese $x^{2}$ se escribe usando $u$ (despejando de $u=' + inner + '$).',
         ['x^{3}dx=x^{2}\\cdot\\left(x\\,dx\\right)', `x^{2}=${xx}`], { 'x^2': xx },
         { tip: 'Si sobra una potencia de x, despéjala de la ecuación de u.' }),
       S('Sustituir todo', 'Cambiamos todo a la variable $u$. **Nunca** debe quedar una $x$ mezclada con la $u$.',
@@ -41,7 +41,7 @@ function f1Poly(c: number, n: number): Draft {
         [`\\left(${xx}\\right)u^{${n}}=u^{${n + 1}}${c > 0 ? '-' : '+'}${Math.abs(c) === 1 ? '' : Math.abs(c)}u^{${n}}`, `\\frac{1}{2}\\int\\left(u^{${n + 1}}${c > 0 ? '-' : '+'}${Math.abs(c) === 1 ? '' : Math.abs(c)}u^{${n}}\\right)du`]),
       S('Integrar término a término', 'Regla de la potencia: $\\int u^{k}du=\\frac{u^{k+1}}{k+1}$ (subimos el exponente en 1 y dividimos entre el nuevo exponente).',
         [`\\frac{1}{2}\\left(\\frac{u^{${n + 2}}}{${n + 2}}${c > 0 ? '-' : '+'}${Math.abs(c) === 1 ? '' : `${Math.abs(c)}\\cdot`}\\frac{u^{${n + 1}}}{${n + 1}}\\right)+C`]),
-      S('Repartir el ½ y volver a x', `Multiplicamos el $\\frac12$ por cada término y regresamos a $x$ con $u=${inner}$.`,
+      S('Repartir el $\\frac12$ y volver a $x$', `Multiplicamos el $\\frac12$ por cada término y regresamos a $x$ con $u=${inner}$.`,
         [`${term(c1, `u^{${n + 2}}`, true)}${term(c2, `u^{${n + 1}}`)}+C`, `${term(c1, `${U}^{${n + 2}}`, true)}${term(c2, `${U}^{${n + 1}}`)}+C`]),
     ],
     answer: `${term(c1, `${U}^{${n + 2}}`, true)}${term(c2, `${U}^{${n + 1}}`)}+C`,
@@ -64,20 +64,20 @@ function f1SinPi(b: number): Draft {
   const inner = `${bx}x^{3}+\\pi`
   const k = 3 * b
   return {
-    title: `Sustitución con seno y π`,
+    title: `Sustitución con seno y $\\pi$`,
     statement: `\\int x^{2}\\sin\\left(${inner}\\right)dx`,
     method: 'Sustitución (cambio de variable)',
     methodWhy: `El seno tiene adentro $${inner}$, cuya derivada es $${k}x^{2}$. Y justo hay un $x^{2}$ afuera. ¡Señal clara de sustitución!`,
     steps: [
-      S('Elegir u', 'Escogemos el ángulo del seno (lo de adentro). Ojo: $\\pi$ es solo un número (≈3.14), no una variable.', [`u=${inner}`], { u: inner }),
+      S('Elegir u', 'Escogemos el ángulo del seno (lo de adentro). Ojo: $\\pi$ es solo un número ($\\approx 3.14$), no una variable.', [`u=${inner}`], { u: inner }),
       S('Calcular du', 'La derivada de $\\pi$ es 0 (es una constante). La de $' + bx + 'x^{3}$ es $' + k + 'x^{2}$.', [`du=${k}x^{2}\\,dx`, `x^{2}\\,dx=\\frac{du}{${k}}`], { du: `${k}x^{2}dx` }),
       S('Sustituir', 'Todo el $x^{2}dx$ se vuelve $\\frac{du}{' + k + '}$ y el ángulo se vuelve $u$.', [`\\int x^{2}\\sin(${inner})dx=\\int \\sin u\\cdot\\frac{du}{${k}}`, `=\\frac{1}{${k}}\\int\\sin u\\,du`]),
-      S('Integrar', 'La integral del seno es **menos coseno**: $\\int\\sin u\\,du=-\\cos u$.', [`\\frac{1}{${k}}\\left(-\\cos u\\right)+C`, `-\\frac{1}{${k}}\\cos u+C`], undefined, { warn: 'El signo menos de ∫sen = −cos se olvida mucho.' }),
+      S('Integrar', 'La integral del seno es **menos coseno**: $\\int\\sin u\\,du=-\\cos u$.', [`\\frac{1}{${k}}\\left(-\\cos u\\right)+C`, `-\\frac{1}{${k}}\\cos u+C`], undefined, { warn: 'El signo menos de $\\int\\sin=-\\cos$ se olvida mucho.' }),
       S('Volver a x', `Cambiamos $u$ por $${inner}$.`, [`-\\frac{1}{${k}}\\cos\\left(${inner}\\right)+C`]),
     ],
     answer: `-\\frac{1}{${k}}\\cos\\left(${inner}\\right)+C`,
     verification: [`\\frac{d}{dx}\\left[-\\frac{1}{${k}}\\cos(${inner})\\right]=-\\frac{1}{${k}}\\cdot\\left(-\\sin(${inner})\\right)\\cdot ${k}x^{2}=x^{2}\\sin(${inner})`],
-    hints: ['¿Qué hay dentro del seno?', 'Deriva eso: ¿aparece en la integral (salvo constantes)?', '∫ sen u du = −cos u.'],
+    hints: ['¿Qué hay dentro del seno?', 'Deriva eso: ¿aparece en la integral (salvo constantes)?', '$\\int\\sin u\\,du=-\\cos u$.'],
     py: { kind: 'subst', u: `${b}*x**3+pi`, g: `sin(u)/${k}` },
     fExpr: `x^2*sin(${b}*x^3+pi)`,
     FExpr: `-cos(${b}*x^3+pi)/${k}`,
@@ -97,7 +97,7 @@ function f1SinCos(): Draft {
       S('Separar un seno', 'Escribimos $\\sin^{3}x=\\sin^{2}x\\cdot\\sin x$. El $\\sin x$ suelto nos servirá para $du$.', ['\\int \\sin^{2}x\\,\\cos^{2}x\\,\\sin x\\,dx']),
       S('Identidad pitagórica', 'Cambiamos $\\sin^{2}x$ por $1-\\cos^{2}x$ (viene de $\\sin^{2}x+\\cos^{2}x=1$).', ['\\sin^{2}x=1-\\cos^{2}x', '\\int \\left(1-\\cos^{2}x\\right)\\cos^{2}x\\,\\sin x\\,dx']),
       S('Elegir u', 'Ahora todo está en cosenos, salvo el $\\sin x\\,dx$ que será el $du$.', ['u=\\cos x', 'du=-\\sin x\\,dx', '\\sin x\\,dx=-du'], { u: '\\cos x', du: '-\\sin x\\,dx' },
-        { warn: 'La derivada de coseno es MENOS seno: por eso aparece el signo −.' }),
+        { warn: 'La derivada de coseno es MENOS seno: por eso aparece el signo $-$.' }),
       S('Sustituir', 'Reemplazamos todo por $u$.', ['\\int\\left(1-u^{2}\\right)u^{2}\\left(-du\\right)', '=-\\int\\left(u^{2}-u^{4}\\right)du']),
       S('Integrar', 'Regla de la potencia en cada término.', ['-\\left(\\frac{u^{3}}{3}-\\frac{u^{5}}{5}\\right)+C', '-\\frac{u^{3}}{3}+\\frac{u^{5}}{5}+C']),
       S('Volver a x', 'Cambiamos $u$ por $\\cos x$.', ['-\\frac{\\cos^{3}x}{3}+\\frac{\\cos^{5}x}{5}+C']),
@@ -126,11 +126,11 @@ function f2Root(m: number, a: number, minus: boolean): Draft {
     title: `Sustitución con raíz: $u=${innerTex}$`,
     statement: `\\int \\frac{${xm}}{\\sqrt{${innerTex}}}\\,dx`,
     method: 'Sustitución (cambio de variable)',
-    methodWhy: `Dentro de la raíz está $${innerTex}$; su derivada es $${minus ? '-' : ''}${m}${xm}$ y en el numerador tenemos $${xm}$ (¡salvo la constante ${minus ? '−' : ''}${m}!). Una constante que falta o sobra no es problema.`,
+    methodWhy: `Dentro de la raíz está $${innerTex}$; su derivada es $${minus ? '-' : ''}${m}${xm}$ y en el numerador tenemos $${xm}$ (¡salvo la constante $${minus ? '-' : ''}${m}$!). Una constante que falta o sobra no es problema.`,
     steps: [
       S('Elegir u', 'Escogemos lo que está dentro de la raíz.', [`u=${innerTex}`], { u: innerTex }),
       S('Calcular du', `Derivamos. La derivada de la constante ${a} es 0.`, [`du=${minus ? '-' : ''}${m}${xm}\\,dx`, `${xm}\\,dx=${minus ? '-' : ''}\\frac{du}{${m}}`], { du: `${minus ? '-' : ''}${m}${xm}dx` },
-        minus ? { warn: 'Cuidado con el signo menos al despejar: se divide entre −' + m + '.' } : undefined),
+        minus ? { warn: 'Cuidado con el signo menos al despejar: se divide entre $-$' + m + '.' } : undefined),
       S('Raíz como potencia', 'Una raíz en el denominador es una potencia **negativa**: $\\frac{1}{\\sqrt{u}}=u^{-1/2}$.', ['\\frac{1}{\\sqrt{u}}=u^{-1/2}']),
       S('Sustituir', 'Cambiamos todo a $u$.', [`\\int\\frac{${xm}\\,dx}{\\sqrt{${innerTex}}}=\\int u^{-1/2}\\cdot\\left(${minus ? '-' : ''}\\frac{du}{${m}}\\right)`, `=${minus ? '-' : ''}\\frac{1}{${m}}\\int u^{-1/2}du`]),
       S('Integrar', 'Regla de la potencia con $k=-\\frac12$: $k+1=\\frac12$. Dividir entre $\\frac12$ es multiplicar por 2.', ['\\int u^{-1/2}du=\\frac{u^{1/2}}{1/2}=2u^{1/2}', `${minus ? '-' : ''}\\frac{1}{${m}}\\cdot 2u^{1/2}+C=${fl(coef)}\\,u^{1/2}+C`], undefined,
@@ -141,7 +141,7 @@ function f2Root(m: number, a: number, minus: boolean): Draft {
     verification: [
       `\\frac{d}{dx}\\left[${fl(coef)}\\left(${innerTex}\\right)^{1/2}\\right]=${fl(coef)}\\cdot\\frac{1}{2}\\left(${innerTex}\\right)^{-1/2}\\cdot\\left(${minus ? '-' : ''}${m}${xm}\\right)=\\frac{${xm}}{\\sqrt{${innerTex}}}`,
     ],
-    hints: ['¿Qué hay dentro de la raíz?', 'Deriva eso. ¿Aparece (salvo constante) en el numerador?', '$\\frac{1}{\\sqrt{u}}=u^{-1/2}$ y ∫ $u^{-1/2}=2\\sqrt{u}$.'],
+    hints: ['¿Qué hay dentro de la raíz?', 'Deriva eso. ¿Aparece (salvo constante) en el numerador?', '$\\frac{1}{\\sqrt{u}}=u^{-1/2}$ y $\\int u^{-1/2}\\,du=2\\sqrt{u}$.'],
     py: { kind: 'subst', u: `${a}${minus ? '-' : '+'}x**${m}`, g: `1/sqrt(u)/(${minus ? -m : m})` },
     fExpr: `x^${m - 1}/sqrt(${a}${minus ? '-' : '+'}x^${m})`,
     FExpr: `${val(coef)}*sqrt(${a}${minus ? '-' : '+'}x^${m})`,
@@ -152,7 +152,7 @@ function f2Root(m: number, a: number, minus: boolean): Draft {
 
 function f2TrigPi(a: number): Draft {
   return {
-    title: 'Raíz con seno y π',
+    title: 'Raíz con seno y $\\pi$',
     statement: `\\int \\frac{\\cos(\\pi x)}{\\sqrt{${a}+\\sin(\\pi x)}}\\,dx`,
     method: 'Sustitución (cambio de variable)',
     methodWhy: `Dentro de la raíz hay $${a}+\\sin(\\pi x)$ y su derivada contiene $\\cos(\\pi x)$, que está arriba. La regla de la cadena aporta un factor $\\pi$.`,
@@ -165,7 +165,7 @@ function f2TrigPi(a: number): Draft {
     ],
     answer: `\\frac{2}{\\pi}\\sqrt{${a}+\\sin(\\pi x)}+C`,
     verification: [`\\frac{d}{dx}\\left[\\frac{2}{\\pi}\\sqrt{${a}+\\sin(\\pi x)}\\right]=\\frac{2}{\\pi}\\cdot\\frac{\\pi\\cos(\\pi x)}{2\\sqrt{${a}+\\sin(\\pi x)}}=\\frac{\\cos(\\pi x)}{\\sqrt{${a}+\\sin(\\pi x)}}`],
-    hints: ['Lo de adentro de la raíz es u.', 'Al derivar sin(πx) sale π por la regla de la cadena.', 'El π pasa dividiendo.'],
+    hints: ['Lo de adentro de la raíz es u.', 'Al derivar $\\sin(\\pi x)$ sale $\\pi$ por la regla de la cadena.', 'El $\\pi$ pasa dividiendo.'],
     py: { kind: 'subst', u: `${a}+sin(pi*x)`, g: '1/(pi*sqrt(u))' },
     fExpr: `cos(pi*x)/sqrt(${a}+sin(pi*x))`,
     FExpr: `2/pi*sqrt(${a}+sin(pi*x))`,
@@ -222,7 +222,7 @@ function f3Pow(m: number, a: number): Draft {
     ],
     answer: `${fl(coef)}\\,e^{${ex}}+C`,
     verification: [`\\frac{d}{dx}\\left[${fl(coef)}e^{${ex}}\\right]=${fl(coef)}\\cdot e^{${ex}}\\cdot ${k}${xm}=${xm}\\,e^{${ex}}`],
-    hints: ['En exponenciales, $u$ es el exponente.', 'Deriva el exponente: ¿aparece afuera?', '∫ e^u du = e^u.'],
+    hints: ['En exponenciales, $u$ es el exponente.', 'Deriva el exponente: ¿aparece afuera?', '$\\int e^{u}\\,du=e^{u}$.'],
     py: { kind: 'subst', u: `${a}*x**${m}`, g: `exp(u)/(${k})` },
     fExpr: `x^${m - 1}*exp(${a}*x^${m})`,
     FExpr: `exp(${a}*x^${m})/${k}`,
@@ -246,7 +246,7 @@ function f3Frac(a: number): Draft {
     ],
     answer: `\\ln\\left(${a}+e^{x}\\right)+C`,
     verification: [`\\frac{d}{dx}\\ln\\left(${a}+e^{x}\\right)=\\frac{e^{x}}{${a}+e^{x}}`],
-    hints: ['¿Qué pasa si derivas el denominador?', 'Si arriba queda la derivada de abajo → ln.', '$\\int du/u=\\ln|u|$.'],
+    hints: ['¿Qué pasa si derivas el denominador?', 'Si arriba queda la derivada de abajo $\\to\\ln$.', '$\\int du/u=\\ln|u|$.'],
     py: { kind: 'subst', u: `${a}+exp(x)`, g: '1/u' },
     fExpr: `exp(x)/(${a}+exp(x))`,
     FExpr: `log(${a}+exp(x))`,
@@ -257,20 +257,20 @@ function f3Frac(a: number): Draft {
 
 function f3TrigPi(): Draft {
   return {
-    title: 'Exponencial con coseno y π',
+    title: 'Exponencial con coseno y $\\pi$',
     statement: '\\int \\sin(\\pi x)\\,e^{\\cos(\\pi x)}\\,dx',
     method: 'Sustitución (cambio de variable)',
     methodWhy: 'El exponente es $\\cos(\\pi x)$; su derivada contiene $\\sin(\\pi x)$, que está afuera. Cuidado con el signo y con el $\\pi$.',
     steps: [
       S('Elegir u', 'El exponente.', ['u=\\cos(\\pi x)'], { u: '\\cos(\\pi x)' }),
-      S('Calcular du', 'La derivada de coseno es −seno, y la regla de la cadena aporta $\\pi$.', ['du=-\\pi\\sin(\\pi x)\\,dx', '\\sin(\\pi x)\\,dx=-\\frac{du}{\\pi}'], { du: '-\\pi\\sin(\\pi x)dx' }),
+      S('Calcular du', 'La derivada de coseno es $-\\sin$, y la regla de la cadena aporta $\\pi$.', ['du=-\\pi\\sin(\\pi x)\\,dx', '\\sin(\\pi x)\\,dx=-\\frac{du}{\\pi}'], { du: '-\\pi\\sin(\\pi x)dx' }),
       S('Sustituir', 'Cambiamos todo.', ['\\int e^{u}\\left(-\\frac{du}{\\pi}\\right)=-\\frac{1}{\\pi}\\int e^{u}du']),
       S('Integrar', '$\\int e^{u}du=e^{u}$.', ['-\\frac{1}{\\pi}e^{u}+C']),
       S('Volver a x', 'Reponemos $u$.', ['-\\frac{1}{\\pi}e^{\\cos(\\pi x)}+C']),
     ],
     answer: '-\\frac{1}{\\pi}e^{\\cos(\\pi x)}+C',
     verification: ['\\frac{d}{dx}\\left[-\\frac{1}{\\pi}e^{\\cos(\\pi x)}\\right]=-\\frac{1}{\\pi}e^{\\cos(\\pi x)}\\cdot\\left(-\\pi\\sin(\\pi x)\\right)=\\sin(\\pi x)\\,e^{\\cos(\\pi x)}'],
-    hints: ['El exponente es $u$.', 'Derivar coseno da −seno, y sale un π.', 'El factor $-\\frac{1}{\\pi}$ sale de la integral.'],
+    hints: ['El exponente es $u$.', 'Derivar coseno da $-\\sin$, y sale un $\\pi$.', 'El factor $-\\frac{1}{\\pi}$ sale de la integral.'],
     py: { kind: 'subst', u: 'cos(pi*x)', g: '-exp(u)/pi' },
     fExpr: 'sin(pi*x)*exp(cos(pi*x))',
     FExpr: '-exp(cos(pi*x))/pi',
@@ -295,7 +295,7 @@ function f4Ln(): Draft {
     ],
     answer: 'x\\ln x-x+C',
     verification: ['\\frac{d}{dx}\\left[x\\ln x-x\\right]=\\ln x+x\\cdot\\frac{1}{x}-1=\\ln x'],
-    hints: ['Escribe $\\ln x$ como $\\ln x\\cdot 1$.', 'LIATE: ¿cuál va primero para ser $u$?', '$dv=dx$ → $v=x$.'],
+    hints: ['Escribe $\\ln x$ como $\\ln x\\cdot 1$.', 'LIATE: ¿cuál va primero para ser $u$?', '$dv=dx$ $\\to$ $v=x$.'],
     py: { kind: 'parts', us: ['log(x)'] },
     fExpr: 'log(x)',
     FExpr: 'x*log(x)-x',
@@ -348,7 +348,7 @@ function f4XExp(a: number): Draft {
     ],
     answer: `${term(v, `xe^{${ax}}`, true)}${term(c2, `e^{${ax}}`)}+C`,
     verification: [`\\frac{d}{dx}\\left[${term(v, `xe^{${ax}}`, true)}${term(c2, `e^{${ax}}`)}\\right]=${term(v, `e^{${ax}}`, true)}+xe^{${ax}}${term(fr(-1, a), `e^{${ax}}`)}=xe^{${ax}}`],
-    hints: ['LIATE: ¿A o E primero?', '$u=x$ porque al derivar queda 1.', '∫ e^{ax} dx = e^{ax}/a.'],
+    hints: ['LIATE: ¿A o E primero?', '$u=x$ porque al derivar queda 1.', '$\\int e^{ax}\\,dx=\\frac{e^{ax}}{a}$.'],
     py: { kind: 'parts', us: ['x'] },
     fExpr: `x*exp(${a}*x)`,
     FExpr: `x*exp(${a}*x)/${a} - exp(${a}*x)/${a * a}`,
@@ -359,7 +359,7 @@ function f4XExp(a: number): Draft {
 
 function f4SinPi(): Draft {
   return {
-    title: 'Por partes con seno y π',
+    title: 'Por partes con seno y $\\pi$',
     statement: '\\int x\\sin(\\pi x)\\,dx',
     method: 'Integración por partes',
     methodWhy: 'Producto de algebraica ($x$) y trigonométrica. LIATE: **A** antes que **T**, así $u=x$.',
@@ -372,7 +372,7 @@ function f4SinPi(): Draft {
     ],
     answer: '-\\frac{x\\cos(\\pi x)}{\\pi}+\\frac{\\sin(\\pi x)}{\\pi^{2}}+C',
     verification: ['\\frac{d}{dx}\\left[-\\frac{x\\cos(\\pi x)}{\\pi}+\\frac{\\sin(\\pi x)}{\\pi^{2}}\\right]=-\\frac{\\cos(\\pi x)}{\\pi}+x\\sin(\\pi x)+\\frac{\\cos(\\pi x)}{\\pi}=x\\sin(\\pi x)'],
-    hints: ['LIATE: A antes que T.', '∫ sen(πx) dx = −cos(πx)/π.', 'Cuidado con los dos signos menos.'],
+    hints: ['LIATE: A antes que T.', '$\\int\\sin(\\pi x)\\,dx=-\\frac{\\cos(\\pi x)}{\\pi}$.', 'Cuidado con los dos signos menos.'],
     py: { kind: 'parts', us: ['x'] },
     fExpr: 'x*sin(pi*x)',
     FExpr: '-x*cos(pi*x)/pi + sin(pi*x)/pi^2',
@@ -401,7 +401,7 @@ function f4X2Exp(a: number): Draft {
     ],
     answer: `${term(c1, `x^{2}e^{${A}x}`, true)}${term(c2, `xe^{${A}x}`)}${term(c3, `e^{${A}x}`)}+C`,
     verification: ['Se deriva con la regla del producto; todos los términos con $e^{' + A + 'x}$ se cancelan salvo $x^{2}e^{' + A + 'x}$ (compruébalo con la Casio abajo).'],
-    hints: ['$u=x^{2}$ (baja a $2x$).', 'Te quedará una integral con $x\\,e^{ax}$: otra vez por partes.', 'Los signos alternan: + − +.'],
+    hints: ['$u=x^{2}$ (baja a $2x$).', 'Te quedará una integral con $x\\,e^{ax}$: otra vez por partes.', 'Los signos alternan: $+\\;-\\;+$.'],
     py: { kind: 'parts', us: ['x**2', 'x'] },
     fExpr: `x^2*exp(${a}*x)`,
     FExpr: `exp(${a}*x)*(x^2/${a} - 2*x/${a * a} + 2/${a * a * a})`,
@@ -424,7 +424,7 @@ function f5Sqrt(a2: number): Draft {
     steps: [
       S('Proponer la sustitución', 'Tabla: $\\sqrt{a^{2}-x^{2}}\\Rightarrow x=a\\sin\\theta$.', [`x=${aTex}\\sin\\theta`, `dx=${aTex}\\cos\\theta\\,d\\theta`], { x: `${aTex}\\sin\\theta`, dx: `${aTex}\\cos\\theta\\,d\\theta` }),
       S('Simplificar la raíz', 'Factorizamos y usamos $1-\\sin^{2}\\theta=\\cos^{2}\\theta$.', [`${a2}-x^{2}=${a2}-${a2}\\sin^{2}\\theta=${a2}\\left(1-\\sin^{2}\\theta\\right)=${a2}\\cos^{2}\\theta`, `\\sqrt{${a2}-x^{2}}=${aTex}\\cos\\theta`],
-        undefined, { tip: 'Se quita el valor absoluto porque θ está entre −π/2 y π/2, donde cos θ ≥ 0.' }),
+        undefined, { tip: 'Se quita el valor absoluto porque $\\theta$ está entre $-\\pi/2$ y $\\pi/2$, donde $\\cos\\theta\\ge 0$.' }),
       S('Sustituir en la integral', 'Multiplicamos la raíz por el $dx$.', [`\\int\\left(${aTex}\\cos\\theta\\right)\\left(${aTex}\\cos\\theta\\,d\\theta\\right)=${a2}\\int\\cos^{2}\\theta\\,d\\theta`]),
       S('Bajar la potencia', 'No se integra $\\cos^{2}$ directo. Identidad: $\\cos^{2}\\theta=\\frac{1+\\cos 2\\theta}{2}$.', [`${a2}\\int\\frac{1+\\cos 2\\theta}{2}d\\theta=${K}\\int\\left(1+\\cos 2\\theta\\right)d\\theta`]),
       S('Integrar', '$\\int\\cos 2\\theta\\,d\\theta=\\frac{\\sin 2\\theta}{2}$ (se divide entre el 2 de adentro).', [`${K}\\left(\\theta+\\frac{\\sin 2\\theta}{2}\\right)+C`, `\\sin 2\\theta=2\\sin\\theta\\cos\\theta\\Rightarrow ${K}\\left(\\theta+\\sin\\theta\\cos\\theta\\right)+C`]),
@@ -435,7 +435,7 @@ function f5Sqrt(a2: number): Draft {
     ],
     answer: `${K}\\arcsin\\frac{x}{${aTex}}+\\frac{x}{2}\\sqrt{${a2}-x^{2}}+C`,
     verification: [`\\frac{d}{dx}\\left[\\frac{x}{2}\\sqrt{${a2}-x^{2}}\\right]=\\frac{1}{2}\\sqrt{${a2}-x^{2}}-\\frac{x^{2}}{2\\sqrt{${a2}-x^{2}}}`, `\\frac{d}{dx}\\left[${K}\\arcsin\\frac{x}{${aTex}}\\right]=\\frac{${K}}{\\sqrt{${a2}-x^{2}}}`, `\\text{Suma}=\\frac{(${a2}-x^{2})-x^{2}+${a2}}{2\\sqrt{${a2}-x^{2}}}=\\frac{${2 * a2}-2x^{2}}{2\\sqrt{${a2}-x^{2}}}=\\sqrt{${a2}-x^{2}}`],
-    hints: ['¿Qué forma tiene la raíz? $a^{2}-x^{2}$ → seno.', '$x=a\\sin\\theta$, $dx=a\\cos\\theta\\,d\\theta$.', 'Al final dibuja el triángulo.'],
+    hints: ['¿Qué forma tiene la raíz? $a^{2}-x^{2}$ $\\to$ seno.', '$x=a\\sin\\theta$, $dx=a\\cos\\theta\\,d\\theta$.', 'Al final dibuja el triángulo.'],
     py: { kind: 'trig', x: `sqrt(${a2})*sin(theta)`, integrand: `${a2}*cos(theta)**2`, back: `asin(x/sqrt(${a2}))` },
     fExpr: `sqrt(${a2}-x^2)`,
     FExpr: `${a2}/2*asin(x/sqrt(${a2})) + x*sqrt(${a2}-x^2)/2`,
@@ -493,7 +493,7 @@ function f5X2(a2: number): Draft {
     ],
     answer: `${K}\\arcsin\\frac{x}{${aT}}-\\frac{x}{2}\\sqrt{${a2}-x^{2}}+C`,
     verification: [`\\frac{d}{dx}\\left[${K}\\arcsin\\frac{x}{${aT}}-\\frac{x}{2}\\sqrt{${a2}-x^{2}}\\right]=\\frac{${K}}{\\sqrt{${a2}-x^{2}}}-\\frac{1}{2}\\sqrt{${a2}-x^{2}}+\\frac{x^{2}}{2\\sqrt{${a2}-x^{2}}}=\\frac{x^{2}}{\\sqrt{${a2}-x^{2}}}`],
-    hints: ['Forma $a^{2}-x^{2}$ → $x=a\\sin\\theta$.', 'El coseno del denominador se cancela.', '$\\sin^{2}\\theta=\\frac{1-\\cos2\\theta}{2}$.'],
+    hints: ['Forma $a^{2}-x^{2}$ $\\to$ $x=a\\sin\\theta$.', 'El coseno del denominador se cancela.', '$\\sin^{2}\\theta=\\frac{1-\\cos2\\theta}{2}$.'],
     py: { kind: 'trig', x: `sqrt(${a2})*sin(theta)`, integrand: `${a2}*sin(theta)**2`, back: `asin(x/sqrt(${a2}))` },
     fExpr: `x^2/sqrt(${a2}-x^2)`,
     FExpr: `${a2}/2*asin(x/sqrt(${a2})) - x*sqrt(${a2}-x^2)/2`,
@@ -580,12 +580,12 @@ function pfProblem(cfg: PF, title: string, taller = false): Draft {
       methodWhy: 'Es un cociente de polinomios cuyo denominador se factoriza. La sustitución $u=1-x^{2}$ no sirve: $du=-2x\\,dx$ y el numerador es $x-4$ (no es múltiplo de $x$).',
       steps: [
         S('Revisar que sea fracción propia', 'Grado del numerador $=1$ < grado del denominador $=2$. Es **propia**: no hace falta dividir.', ['\\deg(x-4)=1<\\deg(1-x^{2})=2']),
-        S('Factorizar el denominador', 'Diferencia de cuadrados: $a^{2}-b^{2}=(a-b)(a+b)$, con $a=1$ y $b=x$.', ['1-x^{2}=(1-x)(1+x)'], undefined, { tip: 'Compruébalo multiplicando: (1−x)(1+x)=1+x−x−x²=1−x².' }),
+        S('Factorizar el denominador', 'Diferencia de cuadrados: $a^{2}-b^{2}=(a-b)(a+b)$, con $a=1$ y $b=x$.', ['1-x^{2}=(1-x)(1+x)'], undefined, { tip: 'Compruébalo multiplicando: $(1-x)(1+x)=1+x-x-x^{2}=1-x^{2}$.' }),
         S('Plantear la descomposición', 'Cada factor lineal distinto aporta una fracción con un número desconocido arriba.', ['\\frac{x-4}{(1-x)(1+x)}=\\frac{A}{1-x}+\\frac{B}{1+x}']),
         S('Quitar denominadores', 'Multiplicamos por $(1-x)(1+x)$; en cada fracción se cancela su propio denominador.', ['x-4=A(1+x)+B(1-x)'], undefined, { tip: 'Es una identidad válida para todo x: podemos elegir valores convenientes.' }),
         S('Hallar A y B (valores convenientes)', 'Con $x=1$ desaparece $B$; con $x=-1$ desaparece $A$.', ['x=1:\\ 1-4=A(2)+B(0)\\Rightarrow -3=2A\\Rightarrow A=-\\frac{3}{2}', 'x=-1:\\ -1-4=A(0)+B(2)\\Rightarrow -5=2B\\Rightarrow B=-\\frac{5}{2}'], { A: '-\\frac{3}{2}', B: '-\\frac{5}{2}' }),
         S('Comprobar con un sistema', 'Expandimos y comparamos coeficientes: $x-4=(A-B)x+(A+B)$.', ['A-B=1', 'A+B=-4', '2A=-3\\Rightarrow A=-\\frac{3}{2},\\quad B=-\\frac{5}{2}']),
-        S('Reescribir e integrar', 'Para $\\int\\frac{dx}{1-x}$ con $w=1-x$, $dw=-dx$ sale **−ln|1−x|**. Ese signo es la trampa del ejercicio.', ['\\int\\frac{dx}{1-x}=-\\ln|1-x|,\\qquad\\int\\frac{dx}{1+x}=\\ln|1+x|', '-\\frac{3}{2}\\left(-\\ln|1-x|\\right)-\\frac{5}{2}\\ln|1+x|+C'], undefined, { warn: 'La derivada de (1−x) es −1: por eso aparece el signo menos al integrar.' }),
+        S('Reescribir e integrar', 'Para $\\int\\frac{dx}{1-x}$ con $w=1-x$, $dw=-dx$ sale $-\\ln|1-x|$. Ese signo es la trampa del ejercicio.', ['\\int\\frac{dx}{1-x}=-\\ln|1-x|,\\qquad\\int\\frac{dx}{1+x}=\\ln|1+x|', '-\\frac{3}{2}\\left(-\\ln|1-x|\\right)-\\frac{5}{2}\\ln|1+x|+C'], undefined, { warn: 'La derivada de $(1-x)$ es $-1$: por eso aparece el signo menos al integrar.' }),
       ],
       answer: '\\frac{3}{2}\\ln|1-x|-\\frac{5}{2}\\ln|1+x|+C',
       verification: ['\\frac{d}{dx}\\left[\\frac{3}{2}\\ln|1-x|-\\frac{5}{2}\\ln|1+x|\\right]=\\frac{3}{2}\\cdot\\frac{-1}{1-x}-\\frac{5}{2}\\cdot\\frac{1}{1+x}=\\frac{-3(1+x)-5(1-x)}{2(1-x)(1+x)}=\\frac{2x-8}{2(1-x^{2})}=\\frac{x-4}{1-x^{2}}'],
@@ -601,7 +601,7 @@ function pfProblem(cfg: PF, title: string, taller = false): Draft {
   const steps: Step[] = []
   if (improper) {
     steps.push(S('Fracción impropia: dividir primero', 'El grado del numerador es **igual** al del denominador: todavía no se puede descomponer. Dividimos para sacar la parte entera.',
-      [`\\frac{${NUM}}{${DEN}}=${q}+\\frac{${remTex}}{${DEN}}`], { cociente: `${q}` }, { tip: 'Si grado(numerador) ≥ grado(denominador): ¡primero división!' }))
+      [`\\frac{${NUM}}{${DEN}}=${q}+\\frac{${remTex}}{${DEN}}`], { cociente: `${q}` }, { tip: 'Si grado del numerador $\\ge$ grado del denominador: ¡primero división!' }))
   } else {
     steps.push(S('Revisar que sea fracción propia', `Grado del numerador $=${num.length - 1}$ < grado del denominador $=${den.length - 1}$. Es **propia**: no hace falta dividir.`, [`\\deg(\\text{num})=${num.length - 1}<\\deg(\\text{den})=${den.length - 1}`]))
   }

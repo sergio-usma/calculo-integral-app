@@ -177,6 +177,87 @@ main > .page.home { max-width: 1040px; }
   .route-sample { font-size: 1.8rem; }
   .sheet-actions { position: static; background: transparent; border-top: 0; }
 }
+/* ===== Practicar: la pregunta en la hoja, la ayuda en el margen ===== */
+.solve-statement { font-size: 1.35rem; padding: 4px 0; overflow-x: auto; }
+.solve-statement p { font-size: 1rem; }
+.solve-statement .tex-block, .solve-math .tex-block { text-align: left; }
+.solve-row { display: flex; flex-direction: column; gap: 8px; }
+.solve-body { min-width: 0; }
+.solve-body h2 { margin-top: 8px; }
+.solve-margin { min-width: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.solve-margin b, .solve-hint b { display: block; color: var(--blue); }
+.solve-lead { font-size: 1.1rem; margin: 8px 0; }
+.solve-progress, .solve-label { color: var(--muted); font-size: 0.95rem; margin: 8px 0 4px; }
+.solve-answer { margin: 12px 0 4px; max-width: 720px; }
+.solve-wrong { color: var(--red); font-weight: 700; margin: 6px 0; min-height: 1.5em; }
+.solve-wrong:empty { display: none; }
+.solve-wrong .md p { margin: 0; }
+.solve-right, .solve-hint { border-radius: 8px; padding: 8px 12px; margin: 8px 0; overflow-x: auto; }
+.solve-right { background: var(--ok); }
+.solve-hint { background: var(--tip); }
+.solve-hint .md p, .solve-right .md p { margin: 0.2em 0; }
+.solve fieldset { border: 0; padding: 0; margin: 10px 0; min-width: 0; }
+.solve .choice input { min-height: 0; flex: none; }
+.solve .choice { min-height: 48px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.solve-actions, .solve-more { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 0; }
+.solve-more:empty { display: none; }
+.solve-more { padding-top: 0; }
+.solve-statement .katex-display > .katex, .solve-math .katex-display > .katex { text-align: left; }
+.chooser > summary { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--blue); font-weight: 700; }
+.chooser > summary::after { content: ''; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.chooser[open] > summary::after { transform: rotate(225deg); }
+.solve .chip { border-radius: 8px; min-height: 44px; min-width: 44px; text-align: center; }
+.solve .ac-input, .solve .choice, .solve-hint { scroll-margin-bottom: calc(var(--tabbar-h) + 90px); }
+.solve-mastery { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: 8px 0; }
+@media (min-width: 800px) { .solve-mastery { justify-content: flex-end; } }
+/* Los niveles pasan de renglón; las palabras no se parten. */
+.chooser .seg { display: flex; flex-wrap: wrap; overflow: visible; }
+.chooser .seg-b { flex: 1 0 auto; white-space: nowrap; overflow-wrap: normal; border-bottom: 1px solid var(--line); }
+/* En celular el botón principal queda a la vista, sobre la barra inferior. */
+.solve form .solve-actions { position: sticky; bottom: var(--tabbar-h); background: var(--bg); border-top: 1px solid var(--line); z-index: 3; }
+@media (min-width: 800px) {
+  .solve-row { flex-direction: row; align-items: flex-start; gap: 0; }
+  .solve-margin { order: -1; flex: none; width: 280px; align-self: stretch; padding: 12px 20px 0 0; border-right: 2px solid var(--margin); }
+  .solve-body { flex: 1; padding: 0 8px 0 32px; }
+  .solve-statement { position: relative; padding-left: 312px; font-size: 1.7rem; }
+  .solve-statement::before { content: ''; position: absolute; top: 0; bottom: 0; left: 278px; width: 2px; background: var(--margin); }
+  .solve-statement .katex-display { margin: 0; padding: 12px 0; }
+  .chooser > summary { display: none; }
+  .chooser .seg { display: inline-flex; flex-wrap: nowrap; }
+  .chooser .seg-b { border-bottom: 0; }
+}
+
+/* ===== Campo de fórmulas y teclado matemático ===== */
+.mathfield { max-width: 720px; }
+.mathfield math-field {
+  display: block; width: 100%; min-height: 56px; padding: 8px 12px; font-size: 1.4rem;
+  background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 10px;
+  --caret-color: var(--blue); --selection-background-color: var(--mark); --selection-color: var(--ink);
+  --contains-highlight-background-color: transparent; --placeholder-color: var(--blue);
+  scroll-margin-bottom: calc(var(--tabbar-h) + 90px);
+}
+.mathfield math-field:focus-within { border-color: var(--blue); outline: 2px solid var(--blue); outline-offset: 1px; }
+.mathfield.invalid math-field { border-color: var(--red); }
+.mathfield math-field[read-only] { background: var(--bg); }
+.mathfield math-field::part(menu-toggle), .mathfield math-field::part(virtual-keyboard-toggle) { display: none; }
+.keypad { margin: 8px 0; display: grid; gap: 6px; }
+.keypad-main, .keypad-functions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.keypad-functions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.keypad-functions[hidden] { display: none; }
+.keypad-extra { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
+.key-math {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 2px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+  font-family: var(--font); font-size: 0.95rem; cursor: pointer; touch-action: manipulation;
+}
+.key-math:hover { border-color: var(--blue); }
+.key-math:active { background: var(--mark); }
+.key-math .katex { font-size: 1.05rem; }
+.solve-answer-label { font-weight: 700; margin: 10px 0 6px; }
+/* Con espacio, el teclado ocupa dos filas en vez de cuatro. */
+@media (min-width: 800px) { .keypad-main { grid-template-columns: repeat(12, minmax(0, 1fr)); } .keypad-functions { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+
 .btn-big { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; font-size: 1rem; text-decoration: none; }
 .attempt-lead { font-size: 1.1rem; max-width: 62ch; }
 
@@ -387,7 +468,6 @@ pre.py-code { background: #0f1720; color: #e6edf3; border-radius: 10px; padding:
 .rubric { list-style: none; padding: 0; } .rubric .ok { color: var(--ok-line); } .rubric .bad { color: var(--warn-line); }
 .g-mark { fill: rgba(217,48,37,.35); stroke: var(--warn-line); stroke-width: 2; }
 
-.ac-wrap:has(.ghost) .ac-input::placeholder { color: transparent; }
 .field > span code { display: inline; }
 
 /* etapa 3 */

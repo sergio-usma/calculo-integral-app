@@ -45,7 +45,7 @@ await nav('algebra/potencias')
 const prompt = await js(`document.querySelector('.quiz-q .md')?.innerText`)
 // ejercicio determinista (seed 1): resolvemos leyendo el enunciado de la pantalla
 const m = prompt.match(/x(\d+)\s*·\s*x(\d+)|x\^\{?(\d+)\}?\s*\\cdot/)
-await setVal('.quiz-q .ac-input', '99999')
+await js(`(()=>{const m=document.querySelector('.quiz-q math-field');m.setValue('99999');m.dispatchEvent(new Event('input',{bubbles:true}))})()`)
 await click('Comprobar'); await sleep(200)
 ok.push(['álgebra rechaza mala respuesta', (await js(`document.body.innerText.includes('Todavía no')`)) === true])
 await shot('s3_algebra')

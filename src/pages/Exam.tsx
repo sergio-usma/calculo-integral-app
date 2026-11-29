@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Graph } from '../components/Graph'
+import { MathField } from '../components/MathField'
+import { latexToExpr } from '../engine/latex'
 import { Md, Tex } from '../components/Tex'
 import { generate } from '../engine'
 import { METHODS, derivativeIs, numberOf } from '../engine/quiz'
@@ -32,11 +34,12 @@ interface Score {
 }
 
 function grade(p: Problem, a: Answer): Score {
+  const expr = latexToExpr(a.text)
   const parts: Score['parts'] = []
   if (p.kind === 'integral') {
     parts.push({ name: 'Método identificado', ok: a.method === methodIdx(p), pts: 1 })
     const f = fn(p.fExpr!)
-    parts.push({ name: 'Resultado (la derivada de tu respuesta es el integrando)', ok: !!a.text && derivativeIs(a.text, f, p.testPts ?? [0.4, 0.8, 1.3]), pts: 3 })
+    parts.push({ name: 'Resultado (la derivada de tu respuesta es el integrando)', ok: !!expr && derivativeIs(expr, f, p.testPts ?? [0.4, 0.8, 1.3]), pts: 3 })
   } else if (p.kind === 'volume') {
     const ar = p.area!
     const reg = ar.regions[0]
@@ -44,7 +47,7 @@ function grade(p: Problem, a: Answer): Score {
     const hit = [reg.a, reg.b].every((c) => a.marks.some((m) => Math.abs(m.x - c) < 0.05 * span))
     parts.push({ name: 'Gráfica: marcaste los dos límites de integración', ok: hit, pts: 1 })
     parts.push({ name: 'Elemento de integración correcto (disco / arandela)', ok: a.top === (reg.bottom === '0' ? 0 : 1), pts: 1 })
-    const n = numberOf(a.text)
+    const n = numberOf(expr)
     parts.push({ name: 'Volumen correcto', ok: n !== null && Math.abs(n - ar.value) < 1e-3 * Math.max(1, ar.value), pts: 3 })
   } else {
     const ar = p.area!
@@ -54,7 +57,7 @@ function grade(p: Problem, a: Answer): Score {
     parts.push({ name: 'Gráfica: marcaste todos los límites / cortes', ok: hit, pts: 1 })
     const top0 = ar.regions[0].top === ar.curves[0].expr ? 0 : 1
     parts.push({ name: 'Gráfica: identificaste la curva de arriba', ok: a.top === top0, pts: 1 })
-    const n = numberOf(a.text)
+    const n = numberOf(expr)
     parts.push({ name: 'Área correcta', ok: n !== null && Math.abs(n - ar.value) < 1e-3 * Math.max(1, ar.value), pts: 3 })
   }
   const max = parts.reduce((s, x) => s + x.pts, 0)
@@ -75,8 +78,8 @@ export function Exam() {
             <input type="number" min={10} max={240} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
           </label>
           <ul>
-            <li>Escribe las respuestas con <code>^</code> para potencias, <code>sqrt( )</code>, <code>exp( )</code>, <code>log( )</code>, <code>pi</code>.</li>
-            <li>Para integrales: tu respuesta se corrige <b>derivándola</b> (la constante <code>+C</code> no se escribe).</li>
+            <li>Escribe las respuestas como en tu cuaderno: cada campo tiene un teclado matemático.</li>
+            <li>Para integrales: tu respuesta se corrige <b>derivándola</b> (la constante <Tex>{'+C'}</Tex> no hace falta).</li>
             <li>Puedes tener tu Casio al lado. ¡Ensáyala!</li>
           </ul>
           <button className="btn btn-primary" onClick={() => setSeed(Math.floor(Math.random() * 90000) + 1)}>🚀 Empezar examen</button>
@@ -136,7 +139,7 @@ function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onE
             <details>
               <summary>Ver respuesta y procedimiento</summary>
               <Tex block>{p.answer}</Tex>
-              <p className="muted">Tu respuesta: <code>{ans[i].text || '(vacía)'}</code></p>
+              <p className="muted">Tu respuesta: {ans[i].text ? <Tex>{ans[i].text.replace(/\\placeholder\{\}/g, '\\square ')}</Tex> : '(vacía)'}</p>
               <Link className="btn" to={`/practica/${p.family}/${p.level}?seed=${p.id.split('-')[2]}`}>Abrir paso a paso →</Link>
             </details>
           </div>
@@ -179,10 +182,10 @@ function ExamRun({ seed, minutes, onExit }: { seed: number; minutes: number; onE
               {METHODS.map((m, k) => <option key={k} value={k}>{m}</option>)}
             </select>
           </label>
-          <label className="field">
-            Resultado F(x) (sin +C)
-            <input className="ac-input" value={a.text} onChange={(e) => upd(cur, { text: e.target.value })} placeholder="p. ej. (x^2+1)^6/12" spellCheck={false} />
-          </label>
+          <div className="field">
+            <span>Resultado <Tex>{'F(x)'}</Tex> (sin la constante)</span>
+            <MathField key={cur} label="Resultado F(x)" value={a.text} onChange={(text) => upd(cur, { text })} />
+          </div>
         </div>
       ) : p.kind === 'volume' ? (
         <VolumeExam p={p} a={a} upd={(patch) => upd(cur, patch)} />
@@ -230,10 +233,10 @@ function AreaExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Answe
         </div>
       </div>
       <div className="panel">
-        <label className="field">
-          <span>③ Área (número o expresión, p. ej. <code>pi^2/4</code>)</span>
-          <input className="ac-input" value={a.text} onChange={(e) => upd({ text: e.target.value })} placeholder="p. ej. 4  ó  2*sqrt(2)" spellCheck={false} />
-        </label>
+        <div className="field">
+          <span>③ Área (número o expresión)</span>
+          <MathField key={p.id} label="Área" variable={null} value={a.text} onChange={(text) => upd({ text })} />
+        </div>
       </div>
     </div>
   )
@@ -271,10 +274,10 @@ function VolumeExam({ p, a, upd }: { p: Problem; a: Answer; upd: (x: Partial<Ans
         </div>
       </div>
       <div className="panel">
-        <label className="field">
-          <span>③ Volumen (número o expresión, p. ej. <code>304*pi/15</code>)</span>
-          <input className="ac-input" value={a.text} onChange={(e) => upd({ text: e.target.value })} placeholder="p. ej. 36*pi" spellCheck={false} />
-        </label>
+        <div className="field">
+          <span>③ Volumen (número o expresión)</span>
+          <MathField key={p.id} label="Volumen" variable={null} value={a.text} onChange={(text) => upd({ text })} />
+        </div>
       </div>
     </div>
   )

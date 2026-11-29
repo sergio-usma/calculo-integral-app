@@ -54,7 +54,9 @@ Restricciones:
 - Gratis y sin servidor: sitio estático (React, TypeScript, Vite, KaTeX), publicable en GitHub Pages con rutas `#` y `base: './'`.
 - La clave de IA vive solo en el navegador. El progreso se guarda en el navegador; no hay cuentas.
 - `proxy/` contiene un worker de Cloudflare relacionado con el agente de IA; la app no debe depender de un servidor para estudiar.
-- Las fórmulas se muestran en LaTeX (KaTeX).
+- Regla general: toda expresión, función, fórmula o símbolo matemático se muestra en LaTeX (KaTeX). `src/mathtext.test.ts` lo comprueba en ejercicios, álgebra y cheatsheet.
+- Las respuestas matemáticas se escriben en un campo de fórmulas (MathLive) con teclado matemático propio, no como texto de código.
+- Excepciones: las teclas físicas de la calculadora Casio, el código Python y las etiquetas dibujadas dentro de las gráficas.
 
 Decisión pendiente de aplicar: quitar de la app el nombre de la Escuela Naval de Cadetes “Almirante Padilla” (hoy aparece en la página del taller). La app debe quedar genérica, sin institución.
 

@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { getAlg, recordAlg } from '../app-storage'
+import { isReturnPath } from '../engine/practice'
+import { latexToExpr } from '../engine/latex'
 import { saveLast } from '../progress'
+import { MathField } from '../components/MathField'
 import { Md, Tex } from '../components/Tex'
 import { LESSONS, diagnostic } from '../engine/algebra'
 import { rng } from '../engine/util'
-import { texPreview } from '../engine/quiz'
 
 export function AlgebraHome() {
   const [alg, setAlg] = useState(getAlg)
@@ -48,7 +50,7 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
   const done = i >= qs.length
   const q = qs[i]
   const submit = () => {
-    const ok = q.ex.check(ans)
+    const ok = q.ex.check(latexToExpr(ans))
     recordAlg(q.lesson.id, ok)
     setRes([...res, ok])
     setShown(ok)
@@ -68,7 +70,7 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
     <div className="panel">
       <span className="badge">{q.lesson.icon} {q.lesson.title}</span> <span className="muted">Pregunta {i + 1}/{qs.length}</span>
       <Md>{q.ex.prompt}</Md>
-      <input className="ac-input" value={ans} onChange={(e) => { setAns(e.target.value); setShown(null) }} onKeyDown={(e) => e.key === 'Enter' && (shown === null ? submit() : next())} placeholder="Tu respuesta…" spellCheck={false} />
+      <MathField label="Tu respuesta" value={ans} variable={q.ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setShown(null) }} onEnter={() => (shown === null ? ans.trim() && submit() : next())} />
       {shown !== null && <div className={`note ${shown ? 'tip' : 'warn'}`}>{shown ? '✅ Correcto.' : '❌ No exactamente.'} <Md>{q.ex.explain}</Md></div>}
       <div className="row tight">
         {shown === null ? <button className="btn btn-primary" disabled={!ans.trim()} onClick={submit}>Comprobar</button> : <button className="btn btn-primary" onClick={next}>Siguiente</button>}
@@ -79,6 +81,10 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
 
 export function AlgebraLesson() {
   const { id } = useParams()
+  const [params] = useSearchParams()
+  // Solo rutas internas de práctica.
+  const ret = params.get('volver')
+  const volver = ret && isReturnPath(ret) ? ret : null
   const l = LESSONS.find((x) => x.id === id) ?? LESSONS[0]
   const agent = useAgent()
   const [step, setStep] = useState(0)
@@ -88,9 +94,8 @@ export function AlgebraLesson() {
   const [res, setRes] = useState<boolean | null>(null)
   const [hint, setHint] = useState(false)
   const [streak, setStreak] = useState(0)
-  const prev = texPreview(ans)
   const check = () => {
-    const ok = ex.check(ans)
+    const ok = ex.check(latexToExpr(ans))
     recordAlg(l.id, ok)
     saveLast({ kind: 'algebra', id: l.id })
     setRes(ok)
@@ -100,6 +105,7 @@ export function AlgebraLesson() {
   return (
     <div className="page">
       <div className="crumbs"><Link to="/algebra">← Álgebra</Link></div>
+      {volver && <p><Link className="btn btn-primary btn-big" to={volver}>Volver a tu ejercicio</Link></p>}
       <h1>{l.icon} {l.title}</h1>
       <div className="panel"><b>¿Por qué importa?</b> <Md>{l.why}</Md></div>
       <h3>Reglas</h3>
@@ -125,8 +131,7 @@ export function AlgebraLesson() {
       <div className="panel quiz-q">
         <span className="badge">Racha: {streak}</span>
         <Md>{ex.prompt}</Md>
-        <input className="ac-input" value={ans} onChange={(e) => { setAns(e.target.value); setRes(null) }} onKeyDown={(e) => e.key === 'Enter' && (res ? another() : check())} placeholder="Tu respuesta…" spellCheck={false} />
-        {prev && ex.kind === 'expr' && <div className="calc">Así lo leo yo: <Tex>{prev}</Tex></div>}
+        <MathField key={`${l.id}-${seed}`} label="Tu respuesta" value={ans} variable={ex.kind === 'expr' ? 'x' : null} onChange={(v) => { setAns(v); setRes(null) }} onEnter={() => (res ? another() : ans.trim() && check())} />
         {hint && <div className="note tip"><b>Pista:</b> <Md>{ex.hint}</Md></div>}
         {res !== null && <div className={`note ${res ? 'tip' : 'warn'}`}>{res ? '✅ ¡Bien!' : '❌ Todavía no.'} <Md>{ex.explain}</Md></div>}
         <div className="row tight">

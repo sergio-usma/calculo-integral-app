@@ -3,13 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { pythonFor } from '../engine/python'
 import { exerciseCode, markMastery, markSeen, saveLast } from '../progress'
-import { Attempt } from './Attempt'
+import { Solve } from './Solve'
 import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
 import { KeyChips } from './KeyChips'
 import { PythonView } from './PythonView'
 import { StepDebugger } from './StepDebugger'
-import { Md, Tex } from './Tex'
+import { Inline, Md, Tex } from './Tex'
 import { AreaViz, IntegralViz, VolumeViz } from './Viz'
 
 type Tab = 'result' | 'steps' | 'graph' | 'casio' | 'py'
@@ -24,10 +24,11 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
   const mathLines = useMemo(() => p.steps.flatMap((s) => s.lines), [p])
   const { setProblem, selectRef } = agent
   useEffect(() => {
+    if (attempting) return // en modo intento el contexto del agente lo pone Solve
     setProblem({ id: p.id, title: p.title, statement: p.statement, method: p.method, mathLines, pyLines: pythonFor(p).full.split('\n') })
     selectRef(null)
     return () => setProblem(null)
-  }, [p, mathLines, setProblem, selectRef])
+  }, [p, mathLines, setProblem, selectRef, attempting])
   const record = (line: number) => {
     if (line === 0) return
     const [, , seed] = p.id.split('-')
@@ -62,7 +63,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
         </div>
       </div>
       {attempting ? (
-        <Attempt p={p} onGiveUp={() => setAttempt(false)} />
+        <Solve p={p} onSolution={() => setAttempt(false)} />
       ) : (
         <>
       <div className="row tight">
@@ -91,15 +92,15 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           {p.casio.map((c, i) => (
             <div key={i} className="panel casio-card">
               <h4>
-                {i + 1}. {c.title}
+                {i + 1}. <Inline>{c.title}</Inline>
               </h4>
               <KeyChips keys={c.keys} />
               {c.expect && (
                 <p className="calc">
-                  Debe mostrar: <b>{c.expect}</b>
+                  Debe mostrar: <b><Inline>{c.expect}</Inline></b>
                 </p>
               )}
-              {c.note && <p>{c.note}</p>}
+              {c.note && <p><Inline>{c.note}</Inline></p>}
             </div>
           ))}
         </div>

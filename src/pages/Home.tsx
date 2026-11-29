@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Md, Tex } from '../components/Tex'
+import { MasteryMark } from '../components/MasteryMark'
+import { Inline, Md, Tex } from '../components/Tex'
 import { generate } from '../engine'
 import { LESSONS } from '../engine/algebra'
-import { MASTERY_LABEL, exerciseCode, getLast, getMastery, resumeHref } from '../progress'
+import { MASTERY_LABEL, exerciseCode, getLast, getMastery, getWork, resumeHref } from '../progress'
 import type { Last, Mastery } from '../progress'
 
 type ProblemLast = Extract<Last, { kind: 'problem' }>
@@ -119,7 +120,7 @@ function ResumeProblem({ last }: { last: ProblemLast }) {
               </div>
               {/* En el documento va después de la línea; en computador pasa al margen. */}
               <div className="sheet-margin sheet-why">
-                {(l.first || i === 0) && <b>{l.step}</b>}
+                {(l.first || i === 0) && <b><Inline>{l.step}</Inline></b>}
                 {l.note && <Md>{l.note}</Md>}
               </div>
             </li>
@@ -175,20 +176,19 @@ function ResumeOther({ last }: { last: Exclude<Last, ProblemLast> }) {
   }
   const p = generate(last.family, last.level, last.seed)
   const code = exerciseCode(last.family, last.level)
+  const question = (getWork(p.id)?.q ?? 0) + 1
   return (
     <div className="sheet">
       <Row className="sheet-head">
-        <h1>Ibas en un quiz</h1>
-        <p className="muted">
-          {code} · {p.method}
-        </p>
+        <h1>Ibas en la pregunta {question}</h1>
+        <p className="muted">{code} · paso a paso</p>
         <div className="sheet-statement">
           <Tex>{p.statement}</Tex>
         </div>
       </Row>
-      <Row className="sheet-actions" margin="El quiz vuelve a empezar desde la pregunta 1.">
+      <Row className="sheet-actions">
         <Link className="btn btn-primary btn-big" to={resumeHref(last)}>
-          Volver al quiz
+          Seguir paso a paso
         </Link>
       </Row>
     </div>
@@ -231,16 +231,5 @@ function BelowFold({ returning }: { returning: boolean }) {
         <p className="muted">Después de la primera visita la app funciona sin internet, menos el agente de IA y ejecutar Python.</p>
       </Row>
     </div>
-  )
-}
-
-/** Anillo vacío, medio lleno o lleno: el estado se lee por la forma, no solo por el color. */
-function MasteryMark({ state }: { state: Mastery }) {
-  return (
-    <svg className={`mark mark-${state}`} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <circle cx="8" cy="8" r="6.5" />
-      {state === 'intentado' && <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" />}
-      {state === 'solo' && <circle className="full" cx="8" cy="8" r="6.5" />}
-    </svg>
   )
 }

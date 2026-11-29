@@ -27,3 +27,12 @@ export function Md({ children }: { children: string }) {
     </div>
   )
 }
+
+/** Texto de una línea con $LaTeX$: títulos, etiquetas y avisos cortos. */
+export function Inline({ children }: { children: string }) {
+  return (
+    <>
+      {children.split('$').map((part, i) => (i % 2 ? <Tex key={i}>{part}</Tex> : part))}
+    </>
+  )
+}

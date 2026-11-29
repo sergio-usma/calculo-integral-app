@@ -1,0 +1,164 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { MathfieldElement } from 'mathlive'
+import { Tex } from './Tex'
+
+// Las fuentes son las de KaTeX, que ya van dentro de la app; sin sonidos ni descargas.
+MathfieldElement.fontsDirectory = null
+MathfieldElement.soundsDirectory = null
+
+interface Key {
+  /** Lo que se ve en la tecla (LaTeX). */
+  tex: string
+  /** Nombre para lectores de pantalla. */
+  name: string
+  /** LaTeX que inserta; #@ es lo anterior, #0 lo seleccionado, #? un hueco. */
+  insert?: string
+  command?: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar'
+}
+
+const digit = (d: string): Key => ({ tex: d, name: d, insert: d })
+const BACK: Key = { tex: '\\leftarrow', name: 'Mover el cursor a la izquierda', command: 'moveToPreviousChar' }
+const NEXT: Key = { tex: '\\rightarrow', name: 'Mover el cursor a la derecha', command: 'moveToNextChar' }
+const DELETE: Key = { tex: '\\text{Borrar}', name: 'Borrar', command: 'deleteBackward' }
+const PI: Key = { tex: '\\pi', name: 'pi', insert: '\\pi' }
+const PLUS: Key = { tex: '+', name: 'más', insert: '+' }
+const MINUS: Key = { tex: '-', name: 'menos', insert: '-' }
+const TIMES: Key = { tex: '\\cdot', name: 'por', insert: '\\cdot' }
+const FRACTION: Key = { tex: '\\frac{\\square}{\\square}', name: 'fracción', insert: '\\frac{#@}{#?}' }
+const SQUARE: Key = { tex: '\\square^{2}', name: 'al cuadrado', insert: '#@^{2}' }
+const POWER: Key = { tex: '\\square^{\\square}', name: 'potencia', insert: '#@^{#?}' }
+const ROOT: Key = { tex: '\\sqrt{\\square}', name: 'raíz cuadrada', insert: '\\sqrt{#0}' }
+const OPEN: Key = { tex: '(', name: 'abrir paréntesis', insert: '(' }
+const CLOSE: Key = { tex: ')', name: 'cerrar paréntesis', insert: ')' }
+const fn = (name: string, tex = `\\${name}`): Key => ({ tex, name, insert: `${tex}\\left(#0\\right)` })
+
+const FUNCTIONS: Key[] = [
+  fn('sin'),
+  fn('cos'),
+  fn('tan'),
+  fn('ln'),
+  { tex: 'e^{\\square}', name: 'exponencial', insert: 'e^{#?}' },
+  fn('arcsin'),
+  fn('arctan'),
+  { tex: '|\\square|', name: 'valor absoluto', insert: '\\left|#0\\right|' },
+]
+
+/** Las teclas según lo que pide la pregunta: variable, solo número o varios valores. */
+function keys(variable: string | null, several: boolean): Key[] {
+  const letter: Key = variable
+    ? { tex: variable === 'theta' ? '\\theta' : variable, name: `variable ${variable}`, insert: variable === 'theta' ? '\\theta' : variable }
+    : { tex: 'e', name: 'número e', insert: 'e' }
+  const separator: Key = several ? { tex: ';', name: 'separar valores', insert: ';' } : { tex: '.', name: 'punto decimal', insert: '.' }
+  // Seis columnas: se lee como una calculadora.
+  return [
+    digit('7'), digit('8'), digit('9'), FRACTION, letter, POWER,
+    digit('4'), digit('5'), digit('6'), TIMES, OPEN, CLOSE,
+    digit('1'), digit('2'), digit('3'), MINUS, SQUARE, ROOT,
+    digit('0'), separator, PI, PLUS, BACK, NEXT,
+  ]
+}
+
+interface Props {
+  label: string
+  value: string
+  onChange: (latex: string) => void
+  /** Variable de la respuesta; null si se pide un número. */
+  variable?: string | null
+  /** Varios valores separados por punto y coma. */
+  several?: boolean
+  disabled?: boolean
+  onEnter?: () => void
+  describedBy?: string
+  invalid?: boolean
+}
+
+export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid }: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const field = useRef<MathfieldElement | null>(null)
+  const [more, setMore] = useState(false)
+  const id = useId()
+  // Los oyentes del campo se crean una vez; aquí siempre encuentran la versión actual.
+  const handlers = useRef({ onChange, onEnter })
+  useEffect(() => {
+    handlers.current = { onChange, onEnter }
+  })
+
+  useEffect(() => {
+    const mf = new MathfieldElement()
+    field.current = mf
+    // El teclado es el de abajo, no el flotante de la librería.
+    mf.mathVirtualKeyboardPolicy = 'manual'
+    mf.addEventListener('input', () => handlers.current.onChange(mf.getValue('latex')))
+    mf.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return
+      e.preventDefault()
+      handlers.current.onEnter?.()
+    })
+    host.current!.appendChild(mf)
+    // Estas opciones solo existen una vez montado el campo.
+    mf.smartFence = true
+    mf.menuItems = []
+    mf.inlineShortcuts = { ...mf.inlineShortcuts, sen: '\\sin', raiz: '\\sqrt{#?}' }
+    return () => {
+      mf.remove()
+      field.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const mf = field.current
+    if (mf && mf.getValue('latex') !== value) mf.setValue(value, { silenceNotifications: true })
+  }, [value])
+
+  useEffect(() => {
+    const mf = field.current
+    if (!mf) return
+    mf.readOnly = disabled
+    mf.setAttribute('aria-label', label)
+    if (describedBy) mf.setAttribute('aria-describedby', describedBy)
+    mf.setAttribute('aria-invalid', String(!!invalid))
+  }, [disabled, label, describedBy, invalid])
+
+  const press = (k: Key) => {
+    const mf = field.current
+    if (!mf || disabled) return
+    if (k.command) mf.executeCommand(k.command)
+    else mf.insert(k.insert!, { focus: true, feedback: false })
+    handlers.current.onChange(mf.getValue('latex'))
+    mf.focus()
+  }
+
+  const button = (k: Key) => (
+    <button
+      type="button"
+      key={k.name}
+      className="key-math"
+      aria-label={k.name}
+      // No quitar el foco (ni el cursor) del campo al tocar una tecla.
+      onPointerDown={(e) => e.preventDefault()}
+      onClick={() => press(k)}
+    >
+      <Tex>{k.tex}</Tex>
+    </button>
+  )
+
+  return (
+    <div className={`mathfield${invalid ? ' invalid' : ''}`}>
+      <div ref={host} />
+      {!disabled && (
+        <div className="keypad" role="group" aria-label="Teclado matemático">
+          <div className="keypad-main">{keys(variable, several).map(button)}</div>
+          <div className="keypad-extra">
+            <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} onClick={() => setMore((m) => !m)}>
+              {more ? 'Ocultar funciones' : 'Funciones'}
+            </button>
+            {button(DELETE)}
+          </div>
+          <div id={id} className="keypad-functions" hidden={!more}>
+            {FUNCTIONS.map(button)}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

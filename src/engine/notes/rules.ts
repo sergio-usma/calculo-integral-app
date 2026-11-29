@@ -100,7 +100,7 @@ export const PARAB_RULES: [RegExp, Explainer][] = [
   [/Construir la gráfica/, [r`**Los cortes** (exactos y en decimal) marcan dónde empieza y termina la zona a sombrear.`]],
   [/Quién está arriba/, [r`**Evaluamos $f$** en un punto intermedio.`, r`**Evaluamos $G$** en el mismo punto.`, r`**Conclusión:** $G$ da mayor, así que es el borde superior en todo el intervalo.`]],
   [/elemento y planteamiento/, [
-    r`**Rectángulo representativo:** altura (arriba − abajo) por ancho $dx$.`,
+    r`**Rectángulo representativo:** altura (arriba $-$ abajo) por ancho $dx$.`,
     r`**Sumamos los rectángulos** entre los cortes.`,
     r`**Simplificamos:** el menos cambia el signo de todo $f$ y agrupamos términos semejantes.`,
   ]],

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AgentProvider, useAgent } from './agent/AgentContext'
 import { AgentPanel } from './components/AgentPanel'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -10,7 +10,6 @@ import { Config } from './pages/Config'
 import { Exam } from './pages/Exam'
 import { Home } from './pages/Home'
 import { Casio, Practica, Taller, TallerItem } from './pages/Pages'
-import { Quiz } from './pages/Quiz'
 import { Study } from './pages/Study'
 
 interface Item {
@@ -22,7 +21,7 @@ interface Item {
 const SECTIONS: (Item & { items?: Item[] })[] = [
   { to: '/', label: 'Inicio' },
   { to: '/taller', label: 'Aprender', items: [{ to: '/taller', label: 'Ejercicios resueltos' }, { to: '/algebra', label: 'Álgebra' }] },
-  { to: '/practica', label: 'Practicar', items: [{ to: '/practica', label: 'Variantes' }, { to: '/quiz/1/G1', label: 'Quiz' }, { to: '/cheatsheet?modo=tarjetas', label: 'Tarjetas' }] },
+  { to: '/practica', label: 'Practicar', items: [{ to: '/practica', label: 'Ejercicios' }, { to: '/cheatsheet?modo=tarjetas', label: 'Tarjetas' }] },
   { to: '/examen', label: 'Examen' },
   { to: '/cheatsheet', label: 'Consultar', items: [{ to: '/cheatsheet', label: 'Fórmulas' }, { to: '/casio', label: 'Casio' }, { to: '/estudio', label: 'Plan y progreso' }] },
 ]
@@ -36,6 +35,14 @@ function where(pathname: string, search: string) {
   const matches = (to: string) => root(to) === here && (here !== 'cheatsheet' || to.includes('modo=tarjetas') === cards)
   const section = SECTIONS.find((s) => (s.items ? s.items.some((i) => matches(i.to)) : matches(s.to)))
   return { section, matches }
+}
+
+/** Los enlaces antiguos al quiz abren el paso a paso dentro de Practicar. */
+function QuizRedirect() {
+  const { fam = '1', level = 'G1' } = useParams()
+  const [sp] = useSearchParams()
+  const next = new URLSearchParams({ seed: sp.get('seed') ?? '1', modo: 'pasos' })
+  return <Navigate to={`/practica/${fam}/${level}?${next}`} replace />
 }
 
 function AgentButton() {
@@ -102,8 +109,8 @@ function Shell() {
               <Route path="/practica" element={<Practica />} />
               <Route path="/practica/:fam/:level" element={<Practica />} />
               <Route path="/casio" element={<Casio />} />
-              <Route path="/quiz" element={<Quiz />} />
-              <Route path="/quiz/:fam/:level" element={<Quiz />} />
+              <Route path="/quiz" element={<QuizRedirect />} />
+              <Route path="/quiz/:fam/:level" element={<QuizRedirect />} />
               <Route path="/examen" element={<Exam />} />
               <Route path="/config" element={<Config />} />
               <Route path="/cheatsheet" element={<Cheatsheet />} />

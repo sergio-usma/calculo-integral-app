@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
-import { Md, Tex } from '../components/Tex'
+import { Solve } from '../components/Solve'
+import { Inline, Md, Tex } from '../components/Tex'
 import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
 import { levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
@@ -103,18 +104,25 @@ export function Practica() {
   const f = Number(fam ?? 1)
   const lv = (level ?? 'G1') as Level
   const [sp, setSp] = useSearchParams()
-  const attempting = sp.get('intento') === '1'
+  // En celular el selector va plegado para que el ejercicio quede arriba.
+  const [choosing, setChoosing] = useState(() => window.matchMedia('(min-width: 800px)').matches)
+  // La solución se ve al pedirla (o al volver a una línea); si no, se practica.
+  const solution = sp.get('intento') !== '1' && (sp.has('line') || sp.get('ver') === 'solucion')
   const seed = Number(sp.get('seed')) || 1
   const another = () =>
     setSp((q) => {
       q.set('seed', String(Math.floor(Math.random() * 100000) + 1))
-      q.delete('line')
+      for (const k of ['line', 'ver', 'modo', 'tab', 'intento']) q.delete(k)
       return q
     }, { replace: true })
   const p = useMemo(() => generate(f, lv, seed), [f, lv, seed])
   return (
     <div className="page">
-      <h1>Práctica con variantes</h1>
+      <h1>Practicar</h1>
+      <details className="chooser" open={choosing} onToggle={(e) => setChoosing(e.currentTarget.open)}>
+        <summary>
+          {TALLER_LABEL[f]} · {levelLabel(f, lv)} · Cambiar ejercicio
+        </summary>
       <div className="panel selectors">
         <label>
           Ejercicio del taller
@@ -122,7 +130,7 @@ export function Practica() {
             {ALL_FAMILIES.map((x) => (
               <option key={x} value={x}>
                 {TALLER_LABEL[x]}
-                {!attempting && ` · ${FAMILY_TITLE[x]}`}
+                {solution && ` · ${FAMILY_TITLE[x]}`}
               </option>
             ))}
           </select>
@@ -134,14 +142,37 @@ export function Practica() {
             </button>
           ))}
         </div>
-        <button className="btn btn-primary" onClick={another} disabled={lv === 'T'}>
-          🎲 Otra variante
+        <button className="btn" onClick={another} disabled={lv === 'T'}>
+          Otra variante
         </button>
       </div>
       <p className="muted">
-        {f >= 12 ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Gemela</b> = misma dificultad que el taller con otros números · <b>Reto</b> = más difícil (trigonometría, π, dos pasos).</>} Variante #{seed}.
+        {f >= 12 ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Gemela</b> = misma dificultad que el ejercicio base con otros números · <b>Reto</b> = más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>} Variante #{seed}.
       </p>
-      <ProblemView key={p.id} p={p} label={`${TALLER_LABEL[f]}${lv}`} />
+      </details>
+      {solution ? (
+        <ProblemView key={p.id} p={p} label={`${TALLER_LABEL[f]}${lv}`} />
+      ) : (
+        <>
+          <div className="solve-statement">
+            <Tex block>{p.statement}</Tex>
+            {p.kind === 'area' && <p>Encuentra el área de la región comprendida entre las gráficas.</p>}
+            {p.kind === 'volume' && <Md>{p.task ?? 'Halla el volumen del sólido que se forma al girar la región sobre el eje X.'}</Md>}
+          </div>
+          <Solve
+            key={p.id}
+            p={p}
+            onSolution={() =>
+              setSp((q) => {
+                q.delete('intento')
+                q.delete('modo')
+                q.set('ver', 'solucion')
+                return q
+              }, { replace: true })
+            }
+          />
+        </>
+      )}
     </div>
   )
 }
@@ -156,20 +187,20 @@ export function Casio() {
       <div className="note warn">
         <b>Nota de fiabilidad:</b> el modo (MODE 1 COMP, MODE 7 TABLE), SETUP→Rad, CALC y SOLVE están confirmados en el manual oficial de Casio. Los nombres exactos de teclas físicas pueden variar un poco según el idioma de tu equipo (busca los símbolos impresos).
       </div>
-      <Block title="1. Antes de empezar: modo y radianes" keys={['MODE', '1 (COMP)']} text="Todo se hace en modo COMP. Si vas a usar seno, coseno o π en una integral, pon RADIANES:" keys2={['SHIFT', 'MODE (SETUP)', '4 (Rad)']} text2="Verás una R pequeña en la pantalla. Si olvidas esto, las integrales con seno/coseno darán mal. Es el error número 1." />
-      <Block title="2. Integral numérica ∫" keys={['∫', 'f(X)', '▶', 'límite inferior', '▶', 'límite superior', '=']} text={'Escribe la variable con ALPHA + ) (aparece X). Ejemplo: ∫ de 0 a 2 de (−X+4−X): se obtiene 4. Si sale “Time Out” o tarda, parte el intervalo en trozos. Con funciones con cruce, integra por separado cada región.'} />
-      <Block title="3. Derivada numérica d/dx (verificar tu antiderivada)" keys={['SHIFT', '∫ (d/dx)', 'F(X)', '▶', 'a', '=']} text={'Escribe tu respuesta F(X) y el punto a. El resultado debe ser igual a f(a), el integrando evaluado en a. Si coincide en 2 o 3 puntos distintos, tu antiderivada es correcta. (Casio: no se pueden anidar ∫ ni d/dx dentro de otros.)'} />
-      <Block title="4. CALC: evaluar sin reescribir" keys={['f(X)', 'CALC', '3', '=']} text="Escribe la expresión una vez con X; CALC te pide el valor de X. Presiona = para evaluar y CALC de nuevo para probar otro valor. Perfecto para F(b) − F(a)." />
-      <Block title="5. SOLVE: puntos de corte" keys={['f(X) − g(X)', 'SHIFT', 'CALC (SOLVE)', 'valor inicial', '=', '=']} text="La calculadora resuelve f(X) − g(X) = 0. Solo da UNA solución a la vez, cercana a tu valor inicial. Cambia el valor inicial para hallar los otros cortes. Con seno/coseno, ¡radianes!" />
-      <Block title="6. TABLE: ver quién está arriba" keys={['MODE', '7 (TABLE)', 'f(X) − g(X)', '=', 'Start', '=', 'End', '=', 'Step', '=']} text="Muestra una tabla de valores. Positivo = f arriba; negativo = g arriba. Máximo 30 filas (si ves Stack ERROR, aumenta el paso). Para volver: MODE 1." />
-      <Block title="7. Volumen de un sólido de revolución: π × ∫" keys={['SHIFT', '×10ˣ (π)', '×', '∫', '(R(X))² − (r(X))²', '▶', 'a', '▶', 'b', '=']} text="Para discos usa solo (R(X))²; para arandelas (R(X))² − (r(X))², siempre cada radio elevado al cuadrado por separado y con paréntesis. Multiplica por π fuera de la integral. Compara con tu resultado exacto usando S⇔D. Si hay seno o coseno, ¡radianes!" />
-      <Block title="8. Fracciones, π, e, raíces y logaritmos" keys={['a b/c', 'SHIFT', '×10ˣ (π)', 'SHIFT', 'ln (eˣ)', '√', 'ln']} text="La tecla de fracción pone una fracción en la pantalla. π está en SHIFT + ×10ˣ. e^x en SHIFT + ln. Para convertir un resultado a decimal o fracción usa la tecla S⇔D." />
+      <Block title="1. Antes de empezar: modo y radianes" keys={['MODE', '1 (COMP)']} text={'Todo se hace en modo COMP. Si vas a usar seno, coseno o $\\pi$ en una integral, pon RADIANES:'} keys2={['SHIFT', 'MODE (SETUP)', '4 (Rad)']} text2="Verás una R pequeña en la pantalla. Si olvidas esto, las integrales con seno/coseno darán mal. Es el error número 1." />
+      <Block title={'2. Integral numérica $\\int$'} keys={['∫', 'f(X)', '▶', 'límite inferior', '▶', 'límite superior', '=']} text={'Escribe la variable con ALPHA + ) (aparece X). Ejemplo: $\\int_{0}^{2}(-X+4-X)\\,dX$ da $4$. Si sale “Time Out” o tarda, parte el intervalo en trozos. Con funciones con cruce, integra por separado cada región.'} />
+      <Block title={'3. Derivada numérica $\\frac{d}{dx}$ (verificar tu antiderivada)'} keys={['SHIFT', '∫ (d/dx)', 'F(X)', '▶', 'a', '=']} text={'Escribe tu respuesta $F(X)$ y el punto $a$. El resultado debe ser igual a $f(a)$, el integrando evaluado en $a$. Si coincide en $2$ o $3$ puntos distintos, tu antiderivada es correcta. (Casio: no se pueden anidar $\\int$ ni $\\frac{d}{dx}$ dentro de otros.)'} />
+      <Block title="4. CALC: evaluar sin reescribir" keys={['f(X)', 'CALC', '3', '=']} text={'Escribe la expresión una vez con $X$; CALC te pide el valor de $X$. Presiona la tecla de igual para evaluar y CALC de nuevo para probar otro valor. Perfecto para $F(b)-F(a)$.'} />
+      <Block title="5. SOLVE: puntos de corte" keys={['f(X) − g(X)', 'SHIFT', 'CALC (SOLVE)', 'valor inicial', '=', '=']} text={'La calculadora resuelve $f(X)-g(X)=0$. Solo da UNA solución a la vez, cercana a tu valor inicial. Cambia el valor inicial para hallar los otros cortes. Con seno/coseno, ¡radianes!'} />
+      <Block title="6. TABLE: ver quién está arriba" keys={['MODE', '7 (TABLE)', 'f(X) − g(X)', '=', 'Start', '=', 'End', '=', 'Step', '=']} text={'Muestra una tabla de valores. Positivo: $f$ está arriba; negativo: $g$ está arriba. Máximo $30$ filas (si ves Stack ERROR, aumenta el paso). Para volver: MODE 1.'} />
+      <Block title={'7. Volumen de un sólido de revolución: $\\pi\\times\\int$'} keys={['SHIFT', '×10ˣ (π)', '×', '∫', '(R(X))² − (r(X))²', '▶', 'a', '▶', 'b', '=']} text={'Para discos usa solo $(R(X))^{2}$; para arandelas $(R(X))^{2}-(r(X))^{2}$, siempre cada radio elevado al cuadrado por separado y con paréntesis. Multiplica por $\\pi$ fuera de la integral. Compara con tu resultado exacto usando la tecla S⇔D. Si hay seno o coseno, ¡radianes!'} />
+      <Block title={'8. Fracciones, $\\pi$, $e$, raíces y logaritmos'} keys={['a b/c', 'SHIFT', '×10ˣ (π)', 'SHIFT', 'ln (eˣ)', '√', 'ln']} text={'La tecla de fracción pone una fracción en la pantalla. $\\pi$ está en SHIFT + la tecla de potencia de diez. $e^{x}$ está en SHIFT + ln. Para convertir un resultado a decimal o fracción usa la tecla S⇔D.'} />
       <div className="panel">
         <h3>Estrategia para el examen</h3>
         <ol>
           <li>Resuelve <b>a mano</b> (eso da los puntos del procedimiento).</li>
-          <li>Verifica la antiderivada con <b>d/dx</b> en un punto.</li>
-          <li>Para áreas, verifica con <b>∫</b> y los cortes con <b>SOLVE</b>.</li>
+          <li>Verifica la antiderivada con <b><Tex>{'\\frac{d}{dx}'}</Tex></b> en un punto.</li>
+          <li>Para áreas, verifica con <b><Tex>{'\\int'}</Tex></b> y los cortes con <b>SOLVE</b>.</li>
           <li>Si el resultado de la Casio no coincide: revisa signos, paréntesis y que estés en <b>radianes</b>.</li>
         </ol>
         <p className="muted">
@@ -184,11 +215,11 @@ export function Casio() {
 function Block({ title, keys, text, keys2, text2 }: { title: string; keys: string[]; text: string; keys2?: string[]; text2?: string }) {
   return (
     <div className="panel casio-card">
-      <h3>{title}</h3>
+      <h3><Inline>{title}</Inline></h3>
       <KeyChips keys={keys} />
-      <p>{text}</p>
+      <p><Inline>{text}</Inline></p>
       {keys2 && <KeyChips keys={keys2} />}
-      {text2 && <p>{text2}</p>}
+      {text2 && <p><Inline>{text2}</Inline></p>}
     </div>
   )
 }

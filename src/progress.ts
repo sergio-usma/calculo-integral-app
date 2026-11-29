@@ -18,6 +18,8 @@ const LAST_KEY = 'ci.last'
 const MASTERY_KEY = 'ci.dominio'
 const SEEN_KEY = 'ci.vistos'
 const SEEN_MAX = 500
+const WORK_KEY = 'ci.pasos'
+const WORK_MAX = 50
 
 /** E1, E7a-G1, V-I, P-II-H2. */
 export function exerciseCode(family: number, level: Level): string {
@@ -51,7 +53,7 @@ export function parseLast(raw: string | null): Last | null {
 
 export function resumeHref(l: Last): string {
   if (l.kind === 'algebra') return `/algebra/${l.id}`
-  if (l.kind === 'quiz') return `/quiz/${l.family}/${l.level}?seed=${l.seed}`
+  if (l.kind === 'quiz') return `/practica/${l.family}/${l.level}?seed=${l.seed}&modo=pasos`
   return l.level === 'T' ? `/taller/${l.family}?line=${l.line}` : `/practica/${l.family}/${l.level}?seed=${l.seed}&line=${l.line}`
 }
 
@@ -62,6 +64,31 @@ export function parseSeen(raw: string | null): string[] {
 }
 
 export const addSeen = (list: string[], id: string) => (list.includes(id) ? list : [...list, id].slice(-SEEN_MAX))
+
+/** Dónde iba en el paso a paso de una variante. */
+export interface Work {
+  mode: 'attempt' | 'steps'
+  q: number
+  first: number
+  hints: number
+  /** Pistas abiertas y fallo en la pregunta actual. */
+  shown?: number
+  failed?: boolean
+}
+export function parseWork(raw: string | null): Record<string, Work> {
+  const v = json(raw)
+  if (!v || typeof v !== 'object') return {}
+  const valid = (w: unknown): w is Work => {
+    const x = w as Work | null
+    return !!x && typeof x === 'object' && (x.mode === 'attempt' || x.mode === 'steps') && isCount(x.q) && isCount(x.first) && isCount(x.hints)
+  }
+  return Object.fromEntries(Object.entries(v).filter(([, w]) => valid(w))) as Record<string, Work>
+}
+/** La variante recién tocada queda al final; se descartan las más antiguas. */
+export function addWork(all: Record<string, Work>, id: string, w: Work): Record<string, Work> {
+  const rest = Object.entries(all).filter(([k]) => k !== id)
+  return Object.fromEntries([...rest.slice(-(WORK_MAX - 1)), [id, w]])
+}
 
 export function parseMastery(raw: string | null): MasteryMap {
   const v = json(raw)
@@ -94,5 +121,12 @@ export const getLast = () => parseLast(get(LAST_KEY))
 export const saveLast = (l: Last) => set(LAST_KEY, l)
 export const wasSeen = (id: string) => parseSeen(get(SEEN_KEY)).includes(id)
 export const markSeen = (id: string) => set(SEEN_KEY, addSeen(parseSeen(get(SEEN_KEY)), id))
+export const getWork = (id: string): Work | undefined => parseWork(get(WORK_KEY))[id]
+export const saveWork = (id: string, w: Work) => set(WORK_KEY, addWork(parseWork(get(WORK_KEY)), id, w))
+export const clearWork = (id: string) => {
+  const all = parseWork(get(WORK_KEY))
+  delete all[id]
+  set(WORK_KEY, all)
+}
 export const getMastery = () => parseMastery(get(MASTERY_KEY))
 export const markMastery = (code: string, state: Mastery) => set(MASTERY_KEY, raiseMastery(getMastery(), code, state))

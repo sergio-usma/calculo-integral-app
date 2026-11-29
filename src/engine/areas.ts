@@ -14,7 +14,7 @@ const S = (title: string, why: string, lines: string[], vars?: Record<string, st
 })
 
 const METHOD = 'Área entre dos curvas'
-const WHY = 'El área entre dos gráficas es la integral de (curva de arriba − curva de abajo). Cada rectángulo delgado tiene ancho $dx$ y altura $f(x)-g(x)$; la integral los suma todos.'
+const WHY = 'El área entre dos gráficas es la integral de (curva de arriba $-$ curva de abajo). Cada rectángulo delgado tiene ancho $dx$ y altura $f(x)-g(x)$; la integral los suma todos.'
 const PRO = (extra = '') => `${WHY}${extra}`
 
 const lineTex = (slope: number, icpt: number): string => {
@@ -54,7 +54,7 @@ function a7Lines(m: number, n: number, c: number, t: number): Draft {
     ],
     answer: `${fl(fr((b1 - c) * t, 2))}\\ \\text{unidades}^{2}`,
     verification: [`\\text{Triángulo: base}=${b1 - c}\\ (\\text{sobre el eje }y),\\ \\text{altura}=${t}\\ \\Rightarrow\\ A=\\frac{1}{2}\\cdot ${b1 - c}\\cdot ${t}=${fl(fr((b1 - c) * t, 2))}`],
-    hints: ['Iguala f y g para hallar el corte.', '¿Qué función vale más en un punto de prueba?', 'A = ∫ (arriba − abajo) dx de 0 al corte.'],
+    hints: ['Iguala f y g para hallar el corte.', '¿Qué función vale más en un punto de prueba?', '$A=\\int(\\text{arriba}-\\text{abajo})\\,dx$ desde $0$ hasta el corte.'],
     py: { kind: 'area', regions: [['0', `${t}`]] },
     area: {
       curves: [
@@ -76,20 +76,20 @@ function a7Lines(m: number, n: number, c: number, t: number): Draft {
 
 function a7PiLines(): Draft {
   return {
-    title: 'Área entre rectas con π',
+    title: 'Área entre rectas con $\\pi$',
     statement: 'f(x)=\\pi-x,\\quad g(x)=x',
     method: METHOD,
-    methodWhy: PRO(' Aquí $\\pi$ es solo un número (≈3.1416). Cerramos la región con el eje $y$.'),
+    methodWhy: PRO(' Aquí $\\pi$ es solo un número ($\\approx 3.1416$). Cerramos la región con el eje $y$.'),
     steps: [
       S('Punto de corte', 'Igualamos.', ['\\pi-x=x', '\\pi=2x', 'x=\\frac{\\pi}{2},\\qquad y=\\frac{\\pi}{2}']),
       S('Límites', 'Del eje $y$ al corte.', ['a=0,\\qquad b=\\frac{\\pi}{2}']),
       S('¿Quién está arriba?', 'Probamos $x=0$ (dentro del intervalo): $f(0)=\\pi\\approx 3.14$ y $g(0)=0$.', ['f(0)=\\pi>g(0)=0\\ \\Rightarrow\\ f\\text{ arriba}']),
-      S('Plantear', 'Arriba − abajo, con paréntesis.', ['A=\\int_{0}^{\\pi/2}\\left[(\\pi-x)-x\\right]dx=\\int_{0}^{\\pi/2}\\left(\\pi-2x\\right)dx']),
+      S('Plantear', 'Arriba $-$ abajo, con paréntesis.', ['A=\\int_{0}^{\\pi/2}\\left[(\\pi-x)-x\\right]dx=\\int_{0}^{\\pi/2}\\left(\\pi-2x\\right)dx']),
       S('Antiderivada y evaluación', '$\\pi$ es una constante: su integral es $\\pi x$.', ['F(x)=\\pi x-x^{2}', 'A=\\pi\\cdot\\frac{\\pi}{2}-\\left(\\frac{\\pi}{2}\\right)^{2}-0=\\frac{\\pi^{2}}{2}-\\frac{\\pi^{2}}{4}', 'A=\\frac{\\pi^{2}}{4}']),
     ],
     answer: '\\frac{\\pi^{2}}{4}\\approx 2.467\\ \\text{unidades}^{2}',
     verification: ['\\text{Triángulo: base}=\\pi,\\ \\text{altura}=\\frac{\\pi}{2}\\Rightarrow A=\\frac{1}{2}\\cdot\\pi\\cdot\\frac{\\pi}{2}=\\frac{\\pi^{2}}{4}'],
-    hints: ['π es un número.', 'Corte: π − x = x.', 'La integral de π es πx.'],
+    hints: ['$\\pi$ es un número.', 'Corte: $\\pi-x=x$.', 'La integral de $\\pi$ es $\\pi x$.'],
     py: { kind: 'area', regions: [['0', 'pi/2']] },
     area: {
       curves: [
@@ -120,13 +120,13 @@ function a7Parab(m: number): Draft {
     steps: [
       S('Puntos de corte', 'Igualamos y despejamos $x^{2}$; la raíz da **dos** soluciones ($\\pm$).', [`${c}-x^{2}=x^{2}`, `${c}=2x^{2}`, `x^{2}=${m * m}`, `x=-${m}\\quad\\text{y}\\quad x=${m}`], undefined, { warn: 'No olvides la solución negativa.' }),
       S('¿Quién está arriba?', 'Probamos $x=0$: $f(0)=' + c + '$ y $g(0)=0$.', ['f(0)>g(0)\\ \\Rightarrow\\ f\\text{ arriba}']),
-      S('Plantear', 'Arriba − abajo.', [`A=\\int_{-${m}}^{${m}}\\left[\\left(${c}-x^{2}\\right)-x^{2}\\right]dx=\\int_{-${m}}^{${m}}\\left(${c}-2x^{2}\\right)dx`]),
+      S('Plantear', 'Arriba $-$ abajo.', [`A=\\int_{-${m}}^{${m}}\\left[\\left(${c}-x^{2}\\right)-x^{2}\\right]dx=\\int_{-${m}}^{${m}}\\left(${c}-2x^{2}\\right)dx`]),
       S('Usar la simetría', 'La función es par (simétrica respecto al eje $y$): $\\int_{-a}^{a}=2\\int_{0}^{a}$. Así evitamos evaluar en números negativos.', [`A=2\\int_{0}^{${m}}\\left(${c}-2x^{2}\\right)dx`]),
       S('Antiderivada y evaluación', 'Regla de la potencia.', [`F(x)=${c}x-\\frac{2x^{3}}{3}`, `A=2\\left[${c}\\cdot${m}-\\frac{2\\cdot${m * m * m}}{3}\\right]=2\\left[${c * m}-\\frac{${2 * m * m * m}}{3}\\right]`, `A=${fl(mm)}`]),
     ],
     answer: `${fl(mm)}\\ \\text{unidades}^{2}`,
     verification: ['\\text{Con la Casio: }\\int_{-' + m + '}^{' + m + '}(' + c + '-2X^{2})dx'],
-    hints: ['Iguala las dos funciones.', 'x² = número → dos soluciones.', 'Función par → duplica la mitad.'],
+    hints: ['Iguala las dos funciones.', '$x^{2}=$ número $\\Rightarrow$ dos soluciones.', 'Función par $\\to$ duplica la mitad.'],
     py: { kind: 'area', regions: [[`-${m}`, `${m}`]] },
     area: {
       curves: [
@@ -161,9 +161,9 @@ function a8Cubic(j: number, c: number): Draft {
     steps: [
       S('Puntos de corte', 'Igualamos, pasamos todo a un lado (la constante se cancela) y factorizamos.', [`${ftex}=${gtex}`, `x^{3}-${k === 1 ? '' : k}x=0`, `x\\left(x^{2}-${k}\\right)=0`, `x(x-${j})(x+${j})=0`, `x=-${j},\\quad x=0,\\quad x=${j}`], undefined, { tip: 'Saca factor común x; luego $x^{2}-a^{2}=(x-a)(x+a)$.' }),
       S('¿Quién está arriba en cada tramo?', 'Hay dos tramos. Probamos un punto en cada uno.', [`x=-\\frac{${j}}{2}:\\ f-g=x^{3}-${k}x>0\\ \\Rightarrow\\ f\\text{ arriba}`, `x=\\frac{${j}}{2}:\\ f-g<0\\ \\Rightarrow\\ g\\text{ arriba}`]),
-      S('Plantear dos integrales', 'Una por región; en cada una, arriba − abajo.', [`A_{1}=\\int_{-${j}}^{0}\\left(x^{3}-${k === 1 ? '' : k}x\\right)dx`, `A_{2}=\\int_{0}^{${j}}\\left(${k === 1 ? '' : k}x-x^{3}\\right)dx`]),
+      S('Plantear dos integrales', 'Una por región; en cada una, arriba $-$ abajo.', [`A_{1}=\\int_{-${j}}^{0}\\left(x^{3}-${k === 1 ? '' : k}x\\right)dx`, `A_{2}=\\int_{0}^{${j}}\\left(${k === 1 ? '' : k}x-x^{3}\\right)dx`]),
       S('Evaluar A₁', 'Antiderivada $\\frac{x^{4}}{4}-\\frac{' + k + 'x^{2}}{2}$. Las potencias pares de un número negativo son positivas.', [`A_{1}=\\left[\\frac{x^{4}}{4}-\\frac{${k}x^{2}}{2}\\right]_{-${j}}^{0}=0-\\left(\\frac{${j ** 4}}{4}-\\frac{${k * k}}{2}\\right)=${fl(fr(j ** 4, 4))}`]),
-      S('Evaluar A₂ y sumar', 'Por simetría impar $A_{2}=A_{1}$.', [`A_{2}=\\left[\\frac{${k}x^{2}}{2}-\\frac{x^{4}}{4}\\right]_{0}^{${j}}=${fl(fr(j ** 4, 4))}`, `A=A_{1}+A_{2}=${fl(fr(j ** 4, 2))}`], undefined, { warn: '∫ de −j a j de (x³−kx) da 0 por ser impar. ¡Por eso se parte!' }),
+      S('Evaluar A₂ y sumar', 'Por simetría impar $A_{2}=A_{1}$.', [`A_{2}=\\left[\\frac{${k}x^{2}}{2}-\\frac{x^{4}}{4}\\right]_{0}^{${j}}=${fl(fr(j ** 4, 4))}`, `A=A_{1}+A_{2}=${fl(fr(j ** 4, 2))}`], undefined, { warn: 'La integral de $x^{3}-kx$ entre $-j$ y $j$ da $0$ por ser impar. ¡Por eso se parte!' }),
     ],
     answer: `${fl(fr(j ** 4, 2))}\\ \\text{unidades}^{2}`,
     verification: [`\\text{Atajo: }A=2A_{1}=2\\cdot${fl(fr(j ** 4, 4))}=${fl(fr(j ** 4, 2))}`],
@@ -206,12 +206,12 @@ function a8ParabLine(r: number, s: number): Draft {
     steps: [
       S('Puntos de corte', 'Igualamos, pasamos todo a un lado y factorizamos el trinomio.', [`x^{2}=${gline}`, `x^{2}${sum === 0 ? '' : sum > 0 ? `-${sum}x` : `+${-sum}x`}${prod === 0 ? '' : prod > 0 ? `+${prod}` : `-${-prod}`}=0`, `(x${r < 0 ? '+' : '-'}${Math.abs(r)})(x${s < 0 ? '+' : '-'}${Math.abs(s)})=0`.replace('x-0', 'x').replace('x+0', 'x'), `x=${r},\\quad x=${s}`], undefined, { tip: 'Busca dos números que sumen el coeficiente de x (con signo contrario) y multipliquen el término libre.' }),
       S('¿Quién está arriba?', `Punto de prueba en el medio, $x=${mid}$.`, [`f(${mid})=${mid * mid},\\quad g(${mid})=${sum * mid - prod}`, `g\\text{ está arriba (la recta sobre la parábola)}`]),
-      S('Plantear', 'Arriba − abajo.', [`A=\\int_{${r}}^{${s}}\\left[\\left(${gline}\\right)-x^{2}\\right]dx`]),
+      S('Plantear', 'Arriba $-$ abajo.', [`A=\\int_{${r}}^{${s}}\\left[\\left(${gline}\\right)-x^{2}\\right]dx`]),
       S('Antiderivada y evaluación', 'Integramos término a término.', [`F(x)=-\\frac{x^{3}}{3}+${sum}\\cdot\\frac{x^{2}}{2}${prod === 0 ? '' : `-${prod}x`}`.replace('+-', '-'), `F(${s})=${fl(fr(Math.round(G(s) * 6), 6))},\\quad F(${r})=${fl(fr(Math.round(G(r) * 6), 6))}`, `A=F(${s})-F(${r})=${fl(fr(Math.round(area * 6), 6))}`]),
     ],
     answer: `${fl(fr(Math.round(area * 6), 6))}\\ \\text{unidades}^{2}`,
     verification: [`\\text{Fórmula rápida: }A=\\frac{(s-r)^{3}}{6}=\\frac{${s - r}^{3}}{6}=${fl(fr(Math.round(area * 6), 6))}`],
-    hints: ['Iguala y factoriza.', 'La recta queda sobre la parábola entre los cortes.', 'A = ∫ (recta − parábola).'],
+    hints: ['Iguala y factoriza.', 'La recta queda sobre la parábola entre los cortes.', '$A=\\int(\\text{recta}-\\text{parábola})\\,dx$.'],
     py: { kind: 'area', regions: [[`${r}`, `${s}`]] },
     area: {
       curves: [
@@ -232,19 +232,19 @@ function a8ParabLine(r: number, s: number): Draft {
 function a8Pi(): Draft {
   const A = Math.PI ** 3 / 6
   return {
-    title: 'Parábola y recta con π',
+    title: 'Parábola y recta con $\\pi$',
     statement: 'f(x)=x^{2},\\quad g(x)=\\pi x',
     method: METHOD,
-    methodWhy: PRO(' Los cortes serán $0$ y $\\pi$ (número ≈ 3.1416).'),
+    methodWhy: PRO(' Los cortes serán $0$ y $\\pi$ (número $\\approx 3.1416$).'),
     steps: [
       S('Puntos de corte', 'Igualamos y factorizamos sacando $x$.', ['x^{2}=\\pi x', 'x^{2}-\\pi x=0', 'x(x-\\pi)=0', 'x=0,\\quad x=\\pi']),
       S('¿Quién está arriba?', 'En $x=\\frac{\\pi}{2}$: $f=\\frac{\\pi^{2}}{4}\\approx 2.47$ y $g=\\frac{\\pi^{2}}{2}\\approx 4.93$.', ['g\\text{ arriba}']),
-      S('Plantear', 'Arriba − abajo.', ['A=\\int_{0}^{\\pi}\\left(\\pi x-x^{2}\\right)dx']),
+      S('Plantear', 'Arriba $-$ abajo.', ['A=\\int_{0}^{\\pi}\\left(\\pi x-x^{2}\\right)dx']),
       S('Antiderivada y evaluación', '$\\pi$ es constante.', ['F(x)=\\frac{\\pi x^{2}}{2}-\\frac{x^{3}}{3}', 'A=\\frac{\\pi\\cdot\\pi^{2}}{2}-\\frac{\\pi^{3}}{3}=\\frac{\\pi^{3}}{2}-\\frac{\\pi^{3}}{3}=\\frac{3\\pi^{3}-2\\pi^{3}}{6}', 'A=\\frac{\\pi^{3}}{6}']),
     ],
     answer: '\\frac{\\pi^{3}}{6}\\approx 5.168\\ \\text{unidades}^{2}',
     verification: ['\\text{Fórmula rápida: }A=\\frac{(s-r)^{3}}{6}=\\frac{\\pi^{3}}{6}'],
-    hints: ['Saca x de factor común.', 'π es un número.', 'Mismo patrón que (s−r)³/6.'],
+    hints: ['Saca x de factor común.', '$\\pi$ es un número.', 'Mismo patrón que $\\frac{(s-r)^{3}}{6}$.'],
     py: { kind: 'area', regions: [['0', 'pi']] },
     area: {
       curves: [
@@ -273,13 +273,13 @@ function a8Exp(): Draft {
       S('Punto de corte', 'Igualamos; usamos que $e^{a}=e^{b}\\Rightarrow a=b$.', ['e^{x}=e^{-x}', 'x=-x', 'x=0,\\qquad y=1']),
       S('Límites', 'Izquierda: el corte $x=0$. Derecha: la recta $x=1$.', ['a=0,\\qquad b=1']),
       S('¿Quién está arriba?', 'En $x=1$: $f=e\\approx 2.72$ y $g=e^{-1}\\approx 0.37$.', ['f\\text{ arriba}']),
-      S('Plantear', 'Arriba − abajo.', ['A=\\int_{0}^{1}\\left(e^{x}-e^{-x}\\right)dx']),
-      S('Antiderivada', '$\\int e^{x}dx=e^{x}$ y $\\int e^{-x}dx=-e^{-x}$ (dividimos entre −1).', ['F(x)=e^{x}+e^{-x}'], undefined, { warn: 'Al restar, el menos y el menos de $-e^{-x}$ dan más.' }),
+      S('Plantear', 'Arriba $-$ abajo.', ['A=\\int_{0}^{1}\\left(e^{x}-e^{-x}\\right)dx']),
+      S('Antiderivada', '$\\int e^{x}dx=e^{x}$ y $\\int e^{-x}dx=-e^{-x}$ (dividimos entre $-1$).', ['F(x)=e^{x}+e^{-x}'], undefined, { warn: 'Al restar, el menos y el menos de $-e^{-x}$ dan más.' }),
       S('Evaluar', '$F(1)-F(0)$; recuerda $e^{0}=1$.', ['A=\\left(e+e^{-1}\\right)-\\left(1+1\\right)', 'A=e+\\frac{1}{e}-2']),
     ],
     answer: 'e+\\frac{1}{e}-2\\approx 1.086\\ \\text{unidades}^{2}',
     verification: ['\\text{Casio: }\\int_{0}^{1}(e^{X}-e^{-X})dX\\approx 1.0862'],
-    hints: ['e^a = e^b → a = b.', 'Antiderivada de e^{-x} es −e^{-x}.', 'e⁰ = 1.'],
+    hints: ['$e^{a}=e^{b}\\Rightarrow a=b$.', 'La antiderivada de $e^{-x}$ es $-e^{-x}$.', 'e⁰ = 1.'],
     py: { kind: 'area', regions: [['0', '1']] },
     area: {
       curves: [
@@ -312,7 +312,7 @@ function a9Sin(a: number): Draft {
     method: METHOD,
     methodWhy: PRO(' Primero simplificamos $g$ con la resta de ángulos. Las calculadoras deben estar en **radianes**.'),
     steps: [
-      S('Simplificar g(x)', 'Resta de ángulos: $\\sin(a-b)=\\sin a\\cos b-\\cos a\\sin b$ con $b=\\pi$, donde $\\cos\\pi=-1$ y $\\sin\\pi=0$.', ['\\sin(x-\\pi)=\\sin x\\cos\\pi-\\cos x\\sin\\pi', '=\\sin x\\cdot(-1)-\\cos x\\cdot 0=-\\sin x'], { g: '-\\sin x' }),
+      S('Simplificar $g(x)$', 'Resta de ángulos: $\\sin(a-b)=\\sin a\\cos b-\\cos a\\sin b$ con $b=\\pi$, donde $\\cos\\pi=-1$ y $\\sin\\pi=0$.', ['\\sin(x-\\pi)=\\sin x\\cos\\pi-\\cos x\\sin\\pi', '=\\sin x\\cdot(-1)-\\cos x\\cdot 0=-\\sin x'], { g: '-\\sin x' }),
       S('Puntos de corte', `Igualamos: $${ac}\\sin x=-\\sin x$.`, [`${ac}\\sin x+\\sin x=0`, `${k === 2 ? '2' : k}\\sin x=0`, '\\sin x=0\\ \\Rightarrow\\ x=0,\\ \\pi,\\ 2\\pi,\\dots'], undefined, { tip: 'Como hay infinitos cortes, tomamos la región entre dos cortes consecutivos: de $0$ a $\\pi$.' }),
       S('¿Quién está arriba?', `En $x=\\frac{\\pi}{2}$: $f=${a}$ y $g=-1$.`, ['f\\text{ arriba}']),
       S('Plantear', 'Restar un negativo suma: $a\\sin x-(-\\sin x)=(a+1)\\sin x$.', [`A=\\int_{0}^{\\pi}\\left[${ac}\\sin x-(-\\sin x)\\right]dx=\\int_{0}^{\\pi}${k}\\sin x\\,dx`]),
@@ -320,7 +320,7 @@ function a9Sin(a: number): Draft {
     ],
     answer: `${A}\\ \\text{unidades}^{2}`,
     verification: [`\\text{Casio (Rad): }\\int_{0}^{\\pi}(${a}\\sin X-\\sin(X-\\pi))dX=${A}`],
-    hints: ['Simplifica sin(x−π) = −sin x.', 'sin x = 0 en 0 y π.', 'cos π = −1 y cos 0 = 1.'],
+    hints: ['Simplifica $\\sin(x-\\pi)=-\\sin x$.', '$\\sin x=0$ en $0$ y $\\pi$.', '$\\cos\\pi=-1$ y $\\cos 0=1$.'],
     usesTrig: true,
     py: { kind: 'area', regions: [['0', 'pi']], domain: ['0', '2*pi'] },
     area: {
@@ -346,13 +346,13 @@ function a9SinCos(): Draft {
     steps: [
       S('Puntos de corte', 'Dividimos entre $\\cos x$ (cuando no es 0): $\\frac{\\sin x}{\\cos x}=\\tan x$.', ['\\sin x=\\cos x', '\\tan x=1', 'x=\\frac{\\pi}{4},\\qquad x=\\frac{5\\pi}{4}']),
       S('¿Quién está arriba?', 'En $x=\\frac{\\pi}{2}$: $\\sin=1$ y $\\cos=0$.', ['f\\text{ arriba entre }\\frac{\\pi}{4}\\text{ y }\\frac{5\\pi}{4}']),
-      S('Plantear', 'Arriba − abajo.', ['A=\\int_{\\pi/4}^{5\\pi/4}\\left(\\sin x-\\cos x\\right)dx']),
+      S('Plantear', 'Arriba $-$ abajo.', ['A=\\int_{\\pi/4}^{5\\pi/4}\\left(\\sin x-\\cos x\\right)dx']),
       S('Antiderivada', '$\\int\\sin x=-\\cos x$ y $\\int\\cos x=\\sin x$.', ['F(x)=-\\cos x-\\sin x']),
       S('Evaluar', 'Valores: $\\cos\\frac{5\\pi}{4}=\\sin\\frac{5\\pi}{4}=-\\frac{\\sqrt{2}}{2}$ y $\\cos\\frac{\\pi}{4}=\\sin\\frac{\\pi}{4}=\\frac{\\sqrt{2}}{2}$.', ['F\\left(\\frac{5\\pi}{4}\\right)=\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}=\\sqrt{2}', 'F\\left(\\frac{\\pi}{4}\\right)=-\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{2}}{2}=-\\sqrt{2}', 'A=\\sqrt{2}-(-\\sqrt{2})=2\\sqrt{2}']),
     ],
     answer: '2\\sqrt{2}\\approx 2.828\\ \\text{unidades}^{2}',
     verification: ['\\text{Casio (Rad): }\\int_{\\pi/4}^{5\\pi/4}(\\sin X-\\cos X)dX=2.8284'],
-    hints: ['sin = cos → tan = 1.', 'En el medio, sin vale más.', 'Usa los valores del círculo unitario.'],
+    hints: ['$\\sin x=\\cos x\\Rightarrow\\tan x=1$.', 'En el medio, sin vale más.', 'Usa los valores del círculo unitario.'],
     usesTrig: true,
     py: { kind: 'area', regions: [['pi/4', '5*pi/4']], domain: ['0', '2*pi'] },
     area: {
@@ -405,20 +405,20 @@ function a9Double(): Draft {
 
 function a9Shift(): Draft {
   return {
-    title: 'Seno y seno desfasado π/3',
+    title: 'Seno y seno desfasado $\\pi/3$',
     statement: 'f(x)=\\sin x,\\quad g(x)=\\sin\\left(x-\\frac{\\pi}{3}\\right)',
     method: METHOD,
     methodWhy: PRO(' Región entre dos cortes consecutivos.'),
     steps: [
-      S('Puntos de corte', 'Dos senos iguales: $\\sin a=\\sin b$ cuando $a=\\pi-b$ (además de $a=b$, que aquí nunca ocurre).', ['\\sin x=\\sin\\left(x-\\frac{\\pi}{3}\\right)', 'x=\\pi-\\left(x-\\frac{\\pi}{3}\\right)=\\frac{4\\pi}{3}-x', '2x=\\frac{4\\pi}{3}\\ \\Rightarrow\\ x=\\frac{2\\pi}{3}', '\\text{Siguiente corte: }x=\\frac{2\\pi}{3}+\\pi=\\frac{5\\pi}{3}'], undefined, { tip: 'Verifica: sen(2π/3) = √3/2 = sen(π/3) ✓.' }),
+      S('Puntos de corte', 'Dos senos iguales: $\\sin a=\\sin b$ cuando $a=\\pi-b$ (además de $a=b$, que aquí nunca ocurre).', ['\\sin x=\\sin\\left(x-\\frac{\\pi}{3}\\right)', 'x=\\pi-\\left(x-\\frac{\\pi}{3}\\right)=\\frac{4\\pi}{3}-x', '2x=\\frac{4\\pi}{3}\\ \\Rightarrow\\ x=\\frac{2\\pi}{3}', '\\text{Siguiente corte: }x=\\frac{2\\pi}{3}+\\pi=\\frac{5\\pi}{3}'], undefined, { tip: 'Verifica: $\\sin\\frac{2\\pi}{3}=\\frac{\\sqrt3}{2}=\\sin\\frac{\\pi}{3}$ ✓.' }),
       S('¿Quién está arriba?', 'En $x=\\pi$: $f=\\sin\\pi=0$ y $g=\\sin\\frac{2\\pi}{3}=\\frac{\\sqrt{3}}{2}$.', ['g\\text{ arriba entre }\\frac{2\\pi}{3}\\text{ y }\\frac{5\\pi}{3}']),
-      S('Plantear', 'Arriba − abajo.', ['A=\\int_{2\\pi/3}^{5\\pi/3}\\left[\\sin\\left(x-\\frac{\\pi}{3}\\right)-\\sin x\\right]dx']),
+      S('Plantear', 'Arriba $-$ abajo.', ['A=\\int_{2\\pi/3}^{5\\pi/3}\\left[\\sin\\left(x-\\frac{\\pi}{3}\\right)-\\sin x\\right]dx']),
       S('Antiderivada', 'Para $\\sin(x-\\frac{\\pi}{3})$ la derivada interna es 1, así que no hay que dividir.', ['F(x)=-\\cos\\left(x-\\frac{\\pi}{3}\\right)+\\cos x']),
       S('Evaluar', '$\\cos\\frac{4\\pi}{3}=-\\frac12$, $\\cos\\frac{5\\pi}{3}=\\frac12$, $\\cos\\frac{\\pi}{3}=\\frac12$, $\\cos\\frac{2\\pi}{3}=-\\frac12$.', ['F\\left(\\frac{5\\pi}{3}\\right)=-\\cos\\frac{4\\pi}{3}+\\cos\\frac{5\\pi}{3}=\\frac{1}{2}+\\frac{1}{2}=1', 'F\\left(\\frac{2\\pi}{3}\\right)=-\\cos\\frac{\\pi}{3}+\\cos\\frac{2\\pi}{3}=-\\frac{1}{2}-\\frac{1}{2}=-1', 'A=1-(-1)=2']),
     ],
     answer: '2\\ \\text{unidades}^{2}',
     verification: ['\\text{Casio (Rad): }\\int_{2\\pi/3}^{5\\pi/3}(\\sin(X-\\pi/3)-\\sin X)dX=2'],
-    hints: ['sin A = sin B ⇒ A = π − B.', 'Evalúa en el punto medio.', 'Valores del círculo unitario.'],
+    hints: ['$\\sin A=\\sin B\\Rightarrow A=\\pi-B$.', 'Evalúa en el punto medio.', 'Valores del círculo unitario.'],
     usesTrig: true,
     py: { kind: 'area', regions: [['2*pi/3', '5*pi/3']], domain: ['0', '2*pi'] },
     area: {

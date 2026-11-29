@@ -1,4 +1,5 @@
 import { compile } from 'mathjs'
+import { Inline } from './Tex'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Region } from '../engine/types'
 
@@ -194,7 +195,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
           .filter((c) => c.label)
           .map((c, i) => (
             <span key={i}>
-              <i style={{ background: c.color }} /> {c.label}
+              <i style={{ background: c.color }} /> <Inline>{c.label ?? ''}</Inline>
             </span>
           ))}
         <button className="btn-tiny" onClick={() => zoomBy(1 / 1.4)} aria-label="Acercar">＋</button>

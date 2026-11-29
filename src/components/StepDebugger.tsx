@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Step } from '../engine/types'
-import { Md, Tex } from './Tex'
+import { Inline, Md, Tex } from './Tex'
 
 interface Flat {
   n: number
@@ -121,7 +121,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
             return (
               <div key={si} className={`dbg-step ${si === curStepIdx && cur > 0 ? 'active' : ''} ${!started ? 'future' : ''}`}>
                 <div className="dbg-step-title">
-                  <span className="badge">Paso {si + 1}</span> {s.title}
+                  <span className="badge">Paso {si + 1}</span> <Inline>{s.title}</Inline>
                 </div>
                 {lines.map((l) => {
                   const shown = cur >= l.n
@@ -153,7 +153,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
             <h4>¿Qué pasa en esta línea?</h4>
             {!line ? <p className="muted">Pulsa <b>▶ Siguiente línea</b> para empezar. Cada línea tiene su propia explicación.</p> : (
               <>
-                <p className="step-name"><span className="badge">L{line.n}</span> <span className="badge badge-alt">Paso {curStepIdx + 1}</span> {step.title}</p>
+                <p className="step-name"><span className="badge">L{line.n}</span> <span className="badge badge-alt">Paso {curStepIdx + 1}</span> <Inline>{step.title}</Inline></p>
                 <div className="dbg-focus"><Tex block>{line.tex}</Tex></div>
                 {line.note && <Md>{line.note}</Md>}
                 <details key={curStepIdx} open={line.first}>

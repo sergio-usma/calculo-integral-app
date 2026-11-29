@@ -48,20 +48,24 @@ await shot('e2e_exam_area')
 await click('Entregar')
 await sleep(300)
 
-// --- Quiz con autocompletado
+// --- Práctica paso a paso (el enlace antiguo del quiz redirige)
+await js(`localStorage.removeItem('ci.pasos')`) // sin avance de una corrida anterior
 await send('Page.navigate', { url: 'http://localhost:4173/#/quiz/6/G1' })
 await sleep(1500)
 await js(`document.querySelectorAll('input[type=radio]')[3].click()`)
 await click('Comprobar')
 await sleep(400)
-ok.push(['quiz método correcto', (await js(`document.body.innerText.includes('Correcto')`)) === true])
+ok.push(['paso a paso: método correcto', (await js(`document.body.innerText.includes('Correcto')`)) === true])
 await click('Siguiente')
 await sleep(400)
+await js(`document.querySelector('.solve .key-math[aria-label="fracción"]').click()`) // teclado matemático propio
+await sleep(300)
+ok.push(['teclado inserta una fracción', (await js(`document.querySelector('.solve math-field').getValue('latex').includes('frac')`)) === true])
 await click('Pista 1')
 await click('Pista 2')
 await click('Pista 3')
 await sleep(300)
-ok.push(['quiz muestra autocompletado', (await js(`!!document.querySelector('.ghost .rest')`)) === true])
+ok.push(['respuesta disponible tras las pistas', (await js(`[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Ver respuesta'))`)) === true])
 await shot('e2e_quiz_hints')
 
 // --- Panel del agente con referencia de línea

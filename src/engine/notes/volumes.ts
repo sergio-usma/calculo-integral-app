@@ -209,7 +209,7 @@ export const VOLUME_RULES: [RegExp, Explainer][] = [
     [/V=\\pi\\int/, r`**Integral planteada:** $\pi$ sale por ser constante; los límites son los cortes y dentro van los radios al cuadrado.`],
   ])],
   [/Elevar al cuadrado|4a\. Simplificar el integrando/, (line, i) => (/^V=/.test(line) ? r`**Reescribimos la integral** con el integrando ya sin raíz.` : square(line) || (i === 0 ? r`**Elevamos el radio al cuadrado.**` : ''))],
-  [/Restar R² − r²/, subtract],
+  [/Restar \$R\^\{2\}/, subtract],
   [/Integrando listo/, [r`**Integral lista para resolver:** el integrando es un polinomio, se integra término a término.`]],
   [/Identidad del ángulo doble/, [
     r`**Coseno de una suma:** $\cos(a+b)=\cos a\cos b-\sin a\sin b$, aplicado con $a=b=x$.`,
@@ -224,7 +224,7 @@ export const VOLUME_RULES: [RegExp, Explainer][] = [
   [/Sustituir y sacar/, [r`**Reemplazamos $\sin^2x$** por su equivalente dentro de la integral.`, r`**Sacamos $\frac12$** (constante) junto a $\pi$.`]],
   [/Antiderivada/, antideriv],
   [/4e\. Restar|Restar .*multiplicar/, finish],
-  [/Evaluar F/, (line, i, lines) => (/F\(\\pi\)=\\pi-\\frac\{\\sin/.test(line) ? r`**Sustituimos $x=\pi$** en la antiderivada.` : /F\(0\)=0-/.test(line) ? r`**Sustituimos $x=0$:** como $\sin0=0$, todo se anula.` : /\\frac\{0\}\{2\}/.test(line) ? r`**$\sin 2\pi=0$**, así que solo queda $\pi$.` : evaluate(line, i, lines))],
+  [/Evaluar \$?F/, (line, i, lines) => (/F\(\\pi\)=\\pi-\\frac\{\\sin/.test(line) ? r`**Sustituimos $x=\pi$** en la antiderivada.` : /F\(0\)=0-/.test(line) ? r`**Sustituimos $x=0$:** como $\sin0=0$, todo se anula.` : /\\frac\{0\}\{2\}/.test(line) ? r`**$\sin 2\pi=0$**, así que solo queda $\pi$.` : evaluate(line, i, lines))],
   [/Atajo por simetría/, [
     r`**Integrando par:** el sólido es simétrico, así que integramos solo la mitad derecha y duplicamos.`,
     r`**Antiderivada y evaluación:** en $0$ todo se anula, solo cuenta $r$.`,

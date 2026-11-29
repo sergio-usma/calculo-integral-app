@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addSeen, exerciseCode, parseLast, parseMastery, parseSeen, raiseMastery, resumeHref } from './progress'
+import { addSeen, addWork, exerciseCode, parseLast, parseMastery, parseSeen, parseWork, raiseMastery, resumeHref } from './progress'
 
 describe('código de ejercicio', () => {
   it('es corto y estable', () => {
@@ -28,7 +28,7 @@ describe('lo último estudiado', () => {
   it('lleva de vuelta al mismo punto', () => {
     expect(resumeHref({ kind: 'problem', family: 1, level: 'T', seed: 1, line: 4, total: 13 })).toBe('/taller/1?line=4')
     expect(resumeHref({ kind: 'problem', family: 2, level: 'G1', seed: 77, line: 3, total: 9 })).toBe('/practica/2/G1?seed=77&line=3')
-    expect(resumeHref({ kind: 'quiz', family: 6, level: 'G1', seed: 5 })).toBe('/quiz/6/G1?seed=5')
+    expect(resumeHref({ kind: 'quiz', family: 6, level: 'G1', seed: 5 })).toBe('/practica/6/G1?seed=5&modo=pasos')
     expect(resumeHref({ kind: 'algebra', id: 'signos' })).toBe('/algebra/signos')
   })
 })
@@ -45,6 +45,25 @@ describe('variantes vistas', () => {
   it('ignora datos dañados', () => {
     expect(parseSeen('{')).toEqual([])
     expect(parseSeen(JSON.stringify(['1-T-1', 3]))).toEqual(['1-T-1'])
+  })
+})
+
+describe('paso a paso a medias', () => {
+  const w = { mode: 'steps' as const, q: 2, first: 1, hints: 1 }
+  it('se recuerda por variante y con tope', () => {
+    expect(addWork({}, '1-G1-5', w)).toEqual({ '1-G1-5': w })
+    let all = {}
+    for (let i = 0; i < 60; i++) all = addWork(all, String(i), w)
+    expect(Object.keys(all)).toHaveLength(50)
+    expect(Object.keys(all)).toContain('59')
+  })
+  it('conserva pistas y fallo de la pregunta', () => {
+    const full = { ...w, shown: 2, failed: true }
+    expect(parseWork(JSON.stringify({ a: full }))).toEqual({ a: full })
+  })
+  it('ignora datos dañados', () => {
+    expect(parseWork('{')).toEqual({})
+    expect(parseWork(JSON.stringify({ a: w, b: { mode: 'x' }, c: 3 }))).toEqual({ a: w })
   })
 })
 

@@ -272,7 +272,7 @@ const WHY_WASHER =
 const understand = (statement: string): Step =>
   S(
     'Entender el enunciado',
-    'Un **sólido de revolución** se obtiene al girar una región plana 360° alrededor de una recta fija, el **eje de giro** (como una pieza en un torno o una vasija en la rueda del alfarero). Aquí el eje de giro es el **eje X**. Antes de calcular nada, identifica: ¿qué curvas hay?, ¿alrededor de qué eje giran?, ¿qué me piden?',
+    'Un **sólido de revolución** se obtiene al girar una región plana $360^{\\circ}$ alrededor de una recta fija, el **eje de giro** (como una pieza en un torno o una vasija en la rueda del alfarero). Aquí el eje de giro es el **eje X**. Antes de calcular nada, identifica: ¿qué curvas hay?, ¿alrededor de qué eje giran?, ¿qué me piden?',
     [`\\text{Curvas / fronteras: }${statement}`, '\\text{Eje de giro: el eje }X', '\\text{Se pide: el volumen }V\\ (\\text{en unidades}^{3})'],
     undefined,
     { tip: 'Escribe en tu hoja estas tres cosas antes de empezar: curvas, eje de giro, qué se pide. Evita el 90 % de los errores de lectura.' },
@@ -342,7 +342,7 @@ function build(s: Spec): Draft {
         'Elige un $x$ cualquiera entre los límites y dibuja un **rectángulo vertical muy angosto** (ancho $dx$). Su borde de **arriba** toca la curva de afuera y su borde de **abajo** toca la curva de adentro: no llega hasta el eje, porque entre el eje y la región hay un hueco.',
         [`x\\in[${a},${b}]\\ \\text{(posición del rectángulo)}`, '\\text{ancho}=dx', `\\text{borde de arriba (más lejos del eje): }R(x)=${R}`, `\\text{borde de abajo (más cerca del eje): }r(x)=${r}`],
         { R, r: r! },
-        { tip: 'En ② Gráfica mueve el control "Posición del elemento": verás que el rectángulo siempre va de r(x) a R(x).' },
+        { tip: 'En ② Gráfica mueve el control "Posición del elemento": verás que el rectángulo siempre va de $r(x)$ a $R(x)$.' },
       )
     : S(
         'Dibujar el elemento de integración (el rectángulo)',
@@ -355,12 +355,12 @@ function build(s: Spec): Draft {
   const spin: Step = washer
     ? S(
         'Girar el rectángulo: ¿qué figura se forma?',
-        'Al girar el rectángulo 360° alrededor del eje $X$, cada punto describe una circunferencia. El rectángulo completo dibuja una **arandela**: un disco de radio $R$ al que se le quitó el círculo central de radio $r$. Su espesor es $dx$.',
+        'Al girar el rectángulo $360^{\\circ}$ alrededor del eje $X$, cada punto describe una circunferencia. El rectángulo completo dibuja una **arandela**: un disco de radio $R$ al que se le quitó el círculo central de radio $r$. Su espesor es $dx$.',
         [`\\text{radio exterior }R(x)=${R}`, `\\text{radio interior }r(x)=${r}`, '\\text{espesor}=dx'],
       )
     : S(
         'Girar el rectángulo: ¿qué figura se forma?',
-        'Al girar el rectángulo 360° alrededor del eje $X$, su altura describe una circunferencia: se forma un **disco** (un cilindro muy delgado, como una moneda). Su **radio** es la altura del rectángulo y su **espesor** es $dx$.',
+        'Al girar el rectángulo $360^{\\circ}$ alrededor del eje $X$, su altura describe una circunferencia: se forma un **disco** (un cilindro muy delgado, como una moneda). Su **radio** es la altura del rectángulo y su **espesor** es $dx$.',
         [`\\text{radio del disco }R(x)=${R}`, '\\text{espesor}=dx'],
       )
 
@@ -370,7 +370,7 @@ function build(s: Spec): Draft {
         'Un cilindro mide $\\pi\\,(\\text{radio})^2\\cdot(\\text{altura})$. Aquí la "altura" del cilindro es el espesor $dx$. La arandela es el cilindro grande **menos** el cilindro del hueco.',
         ['V_{\\text{cilindro}}=\\pi\\,(\\text{radio})^{2}\\cdot(\\text{altura})', 'dV=\\underbrace{\\pi R^{2}dx}_{\\text{cilindro grande}}-\\underbrace{\\pi r^{2}dx}_{\\text{hueco}}', 'dV=\\pi\\left[R(x)^{2}-r(x)^{2}\\right]dx', `dV=\\pi\\left[\\left(${R}\\right)^{2}-\\left(${r}\\right)^{2}\\right]dx`],
         undefined,
-        { warn: 'Es π(R² − r²), NO π(R − r)². Primero se eleva cada radio al cuadrado y DESPUÉS se resta.' },
+        { warn: 'Es $\\pi\\left(R^{2}-r^{2}\\right)$, NO $\\pi(R-r)^{2}$. Primero se eleva cada radio al cuadrado y DESPUÉS se resta.' },
       )
     : S(
         'Volumen de un disco',
@@ -385,10 +385,10 @@ function build(s: Spec): Draft {
     { a: `${a}`, b: `${b}` },
   )
 
-  const sqOuter: Step = S(`Elevar al cuadrado${washer ? ' el radio exterior R(x)' : ' el radio'}`, s.outer.expandWhy, s.outer.expand)
-  const sqInner: Step | null = washer ? S('Elevar al cuadrado el radio interior r(x)', s.inner!.expandWhy, s.inner!.expand, undefined, { warn: 'Se eleva al cuadrado el radio COMPLETO, con todos sus términos y su signo.' }) : null
+  const sqOuter: Step = S(`Elevar al cuadrado${washer ? ' el radio exterior $R(x)$' : ' el radio'}`, s.outer.expandWhy, s.outer.expand)
+  const sqInner: Step | null = washer ? S('Elevar al cuadrado el radio interior $r(x)$', s.inner!.expandWhy, s.inner!.expand, undefined, { warn: 'Se eleva al cuadrado el radio COMPLETO, con todos sus términos y su signo.' }) : null
   const diff: Step = washer
-    ? S('Restar R² − r² y agrupar términos semejantes', 'Se resta el cuadrado interior del exterior. El signo menos afecta a **todos** los términos del segundo paréntesis. Después se agrupan los términos con el **mismo exponente**.', [...subtractLines(s.outer.sq, s.inner!.sq), `V=\\pi\\int${intLim}\\left(${ptex(sq)}\\right)dx`])
+    ? S('Restar $R^{2}-r^{2}$ y agrupar términos semejantes', 'Se resta el cuadrado interior del exterior. El signo menos afecta a **todos** los términos del segundo paréntesis. Después se agrupan los términos con el **mismo exponente**.', [...subtractLines(s.outer.sq, s.inner!.sq), `V=\\pi\\int${intLim}\\left(${ptex(sq)}\\right)dx`])
     : S('Integrando listo', 'Ya no hay raíces ni potencias de paréntesis: el integrando es un polinomio.', [`V=\\pi\\int${intLim}\\left(${ptex(sq)}\\right)dx`])
 
   const anti: Step = S(
@@ -404,7 +404,7 @@ function build(s: Spec): Draft {
 
   const D = lcm(Fb.d, Fa.d)
   const fin: Step = S(
-    'Restar F(b) − F(a) y multiplicar por π',
+    'Restar $F(b)-F(a)$ y multiplicar por $\\pi$',
     'Teorema fundamental del cálculo: $\\int_a^b g\\,dx=F(b)-F(a)$. Pon la segunda entre **paréntesis** para no equivocar el signo; al final multiplica por $\\pi$.',
     [
       `V=\\pi\\left[F(${b})-F(${a})\\right]`,
@@ -424,7 +424,7 @@ function build(s: Spec): Draft {
     'Antes de entregar, hazte dos preguntas: ¿es **positivo**? (un volumen nunca es negativo) y ¿es **razonable**? Una cota: el sólido cabe dentro de un cilindro de radio $R_{\\max}$ y largo $b-a$, así que su volumen debe ser menor que el de ese cilindro.',
     [`V\\approx ${value.toFixed(3)}>0\\ \\checkmark`, `R_{\\max}\\approx ${fmtN(Rmax)},\\quad b-a=${b - a}`, `\\pi R_{\\max}^{2}(b-a)\\approx ${cyl.toFixed(3)}`, `${value.toFixed(3)}<${cyl.toFixed(3)}\\ \\checkmark`, ...s.verification],
     undefined,
-    { tip: 'Si te sale negativo, revisa cuál radio es el exterior y el signo al restar F(b) − F(a).' },
+    { tip: 'Si te sale negativo, revisa cuál radio es el exterior y el signo al restar $F(b)-F(a)$.' },
   )
 
   const regions: Region[] = [{ a, b, top: s.outer.expr, bottom: s.inner?.expr ?? '0', color: FILL }]
@@ -476,7 +476,7 @@ function sphere(r: number, mode: SphereMode, h = 0): Draft {
       'Una raíz cuadrada con $a^{2}-x^{2}$ dentro es la pista de una **circunferencia**. Para verlo, eleva al cuadrado ambos lados y pasa la $x^{2}$ al otro lado. Como una raíz nunca es negativa ($y\\ge0$), solo queda la **mitad de arriba**.',
       [`y=\\sqrt{${r2}-x^{2}}`, `y^{2}=${r2}-x^{2}`, `x^{2}+y^{2}=${r2}\\quad\\text{(circunferencia)}`, `\\text{centro }(0,0),\\quad\\text{radio }\\sqrt{${r2}}=${r}`, 'y\\ge 0\\ \\Rightarrow\\ \\text{semicircunferencia SUPERIOR}', mode === 'full' ? '\\text{Región: el semicírculo entre el arco y el eje }X' : mode === 'half' ? '\\text{Región: el cuarto de círculo del primer cuadrante}' : `\\text{Región: la parte del semicírculo con }x\\ge ${h}`],
       undefined,
-      { tip: 'Si dentro de la raíz hay "número − x²", piensa siempre en un círculo.' },
+      { tip: 'Si dentro de la raíz hay "número $-\\,x^{2}$", piensa siempre en un círculo.' },
     ),
     cuts: S(
       'Límites de integración',
@@ -491,7 +491,7 @@ function sphere(r: number, mode: SphereMode, h = 0): Draft {
     view: eqView(-r - 1.5, r + 1.5, -1.2),
     vline: mode === 'full' ? undefined : a,
     traceExtra: 'es un arco de circunferencia, redondo y simétrico.',
-    hints: ['Eleva al cuadrado para reconocer la circunferencia.', '¿Dónde corta la curva al eje X? (y = 0)', 'V = π ∫ [f(x)]² dx; al elevar al cuadrado la raíz desaparece.'],
+    hints: ['Eleva al cuadrado para reconocer la circunferencia.', '¿Dónde corta la curva al eje X? (y = 0)', '$V=\\pi\\int [f(x)]^{2}\\,dx$; al elevar al cuadrado la raíz desaparece.'],
     verification: [known],
     py: { kind: 'volume', outer: sphereExpr(r), inner: '0', a: `${a}`, b: `${b}` },
   })
@@ -528,7 +528,7 @@ function sphereSymbolic(): Draft {
         'Para dibujar el arco calculamos algunos puntos. Elegimos $x$ entre $-r$ y $r$ y sustituimos en $y=\\sqrt{r^{2}-x^{2}}$. Ejemplo con $x=\\frac{r}{2}$: $y=\\sqrt{r^{2}-\\frac{r^{2}}{4}}=\\sqrt{\\frac{3r^{2}}{4}}=\\frac{\\sqrt{3}}{2}r$. Con un radio concreto ($r=3$) los valores son números que puedes marcar en la hoja.',
         [symTable, '\\text{Ejemplo con }x=\\tfrac{r}{2}:\\ y=\\sqrt{r^{2}-\\left(\\tfrac{r}{2}\\right)^{2}}=\\sqrt{\\tfrac{3r^{2}}{4}}=\\tfrac{\\sqrt{3}}{2}r', numTable, '\\text{Con }r=3,\\ x=1.5:\\ y=\\sqrt{9-2.25}=\\sqrt{6.75}\\approx 2.6'],
         undefined,
-        { tip: 'Para la hoja de examen basta con los 3 puntos clave: (−r, 0), (0, r) y (r, 0), más el redondeo del arco.' },
+        { tip: 'Para la hoja de examen basta con los 3 puntos clave: $(-r,0)$, $(0,r)$ y $(r,0)$, más el redondeo del arco.' },
       ),
       S(
         '1d. Cómo trazar la gráfica, paso a paso',
@@ -551,7 +551,7 @@ function sphereSymbolic(): Draft {
       ),
       S(
         '2c. Girar el rectángulo: ¿qué figura se forma?',
-        'Al girar el rectángulo 360° alrededor del eje $X$, su altura describe una circunferencia: se forma un **disco** (un cilindro muy delgado, como una moneda). Su **radio** es la altura del rectángulo y su **espesor** es $dx$. Todos los discos apilados forman la esfera.',
+        'Al girar el rectángulo $360^{\\circ}$ alrededor del eje $X$, su altura describe una circunferencia: se forma un **disco** (un cilindro muy delgado, como una moneda). Su **radio** es la altura del rectángulo y su **espesor** es $dx$. Todos los discos apilados forman la esfera.',
         ['\\text{radio del disco: }R(x)=\\sqrt{r^{2}-x^{2}}', '\\text{espesor}=dx'],
       ),
       S(
@@ -571,18 +571,18 @@ function sphereSymbolic(): Draft {
         'Aquí **$r$ es una constante** (como si fuera el 3): $\\int r^{2}dx=r^{2}x$, igual que $\\int 9\\,dx=9x$. Y $\\int x^{2}dx=\\frac{x^{3}}{3}$ por la regla de la potencia ($\\frac{x^{k+1}}{k+1}$).',
         ['\\int r^{2}\\,dx=r^{2}x', '\\int\\left(-x^{2}\\right)dx=-\\frac{x^{3}}{3}', 'F(x)=r^{2}x-\\frac{x^{3}}{3}', 'F^{\\prime}(x)=r^{2}-x^{2}\\ \\checkmark'],
         undefined,
-        { warn: 'No trates a r como variable: integrar "r²" respecto a x da r²·x (no r³/3).' },
+        { warn: 'No trates a $r$ como variable: integrar $r^{2}$ respecto a $x$ da $r^{2}x$ (no $\\frac{r^{3}}{3}$).' },
       ),
       S('4c. Evaluar F en el límite superior, x = r', 'Sustituimos $x=r$ y reducimos: $r^{2}\\cdot r=r^{3}$.', ['F(r)=r^{2}\\cdot r-\\frac{r^{3}}{3}', 'F(r)=r^{3}-\\frac{r^{3}}{3}', 'F(r)=\\frac{3r^{3}}{3}-\\frac{r^{3}}{3}\\quad\\text{(denominador común)}', 'F(r)=\\frac{2r^{3}}{3}']),
-      S('4d. Evaluar F en el límite inferior, x = −r', 'Ahora $x=-r$, **con paréntesis**. Una potencia impar de un negativo sigue siendo negativa: $(-r)^{3}=-r^{3}$.', ['F(-r)=r^{2}\\cdot(-r)-\\frac{(-r)^{3}}{3}', 'F(-r)=-r^{3}-\\frac{-r^{3}}{3}', 'F(-r)=-r^{3}+\\frac{r^{3}}{3}', 'F(-r)=-\\frac{3r^{3}}{3}+\\frac{r^{3}}{3}=-\\frac{2r^{3}}{3}'], undefined, { warn: 'El menos de −r³/3 se vuelve + porque restamos un número negativo: −(−a) = +a.' }),
-      S('4e. Restar F(r) − F(−r) y multiplicar por π', 'Pon el segundo valor entre paréntesis para no perder el signo.', ['V=\\pi\\left[F(r)-F(-r)\\right]', 'V=\\pi\\left[\\frac{2r^{3}}{3}-\\left(-\\frac{2r^{3}}{3}\\right)\\right]', 'V=\\pi\\left[\\frac{2r^{3}}{3}+\\frac{2r^{3}}{3}\\right]', 'V=\\pi\\cdot\\frac{4r^{3}}{3}', 'V=\\frac{4}{3}\\pi r^{3}'], { V: '\\frac{4}{3}\\pi r^{3}' }),
+      S('4d. Evaluar $F$ en el límite inferior, $x=-r$', 'Ahora $x=-r$, **con paréntesis**. Una potencia impar de un negativo sigue siendo negativa: $(-r)^{3}=-r^{3}$.', ['F(-r)=r^{2}\\cdot(-r)-\\frac{(-r)^{3}}{3}', 'F(-r)=-r^{3}-\\frac{-r^{3}}{3}', 'F(-r)=-r^{3}+\\frac{r^{3}}{3}', 'F(-r)=-\\frac{3r^{3}}{3}+\\frac{r^{3}}{3}=-\\frac{2r^{3}}{3}'], undefined, { warn: 'El menos de $-\\frac{r^{3}}{3}$ se vuelve $+$ porque restamos un número negativo: $-(-a)=+a$.' }),
+      S('4e. Restar $F(r)-F(-r)$ y multiplicar por $\\pi$', 'Pon el segundo valor entre paréntesis para no perder el signo.', ['V=\\pi\\left[F(r)-F(-r)\\right]', 'V=\\pi\\left[\\frac{2r^{3}}{3}-\\left(-\\frac{2r^{3}}{3}\\right)\\right]', 'V=\\pi\\left[\\frac{2r^{3}}{3}+\\frac{2r^{3}}{3}\\right]', 'V=\\pi\\cdot\\frac{4r^{3}}{3}', 'V=\\frac{4}{3}\\pi r^{3}'], { V: '\\frac{4}{3}\\pi r^{3}' }),
       S('Atajo por simetría (opcional)', 'El integrando $r^{2}-x^{2}$ es **par** (simétrico respecto al eje $Y$): $\\int_{-r}^{r}=2\\int_{0}^{r}$. Da lo mismo con menos números negativos.', ['V=2\\pi\\int_{0}^{r}\\left(r^{2}-x^{2}\\right)dx', 'V=2\\pi\\left[r^{2}x-\\frac{x^{3}}{3}\\right]_{0}^{r}=2\\pi\\left(r^{3}-\\frac{r^{3}}{3}\\right)', 'V=2\\pi\\cdot\\frac{2r^{3}}{3}=\\frac{4}{3}\\pi r^{3}']),
       S('¿Tiene sentido el resultado? (comprobación)', 'Es **la fórmula conocida** del volumen de la esfera: ¡el procedimiento reproduce el resultado que pide el enunciado! Además, la esfera cabe en un cilindro de radio $r$ y largo $2r$, de volumen $2\\pi r^{3}$; y $\\frac{4}{3}\\pi r^{3}<2\\pi r^{3}$.', ['V=\\frac{4}{3}\\pi r^{3}\\ \\checkmark\\ \\text{(fórmula de la esfera)}', '\\text{Con }r=3:\\ V=\\frac{4}{3}\\pi\\cdot 27=36\\pi\\approx 113.097', '\\text{Cilindro que la contiene: }\\pi r^{2}\\cdot 2r=2\\pi r^{3}=54\\pi\\approx 169.6>113.1\\ \\checkmark', '\\text{Casio: }\\pi\\int_{-3}^{3}\\left(9-X^{2}\\right)dX\\approx 113.0973']),
       S('Respuesta final', 'Un volumen se escribe con unidades cúbicas.', ['V=\\frac{4}{3}\\pi r^{3}\\ \\text{unidades}^{3}']),
     ],
     answer: 'V=\\frac{4}{3}\\pi r^{3}\\ \\text{unidades}^{3}',
     verification: ['\\text{Es la fórmula conocida del volumen de la esfera.}', '\\text{Con }r=3:\\ \\frac{4}{3}\\pi\\cdot 27=36\\pi\\approx 113.097', '\\text{Casio: }\\pi\\int_{-3}^{3}\\left(9-X^{2}\\right)dX\\approx 113.0973'],
-    hints: ['Eleva al cuadrado para ver la circunferencia: x² + y² = r².', 'Elemento: disco de radio y = √(r² − x²) y grosor dx; dV = π y² dx.', 'r es una constante: ∫ r² dx = r² x.'],
+    hints: ['Eleva al cuadrado para ver la circunferencia: $x^{2}+y^{2}=r^{2}$.', 'Elemento: disco de radio $y=\\sqrt{r^{2}-x^{2}}$ y grosor $dx$; $dV=\\pi y^{2}\\,dx$.', 'r es una constante: $\\int r^{2}\\,dx=r^{2}x$.'],
     py: { kind: 'volume', outer: 'sqrt(r^2-x^2)', inner: '0', a: '-r', b: 'r', syms: ['r'] },
     area: {
       curves: [{ label: 'f', tex: 'y=\\sqrt{r^{2}-x^{2}}\\ (r=3)', expr: sphereExpr(r0), color: BLUE }],
@@ -590,7 +590,7 @@ function sphereSymbolic(): Draft {
       points: [{ x: -r0, y: 0, label: '(-r, 0)' }, { x: r0, y: 0, label: '(r, 0)' }, { x: 0, y: r0, label: '(0, r)' }],
       view: eqView(-r0 - 1.5, r0 + 1.5, -1.2),
       value: 36 * Math.PI,
-      note: 'Gráfica de ejemplo con r = 3 (volumen 36π). El procedimiento vale para cualquier r.',
+      note: 'Gráfica de ejemplo con $r=3$ (volumen $36\\pi$). El procedimiento vale para cualquier r.',
       table: [-3, -2, -1, 0, 1, 2, 3].map((x) => ({ x, label: fmtN(x) })),
     },
   }
@@ -628,7 +628,7 @@ function ellipse(a: number, b: number): Draft {
     points: [{ x: -a, y: 0, label: `(-${a}, 0)` }, { x: a, y: 0, label: `(${a}, 0)` }, { x: 0, y: b, label: `(0, ${b})` }],
     view: eqView(-a - 1.5, a + 1.5, -1.2),
     traceExtra: 'es un arco ovalado (más aplastado o más alto que un círculo).',
-    hints: ['Elevar al cuadrado quita la raíz, pero también eleva la fracción: (b/a)² = b²/a².', 'Límites: dónde y = 0.', 'Fórmula de comprobación: V = (4/3)·π·a·b².'],
+    hints: ['Elevar al cuadrado quita la raíz, pero también eleva la fracción: $\\left(\\frac{b}{a}\\right)^{2}=\\frac{b^{2}}{a^{2}}$.', 'Límites: dónde y = 0.', 'Fórmula de comprobación: $V=\\frac43\\pi ab^{2}$.'],
     verification: [`\\text{Fórmula del elipsoide: }\\frac{4}{3}\\pi a\\,b^{2}=\\frac{4}{3}\\pi\\cdot ${a}\\cdot ${b2}=${piTex(V)}\\ \\checkmark`],
     py: { kind: 'volume', outer: expr, inner: '0', a: `-${a}`, b: `${a}` },
   })
@@ -646,27 +646,27 @@ function sinDisk(): Draft {
     methodWhy: WHY_DISK + ' El integrando queda con $\\sin^{2}x$: se baja la potencia con la identidad del ángulo doble. **Calculadora en radianes.**',
     steps: [
       understand('y=\\sin x,\\quad y=0,\\quad 0\\le x\\le\\pi'),
-      S('Reconocer la curva', 'La gráfica de $y=\\sin x$ es una onda: sube desde $0$ hasta $1$ (en $x=\\frac{\\pi}{2}$), baja hasta $0$ (en $x=\\pi$) y luego sigue hacia valores negativos. Entre $0$ y $\\pi$ forma un único "arco" **por encima** del eje $X$.', ['\\sin 0=0,\\quad \\sin\\tfrac{\\pi}{2}=1,\\quad\\sin\\pi=0', '0\\le\\sin x\\le 1\\ \\text{ si }\\ 0\\le x\\le\\pi'], undefined, { warn: 'Calculadora en RADIANES: π ≈ 3.1416 radianes, no grados.' }),
+      S('Reconocer la curva', 'La gráfica de $y=\\sin x$ es una onda: sube desde $0$ hasta $1$ (en $x=\\frac{\\pi}{2}$), baja hasta $0$ (en $x=\\pi$) y luego sigue hacia valores negativos. Entre $0$ y $\\pi$ forma un único "arco" **por encima** del eje $X$.', ['\\sin 0=0,\\quad \\sin\\tfrac{\\pi}{2}=1,\\quad\\sin\\pi=0', '0\\le\\sin x\\le 1\\ \\text{ si }\\ 0\\le x\\le\\pi'], undefined, { warn: 'Calculadora en RADIANES: $\\pi\\approx 3.1416$ radianes, no grados.' }),
       S('Límites de integración', 'El enunciado da el intervalo $0\\le x\\le\\pi$. Coincide con los puntos donde el seno toca el eje $X$ ($\\sin x=0$), así que el arco queda completo.', ['\\sin x=0\\ \\Rightarrow\\ x=0,\\ \\pi,\\ 2\\pi,\\dots', 'a=0,\\qquad b=\\pi'], { a: '0', b: '\\pi' }),
-      S('Tabla de valores', 'Usamos los ángulos notables del círculo unidad entre $0$ y $\\pi$ (en radianes) y sus senos. Se muestran el valor exacto y el decimal para ubicar el punto.', [arrayTex(labs, [['y=\\sin x', ['0', '\\frac{1}{2}', '\\frac{\\sqrt2}{2}', '\\frac{\\sqrt3}{2}', '1', '\\frac{\\sqrt3}{2}', '\\frac{\\sqrt2}{2}', '\\frac12', '0']], ['\\text{decimal}', cols.map((x) => fmtN(Math.sin(x)))]]), '\\text{Ejemplo: }\\sin\\tfrac{\\pi}{4}=\\tfrac{\\sqrt{2}}{2}\\approx 0.71'], undefined, { tip: 'Marca en el eje X los múltiplos de π: π/2 ≈ 1.57 y π ≈ 3.14.' }),
+      S('Tabla de valores', 'Usamos los ángulos notables del círculo unidad entre $0$ y $\\pi$ (en radianes) y sus senos. Se muestran el valor exacto y el decimal para ubicar el punto.', [arrayTex(labs, [['y=\\sin x', ['0', '\\frac{1}{2}', '\\frac{\\sqrt2}{2}', '\\frac{\\sqrt3}{2}', '1', '\\frac{\\sqrt3}{2}', '\\frac{\\sqrt2}{2}', '\\frac12', '0']], ['\\text{decimal}', cols.map((x) => fmtN(Math.sin(x)))]]), '\\text{Ejemplo: }\\sin\\tfrac{\\pi}{4}=\\tfrac{\\sqrt{2}}{2}\\approx 0.71'], undefined, { tip: 'Marca en el eje X los múltiplos de $\\pi$: $\\pi/2\\approx 1.57$ y $\\pi\\approx 3.14$.' }),
       S('Cómo trazar la gráfica, paso a paso', ['1. **Ejes:** en $X$ marca $\\frac{\\pi}{2}\\approx1.57$ y $\\pi\\approx 3.14$; en $Y$ marca $1$.', '2. **Puntos:** marca $(0,0)$, $(\\frac{\\pi}{6},0.5)$, $(\\frac{\\pi}{2},1)$, $(\\frac{5\\pi}{6},0.5)$ y $(\\pi,0)$.', '3. **Unir:** traza una "montaña" suave que sube de $(0,0)$ al máximo $(\\frac{\\pi}{2},1)$ y baja a $(\\pi,0)$.', '4. **Sombrear:** pinta la región bajo la montaña, encima del eje $X$.', '5. **Eje de giro:** resalta el eje $X$.'].join('\n\n'), ['\\text{puntos clave: }(0,0),\\ (\\tfrac{\\pi}{2},1),\\ (\\pi,0)'], { a: '0', b: '\\pi' }),
       S('¿Hay hueco? La región toca el eje de giro', 'La región está **pegada al eje $X$** (su borde inferior es $y=0$): al girar no queda hueco, el elemento es un **disco**.', ['\\text{borde inferior: }y=0\\ (\\text{eje de giro})\\ \\Rightarrow\\ \\text{DISCO}']),
       S('Dibujar el elemento de integración (el rectángulo)', 'Rectángulo vertical de ancho $dx$ con base en el eje $X$ y altura hasta la curva: mide $\\sin x$.', ['x\\in[0,\\pi]', '\\text{ancho}=dx', '\\text{altura}=\\sin x'], { R: '\\sin x' }),
       S('Girar el rectángulo: ¿qué figura se forma?', 'Al girar alrededor del eje $X$ se forma un **disco** de radio $\\sin x$ y espesor $dx$. Los discos apilados forman un sólido con forma de "huevo" alargado.', ['\\text{radio del disco: }R(x)=\\sin x', '\\text{espesor}=dx']),
       S('Volumen de un disco', 'Cilindro: $\\pi(\\text{radio})^{2}\\cdot(\\text{altura})$, con altura $dx$.', ['dV=\\pi R(x)^{2}dx', 'dV=\\pi\\left(\\sin x\\right)^{2}dx=\\pi\\sin^{2}x\\,dx']),
       S('Plantear la integral (de sumar discos a integrar)', 'Suma de todos los discos de $x=0$ a $x=\\pi$; $\\pi$ sale de la integral.', ['V\\approx\\sum\\pi\\sin^{2}x_i\\,\\Delta x', 'V=\\int dV', 'V=\\pi\\int_{0}^{\\pi}\\sin^{2}x\\,dx'], { a: '0', b: '\\pi' }),
-      S('Bajar la potencia: identidad del ángulo doble', 'No existe una antiderivada directa de $\\sin^{2}x$. Se usa $\\cos 2x=1-2\\sin^{2}x$ y se despeja $\\sin^{2}x$.', ['\\cos 2x=1-2\\sin^{2}x', '2\\sin^{2}x=1-\\cos 2x', '\\sin^{2}x=\\frac{1-\\cos 2x}{2}'], undefined, { tip: 'Para cos²x es la versión con + : cos²x = (1 + cos 2x)/2.' }),
+      S('Bajar la potencia: identidad del ángulo doble', 'No existe una antiderivada directa de $\\sin^{2}x$. Se usa $\\cos 2x=1-2\\sin^{2}x$ y se despeja $\\sin^{2}x$.', ['\\cos 2x=1-2\\sin^{2}x', '2\\sin^{2}x=1-\\cos 2x', '\\sin^{2}x=\\frac{1-\\cos 2x}{2}'], undefined, { tip: 'Para $\\cos^{2}x$ es la versión con $+$: $\\cos^{2}x=\\frac{1+\\cos 2x}{2}$.' }),
       S('Sustituir y sacar el 1/2', 'Reemplazamos $\\sin^{2}x$ y sacamos la constante $\\frac12$ fuera de la integral.', ['V=\\pi\\int_{0}^{\\pi}\\frac{1-\\cos 2x}{2}\\,dx', 'V=\\frac{\\pi}{2}\\int_{0}^{\\pi}\\left(1-\\cos 2x\\right)dx']),
       S('Antiderivada término a término', '$\\int 1\\,dx=x$. Para $\\int\\cos 2x\\,dx$ usamos $u=2x$: $du=2\\,dx$, así que $dx=\\frac{du}{2}$ y $\\int\\cos u\\,\\frac{du}{2}=\\frac{\\sin u}{2}$. Es decir, **se divide entre el 2** de adentro.', ['\\int 1\\,dx=x', '\\int\\cos 2x\\,dx=\\frac{\\sin 2x}{2}', 'F(x)=x-\\frac{\\sin 2x}{2}', 'F^{\\prime}(x)=1-\\frac{2\\cos 2x}{2}=1-\\cos 2x\\ \\checkmark']),
-      S('Evaluar F en x = π', 'Recuerda: $\\sin 2\\pi=0$ (una vuelta completa).', ['F(\\pi)=\\pi-\\frac{\\sin 2\\pi}{2}', 'F(\\pi)=\\pi-\\frac{0}{2}=\\pi']),
-      S('Evaluar F en x = 0', '$\\sin 0=0$.', ['F(0)=0-\\frac{\\sin 0}{2}=0-0=0']),
+      S('Evaluar $F$ en $x=\\pi$', 'Recuerda: $\\sin 2\\pi=0$ (una vuelta completa).', ['F(\\pi)=\\pi-\\frac{\\sin 2\\pi}{2}', 'F(\\pi)=\\pi-\\frac{0}{2}=\\pi']),
+      S('Evaluar $F$ en $x=0$', '$\\sin 0=0$.', ['F(0)=0-\\frac{\\sin 0}{2}=0-0=0']),
       S('Restar y multiplicar', 'No olvides la constante $\\frac{\\pi}{2}$ que sacamos al inicio.', ['V=\\frac{\\pi}{2}\\left[F(\\pi)-F(0)\\right]', 'V=\\frac{\\pi}{2}\\left[\\pi-0\\right]', 'V=\\frac{\\pi}{2}\\cdot\\pi=\\frac{\\pi^{2}}{2}', 'V\\approx 4.935']),
       S('¿Tiene sentido el resultado? (comprobación)', 'La curva nunca pasa de $1$ y el largo es $\\pi$: el sólido cabe en un cilindro de radio $1$ y largo $\\pi$ (volumen $\\pi^{2}\\approx9.87$). Nuestro volumen es **justo la mitad**, lo cual es razonable porque $\\sin^{2}x$ promedia $\\frac12$.', ['V\\approx 4.935>0\\ \\checkmark', '\\pi\\cdot 1^{2}\\cdot\\pi=\\pi^{2}\\approx 9.870', '4.935<9.870\\ \\checkmark', '\\text{Casio (Rad): }\\pi\\int_{0}^{\\pi}\\sin^{2}X\\,dX\\approx 4.9348']),
       S('Respuesta final', 'Con unidades cúbicas.', ['V=\\frac{\\pi^{2}}{2}\\ \\text{unidades}^{3}\\approx 4.935']),
     ],
     answer: '\\frac{\\pi^{2}}{2}\\ \\text{unidades}^{3}\\approx 4.935',
     verification: ['\\text{Casio (Rad): }\\pi\\int_{0}^{\\pi}\\sin^{2}X\\,dX\\approx 4.9348'],
-    hints: ['El radio del disco es la altura de la curva: sen x.', 'sen²x = (1 − cos 2x)/2.', 'sen 2π = 0 y sen 0 = 0.'],
+    hints: ['El radio del disco es la altura de la curva: sen x.', '$\\sin^{2}x=\\frac{1-\\cos 2x}{2}$.', '$\\sin 2\\pi=0$ y $\\sin 0=0$.'],
     usesTrig: true,
     py: { kind: 'volume', outer: 'sin(x)', inner: '0', a: '0', b: 'pi' },
     area: {
@@ -746,7 +746,7 @@ function lineParab(m: number, n: number, c: number, r1: number, r2: number): Dra
     points: [{ x: r1, y: y1, label: `(${r1}, ${y1})` }, { x: r2, y: y2, label: `(${r2}, ${y2})` }],
     view: [Math.min(r1, 0) - 1.5, Math.max(r2, 0) + 1.5, -1, ymax + 2],
     traceExtra: 'la recta con regla; la parábola como una "U" suave y simétrica.',
-    hints: ['Iguala f y g y factoriza para hallar los límites.', 'R es la curva más lejos del eje X, r la más cerca.', 'V = π ∫ (R² − r²) dx. Cuidado: (x² + c)² = x⁴ + 2c x² + c².'],
+    hints: ['Iguala f y g y factoriza para hallar los límites.', 'R es la curva más lejos del eje X, r la más cerca.', '$V=\\pi\\int(R^{2}-r^{2})\\,dx$. Cuidado: $(x^{2}+c)^{2}=x^{4}+2cx^{2}+c^{2}$.'],
     verification: ['R^{2}-r^{2}>0\\text{ en todo el intervalo}\\ \\Rightarrow\\ V>0\\ \\checkmark'],
     py: { kind: 'volume', outer: linExpr(m, n), inner: pe, a: `${r1}`, b: `${r2}` },
   })
@@ -765,7 +765,7 @@ function rootVs(kind: 'line' | 'sq', k = 2): Draft {
     ? { tex: innerTex, expr: innerExpr, sq: innerSq, expandWhy: 'El cuadrado de una fracción eleva numerador **y** denominador: $\\left(\\frac{a}{b}\\right)^2=\\frac{a^2}{b^2}$.', expand: [`\\left(\\frac{x}{${k}}\\right)^{2}=\\frac{x^{2}}{${k}^{2}}=\\frac{x^{2}}{${k * k}}`, `\\frac{x^{2}}{${k * k}}=${ptex(innerSq)}`] }
     : radParab(0)
   return build({
-    title: line ? 'Raíz y recta: la región entre √x y x/k' : 'Raíz y parábola: la región entre √x y x²',
+    title: line ? 'Raíz y recta: la región entre $\\sqrt{x}$ y $x/k$' : 'Raíz y parábola: la región entre $\\sqrt{x}$ y $x^{2}$',
     statement: `f(x)=\\sqrt{x},\\quad g(x)=${innerTex}`,
     task: TASK(`las funciones $f(x)=\\sqrt{x}$ y $g(x)=${innerTex}$`, ' Construya la gráfica y dibuje el elemento de integración.'),
     methodWhy: 'La región queda **entre** dos curvas que se tocan en el origen y en otro punto: al girar se forma un hueco.',
@@ -800,7 +800,7 @@ function rootVs(kind: 'line' | 'sq', k = 2): Draft {
     points: [{ x: 0, y: 0, label: '(0, 0)' }, { x: end, y: yEnd, label: `(${end}, ${yEnd})` }],
     view: line ? [-0.8, end + 1.2, -0.8, yEnd + 1.6] : [-0.4, 1.6, -0.3, 1.5],
     traceExtra: 'la raíz como una curva que sube rápido y se aplana; la otra según su forma.',
-    hints: ['Elevar al cuadrado (√x)² = x: ¡sin raíz!', 'La curva más lejos del eje es el radio exterior.', 'No olvides elevar el radio interior al cuadrado COMPLETO.'],
+    hints: ['Elevar al cuadrado $(\\sqrt{x})^{2}=x$: ¡sin raíz!', 'La curva más lejos del eje es el radio exterior.', 'No olvides elevar el radio interior al cuadrado COMPLETO.'],
     verification: [line ? `\\text{Fórmula guía: }V=\\frac{\\pi k^{4}}{6}=\\frac{\\pi\\cdot ${k ** 4}}{6}\\ \\checkmark` : '\\text{Debe ser menor que }\\pi\\int_{0}^{1}x\\,dx=\\frac{\\pi}{2}\\ \\checkmark'],
     py: { kind: 'volume', outer: 'sqrt(x)', inner: innerExpr, a: '0', b: `${end}` },
   })
@@ -830,7 +830,7 @@ function ring(R: number, h: number): Draft {
       'Donde el arco se encuentra con la recta horizontal: igualamos y elevamos al cuadrado para quitar la raíz. Habrá **dos** soluciones ($\\pm$).',
       [`\\sqrt{${R2}-x^{2}}=${h}`, `${R2}-x^{2}=${h * h}\\quad\\text{(elevo al cuadrado)}`, `x^{2}=${R2}-${h * h}=${c2}`, `x=\\pm\\sqrt{${c2}}=\\pm ${c}`, `a=-${c},\\qquad b=${c}`],
       { a: `-${c}`, b: `${c}` },
-      { tip: 'Los dos cortes son (−c, h) y (c, h): simétricos respecto al eje Y.' },
+      { tip: 'Los dos cortes son $(-c,h)$ y $(c,h)$: simétricos respecto al eje Y.' },
     ),
     radii: S(
       'Dibujar la región y decidir: ¿cuál es el radio exterior?',
@@ -870,19 +870,19 @@ function trigWasher(): Draft {
       S('Dibujar la región y decidir: ¿cuál es el radio exterior?', 'Probamos dos puntos entre los límites. La curva que da el valor mayor está más lejos del eje $X$ y es el **radio exterior $R$**.', ['x=0:\\ \\cos 0=1>\\sin 0=0', 'x=\\tfrac{\\pi}{8}:\\ \\cos\\tfrac{\\pi}{8}\\approx 0.92>\\sin\\tfrac{\\pi}{8}\\approx 0.38', 'R(x)=\\cos x,\\quad r(x)=\\sin x'], { R: '\\cos x', r: '\\sin x' }),
       S('Dibujar el elemento de integración (el rectángulo)', 'Rectángulo vertical de ancho $dx$ que va **del seno (abajo) al coseno (arriba)**; no toca el eje $X$ (salvo en $x=0$).', ['x\\in\\left[0,\\tfrac{\\pi}{4}\\right]', '\\text{ancho}=dx', '\\text{borde de arriba: }R(x)=\\cos x', '\\text{borde de abajo: }r(x)=\\sin x']),
       S('Girar el rectángulo: ¿qué figura se forma?', 'Al girar alrededor del eje $X$ se forma una **arandela**: disco de radio $\\cos x$ con un agujero de radio $\\sin x$.', ['\\text{radio exterior }R=\\cos x', '\\text{radio interior }r=\\sin x', '\\text{espesor}=dx']),
-      S('Volumen de una arandela', 'Cilindro grande menos cilindro del hueco.', ['dV=\\pi R^{2}dx-\\pi r^{2}dx', 'dV=\\pi\\left[\\cos^{2}x-\\sin^{2}x\\right]dx'], undefined, { warn: 'Es π(R² − r²), no π(R − r)².' }),
+      S('Volumen de una arandela', 'Cilindro grande menos cilindro del hueco.', ['dV=\\pi R^{2}dx-\\pi r^{2}dx', 'dV=\\pi\\left[\\cos^{2}x-\\sin^{2}x\\right]dx'], undefined, { warn: 'Es $\\pi(R^{2}-r^{2})$, no $\\pi(R-r)^{2}$.' }),
       S('Plantear la integral (de sumar arandelas a integrar)', 'Sumamos todas las arandelas desde $x=0$ hasta $x=\\frac{\\pi}{4}$.', ['V\\approx\\sum\\pi\\left[R(x_i)^{2}-r(x_i)^{2}\\right]\\Delta x', 'V=\\pi\\int_{0}^{\\pi/4}\\left(\\cos^{2}x-\\sin^{2}x\\right)dx'], { a: '0', b: '\\frac{\\pi}{4}' }),
-      S('Identidad del ángulo doble', 'Se demuestra con la suma de ángulos: $\\cos(x+x)=\\cos x\\cos x-\\sin x\\sin x$. Así el integrando se vuelve algo que **sí** sabemos integrar.', ['\\cos 2x=\\cos(x+x)=\\cos x\\cos x-\\sin x\\sin x', '\\cos 2x=\\cos^{2}x-\\sin^{2}x', 'V=\\pi\\int_{0}^{\\pi/4}\\cos 2x\\,dx'], undefined, { tip: 'Cuando veas cos² − sen² en un integrando, piensa en cos 2x.' }),
+      S('Identidad del ángulo doble', 'Se demuestra con la suma de ángulos: $\\cos(x+x)=\\cos x\\cos x-\\sin x\\sin x$. Así el integrando se vuelve algo que **sí** sabemos integrar.', ['\\cos 2x=\\cos(x+x)=\\cos x\\cos x-\\sin x\\sin x', '\\cos 2x=\\cos^{2}x-\\sin^{2}x', 'V=\\pi\\int_{0}^{\\pi/4}\\cos 2x\\,dx'], undefined, { tip: 'Cuando veas $\\cos^{2}-\\sin^{2}$ en un integrando, piensa en $\\cos 2x$.' }),
       S('Antiderivada', 'Con $u=2x$: $du=2\\,dx\\Rightarrow dx=\\frac{du}{2}$, así que $\\int\\cos 2x\\,dx=\\frac{\\sin 2x}{2}$ (se **divide entre el 2** de adentro).', ['\\int\\cos 2x\\,dx=\\frac{\\sin 2x}{2}', 'F(x)=\\frac{\\sin 2x}{2}', 'F^{\\prime}(x)=\\frac{2\\cos 2x}{2}=\\cos 2x\\ \\checkmark']),
-      S('Evaluar F en x = π/4', 'El doble de $\\frac{\\pi}{4}$ es $\\frac{\\pi}{2}$ y $\\sin\\frac{\\pi}{2}=1$.', ['F\\left(\\tfrac{\\pi}{4}\\right)=\\frac{\\sin\\left(2\\cdot\\frac{\\pi}{4}\\right)}{2}', 'F\\left(\\tfrac{\\pi}{4}\\right)=\\frac{\\sin\\frac{\\pi}{2}}{2}=\\frac{1}{2}']),
-      S('Evaluar F en x = 0', '$\\sin 0=0$.', ['F(0)=\\frac{\\sin 0}{2}=0']),
-      S('Restar y multiplicar por π', 'Teorema fundamental: $F(b)-F(a)$.', ['V=\\pi\\left[F\\left(\\tfrac{\\pi}{4}\\right)-F(0)\\right]', 'V=\\pi\\left[\\frac{1}{2}-0\\right]', 'V=\\frac{\\pi}{2}\\approx 1.571']),
+      S('Evaluar $F$ en $x=\\pi/4$', 'El doble de $\\frac{\\pi}{4}$ es $\\frac{\\pi}{2}$ y $\\sin\\frac{\\pi}{2}=1$.', ['F\\left(\\tfrac{\\pi}{4}\\right)=\\frac{\\sin\\left(2\\cdot\\frac{\\pi}{4}\\right)}{2}', 'F\\left(\\tfrac{\\pi}{4}\\right)=\\frac{\\sin\\frac{\\pi}{2}}{2}=\\frac{1}{2}']),
+      S('Evaluar $F$ en $x=0$', '$\\sin 0=0$.', ['F(0)=\\frac{\\sin 0}{2}=0']),
+      S('Restar y multiplicar por $\\pi$', 'Teorema fundamental: $F(b)-F(a)$.', ['V=\\pi\\left[F\\left(\\tfrac{\\pi}{4}\\right)-F(0)\\right]', 'V=\\pi\\left[\\frac{1}{2}-0\\right]', 'V=\\frac{\\pi}{2}\\approx 1.571']),
       S('¿Tiene sentido el resultado? (comprobación)', 'Positivo, y menor que el cilindro de radio $1$ (el mayor valor de $\\cos x$) y largo $\\frac{\\pi}{4}$.', ['V\\approx 1.571>0\\ \\checkmark', '\\pi\\cdot 1^{2}\\cdot\\frac{\\pi}{4}\\approx 2.467', '1.571<2.467\\ \\checkmark', '\\text{Casio (Rad): }\\pi\\int_{0}^{\\pi/4}\\left(\\cos^{2}X-\\sin^{2}X\\right)dX\\approx 1.5708']),
       S('Respuesta final', 'Con unidades cúbicas.', ['V=\\frac{\\pi}{2}\\ \\text{unidades}^{3}\\approx 1.571']),
     ],
     answer: '\\frac{\\pi}{2}\\ \\text{unidades}^{3}\\approx 1.571',
     verification: ['\\text{Casio (Rad): }\\pi\\int_{0}^{\\pi/4}\\left(\\cos^{2}X-\\sin^{2}X\\right)dX\\approx 1.5708'],
-    hints: ['sen x = cos x ⇒ tan x = 1.', 'En x = 0: cos 0 = 1 > sen 0 = 0, así que R = cos x.', 'cos²x − sen²x = cos 2x.'],
+    hints: ['sen x = cos x ⇒ tan x = 1.', 'En x = 0: cos 0 = 1 > sen 0 = 0, así que R = cos x.', '$\\cos^{2}x-\\sin^{2}x=\\cos 2x$.'],
     usesTrig: true,
     py: { kind: 'volume', outer: 'cos(x)', inner: 'sin(x)', a: '0', b: 'pi/4' },
     area: {

@@ -110,7 +110,7 @@ export function semicircles(R: number, r: number, h = 0, c = 0, half = false): D
       ...(c === 0 ? [] : [`${sqTex(k)}=${h === 0 ? '' : `\\left(${u}${c > 0 ? '-' : '+'}${Math.abs(c)}\\right)^{2}=`}${u}^{2}${c > 0 ? '-' : '+'}${2 * Math.abs(c)}${u}+${c * c}`]),
       `R^{2}-r^{2}=${ring.integrand}`,
     ],
-    { warn: 'Es π(R² − r²), nunca π(R − r)².' },
+    { warn: 'Es $\\pi(R^{2}-r^{2})$, nunca $\\pi(R-r)^{2}$.' },
   )
 
   const pieceSteps = pieces.map((p, i) =>
@@ -190,7 +190,7 @@ export function semicircles(R: number, r: number, h = 0, c = 0, half = false): D
     steps,
     answer: `V=${piFrac(total)}\\ \\text{unidades}^{3}\\approx ${value.toFixed(3)}`,
     verification: [`V=${check}`],
-    hints: ['Eleva al cuadrado cada función: son circunferencias.', `La región cambia de forma en x = ${half ? i1 : `${i0} y x = ${i1}`}: ahí se parte la integral.`, 'Fuera del círculo pequeño usa discos (π f²); sobre él usa arandelas (π (f² − g²)).'],
+    hints: ['Eleva al cuadrado cada función: son circunferencias.', `La región cambia de forma en x = ${half ? i1 : `${i0} y x = ${i1}`}: ahí se parte la integral.`, 'Fuera del círculo pequeño usa discos ($\\pi f^{2}$); sobre él usa arandelas ($\\pi(f^{2}-g^{2})$).'],
     py: { kind: 'parcial', pieces: pieces.map((p) => [arcExpr(R, h), p.washer ? arcExpr(r, k) : '0', `${p.a}`, `${p.b}`]) },
     area: {
       curves: [
@@ -356,7 +356,7 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
     S('¿Quién está arriba?', 'Se prueba un punto intermedio: la función con mayor valor es el borde superior.', [`f(${num(mid)})=${num(f(mid))}`, `G(${num(mid)})=${num(g(mid))}`, `G(x)\\ge f(x)\\ \\text{en }[${x1T},${x2T}]`]),
     S(
       'Área: elemento y planteamiento',
-      'Rectángulo vertical de ancho $dx$ y altura **arriba − abajo**. Se suman todos con la integral.',
+      'Rectángulo vertical de ancho $dx$ y altura **arriba $-$ abajo**. Se suman todos con la integral.',
       ['dA=\\left[G(x)-f(x)\\right]dx', `A=\\int_{${x1T}}^{${x2T}}\\left[\\left(${gT}\\right)-\\left(${fT}\\right)\\right]dx`, `A=\\int_{${x1T}}^{${x2T}}\\left(${poly(hC)}\\right)dx`],
       { warn: 'Pon f entre paréntesis: el signo menos cambia todos sus términos.' },
     ),
@@ -370,7 +370,7 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
       'Volumen: plantear la integral',
       'Se suman las arandelas entre los mismos cortes del área. $\\pi$ es constante y sale de la integral.',
       [`V=\\pi\\int_{${x1T}}^{${x2T}}\\left[\\left(${gT}\\right)^{2}-\\left(${fT}\\right)^{2}\\right]dx`],
-      { warn: 'No es π∫(G − f)²dx. Cada radio se eleva al cuadrado POR SEPARADO.' },
+      { warn: 'No es $\\pi\\int(G-f)^{2}\\,dx$. Cada radio se eleva al cuadrado POR SEPARADO.' },
     ),
     S(
       'Volumen: desarrollar los cuadrados',
@@ -393,7 +393,7 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
     steps,
     answer: `A=${aTex}\\ \\text{u}^{2}\\approx ${areaValue.toFixed(3)},\\qquad V=${vTex}\\ \\text{u}^{3}\\approx ${value.toFixed(3)}`,
     verification: [`A\\approx ${areaValue.toFixed(4)}`, `V\\approx ${value.toFixed(4)}`],
-    hints: ['Iguala f(x) = G(x) para hallar los límites.', 'Área: ∫ (G − f) dx. Volumen: π ∫ (G² − f²) dx.', symmetric ? 'La figura es simétrica: integra de 0 al corte positivo y multiplica por 2.' : 'Los cortes no son simétricos: evalúa F(b) − F(a) con paréntesis.'],
+    hints: ['Iguala $f(x)=G(x)$ para hallar los límites.', 'Área: $\\int(G-f)\\,dx$. Volumen: $\\pi\\int(G^{2}-f^{2})\\,dx$.', symmetric ? 'La figura es simétrica: integra de 0 al corte positivo y multiplica por 2.' : 'Los cortes no son simétricos: evalúa $F(b)-F(a)$ con paréntesis.'],
     py: { kind: 'parcial', pieces: [[exprOf(gC), exprOf(fC), symmetric ? `-sqrt(${(c - s) / M})` : `${a1}`, symmetric ? `sqrt(${(c - s) / M})` : `${a2}`]], area: true },
     area: {
       curves: [
