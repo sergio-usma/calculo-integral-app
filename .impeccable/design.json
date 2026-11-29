@@ -1,0 +1,744 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T01:58:38.883Z",
+  "title": "Design System: Cálculo Integral desde cero",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#fdfdfb",
+        "tonalRamp": [
+          "oklch(15% 0.001 106)",
+          "oklch(26% 0.002 106)",
+          "oklch(37% 0.003 106)",
+          "oklch(49% 0.003 106)",
+          "oklch(61% 0.003 106)",
+          "oklch(72% 0.003 106)",
+          "oklch(84% 0.002 106)",
+          "oklch(95% 0.001 106)"
+        ]
+      },
+      "grid": {
+        "role": "neutral",
+        "displayName": "Cuadrícula",
+        "canonical": "#e4eef5",
+        "tonalRamp": [
+          "oklch(15% 0.005 238)",
+          "oklch(26% 0.009 238)",
+          "oklch(37% 0.014 238)",
+          "oklch(49% 0.014 238)",
+          "oklch(61% 0.014 238)",
+          "oklch(72% 0.014 238)",
+          "oklch(84% 0.009 238)",
+          "oklch(95% 0.005 238)"
+        ]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Hoja blanca",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(37% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Grafito",
+        "canonical": "#2b2b2b",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(37% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "graphite-soft": {
+        "role": "neutral",
+        "displayName": "Grafito suave",
+        "canonical": "#525c6b",
+        "tonalRamp": [
+          "oklch(15% 0.010 258)",
+          "oklch(26% 0.018 258)",
+          "oklch(37% 0.027 258)",
+          "oklch(49% 0.027 258)",
+          "oklch(61% 0.027 258)",
+          "oklch(72% 0.027 258)",
+          "oklch(84% 0.018 258)",
+          "oklch(95% 0.010 258)"
+        ]
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Renglón",
+        "canonical": "#c9d9e6",
+        "tonalRamp": [
+          "oklch(15% 0.009 242)",
+          "oklch(26% 0.016 242)",
+          "oklch(37% 0.025 242)",
+          "oklch(49% 0.025 242)",
+          "oklch(61% 0.025 242)",
+          "oklch(72% 0.025 242)",
+          "oklch(84% 0.016 242)",
+          "oklch(95% 0.009 242)"
+        ]
+      },
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Tinta azul",
+        "canonical": "#1f3a93",
+        "tonalRamp": [
+          "oklch(15% 0.053 266)",
+          "oklch(26% 0.098 266)",
+          "oklch(37% 0.150 266)",
+          "oklch(49% 0.150 266)",
+          "oklch(61% 0.150 266)",
+          "oklch(72% 0.150 266)",
+          "oklch(84% 0.098 266)",
+          "oklch(95% 0.053 266)"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "Sobre tinta",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(37% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "margin-red": {
+        "role": "secondary",
+        "displayName": "Rojo de margen",
+        "canonical": "#d9534f",
+        "tonalRamp": [
+          "oklch(15% 0.059 25)",
+          "oklch(26% 0.110 25)",
+          "oklch(37% 0.169 25)",
+          "oklch(49% 0.169 25)",
+          "oklch(61% 0.169 25)",
+          "oklch(72% 0.169 25)",
+          "oklch(84% 0.110 25)",
+          "oklch(95% 0.059 25)"
+        ]
+      },
+      "correction-red": {
+        "role": "tertiary",
+        "displayName": "Rojo de corrección",
+        "canonical": "#a8322e",
+        "tonalRamp": [
+          "oklch(15% 0.054 26)",
+          "oklch(26% 0.101 26)",
+          "oklch(37% 0.155 26)",
+          "oklch(49% 0.155 26)",
+          "oklch(61% 0.155 26)",
+          "oklch(72% 0.155 26)",
+          "oklch(84% 0.101 26)",
+          "oklch(95% 0.054 26)"
+        ]
+      },
+      "highlighter": {
+        "role": "secondary",
+        "displayName": "Resaltador",
+        "canonical": "#fff1b8",
+        "tonalRamp": [
+          "oklch(15% 0.026 96)",
+          "oklch(26% 0.048 96)",
+          "oklch(37% 0.074 96)",
+          "oklch(49% 0.074 96)",
+          "oklch(61% 0.074 96)",
+          "oklch(72% 0.074 96)",
+          "oklch(84% 0.048 96)",
+          "oklch(95% 0.026 96)"
+        ]
+      },
+      "ok-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de acierto",
+        "canonical": "#e8f3e6",
+        "tonalRamp": [
+          "oklch(15% 0.007 141)",
+          "oklch(26% 0.014 141)",
+          "oklch(37% 0.021 141)",
+          "oklch(49% 0.021 141)",
+          "oklch(61% 0.021 141)",
+          "oklch(72% 0.021 141)",
+          "oklch(84% 0.014 141)",
+          "oklch(95% 0.007 141)"
+        ]
+      },
+      "ok-line": {
+        "role": "tertiary",
+        "displayName": "Trazo de acierto",
+        "canonical": "#2c6e3f",
+        "tonalRamp": [
+          "oklch(15% 0.035 150)",
+          "oklch(26% 0.066 150)",
+          "oklch(37% 0.101 150)",
+          "oklch(49% 0.101 150)",
+          "oklch(61% 0.101 150)",
+          "oklch(72% 0.101 150)",
+          "oklch(84% 0.066 150)",
+          "oklch(95% 0.035 150)"
+        ]
+      },
+      "warn-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de error",
+        "canonical": "#fbeae9",
+        "tonalRamp": [
+          "oklch(15% 0.007 22)",
+          "oklch(26% 0.012 22)",
+          "oklch(37% 0.019 22)",
+          "oklch(49% 0.019 22)",
+          "oklch(61% 0.019 22)",
+          "oklch(72% 0.019 22)",
+          "oklch(84% 0.012 22)",
+          "oklch(95% 0.007 22)"
+        ]
+      },
+      "warn-line": {
+        "role": "tertiary",
+        "displayName": "Trazo de error",
+        "canonical": "#a8322e",
+        "tonalRamp": [
+          "oklch(15% 0.054 26)",
+          "oklch(26% 0.101 26)",
+          "oklch(37% 0.155 26)",
+          "oklch(49% 0.155 26)",
+          "oklch(61% 0.155 26)",
+          "oklch(72% 0.155 26)",
+          "oklch(84% 0.101 26)",
+          "oklch(95% 0.054 26)"
+        ]
+      },
+      "tip-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de pista",
+        "canonical": "#fff6d1",
+        "tonalRamp": [
+          "oklch(15% 0.017 96)",
+          "oklch(26% 0.032 96)",
+          "oklch(37% 0.049 96)",
+          "oklch(49% 0.049 96)",
+          "oklch(61% 0.049 96)",
+          "oklch(72% 0.049 96)",
+          "oklch(84% 0.032 96)",
+          "oklch(95% 0.017 96)"
+        ]
+      },
+      "tip-line": {
+        "role": "tertiary",
+        "displayName": "Trazo de pista",
+        "canonical": "#8a6100",
+        "tonalRamp": [
+          "oklch(15% 0.038 80)",
+          "oklch(26% 0.070 80)",
+          "oklch(37% 0.108 80)",
+          "oklch(49% 0.108 80)",
+          "oklch(61% 0.108 80)",
+          "oklch(72% 0.108 80)",
+          "oklch(84% 0.070 80)",
+          "oklch(95% 0.038 80)"
+        ]
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Papel (noche)",
+        "canonical": "#141a2a",
+        "tonalRamp": [
+          "oklch(15% 0.011 268)",
+          "oklch(26% 0.021 268)",
+          "oklch(37% 0.033 268)",
+          "oklch(49% 0.033 268)",
+          "oklch(61% 0.033 268)",
+          "oklch(72% 0.033 268)",
+          "oklch(84% 0.021 268)",
+          "oklch(95% 0.011 268)"
+        ]
+      },
+      "night-grid": {
+        "role": "neutral",
+        "displayName": "Cuadrícula (noche)",
+        "canonical": "#1e2740",
+        "tonalRamp": [
+          "oklch(15% 0.017 268)",
+          "oklch(26% 0.031 268)",
+          "oklch(37% 0.048 268)",
+          "oklch(49% 0.048 268)",
+          "oklch(61% 0.048 268)",
+          "oklch(72% 0.048 268)",
+          "oklch(84% 0.031 268)",
+          "oklch(95% 0.017 268)"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Hoja (noche)",
+        "canonical": "#1b2338",
+        "tonalRamp": [
+          "oklch(15% 0.014 268)",
+          "oklch(26% 0.027 268)",
+          "oklch(37% 0.041 268)",
+          "oklch(49% 0.041 268)",
+          "oklch(61% 0.041 268)",
+          "oklch(72% 0.041 268)",
+          "oklch(84% 0.027 268)",
+          "oklch(95% 0.014 268)"
+        ]
+      },
+      "night-chalk": {
+        "role": "neutral",
+        "displayName": "Tiza (noche)",
+        "canonical": "#e9ebf2",
+        "tonalRamp": [
+          "oklch(15% 0.003 273)",
+          "oklch(26% 0.006 273)",
+          "oklch(37% 0.010 273)",
+          "oklch(49% 0.010 273)",
+          "oklch(61% 0.010 273)",
+          "oklch(72% 0.010 273)",
+          "oklch(84% 0.006 273)",
+          "oklch(95% 0.003 273)"
+        ]
+      },
+      "night-chalk-soft": {
+        "role": "neutral",
+        "displayName": "Tiza suave (noche)",
+        "canonical": "#adb6c9",
+        "tonalRamp": [
+          "oklch(15% 0.010 265)",
+          "oklch(26% 0.019 265)",
+          "oklch(37% 0.029 265)",
+          "oklch(49% 0.029 265)",
+          "oklch(61% 0.029 265)",
+          "oklch(72% 0.029 265)",
+          "oklch(84% 0.019 265)",
+          "oklch(95% 0.010 265)"
+        ]
+      },
+      "night-rule-line": {
+        "role": "neutral",
+        "displayName": "Renglón (noche)",
+        "canonical": "#35425f",
+        "tonalRamp": [
+          "oklch(15% 0.018 265)",
+          "oklch(26% 0.034 265)",
+          "oklch(37% 0.053 265)",
+          "oklch(49% 0.053 265)",
+          "oklch(61% 0.053 265)",
+          "oklch(72% 0.053 265)",
+          "oklch(84% 0.034 265)",
+          "oklch(95% 0.018 265)"
+        ]
+      },
+      "night-ink-blue": {
+        "role": "primary",
+        "displayName": "Tinta azul (noche)",
+        "canonical": "#a9bcff",
+        "tonalRamp": [
+          "oklch(15% 0.034 272)",
+          "oklch(26% 0.063 272)",
+          "oklch(37% 0.098 272)",
+          "oklch(49% 0.098 272)",
+          "oklch(61% 0.098 272)",
+          "oklch(72% 0.098 272)",
+          "oklch(84% 0.063 272)",
+          "oklch(95% 0.034 272)"
+        ]
+      },
+      "night-on-ink": {
+        "role": "neutral",
+        "displayName": "Sobre tinta (noche)",
+        "canonical": "#101628",
+        "tonalRamp": [
+          "oklch(15% 0.013 269)",
+          "oklch(26% 0.024 269)",
+          "oklch(37% 0.037 269)",
+          "oklch(49% 0.037 269)",
+          "oklch(61% 0.037 269)",
+          "oklch(72% 0.037 269)",
+          "oklch(84% 0.024 269)",
+          "oklch(95% 0.013 269)"
+        ]
+      },
+      "night-bar": {
+        "role": "neutral",
+        "displayName": "Barra (noche)",
+        "canonical": "#0e1322",
+        "tonalRamp": [
+          "oklch(15% 0.011 269)",
+          "oklch(26% 0.021 269)",
+          "oklch(37% 0.032 269)",
+          "oklch(49% 0.032 269)",
+          "oklch(61% 0.032 269)",
+          "oklch(72% 0.032 269)",
+          "oklch(84% 0.021 269)",
+          "oklch(95% 0.011 269)"
+        ]
+      },
+      "night-margin-red": {
+        "role": "secondary",
+        "displayName": "Rojo de margen (noche)",
+        "canonical": "#c4625f",
+        "tonalRamp": [
+          "oklch(15% 0.044 23)",
+          "oklch(26% 0.082 23)",
+          "oklch(37% 0.126 23)",
+          "oklch(49% 0.126 23)",
+          "oklch(61% 0.126 23)",
+          "oklch(72% 0.126 23)",
+          "oklch(84% 0.082 23)",
+          "oklch(95% 0.044 23)"
+        ]
+      },
+      "night-correction-red": {
+        "role": "tertiary",
+        "displayName": "Rojo de corrección (noche)",
+        "canonical": "#f3a6a2",
+        "tonalRamp": [
+          "oklch(15% 0.032 23)",
+          "oklch(26% 0.060 23)",
+          "oklch(37% 0.092 23)",
+          "oklch(49% 0.092 23)",
+          "oklch(61% 0.092 23)",
+          "oklch(72% 0.092 23)",
+          "oklch(84% 0.060 23)",
+          "oklch(95% 0.032 23)"
+        ]
+      },
+      "night-highlighter": {
+        "role": "secondary",
+        "displayName": "Resaltador (noche)",
+        "canonical": "#4b4320",
+        "tonalRamp": [
+          "oklch(15% 0.019 97)",
+          "oklch(26% 0.035 97)",
+          "oklch(37% 0.053 97)",
+          "oklch(49% 0.053 97)",
+          "oklch(61% 0.053 97)",
+          "oklch(72% 0.053 97)",
+          "oklch(84% 0.035 97)",
+          "oklch(95% 0.019 97)"
+        ]
+      },
+      "night-code-bg": {
+        "role": "neutral",
+        "displayName": "Fondo de código (noche)",
+        "canonical": "#161d30",
+        "tonalRamp": [
+          "oklch(15% 0.013 268)",
+          "oklch(26% 0.025 268)",
+          "oklch(37% 0.038 268)",
+          "oklch(49% 0.038 268)",
+          "oklch(61% 0.038 268)",
+          "oklch(72% 0.038 268)",
+          "oklch(84% 0.025 268)",
+          "oklch(95% 0.013 268)"
+        ]
+      },
+      "night-ok-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de acierto (noche)",
+        "canonical": "#17321f",
+        "tonalRamp": [
+          "oklch(15% 0.017 152)",
+          "oklch(26% 0.031 152)",
+          "oklch(37% 0.048 152)",
+          "oklch(49% 0.048 152)",
+          "oklch(61% 0.048 152)",
+          "oklch(72% 0.048 152)",
+          "oklch(84% 0.031 152)",
+          "oklch(95% 0.017 152)"
+        ]
+      },
+      "night-ok-line": {
+        "role": "tertiary",
+        "displayName": "Trazo de acierto (noche)",
+        "canonical": "#86d19a",
+        "tonalRamp": [
+          "oklch(15% 0.038 152)",
+          "oklch(26% 0.070 152)",
+          "oklch(37% 0.108 152)",
+          "oklch(49% 0.108 152)",
+          "oklch(61% 0.108 152)",
+          "oklch(72% 0.108 152)",
+          "oklch(84% 0.070 152)",
+          "oklch(95% 0.038 152)"
+        ]
+      },
+      "night-warn-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de error (noche)",
+        "canonical": "#3d2024",
+        "tonalRamp": [
+          "oklch(15% 0.016 11)",
+          "oklch(26% 0.029 11)",
+          "oklch(37% 0.045 11)",
+          "oklch(49% 0.045 11)",
+          "oklch(61% 0.045 11)",
+          "oklch(72% 0.045 11)",
+          "oklch(84% 0.029 11)",
+          "oklch(95% 0.016 11)"
+        ]
+      },
+      "night-warn-line": {
+        "role": "tertiary",
+        "displayName": "Trazo de error (noche)",
+        "canonical": "#f3a6a2",
+        "tonalRamp": [
+          "oklch(15% 0.032 23)",
+          "oklch(26% 0.060 23)",
+          "oklch(37% 0.092 23)",
+          "oklch(49% 0.092 23)",
+          "oklch(61% 0.092 23)",
+          "oklch(72% 0.092 23)",
+          "oklch(84% 0.060 23)",
+          "oklch(95% 0.032 23)"
+        ]
+      },
+      "night-tip-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de pista (noche)",
+        "canonical": "#39321a",
+        "tonalRamp": [
+          "oklch(15% 0.014 94)",
+          "oklch(26% 0.026 94)",
+          "oklch(37% 0.040 94)",
+          "oklch(49% 0.040 94)",
+          "oklch(61% 0.040 94)",
+          "oklch(72% 0.040 94)",
+          "oklch(84% 0.026 94)",
+          "oklch(95% 0.014 94)"
+        ]
+      },
+      "night-tip-line": {
+        "role": "tertiary",
+        "displayName": "Trazo de pista (noche)",
+        "canonical": "#e5c266",
+        "tonalRamp": [
+          "oklch(15% 0.041 89)",
+          "oklch(26% 0.077 89)",
+          "oklch(37% 0.118 89)",
+          "oklch(49% 0.118 89)",
+          "oklch(61% 0.118 89)",
+          "oklch(72% 0.118 89)",
+          "oklch(84% 0.077 89)",
+          "oklch(95% 0.041 89)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de la hoja del inicio; 1.9rem en celular."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h1 de las demás pantallas; 1.5rem por debajo de 800px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h2 de rutas y secciones."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Margen, botones y texto secundario."
+      },
+      "math-line": {
+        "displayName": "Matemática",
+        "purpose": "Líneas del procedimiento en computador; 1.3rem en celular."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Código, respuestas escritas, teclas y temporizador."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-superpuesto",
+        "value": "-8px 0 24px rgba(0,0,0,.3)",
+        "purpose": "Solo el panel del agente cuando tapa la página."
+      }
+    ],
+    "motion": [
+      {
+        "name": "progreso",
+        "value": "width .3s",
+        "purpose": "Barra de avance del quiz. La hoja del inicio no tiene animación."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "estrecho",
+        "value": "359px"
+      },
+      {
+        "name": "escritorio",
+        "value": "800px"
+      },
+      {
+        "name": "depurador",
+        "value": "900px"
+      },
+      {
+        "name": "menu-compacto",
+        "value": "979px"
+      },
+      {
+        "name": "agente-columna",
+        "value": "1100px"
+      },
+      {
+        "name": "agente-ancho",
+        "value": "1500px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "La única acción principal de la hoja.",
+      "html": "<button class=\"ds-btn-primary\">Ver la línea 5</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 7px 13px; border-radius: 8px; font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); font-size: 0.92rem; cursor: pointer; background: var(--blue, #1f3a93); color: var(--on-blue, #ffffff); border: 1px solid var(--blue, #1f3a93); font-weight: 700; } .ds-btn-primary:hover { background: color-mix(in srgb, var(--blue, #1f3a93) 78%, var(--ink, #2b2b2b)); } .ds-btn-primary:focus-visible { outline: 3px solid var(--blue, #1f3a93); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternativa a la acción principal.",
+      "html": "<button class=\"ds-btn\">Lo intento en papel</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 7px 13px; border-radius: 8px; font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); font-size: 0.92rem; cursor: pointer; background: var(--panel, #ffffff); color: var(--ink, #2b2b2b); border: 1px solid var(--line, #c9d9e6); } .ds-btn:hover { border-color: var(--blue, #1f3a93); } .ds-btn:focus-visible { outline: 3px solid var(--blue, #1f3a93); outline-offset: 2px; }"
+    },
+    {
+      "name": "Línea actual",
+      "kind": "custom",
+      "refersTo": "line-current",
+      "description": "Línea resaltada de la hoja, marcada por color y por forma.",
+      "html": "<div class=\"ds-line\" aria-current=\"step\"><span class=\"ds-n\">4</span><span class=\"ds-tex\"><i>x dx</i> = <i>du</i>/2</span></div>",
+      "css": ".ds-line { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 4px 12px; border-radius: 8px; background: var(--mark, #fff1b8); color: var(--ink, #2b2b2b); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); } .ds-n { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--blue, #1f3a93); color: var(--on-blue, #ffffff); font-weight: 700; font-size: 0.9rem; } .ds-tex { font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 1.7rem; }"
+    },
+    {
+      "name": "Marcas de dominio",
+      "kind": "custom",
+      "description": "Tres estados distinguibles por forma: anillo vacío, medio y lleno.",
+      "html": "<ul class=\"ds-mastery\"><li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/></svg><b>E1</b> Visto</li><li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 1.5a6.5 6.5 0 0 1 0 13z\"/></svg><b>E2</b> Intentado</li><li><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><circle class=\"full\" cx=\"8\" cy=\"8\" r=\"6.5\"/></svg><b>E4-G1</b> Resuelto sin mirar</li></ul>",
+      "css": ".ds-mastery { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--ink, #2b2b2b); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); } .ds-mastery li { display: flex; align-items: center; gap: 8px; } .ds-mastery svg { fill: none; color: var(--blue, #1f3a93); } .ds-mastery circle { stroke: currentColor; stroke-width: 1.6; } .ds-mastery path, .ds-mastery .full { fill: currentColor; }"
+    },
+    {
+      "name": "Barra superior",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Menú de cinco secciones en computador.",
+      "html": "<nav class=\"ds-top\"><a class=\"ds-on\" href=\"#\">Inicio</a><a href=\"#\">Aprender</a><a href=\"#\">Practicar</a><a href=\"#\">Examen</a><a href=\"#\">Consultar</a></nav>",
+      "css": ".ds-top { display: flex; height: 68px; padding: 0 12px; background: var(--bar, #1f3a93); color: var(--on-bar, #ffffff); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); } .ds-top a { display: flex; align-items: center; padding: 0 12px; color: inherit; text-decoration: none; } .ds-top a:hover { text-decoration: underline; } .ds-top a.ds-on { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; } .ds-top a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }"
+    },
+    {
+      "name": "Barra inferior",
+      "kind": "nav",
+      "refersTo": "tabbar-active",
+      "description": "El mismo menú en celular; la sección activa se invierte.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-on\" href=\"#\">Inicio</a><a href=\"#\">Aprender</a><a href=\"#\">Practicar</a><a href=\"#\">Examen</a><a href=\"#\">Consultar</a></nav>",
+      "css": ".ds-tabs { display: grid; grid-template-columns: repeat(5, 1fr); height: 60px; background: var(--bar, #1f3a93); color: var(--on-bar, #ffffff); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); font-size: 0.8rem; } .ds-tabs a { display: flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; } .ds-tabs a.ds-on { font-weight: 700; background: var(--on-bar, #ffffff); color: var(--bar, #1f3a93); } .ds-tabs a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }"
+    },
+    {
+      "name": "Subsección",
+      "kind": "nav",
+      "refersTo": "subnav-active",
+      "description": "Segunda fila dentro de una sección; la activa va resaltada.",
+      "html": "<nav class=\"ds-sub\"><a class=\"ds-on\" href=\"#\">Variantes</a><a href=\"#\">Quiz</a><a href=\"#\">Tarjetas</a></nav>",
+      "css": ".ds-sub { display: flex; gap: 4px; padding: 6px 10px; background: var(--panel, #ffffff); border-bottom: 1px solid var(--line, #c9d9e6); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); } .ds-sub a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--ink, #2b2b2b); text-decoration: none; font-size: 0.95rem; } .ds-sub a.ds-on { background: var(--mark, #fff1b8); font-weight: 700; } .ds-sub a:focus-visible { outline: 3px solid var(--blue, #1f3a93); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo estándar con etiqueta encima.",
+      "html": "<label class=\"ds-field\">Tu respuesta<input type=\"text\" placeholder=\"(x^2+1)^7/14\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted, #525c6b); font-family: var(--font, Andika, 'Segoe UI', system-ui, sans-serif); font-size: 0.9rem; } .ds-field input { min-height: 44px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line, #c9d9e6); background: var(--panel, #ffffff); color: var(--ink, #2b2b2b); font-family: var(--mono, 'Cascadia Mono', Consolas, monospace); font-size: 16px; caret-color: var(--blue, #1f3a93); } .ds-field input:focus-visible { outline: 3px solid var(--blue, #1f3a93); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El cuaderno cuadriculado",
+    "overview": "La interfaz es la hoja donde la persona estaba trabajando. Papel casi blanco con una cuadrícula muy tenue, tinta azul para lo que se puede tocar, una línea de margen roja y un resaltador amarillo sobre lo que importa ahora. El texto va en Andika, una letra pensada para quien empieza a leer, y la matemática en KaTeX, grande. De noche es el mismo cuaderno sobre papel azul tinta; el cambio sigue el tema del dispositivo y no hay selector propio.\n\nLa densidad es baja y la acción siguiente es evidente. Esto responde al compromiso de producto de diseñar para dificultades de atención y memoria. El porqué de cada paso se escribe en el margen, junto a la línea que explica. Este mundo reemplaza una identidad anterior en azul marino y naranja, que ya no forma parte del sistema.\n\nEstado de adopción. El sistema completo (tokens, composición y componentes) está construido en el inicio (`src/pages/Home.tsx`), el menú (`src/App.tsx`) y los tokens (`src/index.css`). Las demás pantallas ya reciben los colores, la letra, la cuadrícula y el menú, pero todavía no se ha rediseñado su composición: siguen usando paneles y tarjetas con borde, y emojis. Eso es trabajo pendiente, no un patrón que se deba copiar.",
+    "keyCharacteristics": [
+      "Una hoja continua sobre la cuadrícula, sin cajas, en el inicio.",
+      "Margen a la izquierda con el porqué; trabajo a la derecha.",
+      "La posición actual se marca con resaltador y con forma (número en círculo lleno).",
+      "Matemática grande, siempre en KaTeX.",
+      "Controles estándar, planos y sin adornos.",
+      "Claro y oscuro con los mismos roles de color."
+    ],
+    "rules": [
+      {
+        "name": "Regla del margen",
+        "body": "El rojo de margen (`margin-red`) solo dibuja la línea del margen. Nunca es texto, botón ni estado.",
+        "section": "colors"
+      },
+      {
+        "name": "Regla del resaltador",
+        "body": "El amarillo marca una posición o una elección, no decora. En una hoja se resalta una sola línea.",
+        "section": "colors"
+      },
+      {
+        "name": "Regla de la forma",
+        "body": "Ningún estado se lee solo por el color: la línea actual lleva además un número en círculo lleno, y el dominio es anillo vacío (visto), medio lleno (intentado) o lleno (resuelto sin mirar), siempre con su nombre escrito.",
+        "section": "colors"
+      },
+      {
+        "name": "Regla de las dos voces",
+        "body": "Andika dice y KaTeX calcula. Una fórmula nunca se escribe como texto plano.",
+        "section": "typography"
+      },
+      {
+        "name": "Regla de la línea ancha",
+        "body": "Una fórmula que no cabe se desplaza dentro de su propia línea; la página nunca se desplaza de lado.",
+        "section": "typography"
+      },
+      {
+        "name": "Regla del papel plano",
+        "body": "Nada se levanta del papel salvo lo que de verdad tapa otra cosa.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar los tokens CSS de `src/index.css` (`--blue`, `--mark`, `--margin`, `--ink`) para que el modo nocturno funcione solo.",
+      "Do componer pantallas nuevas como hoja: porqué en el margen, trabajo a la derecha, filas sin cajas.",
+      "Do dar una sola acción principal por decisión y, al retomar, mantenerla a mano en celular.",
+      "Do marcar posición y estado con forma y texto además del color.",
+      "Do escribir la matemática con KaTeX y dejar que una fórmula larga se desplace en su propia línea.",
+      "Do mantener todo autoalojado (letra, iconos) para que funcione sin conexión."
+    ],
+    "donts": [
+      "Don't usar el rojo de margen para texto, botones o errores; para eso está `correction-red`.",
+      "Don't volver a la identidad azul marino y naranja.",
+      "Don't convertir el inicio en una rejilla de tarjetas ni en una portada de plataforma de cursos.",
+      "Don't usar emojis ni caracteres como iconos.",
+      "Don't añadir sombras o elevación al contenido de la hoja.",
+      "Don't nombrar una institución ni poner etiquetas diagnósticas en la interfaz."
+    ]
+  }
+}

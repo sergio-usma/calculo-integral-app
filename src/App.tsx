@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { AgentProvider, useAgent } from './agent/AgentContext'
 import { AgentPanel } from './components/AgentPanel'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -8,15 +8,41 @@ import { AlgebraHome, AlgebraLesson } from './pages/Algebra'
 import { Cheatsheet } from './pages/Cheat'
 import { Config } from './pages/Config'
 import { Exam } from './pages/Exam'
-import { Casio, Home, Practica, Taller, TallerItem } from './pages/Pages'
+import { Home } from './pages/Home'
+import { Casio, Practica, Taller, TallerItem } from './pages/Pages'
 import { Quiz } from './pages/Quiz'
 import { Study } from './pages/Study'
+
+interface Item {
+  to: string
+  label: string
+}
+
+/** Cinco secciones; las que reúnen varias cosas muestran una segunda fila. */
+const SECTIONS: (Item & { items?: Item[] })[] = [
+  { to: '/', label: 'Inicio' },
+  { to: '/taller', label: 'Aprender', items: [{ to: '/taller', label: 'Ejercicios resueltos' }, { to: '/algebra', label: 'Álgebra' }] },
+  { to: '/practica', label: 'Practicar', items: [{ to: '/practica', label: 'Variantes' }, { to: '/quiz/1/G1', label: 'Quiz' }, { to: '/cheatsheet?modo=tarjetas', label: 'Tarjetas' }] },
+  { to: '/examen', label: 'Examen' },
+  { to: '/cheatsheet', label: 'Consultar', items: [{ to: '/cheatsheet', label: 'Fórmulas' }, { to: '/casio', label: 'Casio' }, { to: '/estudio', label: 'Plan y progreso' }] },
+]
+
+const root = (path: string) => path.split('?')[0].split('/')[1] ?? ''
+
+/** Sección y subsección que corresponden a la dirección actual. */
+function where(pathname: string, search: string) {
+  const here = root(pathname)
+  const cards = here === 'cheatsheet' && search.includes('modo=tarjetas')
+  const matches = (to: string) => root(to) === here && (here !== 'cheatsheet' || to.includes('modo=tarjetas') === cards)
+  const section = SECTIONS.find((s) => (s.items ? s.items.some((i) => matches(i.to)) : matches(s.to)))
+  return { section, matches }
+}
 
 function AgentButton() {
   const a = useAgent()
   return (
     <button className="btn-top" onClick={() => a.setOpen(!a.open)} aria-pressed={a.open} aria-label="Agente de IA">
-      🤖<span className="btn-top-txt"> Agente{a.configured ? '' : ' (sin configurar)'}</span>
+      Agente
     </button>
   )
 }
@@ -28,46 +54,47 @@ function Guard({ children }: { children: ReactNode }) {
 }
 
 function Shell() {
-  const [menu, setMenu] = useState(false)
   const loc = useLocation()
-  useEffect(() => setMenu(false), [loc.pathname])
+  const { section, matches } = where(loc.pathname, loc.search)
   useEffect(() => {
-    if (!menu) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
-    window.addEventListener('keydown', onKey)
-    document.body.classList.add('no-scroll')
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.classList.remove('no-scroll')
-    }
-  }, [menu])
+    window.scrollTo(0, 0) // devuelve una promesa en Edge nuevo: no puede quedar como limpieza del efecto
+  }, [loc.pathname])
+  const nav = (className: string) => (
+    <nav className={className} aria-label="Secciones">
+      {SECTIONS.map((s) => (
+        <Link key={s.label} to={s.to} className={s === section ? 'on' : ''} aria-current={s === section ? 'page' : undefined}>
+          {s.label}
+        </Link>
+      ))}
+    </nav>
+  )
   return (
-      <div className="app">
-        <header className="topbar">
-          <button className="burger" onClick={() => setMenu((m) => !m)} aria-label="Menú" aria-expanded={menu} aria-controls="nav">
-            <span /><span /><span />
-          </button>
-          <span className="logo">∫ <b>Cálculo Integral</b> <small>notebook</small></span>
-          <span className="spacer" />
-          <span className="muted-top">fx-570ES PLUS · LaTeX en todo</span>
-          <AgentButton />
-        </header>
-        <div className="shell">
-          {menu && <div className="nav-backdrop" onClick={() => setMenu(false)} />}
-          <nav id="nav" className={`sidebar${menu ? ' open' : ''}`} aria-label="Secciones">
-            <NavLink to="/" end>🏠 Inicio</NavLink>
-            <NavLink to="/taller">① Taller resuelto</NavLink>
-            <NavLink to="/practica">② Práctica y variantes</NavLink>
-            <NavLink to="/casio">③ Calculadora Casio</NavLink>
-            <NavLink to="/quiz/1/G1">④ Quiz guiado (TDAH)</NavLink>
-            <NavLink to="/examen">⑤ Modo examen</NavLink>
-            <NavLink to="/config">⚙ Configuración · Agente IA</NavLink>
-            <NavLink to="/cheatsheet">⑥ Cheatsheet explicado</NavLink>
-            <NavLink to="/algebra">⑦ Álgebra desde cero</NavLink>
-            <NavLink to="/estudio">⑧ Estudio y progreso</NavLink>
-          </nav>
-          <main>
-            <Guard>
+    <div className="app">
+      <a className="skip" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus() }}>
+        Saltar al contenido
+      </a>
+      <header className="topbar">
+        <Link className="logo" to="/">
+          Cálculo Integral <span>desde cero</span>
+        </Link>
+        {nav('mainnav')}
+        <Link className="btn-top" to="/config" aria-current={root(loc.pathname) === 'config' ? 'page' : undefined}>
+          Ajustes
+        </Link>
+        <AgentButton />
+      </header>
+      {section?.items && (
+        <nav className="subnav" aria-label={section.label}>
+          {section.items.map((i) => (
+            <Link key={i.to} to={i.to} className={matches(i.to) ? 'on' : ''} aria-current={matches(i.to) ? 'page' : undefined}>
+              {i.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="shell">
+        <main id="contenido" tabIndex={-1}>
+          <Guard>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/taller" element={<Taller />} />
@@ -84,13 +111,14 @@ function Shell() {
               <Route path="/algebra/:id" element={<AlgebraLesson />} />
               <Route path="/estudio" element={<Study />} />
             </Routes>
-            </Guard>
-          </main>
-          <Guard>
-            <AgentPanel />
           </Guard>
-        </div>
+        </main>
+        <Guard>
+          <AgentPanel />
+        </Guard>
       </div>
+      {nav('tabbar')}
+    </div>
   )
 }
 

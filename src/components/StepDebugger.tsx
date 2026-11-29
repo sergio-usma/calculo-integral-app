@@ -10,7 +10,7 @@ interface Flat {
   note?: string
 }
 
-export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; startAt?: number }) {
+export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0 }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number }) {
   const flat = useMemo<Flat[]>(() => {
     const out: Flat[] = []
     steps.forEach((s, si) => s.lines.forEach((tex, li) => out.push({ n: out.length + 1, step: si, tex, first: li === 0, note: s.notes?.[li] })))
@@ -70,6 +70,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, startAt = 0 }: { step
   // Al avanzar, la explicación vuelve a la línea actual y esa línea se mantiene a la vista.
   useEffect(() => {
     setSel(null)
+    onProgress?.(cur)
     if (cur > 0) codeRef.current?.querySelector('.dbg-line.current')?.scrollIntoView({ block: 'nearest' })
   }, [cur])
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { saveLast } from '../progress'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { Md, Tex } from '../components/Tex'
 import { ALL_FAMILIES, FAMILY_TITLE, LEVELS, TALLER_LABEL, generate } from '../engine'
@@ -20,7 +21,8 @@ export function Quiz() {
   const nav = useNavigate()
   const f = Number(fam ?? 1)
   const lv = (level ?? 'G1') as Level
-  const [seed, setSeed] = useState(1)
+  const [sp] = useSearchParams()
+  const [seed, setSeed] = useState(Number(sp.get('seed')) || 1)
   const p = useMemo(() => generate(f, lv, seed), [f, lv, seed])
   const qs = useMemo(() => buildQuiz(p), [p])
   return (
@@ -100,6 +102,7 @@ function QuizRun({ p, qs }: { p: ReturnType<typeof generate>; qs: Question[] }) 
       setHintTotal((n) => n + hints)
       bump('solved')
     } else setResult('bad')
+    saveLast({ kind: 'quiz', family: p.family, level: p.level, seed: Number(p.id.split('-')[2]) })
   }
   const next = () => {
     setI(i + 1); setText(''); setChoice(undefined); setHints(0); setResult(null); setTries(0)

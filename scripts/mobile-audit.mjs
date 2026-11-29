@@ -8,7 +8,6 @@ const clickText = (sel, t) => `[...document.querySelectorAll('${sel}')].find(b=>
 const ROUTES = [
   ['/quiz/1/G1', 'dbg', `(()=>{const p=[...document.querySelectorAll('.panel')].find(x=>x.scrollWidth>x.clientWidth+1);document.title=p?[...p.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>p.getBoundingClientRect().right-1).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)+'/'+Math.round(p.getBoundingClientRect().right)).slice(0,6).join(' ; '):'none'})()`],
   ['/'], ['/taller'], ['/taller/1'], ['/taller/7'], ['/practica'], ['/practica/1/G1'], ['/practica/7/G1'], ['/casio'], ['/quiz/1/G1'], ['/examen'], ['/config'], ['/cheatsheet'], ['/algebra'], ['/algebra/1'], ['/estudio'],
-  ['/taller/1', 'menu', `document.querySelector('.burger').click()`],
   ['/taller/7', 'grafica', `const t=[...document.querySelectorAll('.tab')];document.title=JSON.stringify(t.map(x=>x.textContent));t[1].click()`],
   ['/taller/1', 'casio-tab', clickText('.tab', 'Casio')],
   ['/taller/1', 'python-tab', clickText('.tab', 'Python')],

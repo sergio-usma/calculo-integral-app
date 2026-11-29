@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { pythonFor } from '../engine/python'
+import { exerciseCode, markMastery, markSeen, saveLast } from '../progress'
+import { Attempt } from './Attempt'
 import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
 import { KeyChips } from './KeyChips'
@@ -13,7 +15,8 @@ import { AreaViz, IntegralViz, VolumeViz } from './Viz'
 type Tab = 'result' | 'steps' | 'graph' | 'casio' | 'py'
 
 export function ProblemView({ p, label }: { p: Problem; label?: string }) {
-  const [sp] = useSearchParams()
+  const [sp, setSp] = useSearchParams()
+  const attempting = sp.get('intento') === '1'
   const [tab, setTab] = useState<Tab>((sp.get('tab') as Tab) || 'steps')
   const [hint, setHint] = useState(0)
   const [showAns, setShowAns] = useState(false)
@@ -25,6 +28,19 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
     selectRef(null)
     return () => setProblem(null)
   }, [p, mathLines, setProblem, selectRef])
+  const record = (line: number) => {
+    if (line === 0) return
+    const [, , seed] = p.id.split('-')
+    saveLast({ kind: 'problem', family: p.family, level: p.level, seed: Number(seed), line, total: mathLines.length })
+    markMastery(exerciseCode(p.family, p.level), 'visto')
+    markSeen(p.id)
+  }
+  const setAttempt = (on: boolean) =>
+    setSp((q) => {
+      if (on) q.set('intento', '1')
+      else q.delete('intento')
+      return q
+    }, { replace: true })
   const tabs: [Tab, string][] = [
     ['steps', '① Paso a paso'],
     ['graph', '② Gráfica'],
@@ -35,15 +51,24 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
   return (
     <section className="notebook">
       <div className="cell cell-in">
-        <span className="io">In[{label ?? p.id}]:=</span>
+        <span className="io">{label ? exerciseCode(p.family, p.level) : p.id}</span>
         <div>
           <div className="problem-meta">
-            <span className="badge">{levelLabel(p.family, p.level)}</span> <span className="badge badge-alt">{p.method}</span>
+            <span className="badge">{levelLabel(p.family, p.level)}</span> {!attempting && <span className="badge badge-alt">{p.method}</span>}
           </div>
           <Tex block>{p.kind === 'integral' ? p.statement + '\\,' : p.statement}</Tex>
           {p.kind === 'area' && <p className="muted">Encuentre el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
           {p.kind === 'volume' && <Md>{p.task ?? 'Halle el volumen del sólido que se forma al hacer girar sobre el eje X la región plana limitada por las gráficas dadas.'}</Md>}
         </div>
+      </div>
+      {attempting ? (
+        <Attempt p={p} onGiveUp={() => setAttempt(false)} />
+      ) : (
+        <>
+      <div className="row tight">
+        <button className="btn" onClick={() => setAttempt(true)}>
+          Lo intento en papel
+        </button>
       </div>
       <div className="cell card-method">
         <b>🎯 Método: {p.method}</b>
@@ -56,7 +81,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           </button>
         ))}
       </nav>
-      {tab === 'steps' && <StepDebugger steps={p.steps} startAt={Number(sp.get('line') ?? 0)} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT)} />}
+      {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={Number(sp.get('line') ?? 0)} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT)} />}
       {tab === 'graph' && (p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
       {tab === 'casio' && (
         <div className="casio-list">
@@ -90,7 +115,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
               </div>
             ))}
             {hint < p.hints.length ? (
-              <button className="btn" onClick={() => setHint(hint + 1)}>
+              <button className="btn" onClick={() => { markSeen(p.id); setHint(hint + 1) }}>
                 Pista {hint + 1} de {p.hints.length}
               </button>
             ) : (
@@ -98,12 +123,12 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
             )}
           </div>
           <div className="cell cell-out">
-            <span className="io">Out[{label ?? p.id}]=</span>
+            <span className="io">Respuesta</span>
             <div>
               {showAns ? (
                 <Tex block>{p.answer}</Tex>
               ) : (
-                <button className="btn btn-primary" onClick={() => setShowAns(true)}>
+                <button className="btn btn-primary" onClick={() => { markSeen(p.id); setShowAns(true) }}>
                   Mostrar la respuesta final
                 </button>
               )}
@@ -120,6 +145,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
             </div>
           )}
         </div>
+      )}
+        </>
       )}
     </section>
   )

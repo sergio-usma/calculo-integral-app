@@ -1,0 +1,287 @@
+---
+name: Cálculo Integral desde cero
+description: "El cuaderno cuadriculado: papel, tinta azul, margen rojo y resaltador para aprender integrales línea por línea."
+colors:
+  paper: "#fdfdfb"
+  grid: "#e4eef5"
+  sheet-white: "#ffffff"
+  graphite: "#2b2b2b"
+  graphite-soft: "#525c6b"
+  rule-line: "#c9d9e6"
+  ink-blue: "#1f3a93"
+  on-ink: "#ffffff"
+  margin-red: "#d9534f"
+  correction-red: "#a8322e"
+  highlighter: "#fff1b8"
+  ok-wash: "#e8f3e6"
+  ok-line: "#2c6e3f"
+  warn-wash: "#fbeae9"
+  warn-line: "#a8322e"
+  tip-wash: "#fff6d1"
+  tip-line: "#8a6100"
+  night-paper: "#141a2a"
+  night-grid: "#1e2740"
+  night-sheet: "#1b2338"
+  night-chalk: "#e9ebf2"
+  night-chalk-soft: "#adb6c9"
+  night-rule-line: "#35425f"
+  night-ink-blue: "#a9bcff"
+  night-on-ink: "#101628"
+  night-bar: "#0e1322"
+  night-margin-red: "#c4625f"
+  night-correction-red: "#f3a6a2"
+  night-highlighter: "#4b4320"
+  night-code-bg: "#161d30"
+  night-ok-wash: "#17321f"
+  night-ok-line: "#86d19a"
+  night-warn-wash: "#3d2024"
+  night-warn-line: "#f3a6a2"
+  night-tip-wash: "#39321a"
+  night-tip-line: "#e5c266"
+typography:
+  display:
+    fontFamily: "Andika, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 700
+    lineHeight: 1.2
+  headline:
+    fontFamily: "Andika, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.2
+  title:
+    fontFamily: "Andika, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "1.35rem"
+    fontWeight: 700
+    lineHeight: 1.3
+  body:
+    fontFamily: "Andika, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Andika, 'Segoe UI', system-ui, sans-serif"
+    fontSize: "0.92rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  math-line:
+    fontFamily: "KaTeX_Main, 'Times New Roman', serif"
+    fontSize: "1.7rem"
+  mono:
+    fontFamily: "'Cascadia Mono', Consolas, 'Courier New', monospace"
+    fontSize: "0.86rem"
+    lineHeight: 1.55
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "10px"
+  xl: "12px"
+  pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  grid-cell: "32px"
+  margin-column: "280px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ink-blue}"
+    textColor: "{colors.on-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "7px 13px"
+    height: "48px"
+  button-primary-hover:
+    backgroundColor: "color-mix(in srgb, #1f3a93 78%, #2b2b2b)"
+  button-secondary:
+    backgroundColor: "{colors.sheet-white}"
+    textColor: "{colors.graphite}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "7px 13px"
+  line-current:
+    backgroundColor: "{colors.highlighter}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.md}"
+  line-number-current:
+    backgroundColor: "{colors.ink-blue}"
+    textColor: "{colors.on-ink}"
+    size: "30px"
+  topbar:
+    backgroundColor: "{colors.ink-blue}"
+    textColor: "{colors.on-ink}"
+    height: "68px"
+  tabbar-active:
+    backgroundColor: "{colors.on-ink}"
+    textColor: "{colors.ink-blue}"
+    height: "60px"
+  subnav-active:
+    backgroundColor: "{colors.highlighter}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "40px"
+  field:
+    backgroundColor: "{colors.sheet-white}"
+    textColor: "{colors.graphite}"
+    rounded: "{rounded.md}"
+    padding: "9px 10px"
+---
+
+# Design System: Cálculo Integral desde cero
+
+## Overview
+
+**Creative North Star: "El cuaderno cuadriculado"**
+
+La interfaz es la hoja donde la persona estaba trabajando. Papel casi blanco con una cuadrícula muy tenue, tinta azul para lo que se puede tocar, una línea de margen roja y un resaltador amarillo sobre lo que importa ahora. El texto va en Andika, una letra pensada para quien empieza a leer, y la matemática en KaTeX, grande. De noche es el mismo cuaderno sobre papel azul tinta; el cambio sigue el tema del dispositivo y no hay selector propio.
+
+La densidad es baja y la acción siguiente es evidente. Esto responde al compromiso de producto de diseñar para dificultades de atención y memoria. El porqué de cada paso se escribe en el margen, junto a la línea que explica. Este mundo reemplaza una identidad anterior en azul marino y naranja, que ya no forma parte del sistema.
+
+**Estado de adopción.** El sistema completo (tokens, composición y componentes) está construido en el inicio (`src/pages/Home.tsx`), el menú (`src/App.tsx`) y los tokens (`src/index.css`). Las demás pantallas ya reciben los colores, la letra, la cuadrícula y el menú, pero **todavía no se ha rediseñado su composición**: siguen usando paneles y tarjetas con borde, y emojis. Eso es trabajo pendiente, no un patrón que se deba copiar.
+
+**Key Characteristics:**
+- Una hoja continua sobre la cuadrícula, sin cajas, en el inicio.
+- Margen a la izquierda con el porqué; trabajo a la derecha.
+- La posición actual se marca con resaltador y con forma (número en círculo lleno).
+- Matemática grande, siempre en KaTeX.
+- Controles estándar, planos y sin adornos.
+- Claro y oscuro con los mismos roles de color.
+
+## Colors
+
+Papel, tinta, margen y resaltador: cada color tiene un oficio de cuaderno. Los valores diurnos son los de la cabecera; cada rol tiene su par `night-*`, que se aplica con `prefers-color-scheme: dark`.
+
+### Primary
+- **Tinta azul** (`ink-blue`): acciones, enlaces, títulos `h1`, barra superior, barra inferior, número de la línea actual, marcas de dominio y foco de teclado. De noche pasa a un azul claro (`night-ink-blue`) con texto oscuro encima, y las barras usan un azul casi negro (`night-bar`).
+
+### Secondary
+- **Resaltador** (`highlighter`): "estás aquí" o "esto elegiste". Línea actual, subsección activa, selección de texto, línea actual del depurador, opción marcada, mensaje propio en el agente.
+- **Rojo de margen** (`margin-red`): la línea vertical del margen en el inicio y en el icono de la app. Nada más.
+
+### Tertiary
+- **Verde de acierto** (`ok-wash`, `ok-line`): confirmaciones y respuestas correctas.
+- **Rojo de corrección** (`correction-red`, `warn-wash`, `warn-line`): errores y advertencias. Es un rojo distinto del de margen, legible como texto.
+- **Ocre de pista** (`tip-wash`, `tip-line`): pistas y notas al lado del procedimiento.
+
+### Neutral
+- **Papel** (`paper`): fondo de la página.
+- **Cuadrícula** (`grid`): líneas de 1px cada 32px sobre todo el `body`.
+- **Hoja blanca** (`sheet-white`): controles, campos, subnavegación y paneles.
+- **Grafito** (`graphite`): texto principal.
+- **Grafito suave** (`graphite-soft`): texto secundario, números de línea, explicaciones de líneas no actuales.
+- **Renglón** (`rule-line`): bordes, divisores y barras de desplazamiento.
+
+### Named Rules
+**Regla del margen.** El rojo de margen (`margin-red`) solo dibuja la línea del margen. Nunca es texto, botón ni estado.
+
+**Regla del resaltador.** El amarillo marca una posición o una elección, no decora. En una hoja se resalta una sola línea.
+
+**Regla de la forma.** Ningún estado se lee solo por el color: la línea actual lleva además un número en círculo lleno, y el dominio es anillo vacío (visto), medio lleno (intentado) o lleno (resuelto sin mirar), siempre con su nombre escrito.
+
+## Typography
+
+**Display Font:** Andika (con Segoe UI y system-ui)
+**Body Font:** Andika (con Segoe UI y system-ui)
+**Label/Mono Font:** Cascadia Mono (con Consolas y Courier New), solo para código, respuestas escritas, teclas y temporizador
+
+**Character:** Una sola familia de formas claras y distinguibles, en pesos 400 y 700, alojada en la propia app (`src/assets/fonts/`) para que funcione sin conexión. La matemática la pone KaTeX con su serif, y el contraste entre ambas separa lo que se lee de lo que se calcula.
+
+### Hierarchy
+- **Display** (700, 2.75rem en computador y 1.9rem en celular, 1.2): título de la hoja del inicio ("Ibas en la línea N").
+- **Headline** (700, 2rem, 1.2; 1.5rem por debajo de 800px): `h1` de las demás pantallas, en tinta azul y con `text-wrap: balance`.
+- **Title** (700, 1.35rem, 1.3): `h2` de rutas y secciones. Bajo la hoja principal baja a 1.1rem.
+- **Body** (400, 17px, 1.55): texto corrido. Los párrafos guía se limitan a 62–70ch.
+- **Label** (400, 0.92rem): texto del margen, botones y texto secundario (0.9–0.95rem).
+- **Math** (KaTeX): enunciado 2rem y líneas 1.7rem en computador; 1.45rem y 1.3rem en celular. Fuera de la hoja, KaTeX va a 1.1em del texto.
+
+### Named Rules
+**Regla de las dos voces.** Andika dice y KaTeX calcula. Una fórmula nunca se escribe como texto plano.
+
+**Regla de la línea ancha.** Una fórmula que no cabe se desplaza dentro de su propia línea; la página nunca se desplaza de lado.
+
+## Layout
+
+La hoja es una pila de filas. Cada fila tiene un margen y un cuerpo.
+
+- **Computador (800px o más):** margen de 280px alineado a la derecha, línea roja continua de 2px de arriba abajo y cuerpo con 32px de sangría. Las explicaciones de línea pasan al margen, alineadas a la izquierda. El inicio se limita a 1040px; las demás pantallas, a 1100px.
+- **Celular (base):** una sola columna, sin línea roja. La nota del margen va encima de su bloque; la explicación de una línea va debajo de ella, con 46px de sangría. Las acciones de la hoja quedan fijas sobre la barra inferior, separadas por un borde superior de 1px `rule-line` (en computador no son fijas ni llevan borde).
+- **Ritmo:** pasos de 4, 8, 12, 16 y 24px; unos 32px entre la hoja principal y lo que va debajo. La cuadrícula del fondo es de 32px, pero el contenido no se ajusta a ella renglón por renglón.
+- **Altura táctil:** líneas de 52px (60px en computador), enlaces sueltos y botones de al menos 44px.
+- **Puntos de quiebre:** 800px es el cambio principal (barra inferior a menú superior). Hay ajustes en 359px, 900px (depurador), 979px, 1100px y 1500px (panel del agente).
+
+## Elevation & Depth
+
+El sistema es plano. La profundidad se expresa con la cuadrícula al fondo, bordes de 1px y lavados de color. En el inicio no hay ninguna sombra. Las barras de navegación se separan por color pleno, no por sombra.
+
+### Shadow Vocabulary
+- **Panel superpuesto** (`box-shadow: -8px 0 24px rgba(0,0,0,.3)`): solo el panel del agente cuando flota sobre la página, entre 800px y 1099px (o ampliado por debajo de 1500px). Cuando es columna fija no tiene sombra.
+
+### Named Rules
+**Regla del papel plano.** Nada se levanta del papel salvo lo que de verdad tapa otra cosa.
+
+## Shapes
+
+Esquinas suaves y pequeñas, de herramienta y no de juguete: 8px en botones, campos, resaltado y subnavegación; 6px en etiquetas y notas pequeñas; 10 a 12px en los contenedores de las pantallas aún sin rediseñar; píldora (999px) solo en las sugerencias del agente. Los círculos se reservan para posición y dominio: número de línea actual (30px) y marca de dominio (16px). Los trazos son de 1px; la línea de margen, de 2px.
+
+## Components
+
+Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta.
+
+### Buttons
+- **Shape:** esquinas suaves (8px), borde de 1px.
+- **Primary:** tinta azul con texto `on-ink`, peso fuerte. En la hoja mide 48px de alto en computador y 44px en celular. Una sola acción principal por decisión: al retomar hay una en la hoja; en la primera visita, una por cada ruta.
+- **Secondary:** hoja blanca, borde `rule-line`, texto grafito.
+- **Hover / Focus:** el primario oscurece mezclando la tinta con el grafito (78/22); el secundario tiñe su borde de azul. El foco de teclado es un contorno de 3px en tinta azul separado 2px; dentro de las barras usa el color del texto, hacia adentro.
+- **Disabled:** opacidad 0.45.
+
+### Navigation
+- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con borde translúcido que se invierten al estar activos.
+- **Secciones:** cinco, Inicio, Aprender, Practicar, Examen y Consultar. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
+- **Subsección:** segunda fila sobre hoja blanca; la activa lleva resaltador y negrita.
+
+### Inputs / Fields
+- **Style:** borde de 1px `rule-line`, hoja blanca, 8px de radio, 16px de letra en los campos de formulario; los de respuesta usan la fuente monoespaciada.
+- **Focus:** contorno azul general; el campo de respuesta del quiz cambia su borde de 2px a tinta azul.
+
+### Enlaces y listas de enlaces
+Subrayados, en tinta azul, con 3px de separación. Las rutas alternativas se listan en fila, sin tarjetas, con 44px de alto.
+
+### La hoja (componente distintivo)
+- **Cabecera:** título que dice dónde va la persona, código estable del ejercicio (E1, E1-G1), método y avance, y el enunciado grande.
+- **Líneas:** lista numerada que muestra como máximo las tres últimas vistas en computador y solo la anterior y la actual por debajo de 800px, con el conteo de las anteriores. La actual lleva resaltador de lado a lado, número en círculo lleno y explicación en grafito.
+- **Margen:** nombre del paso en tinta azul y negrita, y debajo la razón de la línea.
+- **Acciones:** "Ver la línea N+1" (principal) y "Lo intento en papel".
+- **Primera visita:** dos rutas apiladas en la misma hoja, cada una con la condición en el margen, una muestra de la matemática con la que empieza y su botón.
+- **Marcas de dominio:** anillo vacío, medio o lleno en tinta azul, con código y nombre del estado.
+
+### Intentar en papel
+Oculta método y pasos. Deja la instrucción, y pistas, respuesta o paso a paso solo a pedido. Hoy usa los paneles y notas heredados.
+
+### Pendiente (no forma parte del sistema)
+Las pantallas distintas del inicio esperan rediseño de composición. Lo siguiente existe en el código y **no debe reutilizarse en pantallas nuevas**:
+- Paneles, celdas y rejillas de tarjetas con borde; tarjetas que se levantan con sombra al pasar el puntero.
+- Emojis y números en círculo como iconos o numeración en títulos, pestañas y botones.
+- Subtítulos en mayúsculas espaciadas en la hoja de fórmulas.
+- Colores fijos fuera de los tokens en las gráficas (`src/components/Viz.tsx`). Las teclas Casio y los bloques de Python tienen su propia paleta fija, que imita la calculadora y un editor.
+- Etiquetas del selector de nivel que se parten a media palabra en celular.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** usar los tokens CSS de `src/index.css` (`--blue`, `--mark`, `--margin`, `--ink`) para que el modo nocturno funcione solo.
+- **Do** componer pantallas nuevas como hoja: porqué en el margen, trabajo a la derecha, filas sin cajas.
+- **Do** dar una sola acción principal por decisión y, al retomar, mantenerla a mano en celular.
+- **Do** marcar posición y estado con forma y texto además del color.
+- **Do** escribir la matemática con KaTeX y dejar que una fórmula larga se desplace en su propia línea.
+- **Do** mantener todo autoalojado (letra, iconos) para que funcione sin conexión.
+
+### Don't:
+- **Don't** usar el rojo de margen para texto, botones o errores; para eso está `correction-red`.
+- **Don't** volver a la identidad azul marino y naranja.
+- **Don't** convertir el inicio en una rejilla de tarjetas ni en una portada de plataforma de cursos.
+- **Don't** usar emojis ni caracteres como iconos.
+- **Don't** añadir sombras o elevación al contenido de la hoja.
+- **Don't** nombrar una institución ni poner etiquetas diagnósticas en la interfaz.

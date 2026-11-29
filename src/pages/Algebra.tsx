@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { getAlg, recordAlg } from '../app-storage'
+import { saveLast } from '../progress'
 import { Md, Tex } from '../components/Tex'
 import { LESSONS, diagnostic } from '../engine/algebra'
 import { rng } from '../engine/util'
@@ -9,7 +10,8 @@ import { texPreview } from '../engine/quiz'
 
 export function AlgebraHome() {
   const [alg, setAlg] = useState(getAlg)
-  const [diag, setDiag] = useState(false)
+  const [sp] = useSearchParams()
+  const [diag, setDiag] = useState(sp.get('diagnostico') === '1')
   return (
     <div className="page">
       <h1>Álgebra desde cero</h1>
@@ -26,7 +28,7 @@ export function AlgebraHome() {
             <Link key={l.id} className="card" to={`/algebra/${l.id}`}>
               <h3>{l.icon} {l.title}</h3>
               <p className="muted">{s ? `Aciertos: ${s.ok}/${s.total}` : 'Sin practicar todavía'}</p>
-              {pct !== null && <div className="progress"><i style={{ width: `${pct}%`, background: pct >= 70 ? 'var(--ok-line)' : 'var(--orange)' }} /></div>}
+              {pct !== null && <div className="progress"><i style={{ width: `${pct}%`, background: pct >= 70 ? 'var(--ok-line)' : 'var(--blue)' }} /></div>}
               {pct !== null && pct < 70 && <small className="weak">Conviene repasarla</small>}
             </Link>
           )
@@ -90,6 +92,7 @@ export function AlgebraLesson() {
   const check = () => {
     const ok = ex.check(ans)
     recordAlg(l.id, ok)
+    saveLast({ kind: 'algebra', id: l.id })
     setRes(ok)
     setStreak(ok ? streak + 1 : 0)
   }
@@ -115,7 +118,7 @@ export function AlgebraLesson() {
             <Md>{s.say}</Md>
           </div>
         ))}
-        {step < l.example.steps.length - 1 ? <button className="btn btn-primary" onClick={() => setStep(step + 1)}>Siguiente paso ▶</button> : <button className="btn" onClick={() => setStep(0)}>Ver otra vez</button>}
+        {step < l.example.steps.length - 1 ? <button className="btn btn-primary" onClick={() => { saveLast({ kind: 'algebra', id: l.id }); setStep(step + 1) }}>Siguiente paso ▶</button> : <button className="btn" onClick={() => setStep(0)}>Ver otra vez</button>}
       </div>
       <div className="note tip"><b>🧠 Para recordarlo:</b> <Md>{l.memory}</Md></div>
       <h3>Practica</h3>

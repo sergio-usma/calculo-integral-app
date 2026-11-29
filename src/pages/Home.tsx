@@ -1,0 +1,246 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Md, Tex } from '../components/Tex'
+import { generate } from '../engine'
+import { LESSONS } from '../engine/algebra'
+import { MASTERY_LABEL, exerciseCode, getLast, getMastery, resumeHref } from '../progress'
+import type { Last, Mastery } from '../progress'
+
+type ProblemLast = Extract<Last, { kind: 'problem' }>
+
+const VISIBLE_LINES = 3
+/** En celular caben la línea actual y la anterior sin que los botones tapen el porqué. */
+const PHONE_LINES = 2
+
+export function Home() {
+  const [last] = useState(getLast)
+  return (
+    <div className="page home">
+      {!last ? <FirstVisit /> : last.kind === 'problem' ? <ResumeProblem last={last} /> : <ResumeOther last={last} />}
+      <BelowFold returning={!!last} />
+    </div>
+  )
+}
+
+/** Una fila de la hoja: el porqué en el margen, el trabajo a la derecha. */
+function Row({ margin, children, className = '' }: { margin?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <div className={`sheet-row ${className}`}>
+      <div className="sheet-margin">{margin}</div>
+      <div className="sheet-body">{children}</div>
+    </div>
+  )
+}
+
+function FirstVisit() {
+  const first = generate(1, 'T')
+  const lesson = LESSONS[0]
+  return (
+    <div className="sheet">
+      <Row className="sheet-head">
+        <h1>¿Por dónde empiezas?</h1>
+        <p className="muted">Cálculo integral paso a paso, aunque el álgebra se te enrede.</p>
+      </Row>
+      <Row className="route" margin="Si los signos o las fracciones te frenan.">
+        <h2>Voy desde cero</h2>
+        <p>
+          Un diagnóstico de {LESSONS.length} preguntas dice qué repasar. La primera lección: {lesson.title.toLowerCase()}.
+        </p>
+        <div className="route-sample">
+          <Tex>{lesson.example.steps[0].tex}</Tex>
+        </div>
+        <Link className="btn btn-primary btn-big" to="/algebra?diagnostico=1">
+          Hacer el diagnóstico
+        </Link>
+      </Row>
+      <Row className="route" margin="Si ya viste los temas y el examen está cerca.">
+        <h2>Tengo examen pronto</h2>
+        <p>Un plan por bloques de 15 minutos. El primer ejercicio resuelto:</p>
+        <div className="route-sample">
+          <Tex>{first.statement}</Tex>
+        </div>
+        <Link className="btn btn-primary btn-big" to="/estudio">
+          Ver el plan
+        </Link>
+      </Row>
+    </div>
+  )
+}
+
+const earlier = (n: number) => `${n} ${n === 1 ? 'línea anterior' : 'líneas anteriores'}`
+
+function ResumeProblem({ last }: { last: ProblemLast }) {
+  const p = generate(last.family, last.level, last.seed)
+  const lines = p.steps.flatMap((s) => s.lines.map((tex, i) => ({ tex, step: s.title, first: i === 0, note: s.notes?.[i] })))
+  const line = Math.min(last.line, lines.length)
+  const done = line >= lines.length
+  const from = Math.max(0, line - VISIBLE_LINES)
+  const shown = lines.slice(from, line)
+  const code = exerciseCode(last.family, last.level)
+  const [practiceSeed] = useState(() => Math.floor(Math.random() * 100000) + 1)
+  const practiceLevel = last.level === 'T' ? 'G1' : last.level
+  const here = resumeHref({ ...last, line })
+
+  return (
+    <div className="sheet">
+      <Row className="sheet-head">
+        <h1>{done ? `Terminaste ${code}` : `Ibas en la línea ${line}`}</h1>
+        <p className="muted">
+          {code} · {p.method} · {line} de {lines.length} líneas
+        </p>
+        <div className="sheet-statement">
+          <Tex>{p.statement}</Tex>
+        </div>
+      </Row>
+      {from > 0 && (
+        <Row className="sheet-earlier wide-only">
+          <p className="muted">{earlier(from)}</p>
+        </Row>
+      )}
+      {line > PHONE_LINES && (
+        <Row className="sheet-earlier phone-only">
+          <p className="muted">{earlier(line - PHONE_LINES)}</p>
+        </Row>
+      )}
+      <ol className="sheet-lines" start={from + 1}>
+        {shown.map((l, i) => {
+          const n = from + i + 1
+          const current = n === line
+          return (
+            <li key={n} className={`sheet-row${current ? ' current' : ''}${n <= line - PHONE_LINES ? ' wide-only' : ''}`} aria-current={current ? 'step' : undefined}>
+              <div className="sheet-body">
+                <div className="sheet-line">
+                  <span className="sheet-n">{n}</span>
+                  <span className="sheet-tex">
+                    <Tex>{l.tex}</Tex>
+                  </span>
+                </div>
+              </div>
+              {/* En el documento va después de la línea; en computador pasa al margen. */}
+              <div className="sheet-margin sheet-why">
+                {(l.first || i === 0) && <b>{l.step}</b>}
+                {l.note && <Md>{l.note}</Md>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      <Row className="sheet-actions" margin={done ? 'Para saber si ya sale, prueba otro.' : null}>
+        {done ? (
+          <>
+            <Link className="btn btn-primary btn-big" to={`/practica/${last.family}/${practiceLevel}?seed=${practiceSeed}&intento=1`}>
+              Ahora uno parecido, sin mirar
+            </Link>
+            <Link className="btn btn-big" to={here}>
+              Repasar la solución
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link className="btn btn-primary btn-big" to={resumeHref({ ...last, line: line + 1 })}>
+              Ver la línea {line + 1}
+            </Link>
+            <Link className="btn btn-big" to={`${here}&intento=1`}>
+              Lo intento en papel
+            </Link>
+          </>
+        )}
+      </Row>
+    </div>
+  )
+}
+
+function ResumeOther({ last }: { last: Exclude<Last, ProblemLast> }) {
+  if (last.kind === 'algebra') {
+    const l = LESSONS.find((x) => x.id === last.id)!
+    return (
+      <div className="sheet">
+        <Row className="sheet-head">
+          <h1>Ibas en álgebra</h1>
+          <p className="muted">{l.title}</p>
+        </Row>
+        <Row margin="Por qué importa">
+          <div className="sheet-note">
+            <Md>{l.why}</Md>
+          </div>
+        </Row>
+        <Row className="sheet-actions">
+          <Link className="btn btn-primary btn-big" to={resumeHref(last)}>
+            Seguir con la lección
+          </Link>
+        </Row>
+      </div>
+    )
+  }
+  const p = generate(last.family, last.level, last.seed)
+  const code = exerciseCode(last.family, last.level)
+  return (
+    <div className="sheet">
+      <Row className="sheet-head">
+        <h1>Ibas en un quiz</h1>
+        <p className="muted">
+          {code} · {p.method}
+        </p>
+        <div className="sheet-statement">
+          <Tex>{p.statement}</Tex>
+        </div>
+      </Row>
+      <Row className="sheet-actions" margin="El quiz vuelve a empezar desde la pregunta 1.">
+        <Link className="btn btn-primary btn-big" to={resumeHref(last)}>
+          Volver al quiz
+        </Link>
+      </Row>
+    </div>
+  )
+}
+
+function BelowFold({ returning }: { returning: boolean }) {
+  const [mastery] = useState(getMastery)
+  const entries = Object.entries(mastery) as [string, Mastery][]
+  return (
+    <div className="sheet sheet-after">
+      {returning && (
+        <Row>
+          <h2>Cambiar de ruta</h2>
+          <p className="links">
+            <Link to="/algebra?diagnostico=1">Voy desde cero</Link>
+            <Link to="/estudio">Tengo examen pronto</Link>
+            <Link to="/taller">Todos los ejercicios</Link>
+          </p>
+        </Row>
+      )}
+      {entries.length > 0 && (
+        <Row>
+          <h2>Tus ejercicios</h2>
+          <ul className="mastery">
+            {entries.map(([code, state]) => (
+              <li key={code}>
+                <MasteryMark state={state} />
+                <b>{code}</b>
+                <span>{MASTERY_LABEL[state]}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="links">
+            <Link to="/estudio">Ver plan y progreso</Link>
+          </p>
+        </Row>
+      )}
+      <Row>
+        <p className="muted">Después de la primera visita la app funciona sin internet, menos el agente de IA y ejecutar Python.</p>
+      </Row>
+    </div>
+  )
+}
+
+/** Anillo vacío, medio lleno o lleno: el estado se lee por la forma, no solo por el color. */
+function MasteryMark({ state }: { state: Mastery }) {
+  return (
+    <svg className={`mark mark-${state}`} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" />
+      {state === 'intentado' && <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" />}
+      {state === 'solo' && <circle className="full" cx="8" cy="8" r="6.5" />}
+    </svg>
+  )
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
@@ -7,81 +7,11 @@ import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TAL
 import { levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
 
-export function Home() {
-  return (
-    <div className="page">
-      <h1>Cálculo Integral desde cero</h1>
-      <p className="lead">
-        Una guía para aprobar el examen paso a paso: ejercicios del taller resueltos, variantes ilimitadas, gráficas interactivas y cómo comprobar todo con tu <b>Casio fx-570ES PLUS</b>.
-      </p>
-      <div className="grid-3">
-        <Link className="card big" to="/taller">
-          <h3>① Taller resuelto</h3>
-          <p>Los 9 ejercicios del taller más el taller de volúmenes (discos y arandelas), línea por línea, con gráfica y verificación.</p>
-        </Link>
-        <Link className="card big" to="/practica">
-          <h3>② Práctica con variantes</h3>
-          <p>Por cada ejercicio: 2 gemelos y 2 retos con trigonometría, π y más. Infinitos nuevos con un clic.</p>
-        </Link>
-        <Link className="card big" to="/casio">
-          <h3>③ Tu calculadora Casio</h3>
-          <p>Aprende las teclas exactas para verificar integrales, derivadas, cortes y áreas.</p>
-        </Link>
-      </div>
-      <div className="panel">
-        <h3>Cómo estudiar esto (plan anti-bloqueo)</h3>
-        <ol>
-          <li><b>Un ejercicio a la vez.</b> Abre uno del taller y avanza con <kbd>→</kbd> línea por línea. Si te cansas, usa el <b>Modo foco</b>.</li>
-          <li><b>Trabaja en bloques de 15 minutos</b> y descansa 3. Tu cerebro retiene más con pausas.</li>
-          <li><b>Primero lo intentas, luego miras.</b> Usa las pistas antes de ver la solución.</li>
-          <li><b>Después de cada ejercicio: verifica con la Casio.</b> Es lo que harás en el examen.</li>
-          <li><b>Repite con una variante gemela</b> hasta que salga sin mirar. Ahí está la nota.</li>
-        </ol>
-      </div>
-      <div className="grid-3">
-        <Link className="card big" to="/quiz/1/G1">
-          <h3>④ Quiz guiado</h3>
-          <p>Un paso a la vez, con autocompletado y pistas graduadas. Pensado para mantener el foco.</p>
-        </Link>
-        <Link className="card big" to="/examen">
-          <h3>⑤ Modo examen</h3>
-          <p>6 integrales + 3 áreas + 2 volúmenes con temporizador. En áreas y volúmenes debes graficar y marcar los límites.</p>
-        </Link>
-        <Link className="card big" to="/config">
-          <h3>⚙ Agente de IA</h3>
-          <p>Pega tu API key (OpenAI u opencode Go) y pide explicaciones de cualquier línea del procedimiento o del código Python.</p>
-        </Link>
-      </div>
-      <div className="panel">
-        <h3>🐍 Para quien programa</h3>
-        <p>Cada ejercicio trae su <b>versión en Python (SymPy)</b>, bloque por bloque, que puedes ejecutar en el navegador, copiar o descargar. Abre cualquier ejercicio y busca la pestaña <b>“Python paso a paso”</b>.</p>
-      </div>
-      <div className="grid-3">
-        <Link className="card big" to="/cheatsheet">
-          <h3>⑥ Cheatsheet explicado</h3>
-          <p>Cada fórmula con su porqué, un ejemplo y una frase para recordarla. Con tarjetas de repaso espaciado.</p>
-        </Link>
-        <Link className="card big" to="/algebra">
-          <h3>⑦ Álgebra desde cero</h3>
-          <p>Signos, fracciones, potencias, factorizar, despejar, trigonometría y logaritmos, con práctica y diagnóstico.</p>
-        </Link>
-        <Link className="card big" to="/estudio">
-          <h3>⑧ Estudio y progreso</h3>
-          <p>Plan para antes del examen, técnicas para la atención y la memoria, y tu racha.</p>
-        </Link>
-      </div>
-      <div className="panel note tip">
-        <b>Sin internet:</b> después de la primera visita la app queda guardada en el navegador y funciona offline (menos el agente de IA y “Ejecutar Python aquí”).
-      </div>
-    </div>
-  )
-}
-
 export function Taller() {
   return (
     <div className="page">
       <h1>Taller de Cálculo Integral</h1>
-      <p className="lead">Escuela Naval de Cadetes “Almirante Padilla” · Identifica el método y resuelve cada integral.</p>
+      <p className="lead">Identifica el método y resuelve cada integral.</p>
       <h2>🎯 Parcial final</h2>
       <p className="lead">Dos ejercicios tipo, justificados paso a paso. Estudia primero el resuelto y luego sube de nivel; en cada nivel puedes pedir más variantes con 🎲.</p>
       <div className="grid-3">
@@ -146,18 +76,21 @@ export function TallerItem() {
   const f = Number(fam)
   const p = useMemo(() => generate(f, 'T'), [f])
   const nav = useNavigate()
+  const [sp] = useSearchParams()
+  const attempting = sp.get('intento') === '1'
   return (
     <div className="page">
       <div className="crumbs">
         <Link to="/taller">← Taller</Link> / {itemName(f)}
       </div>
       <h1>
-        {itemName(f)} · {FAMILY_TITLE[f]}
+        {itemName(f)}
+        {!attempting && ` · ${FAMILY_TITLE[f]}`}
       </h1>
       <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} />
       <div className="row">
         {f > 1 && <button className="btn" onClick={() => nav(`/taller/${f - 1}`)}>← Anterior</button>}
-        <button className="btn btn-primary" onClick={() => nav(`/practica/${f}/G1`)}>Practicar variantes de este ejercicio →</button>
+        <button className="btn" onClick={() => nav(`/practica/${f}/G1`)}>Practicar variantes de este ejercicio →</button>
         {f < 13 && <button className="btn" onClick={() => nav(`/taller/${f + 1}`)}>Siguiente →</button>}
       </div>
     </div>
@@ -169,8 +102,15 @@ export function Practica() {
   const nav = useNavigate()
   const f = Number(fam ?? 1)
   const lv = (level ?? 'G1') as Level
-  const [sp] = useSearchParams()
-  const [seed, setSeed] = useState(Number(sp.get('seed')) || 1)
+  const [sp, setSp] = useSearchParams()
+  const attempting = sp.get('intento') === '1'
+  const seed = Number(sp.get('seed')) || 1
+  const another = () =>
+    setSp((q) => {
+      q.set('seed', String(Math.floor(Math.random() * 100000) + 1))
+      q.delete('line')
+      return q
+    }, { replace: true })
   const p = useMemo(() => generate(f, lv, seed), [f, lv, seed])
   return (
     <div className="page">
@@ -178,22 +118,23 @@ export function Practica() {
       <div className="panel selectors">
         <label>
           Ejercicio del taller
-          <select value={f} onChange={(e) => { nav(`/practica/${e.target.value}/${lv}`); setSeed(1) }}>
+          <select value={f} onChange={(e) => nav(`/practica/${e.target.value}/${lv}`)}>
             {ALL_FAMILIES.map((x) => (
               <option key={x} value={x}>
-                {TALLER_LABEL[x]} · {FAMILY_TITLE[x]}
+                {TALLER_LABEL[x]}
+                {!attempting && ` · ${FAMILY_TITLE[x]}`}
               </option>
             ))}
           </select>
         </label>
         <div className="seg" role="group" aria-label="Nivel">
           {LEVELS.map((l) => (
-            <button key={l} className={l === lv ? 'seg-b on' : 'seg-b'} onClick={() => { nav(`/practica/${f}/${l}`); setSeed(1) }}>
+            <button key={l} className={l === lv ? 'seg-b on' : 'seg-b'} onClick={() => nav(`/practica/${f}/${l}`)}>
               {levelLabel(f, l)}
             </button>
           ))}
         </div>
-        <button className="btn btn-primary" onClick={() => setSeed(Math.floor(Math.random() * 100000) + 1)} disabled={lv === 'T'}>
+        <button className="btn btn-primary" onClick={another} disabled={lv === 'T'}>
           🎲 Otra variante
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { bumpCounter, getCards, rateCard, resetCards } from '../app-storage'
 import { Md, Tex } from '../components/Tex'
@@ -7,7 +8,9 @@ import type { Entry } from '../content/cheatsheet'
 
 export function Cheatsheet() {
   const [q, setQ] = useState('')
-  const [mode, setMode] = useState<'read' | 'cards'>('read')
+  const [sp, setSp] = useSearchParams()
+  const mode = sp.get('modo') === 'tarjetas' ? 'cards' : 'read'
+  const setMode = (m: 'read' | 'cards') => setSp(m === 'cards' ? { modo: 'tarjetas' } : {}, { replace: true })
   return (
     <div className="page">
       <h1>Cheatsheet explicado</h1>
