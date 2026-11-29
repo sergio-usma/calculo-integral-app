@@ -8,7 +8,7 @@ import { NotFound } from './NotFound'
 import { Solve } from '../components/Solve'
 import { Inline, Md, Tex } from '../components/Tex'
 import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
-import { levelLabel } from '../engine/types'
+import { familyKind, levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
 
 export function Taller() {
@@ -149,7 +149,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
       <h1>Practicar</h1>
       <details className="chooser" open={choosing} onToggle={(e) => setChoosing(e.currentTarget.open)}>
         <summary>
-          {TALLER_LABEL[f]} · {levelLabel(f, lv)} · Cambiar ejercicio
+          {familyKind(f)} {TALLER_LABEL[f]} · {levelLabel(f, lv)} · Cambiar
         </summary>
       <div className="panel selectors">
         <label>
@@ -157,8 +157,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
           <select value={f} onChange={(e) => nav(`/practica/${e.target.value}/${lv}`)}>
             {ALL_FAMILIES.map((x) => (
               <option key={x} value={x}>
-                {TALLER_LABEL[x]}
-                {solution && ` · ${FAMILY_TITLE[x]}`}
+                {TALLER_LABEL[x]} · {solution ? FAMILY_TITLE[x] : familyKind(x)}
               </option>
             ))}
           </select>

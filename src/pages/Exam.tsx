@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { speak, speakText } from '../speak'
+import { byTopic } from '../exam-summary'
 import { Link } from 'react-router-dom'
 import { Graph } from '../components/Graph'
 import { MathField } from '../components/MathField'
@@ -71,8 +72,10 @@ const newExam = (minutes: number): ExamState => ({
   answers: PLAN.map(() => ({ text: '', marks: [] })),
 })
 
+const answered = (a: Answer) => !!a.text.trim()
+
 const submitQuestion = (answers: Answer[]) => {
-  const empty = answers.filter((a) => !a.text.trim()).length
+  const empty = answers.filter((a) => !answered(a)).length
   const pending = empty === 0 ? 'Todos los ejercicios tienen respuesta.' : empty === 1 ? 'Queda 1 ejercicio sin respuesta.' : `Quedan ${empty} ejercicios sin respuesta.`
   return `${pending} ¿Entregar el examen? Después no podrás cambiarlo.`
 }
@@ -141,11 +144,20 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
     saveExam({ seed, deadline, cur, submitted, answers: ans })
   }, [seed, deadline, cur, submitted, ans])
 
+  const nav = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = nav.current
+    const on = box?.querySelector<HTMLElement>('.on')
+    if (box && on) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2
+  }, [cur, submitted])
+
   const upd = (i: number, patch: Partial<Answer>) => setAns((a) => a.map((x, k) => (k === i ? { ...x, ...patch } : x)))
   const scores = useMemo(() => (submitted ? problems.map((p, i) => grade(p, ans[i])) : []), [submitted, problems, ans])
   const total = scores.reduce((s, x) => s + x.total, 0)
   const max = scores.reduce((s, x) => s + x.max, 0)
   const grade5 = max ? (total / max) * 5 : 0
+  const topics = byTopic(scores.map((s, i) => ({ family: problems[i].family, total: s.total, max: s.max })))
+  const nextSeed = (seed % 90000) + 7
   const mm = String(Math.floor(left / 60)).padStart(2, '0')
   const ss = String(left % 60).padStart(2, '0')
 
@@ -157,7 +169,27 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
           <p className="exam-grade">
             Nota: <b>{grade5.toFixed(1)} / 5.0</b> <span className="muted">({total} de {max} puntos)</span>
           </p>
+          <p>{total === max ? 'Todo correcto. Prueba un examen nuevo en otro momento para confirmarlo.' : 'Un simulacro sirve para saber qué repasar. Empieza por el primer tema de la lista.'}</p>
         </Row>
+        {total < max && (
+          <Row rule margin={<h2>Qué repasar</h2>}>
+            <ol className="nb-list">
+              {topics.map((t, i) => (
+                <li key={t.name} className="nb-entry">
+                  <b>{t.name}</b>
+                  <span className="muted">{t.total === t.max ? 'Completo' : `${t.total} de ${t.max} puntos`}</span>
+                  {t.total < t.max && (
+                    <div className="row tight">
+                      <Link className={i === 0 ? 'btn btn-primary btn-big' : 'btn btn-big'} to={`/practica/${t.weakest}/G1?seed=${nextSeed}&intento=1`}>Practicar</Link>
+                      <Link className="btn btn-big" to={`/algebra/${t.lesson}`}>Repasar el álgebra</Link>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </Row>
+        )}
+        <Row rule margin={<h2>Ejercicio por ejercicio</h2>} />
         {problems.map((p, i) => (
           <Row
             key={p.id}
@@ -196,17 +228,16 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
   return (
     <div className="page">
       <h1 className="visually-hidden">Examen en curso</h1>
-      <Row
-        margin={
-          <>
-            <b>Examen</b>
-            <p className={`pomo ${left < 300 ? 'zero' : ''}`} role="timer" aria-label={`Quedan ${mm} minutos y ${ss} segundos`}>{mm}:{ss}</p>
-          </>
-        }
-      >
-        <div className="exam-nav" role="group" aria-label="Ejercicios">
+      {/* El reloj y la entrega acompañan mientras se responde. */}
+      <div className="exam-bar">
+        <p className={`pomo ${left < 300 ? 'zero' : ''}`} role="timer" aria-label={`Quedan ${Number(mm)} minutos y ${Number(ss)} segundos`}>{mm}:{ss}</p>
+        <span className="muted">{ans.filter(answered).length}/{problems.length} respondidos</span>
+        <button className="btn btn-big" onClick={() => { if (confirm(submitQuestion(ans))) setSubmitted(true) }}>Entregar</button>
+      </div>
+      <Row margin={<b>Ejercicios</b>}>
+        <div className="exam-nav" role="group" aria-label="Ejercicios" ref={nav}>
           {problems.map((_, i) => {
-            const done = !!(ans[i].text || ans[i].marks.length)
+            const done = answered(ans[i])
             return (
               <button key={i} className={`seg-b ${i === cur ? 'on' : ''} ${done ? 'done' : ''}`} aria-current={i === cur} aria-label={`Ejercicio ${label(i)}${done ? ', con respuesta' : ''}`} onClick={() => setCur(i)}>
                 {label(i)}
@@ -214,7 +245,6 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
             )
           })}
         </div>
-        <button className="btn btn-big" onClick={() => { if (confirm(submitQuestion(ans))) setSubmitted(true) }}>Entregar</button>
       </Row>
       <Row rule margin={<h2>Ejercicio {label(cur)}</h2>}>
         <Tex block>{p.statement}</Tex>

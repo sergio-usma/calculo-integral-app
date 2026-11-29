@@ -1,56 +1,46 @@
 # Cálculo Integral desde cero
 
-App web (React + TypeScript + Vite, 100 % estática) para preparar el examen de Cálculo Integral:
-taller resuelto línea por línea, variantes ilimitadas, gráficas interactivas y guía de la Casio fx-570ES PLUS.
-Todas las fórmulas se muestran en LaTeX (KaTeX).
+App web 100 % estática (React + TypeScript + Vite) para aprender integrales, áreas y volúmenes de revolución partiendo de cero. Se usa igual en celular y en computador, es gratuita y no necesita servidor.
 
 ## Qué incluye
 
-- **Taller resuelto** (9 ejercicios + taller de volúmenes: I discos/esfera y II arandelas, con variantes, gráfica del elemento de integración, quiz y modo examen) con visor de pasos tipo depurador (líneas L1…, breakpoints, variables).
-- **Gráficas interactivas** (área, rectángulo `dx`, suma de rectángulos, integral definida).
-- **Práctica**: 4 variantes por ejercicio (2 gemelas + 2 retos con trigonometría y π).
-- **🐍 Versión en Python por ejercicio**: script SymPy bloque a bloque, ejecutable en el navegador (Pyodide, opcional), copiable y descargable. Todos los scripts se verifican con Python real (`scripts/verify-python.py`).
-- **Agente de IA (opcional)**: pega tu API key (OpenAI / opencode Go / compatible) y el ID del modelo; cita líneas con clic o `@L5` / `@P12`. Respuestas en LaTeX. La clave solo vive en tu navegador.
-- **Quiz guiado** con autocompletado, pistas graduadas, temporizador de 15 min y pista del agente.
-- **Modo examen** con temporizador, gráfica con clics (marcar cortes) y corrección con rúbrica.
-- **Casio fx-570ES PLUS**: teclas para verificar cada ejercicio.
+- **Ejercicios resueltos** línea por línea, con la explicación de cada paso, gráfica y comprobación en la Casio fx-570ES PLUS. Incluye dos ejercicios tipo de parcial final.
+- **Práctica** en un solo recorrido: intentar el resultado, pedir pistas o ir paso a paso. Cada ejercicio tiene variantes ilimitadas (Parecido y Reto).
+- **Campo de fórmulas** con teclado matemático: las respuestas se escriben como en el cuaderno.
+- **Álgebra desde cero**: lecciones cortas con ejemplo, práctica y diagnóstico.
+- **Modo examen** con reloj, marcado de cortes en la gráfica, rúbrica y un resumen de qué repasar.
+- **Hoja de fórmulas** y tarjetas de repaso espaciado.
+- **Plan y progreso**, guardados solo en el navegador.
+- **Python** por ejercicio (SymPy), ejecutable en el navegador la primera vez con internet.
+- **Agente de IA opcional**, con código de acceso o clave de API propia.
+- **Sin conexión**: la primera visita guarda la app completa.
 
-- **Cheatsheet explicado** (36 fórmulas con porqué, ejemplo y mnemotecnia; las verificables están comprobadas numéricamente) y **tarjetas de repaso espaciado**.
-- **Álgebra desde cero**: 7 lecciones con ejemplo paso a paso, práctica con ejercicios generados y diagnóstico.
-- **Estudio y progreso**: plan para antes del examen, técnicas para atención/memoria y racha.
-- **Modo offline**: service worker propio (la app queda guardada tras la primera visita).
+El diseño se describe en [DESIGN.md](DESIGN.md) y las decisiones de producto y vocabulario en [PRODUCT.md](PRODUCT.md).
 
 ## Desarrollo
 
 ```bash
 npm install
-npm run dev      # servidor local
-npm test         # verifica con cálculo numérico que TODAS las variantes son matemáticamente correctas
-npm run build    # genera dist/
+npm run dev      # servidor local (añade `-- --host` para abrirla desde el celular en la misma red)
+npm test         # comprueba numéricamente las variantes, los textos y los casos límite
+npm run build    # genera dist/, incluida la lista de archivos para usarla sin conexión
 
 # Verificar los scripts de Python generados con Python real (requiere: pip install sympy)
 PY_OUT=py-scripts.json npx vitest run scripts/export-python.test.ts
 python scripts/verify-python.py py-scripts.json
 
-# Pruebas de interfaz reales en Edge (requiere: npx vite preview --port 4173)
-node scripts/e2e-ui.mjs <carpeta>      # examen con clics, quiz, panel del agente
-node scripts/e2e-stage3.mjs <carpeta>  # cheatsheet, tarjetas, álgebra y modo OFFLINE
-node scripts/e2e-pyodide.mjs           # ejecuta el script de Python dentro del navegador
+# Pruebas de interfaz en Edge (Windows; requieren `npx vite preview --port 4173`)
+node scripts/e2e-ui.mjs <carpeta>      # examen, práctica y panel del agente
+node scripts/e2e-stage3.mjs <carpeta>  # fórmulas, tarjetas, álgebra y modo sin conexión
+node scripts/e2e-pyodide.mjs           # ejecuta Python dentro del navegador
 ```
 
-## Publicar en GitHub Pages
+## Publicar
 
-1. Crea un repositorio vacío en GitHub (por ejemplo `calculo-integral-app`).
-2. Desde esta carpeta:
+El repositorio ya tiene el flujo `.github/workflows/deploy.yml`: **cada push a `main` publica en GitHub Pages** (instala, pasa las pruebas, compila y despliega). En GitHub, **Settings → Pages → Source** debe ser “GitHub Actions”.
 
-```bash
-git branch -M main
-git remote add origin https://github.com/<tu-usuario>/calculo-integral-app.git
-git push -u origin main
-```
+La app usa rutas con `#` y `base: './'`, así que funciona con cualquier nombre de repositorio.
 
-3. En GitHub: **Settings → Pages → Build and deployment → Source: “GitHub Actions”**.
-4. El workflow `.github/workflows/deploy.yml` corre las pruebas, construye y publica.
-   La URL será `https://<tu-usuario>.github.io/calculo-integral-app/`.
+### Agente de IA
 
-La app usa rutas con `#` y `base: './'`, así que funciona en cualquier nombre de repositorio.
+`VITE_AGENT_PROXY_URL` (archivo `.env`) es la dirección pública del intermediario de la carpeta `proxy/`. No es una clave: la clave vive solo en ese intermediario. No pongas claves en `.env`, porque está dentro del repositorio.

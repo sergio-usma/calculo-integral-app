@@ -104,6 +104,10 @@ export interface Problem {
   py?: PyMeta
 }
 
+/** De qué trata cada ejercicio, sin decir el método (eso se decide al resolverlo). */
+export const familyKind = (family: number): string =>
+  family >= 13 ? 'Parcial: área y volumen' : family === 12 ? 'Parcial: volumen' : family >= 10 ? 'Volumen' : family >= 7 ? 'Área entre curvas' : 'Integral'
+
 export const FAMILY_TITLE: Record<number, string> = {
   1: 'Sustitución con potencia',
   2: 'Sustitución con raíz',

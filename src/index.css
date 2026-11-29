@@ -584,6 +584,14 @@ input[type='range'] { width: 100%; max-width: 100%; margin: 0; display: block; }
 .stats { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 32px; }
 .stats dt { color: var(--muted); font-size: 0.92rem; }
 .stats dd { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--blue); }
+.exam-bar { position: sticky; top: var(--topbar-h); z-index: 7; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 4px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.exam-bar .pomo { margin: 0; font-size: 1.5rem; }
+.exam-bar .muted { min-width: 0; text-align: center; }
+@media (max-width: 799px) { .exam-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .exam-nav .seg-b { flex: none; } }
+.nb-entry > .muted { display: block; }
+.agent-off { padding: 12px; }
+/* Líneas de lectura cómodas en pantallas anchas. */
+.nb-body .md p, .nb-body .md li { max-width: 66ch; }
 .exam-grade { font-size: 1.35rem; }
 :root { --fill-a: color-mix(in srgb, var(--blue) 40%, transparent); --fill-b: color-mix(in srgb, var(--red) 36%, transparent); }
 @media (min-width: 800px) {

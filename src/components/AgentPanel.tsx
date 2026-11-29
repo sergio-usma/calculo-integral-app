@@ -33,7 +33,7 @@ export function AgentPanel() {
     <aside className={`agent${a.wide ? ' wide' : ''}`} aria-label="Agente de IA">
       <div className="agent-head">
         <b>Agente tutor</b>
-        <span className="muted agent-model">{a.configured ? `${a.settings.model}` : 'sin configurar'}</span>
+        {a.configured && <span className="muted agent-model">{a.settings.model}</span>}
         <span className="spacer" />
         <button className="btn-tiny" onClick={() => setHist((h) => !h)} aria-pressed={hist}>Historial</button>
         <button className="btn-tiny" onClick={() => { a.newChat(); setHist(false) }} title="Nuevo chat (archiva el actual)">Nuevo</button>
@@ -54,11 +54,22 @@ export function AgentPanel() {
           ))}
         </div>
       )}
-      {!a.configured && (
-        <div className="note warn">
-          {a.settings.provider === 'proxy' ? 'Falta tu código de acceso.' : 'Falta tu clave de API o el ID del modelo.'} <Link to="/config" onClick={() => a.setOpen(false)}>Ir a Ajustes</Link>
+      {!a.configured ? (
+        <div className="agent-body">
+          <div className="agent-off">
+            <p><b>El agente es opcional.</b> Explica con más detalle la línea que elijas. Todo lo demás de la app funciona sin él.</p>
+            <p>{a.settings.provider === 'proxy' ? 'Para usarlo necesitas un código de acceso.' : 'Para usarlo necesitas tu clave de API y el ID de un modelo.'}</p>
+            <Link className="btn btn-primary btn-big" to="/config" onClick={() => a.setOpen(false)}>Configurarlo en Ajustes</Link>
+            {a.ref && (
+              <div className="ref-chip">
+                <b>Línea elegida: {a.ref.kind}{a.ref.n}</b>
+                {a.ref.kind === 'L' ? <Tex>{a.ref.text}</Tex> : <code>{a.ref.text}</code>}
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      ) : (
+        <>
       <div className="agent-body">
       <div className="agent-ctx">
         {a.problem ? (
@@ -133,6 +144,8 @@ export function AgentPanel() {
           <button className="btn btn-primary" onClick={submit}>Enviar</button>
         )}
       </div>
+        </>
+      )}
     </aside>
   )
 }
