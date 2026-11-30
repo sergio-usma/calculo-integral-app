@@ -13,6 +13,25 @@ const QUICK: [string, string][] = [
   ['Truco para recordarlo', 'Dame una regla mnemotécnica corta para no olvidar esta idea en el examen.'],
 ]
 
+/** Iconos de la cabecera: trazo único de 1.8 sobre una rejilla de 24. */
+const ICONS = {
+  history: 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4M12 7.5V12l3.2 2',
+  new: 'M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M17.7 3.8a1.9 1.9 0 0 1 2.7 2.7L12.5 14.4l-3.6.9.9-3.6z',
+  expand: 'M9 6l-6 6 6 6M15 6l6 6-6 6M3 12h18',
+  reduce: 'M3 6l6 6-6 6M21 6l-6 6 6 6M9 12H3M21 12h-6',
+  close: 'M6 6l12 12M18 6L6 18',
+}
+
+function HeadButton({ icon, label, pressed, className, onClick }: { icon: keyof typeof ICONS; label: string; pressed?: boolean; className?: string; onClick: () => void }) {
+  return (
+    <button type="button" className={className ? `agent-icon ${className}` : 'agent-icon'} aria-label={label} title={label} aria-pressed={pressed} onClick={onClick}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d={ICONS[icon]} />
+      </svg>
+    </button>
+  )
+}
+
 export function AgentPanel() {
   const a = useAgent()
   const [text, setText] = useState('')
@@ -32,13 +51,14 @@ export function AgentPanel() {
   return (
     <aside className={`agent${a.wide ? ' wide' : ''}`} aria-label="Agente de IA">
       <div className="agent-head">
-        <b>Agente tutor</b>
-        {a.configured && <span className="muted agent-model">{a.settings.model}</span>}
-        <span className="spacer" />
-        <button className="btn-tiny" onClick={() => setHist((h) => !h)} aria-pressed={hist}>Historial</button>
-        <button className="btn-tiny" onClick={() => { a.newChat(); setHist(false) }} title="Nuevo chat (archiva el actual)">Nuevo</button>
-        <button className="btn-tiny expand-btn" onClick={() => a.setWide(!a.wide)} aria-pressed={a.wide}>{a.wide ? 'Reducir' : 'Ampliar'}</button>
-        <button className="btn-tiny" onClick={() => a.setOpen(false)}>Cerrar</button>
+        <div className="agent-title">
+          <b>Agente tutor</b>
+          {a.configured && <span className="muted agent-model" title={a.settings.model}>{a.settings.model}</span>}
+        </div>
+        <HeadButton icon="history" label="Historial de conversaciones" pressed={hist} onClick={() => setHist((h) => !h)} />
+        <HeadButton icon="new" label="Conversación nueva (la actual se guarda)" onClick={() => { a.newChat(); setHist(false) }} />
+        <HeadButton icon={a.wide ? 'reduce' : 'expand'} label={a.wide ? 'Reducir el panel' : 'Ampliar el panel'} pressed={a.wide} className="expand-btn" onClick={() => a.setWide(!a.wide)} />
+        <HeadButton icon="close" label="Cerrar el agente" className="agent-close" onClick={() => a.setOpen(false)} />
       </div>
       {hist && (
         <div className="agent-hist" role="list">

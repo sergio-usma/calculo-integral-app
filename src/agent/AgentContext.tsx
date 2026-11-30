@@ -5,7 +5,6 @@ import type { ChatMessage } from './client'
 import { isConfigured, loadSettings, saveSettings } from './settings'
 import type { Settings } from './settings'
 import { loadSessions, saveSessions, upsertSession } from './history'
-import { getItem, setItem } from '../storage'
 import type { Session } from './history'
 
 export interface ProblemCtx {
@@ -83,7 +82,7 @@ function buildContext(problem: ProblemCtx | null, refs: Ref[], extra?: string): 
 
 export function AgentProvider({ children }: { children: ReactNode }) {
   const [settings, setS] = useState<Settings>(loadSettings)
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(false)
   const [messages, setMessages] = useState<Msg[]>([])
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<ProblemCtx | null>(null)
@@ -91,10 +90,11 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const abort = useRef<AbortController | null>(null)
   const [sessions, setSessions] = useState<Session[]>(loadSessions)
   const sessionId = useRef<string | null>(null)
-  const [wide, setWideS] = useState(() => getItem('ci.agent.wide') === '1')
-  const setWide = useCallback((v: boolean) => {
-    setWideS(v)
-    setItem('ci.agent.wide', v ? '1' : '0')
+  // El panel siempre abre compacto: ampliarlo vale solo mientras siga abierto.
+  const [wide, setWide] = useState(false)
+  const setOpen = useCallback((v: boolean) => {
+    setOpenState(v)
+    if (!v) setWide(false)
   }, [])
 
   const setSettings = useCallback((s: Settings) => {
@@ -263,7 +263,7 @@ ${buildContext(problem, refs, extraContext)}` },
       wide,
       setWide,
     }),
-    [settings, setSettings, open, messages, busy, problem, ref, send, stop, newChat, sessions, loadSession, deleteSession, wide, setWide],
+    [settings, setSettings, open, setOpen, messages, busy, problem, ref, send, stop, newChat, sessions, loadSession, deleteSession, wide, setWide],
   )
   return <C.Provider value={value}>{children}</C.Provider>
 }

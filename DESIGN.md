@@ -285,6 +285,10 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 - Una opción o cabecera que es solo una fórmula lleva su nombre en palabras (`src/speak.ts`).
 - El tamaño de letra del navegador se respeta. Con el texto muy grande la barra superior pasa a dos filas y la inferior se desplaza.
 
+### Panel del agente
+- **Cabecera:** 56px fijos. Título y modelo en una línea cada uno (se recortan con puntos suspensivos) y cuatro botones de icono: historial, conversación nueva, ampliar o reducir y cerrar. Iconos propios de trazo 1.8, con nombre y aviso al pasar el cursor; 44px al tacto y 38px con ratón.
+- **Anchos en computador:** abre siempre en 400px (ampliar vale hasta cerrarlo); 400px normal y 1040px ampliado (un 160 % más). El ampliado flota sobre la página y desde 1800px el contenido se aparta para dejarle su columna; la conversación se limita a 820px.
+
 ## Do's and Don'ts
 
 ### Do:
