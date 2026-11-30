@@ -5,6 +5,7 @@ import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import { normalizeMath } from '../agent/mathfix'
+import { remarkStepLines } from '../agent/steplines'
 
 /** LaTeX puro (una expresión). */
 export function Tex({ children, block = false }: { children: string; block?: boolean }) {
@@ -17,11 +18,11 @@ export function Tex({ children, block = false }: { children: string; block?: boo
   return <span className={block ? 'tex-block' : 'tex-inline'} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
-/** Texto con markdown y $LaTeX$ mezclados (también para respuestas del agente). */
-export function Md({ children }: { children: string }) {
+/** Texto con markdown y $LaTeX$ mezclados. `steps` separa paso a paso (chat del agente y explicación de cada línea). */
+export function Md({ children, steps = false }: { children: string; steps?: boolean }) {
   return (
     <div className="md">
-      <ReactMarkdown remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: 'ignore' }]]}>
+      <ReactMarkdown remarkPlugins={steps ? [remarkMath, remarkGfm, remarkStepLines] : [remarkMath, remarkGfm]} rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: 'ignore' }]]}>
         {normalizeMath(children)}
       </ReactMarkdown>
     </div>

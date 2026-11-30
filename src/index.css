@@ -403,6 +403,10 @@ select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); backgr
 .katex { font-size: 1.1em; }
 .katex-display { margin: 0.4em 0; text-align: left; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
 .katex-display > .katex { text-align: left; }
+/* En el chat del agente y en la explicación de cada línea las fórmulas van centradas. */
+.msg .katex-display, .msg .katex-display > .katex { text-align: center; }
+.debugger :is(.dbg-explain, .dbg-here) :is(.md, .tex-block) .katex-display,
+.debugger :is(.dbg-explain, .dbg-here) :is(.md, .tex-block) .katex-display > .katex { text-align: center; }
 
 .btn-top { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 0.9rem; text-decoration: none; }
 .btn-top[aria-pressed='true'], .btn-top[aria-current='page'] { background: var(--on-bar); color: var(--bar); border-color: var(--on-bar); }

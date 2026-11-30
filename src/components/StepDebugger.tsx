@@ -166,13 +166,13 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
 
   const explanation = line && (
     <>
-      {line.note && <Md>{line.note}</Md>}
+      {line.note && <Md steps>{line.note}</Md>}
       <details key={curStepIdx} open={line.first}>
         <summary>Idea general del paso {curStepIdx + 1}</summary>
-        <Md>{step.why}</Md>
+        <Md steps>{step.why}</Md>
       </details>
-      {step.tip && <div className="note tip"><b>Truco:</b> <Md>{step.tip}</Md></div>}
-      {step.warn && <div className="note warn"><b>Cuidado:</b> <Md>{step.warn}</Md></div>}
+      {step.tip && <div className="note tip"><b>Truco:</b> <Md steps>{step.tip}</Md></div>}
+      {step.warn && <div className="note warn"><b>Cuidado:</b> <Md steps>{step.warn}</Md></div>}
       {onAsk && <button className="btn" onClick={() => onAsk(line.n)}>Pregúntale al agente sobre L{line.n}</button>}
     </>
   )

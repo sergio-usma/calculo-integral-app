@@ -288,6 +288,7 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 ### Panel del agente
 - **Cabecera:** 56px fijos. Título y modelo en una línea cada uno (se recortan con puntos suspensivos) y cuatro botones de icono: historial, conversación nueva, ampliar o reducir y cerrar. Iconos propios de trazo 1.8, con nombre y aviso al pasar el cursor; 44px al tacto y 38px con ratón.
 - **Anchos en computador:** abre siempre en 400px (ampliar vale hasta cerrarlo); 400px normal y 1040px ampliado (un 160 % más). El ampliado flota sobre la página y desde 1800px el contenido se aparta para dejarle su columna; la conversación se limita a 820px.
+- **Respuestas del agente y explicación de cada línea** (panel «¿Qué pasa en esta línea?» y, en celular, bajo la línea): un paso por renglón. Salto después de cada «:», la fórmula que está sola en su renglón se centra, y **nunca se corta una frase** (lo que forma parte de ella se queda dentro; un valor corto que el modelo separó se vuelve a unir; la que sigue al número de un paso va a su lado). Se respetan los saltos que escriba el modelo. Se pide en las instrucciones del agente y además lo asegura el chat (`agent/steplines.ts`).
 
 ## Do's and Don'ts
 

@@ -135,7 +135,7 @@ export function AgentPanel() {
               </>
             ) : m.content ? (
               <ErrorBoundary resetKey={m.content.length} fallback={() => <pre className="md-raw">{m.content}</pre>}>
-                <Md>{m.content}</Md>
+                <Md steps>{m.content}</Md>
               </ErrorBoundary>
             ) : (
               <span className="muted">pensando…</span>
