@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { newSessionId, streamChat } from './client'
 import type { ChatMessage } from './client'
 import { SYSTEM } from './system'
+import { LATEX_HINT, titleOf } from './shown'
+import type { Shown } from './shown'
 import { isConfigured, loadSettings, saveSettings } from './settings'
 import type { Settings } from './settings'
 import { loadSessions, saveSessions, upsertSession } from './history'
@@ -32,6 +34,8 @@ export interface Msg {
   role: 'user' | 'assistant' | 'error'
   content: string
   refs?: Ref[]
+  /** Lo que se muestra en lugar de `content` cuando el mensaje lo escribió un botón. */
+  shown?: Shown
 }
 
 interface Ctx {
@@ -46,7 +50,7 @@ interface Ctx {
   setProblem: (p: ProblemCtx | null) => void
   ref: Ref | null
   selectRef: (r: Ref | null) => void
-  send: (text: string, extraContext?: string) => Promise<void>
+  send: (text: string, extraContext?: string, shown?: Shown) => Promise<void>
   stop: () => void
   /** Archiva el chat actual y empieza uno nuevo. */
   newChat: () => void
@@ -61,8 +65,7 @@ const C = createContext<Ctx | null>(null)
 
 export { SYSTEM }
 
-/** Se añade a los prompts predefinidos para que el modelo responda siempre con fórmulas en LaTeX. */
-export const LATEX_HINT = ' Escribe TODAS las expresiones y fórmulas en LaTeX ($...$ en línea, $$...$$ en bloque).'
+export { LATEX_HINT }
 
 /** El código Python solo se envía si se pregunta por él; así el agente no lo mete en cada respuesta. */
 export function buildContext(problem: ProblemCtx | null, refs: Ref[], question: string, extra?: string): string {
@@ -126,7 +129,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const send = useCallback(
-    async (text: string, extraContext?: string) => {
+    async (text: string, extraContext?: string, shown?: Shown) => {
       if (!text.trim() || busyRef.current) return
       const problem = problemRef.current
       const settings = settingsRef.current
@@ -141,7 +144,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
         if (t && !refs.some((r) => r.kind === kind && r.n === n)) refs.push({ kind, n, text: t })
       }
       const history = messagesRef.current.filter((m) => m.role !== 'error' && m.content)
-      const userMsg: Msg = { id: nextId.current++, role: 'user', content: text, refs }
+      const userMsg: Msg = { id: nextId.current++, role: 'user', content: text, refs, shown }
       const botId = nextId.current++
       setMessages([...messagesRef.current.filter((m) => m.role !== 'error'), userMsg, { id: botId, role: 'assistant', content: '' }])
       setOpen(true)
@@ -195,11 +198,12 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (busy || !messages.some((m) => m.role === 'user')) return
     sessionId.current ??= newSessionId()
-    const first = messages.find((m) => m.role === 'user')?.content ?? 'Chat'
+    const asked = messages.find((m) => m.role === 'user')
+    const first = asked ? titleOf(asked) : 'Chat'
     setSessions((prev) => {
       const next = upsertSession(prev, {
         id: sessionId.current!,
-        title: first.replace(/\s+/g, ' ').slice(0, 60),
+        title: first,
         problemId: problemRef.current?.id,
         updatedAt: Date.now(),
         messages,

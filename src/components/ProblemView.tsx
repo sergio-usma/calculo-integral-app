@@ -108,7 +108,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           </button>
         ))}
       </nav>
-      {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT)} />}
+      {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' })} />}
       {tab === 'graph' && graphable && (p.plot ? <DiffViz key={p.id} plot={p.plot} /> : p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
       {tab === 'casio' && (
         <div className="casio-list">

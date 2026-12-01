@@ -113,7 +113,7 @@ function EntryCard({ e }: { e: Entry }) {
         <div className="note tip"><b>Para recordarlo:</b> <Md>{e.mnemonic}</Md></div>
         <button
           className="btn"
-          onClick={() => void agent.send(`Explícame con otras palabras y con un ejemplo distinto esta fórmula: ${e.name}: $${e.tex}$. ¿Cuándo la uso y cómo no confundirla?` + LATEX_HINT)}
+          onClick={() => void agent.send(`Explícame con otras palabras y con un ejemplo distinto esta fórmula: ${e.name}: $${e.tex}$. ¿Cuándo la uso y cómo no confundirla?` + LATEX_HINT, undefined, { action: 'Explícamela con otro ejemplo', note: `${e.name}: $${e.tex}$` })}
         >
           Explícamela con otro ejemplo
         </button>

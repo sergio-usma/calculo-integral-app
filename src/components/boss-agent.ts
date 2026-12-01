@@ -44,6 +44,6 @@ export function useLineActions() {
   const agent = useAgent()
   return {
     onSelectLine: (n: number, flat: { tex: string }[]) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex }),
-    onAsk: (n: number) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT),
+    onAsk: (n: number) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' }),
   }
 }

@@ -211,7 +211,7 @@ function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | n
             {res ? <button className="btn btn-primary btn-big" onClick={another}>Otro ejercicio</button> : <button className="btn btn-primary btn-big" onClick={check} disabled={!ans.trim()}>Comprobar</button>}
             <button className="btn btn-big" onClick={() => setHint(true)}>Pista</button>
             <button className="btn btn-big" onClick={another}>Saltar</button>
-            <button className="btn btn-big" onClick={() => void agent.send(`Soy principiante. Explícame paso a paso, con un ejemplo distinto, esta idea de álgebra: ${l.title}. Mi ejercicio actual era: ${ex.prompt}` + LATEX_HINT)}>Explícame más</button>
+            <button className="btn btn-big" onClick={() => void agent.send(`Soy principiante. Explícame paso a paso, con un ejemplo distinto, esta idea de álgebra: ${l.title}. Mi ejercicio actual era: ${ex.prompt}` + LATEX_HINT, undefined, { action: 'Explícame más', note: l.title })}>Explícame más</button>
           </div>
         </div>
       </Row>

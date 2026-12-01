@@ -258,12 +258,12 @@ Subrayados, en tinta azul, con 3px de separación. Las rutas alternativas se lis
 - **Marcas de dominio:** anillo vacío, medio o lleno en tinta azul, con código y nombre del estado.
 
 ### Práctica (intentar, paso a paso, cerrar)
-Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas graduadas. La respuesta final solo aparece después de las pistas. En computador las pistas van en el margen; en celular, debajo de la respuesta. "Comprobar" (principal) y "Pista N de M" quedan fijos sobre la barra inferior en celular. Un fallo dice qué revisar en `correction-red`; un acierto usa el lavado verde y marca el dominio.
+Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas graduadas. La respuesta final solo aparece después de las pistas. En computador las pistas van en el margen; en celular, debajo de la respuesta. "Comprobar" (principal) y "Pista N de M" quedan fijos sobre la barra inferior en celular. En computador forman una sola barra con las acciones secundarias («Ir paso a paso», «Ver la solución», «Pista del agente») a la derecha, bajo una única línea. Un fallo dice qué revisar en `correction-red`; un acierto usa el lavado verde y marca el dominio.
 
 ### Campo de fórmulas y teclado matemático
 - **Campo:** hoja blanca, borde de 2px, radio de 10px, mínimo 56px de alto, matemática a 1.4rem. Al enfocar, borde y contorno en tinta azul; con error, borde rojo y mensaje debajo.
 - **Teclado:** siempre visible bajo el campo, en reemplazo del teclado flotante de la librería. Teclas de al menos 44px, borde de 1px, 8px de radio, etiquetadas en KaTeX y con nombre para lectores de pantalla.
-- **Disposición:** siempre 6 columnas, como una calculadora (en computador con un ancho máximo de 480px, sin repartir las teclas en más columnas); "Funciones" despliega las trigonométricas, logaritmo, exponencial y valor absoluto. La tecla de variable cambia según la pregunta.
+- **Disposición:** la calculadora es siempre de 6 columnas. Si el campo mide 640px o más, las funciones van a su derecha en 2 columnas y «Borrar» ocupa una tercera, en las mismas cuatro filas; campo, teclado y barra de acciones comparten ancho (máximo 720px). Con menos sitio, las funciones se despliegan debajo con el botón «Funciones»; "Funciones" despliega las trigonométricas, logaritmo, exponencial y valor absoluto. La tecla de variable cambia según la pregunta.
 
 ### Visor de pasos
 - **Barra de avance:** fija abajo en todos los tamaños, con "Siguiente línea" como acción principal y el contador de línea.
@@ -300,6 +300,7 @@ En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante
 - **GeoGebra:** se carga solo al pedirlo, dentro de un marco propio, y lleva «Made with GeoGebra®». Abre con el panel de fórmulas cerrado (queda su tirador), sin el plano gris, con el eje Y vertical, el sólido centrado y los botones de inicio y zoom.
 
 ### Panel del agente
+- **Tus mensajes:** a la derecha, sobre resaltador. Si los escribió un botón, se lee la acción en negrita, su detalle y la línea citada en KaTeX; las instrucciones que viajan al modelo no se muestran.
 - **Cabecera:** 56px fijos. Título y modelo en una línea cada uno (se recortan con puntos suspensivos) y cuatro botones de icono: historial, conversación nueva, ampliar o reducir y cerrar. Iconos propios de trazo 1.8, con nombre y aviso al pasar el cursor; 44px al tacto y 38px con ratón.
 - **Anchos en computador:** abre siempre en 400px (ampliar vale hasta cerrarlo); 400px normal y 1040px ampliado (un 160 % más). El ampliado flota sobre la página y desde 1800px el contenido se aparta para dejarle su columna; la conversación se limita a 820px.
 - **Respuestas del agente y explicación de cada línea** (panel «¿Qué pasa en esta línea?» y, en celular, bajo la línea): un paso por renglón. Salto después de cada «:», la fórmula que está sola en su renglón se centra, y **nunca se corta una frase** (lo que forma parte de ella se queda dentro; un valor corto que el modelo separó se vuelve a unir; la que sigue al número de un paso va a su lado). Se respetan los saltos que escriba el modelo. Se pide en las instrucciones del agente y además lo asegura el chat (`agent/steplines.ts`).

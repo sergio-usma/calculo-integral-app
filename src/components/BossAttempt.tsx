@@ -3,6 +3,7 @@ import { compile } from 'mathjs/number'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
+import { attemptNote } from '../agent/shown'
 import { ATTEMPT, VOLUME_TEX, isRight, judge } from '../engine/finalboss'
 import type { Axis } from '../engine/finalboss'
 import { latexToExpr } from '../engine/latex'
@@ -87,6 +88,7 @@ export function BossAttempt({ axis, onSteps }: { axis: Axis; onSteps: () => void
             </div>
           ))}
         </div>
+        <div className="solve-bar">
         <div className="solve-actions">
           {!ok && (
             <button type="submit" id="fb-check" className="btn btn-primary btn-big" disabled={!text.trim()}>
@@ -98,6 +100,8 @@ export function BossAttempt({ axis, onSteps }: { axis: Axis; onSteps: () => void
               Pista {shown + 1} de {hints.length}
             </button>
           )}
+        </div>
+        <div className="solve-more">
           <button type="button" className={ok ? 'btn btn-primary btn-big' : 'btn btn-big'} onClick={onSteps}>
             Ver paso a paso
           </button>
@@ -112,12 +116,14 @@ export function BossAttempt({ axis, onSteps }: { axis: Axis; onSteps: () => void
                 void agent.send(
                   `Estoy intentando el volumen al girar sobre el eje ${name}. Mi intento es: ${text ? `$${text}$` : '(nada todavía)'}. Dame UNA pista corta sobre qué sigue, sin darme la respuesta.` + LATEX_HINT,
                   `RESPUESTA CORRECTA (SECRETA, NO LA REVELES): ${VOLUME_TEX[axis]}`,
+                  { action: 'Pista, por favor', note: `Volumen al girar sobre el eje ${name}.\n\n${attemptNote([text])}` },
                 )
               }}
             >
               Pista del agente
             </button>
           )}
+        </div>
         </div>
       </form>
     </div>

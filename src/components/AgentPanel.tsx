@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
+import type { Msg } from '../agent/AgentContext'
+import { userView } from '../agent/shown'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Md, Tex } from './Tex'
 
@@ -29,6 +31,27 @@ function HeadButton({ icon, label, pressed, className, onClick }: { icon: keyof 
         <path d={ICONS[icon]} />
       </svg>
     </button>
+  )
+}
+
+/** Tu mensaje: si lo escribió un botón, se ve qué pediste y no las instrucciones que viajan al modelo. */
+function UserMessage({ m }: { m: Msg }) {
+  const { action, note, text } = userView(m)
+  return (
+    <>
+      {action && <b className="msg-action">{action}</b>}
+      {note && <Md>{note}</Md>}
+      {text && <span className="msg-text">{text}</span>}
+      {m.refs?.map((r) => (
+        <div key={r.kind + r.n} className="msg-ref">
+          <span className="msg-ref-n">
+            {r.kind}
+            {r.n}
+          </span>
+          {r.kind === 'L' ? <Tex>{r.text}</Tex> : <code>{r.text}</code>}
+        </div>
+      ))}
+    </>
   )
 }
 
@@ -114,7 +137,7 @@ export function AgentPanel() {
       </div>
       <div className="quick">
         {(a.problem?.quick ?? QUICK.filter(([label]) => !a.problem || a.problem.pyLines.length > 0 || !label.includes('Python'))).map(([l, q]) => (
-          <button key={l} className="chip" disabled={a.busy} onClick={() => void a.send(q + LATEX_HINT)}>
+          <button key={l} className="chip" disabled={a.busy} onClick={() => void a.send(q + LATEX_HINT, undefined, { action: l })}>
             {l}
           </button>
         ))}
@@ -124,15 +147,7 @@ export function AgentPanel() {
         {a.messages.map((m) => (
           <div key={m.id} className={`msg ${m.role}`}>
             {m.role === 'user' ? (
-              <>
-                {m.refs?.map((r) => (
-                  <span key={r.kind + r.n} className="badge">
-                    {r.kind}
-                    {r.n}
-                  </span>
-                ))}
-                <span>{m.content}</span>
-              </>
+              <UserMessage m={m} />
             ) : m.content ? (
               <ErrorBoundary resetKey={m.content.length} fallback={() => <pre className="md-raw">{m.content}</pre>}>
                 <Md steps>{m.content}</Md>

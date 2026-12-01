@@ -39,10 +39,13 @@ const FUNCTIONS: Key[] = [
   fn('tan'),
   fn('ln'),
   { tex: 'e^{\\square}', name: 'exponencial', insert: 'e^{#?}' },
+  { tex: '|\\square|', name: 'valor absoluto', insert: '\\left|#0\\right|' },
   fn('arcsin'),
   fn('arctan'),
-  { tex: '|\\square|', name: 'valor absoluto', insert: '\\left|#0\\right|' },
 ]
+
+/** Desde este ancho del campo, las funciones caben al lado de la calculadora. */
+const SIDE_FROM = 640
 
 /** Las teclas según lo que pide la pregunta: variable, solo número o varios valores. */
 function keys(variable: string | null, several: boolean): Key[] {
@@ -79,6 +82,15 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   const host = useRef<HTMLDivElement>(null)
   const field = useRef<MathfieldElement | null>(null)
   const [more, setMore] = useState(false)
+  // Se mide el propio campo, no la ventana: con el agente abierto o en una columna angosta hay menos sitio.
+  const [wide, setWide] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= SIDE_FROM))
+    watch.observe(root.current!)
+    return () => watch.disconnect()
+  }, [])
   const id = useId()
   // Los oyentes del campo se crean una vez; aquí siempre encuentran la versión actual.
   const handlers = useRef({ onChange, onEnter })
@@ -193,23 +205,32 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   )
 
   return (
-    <div className={`mathfield${invalid ? ' invalid' : ''}`}>
+    <div ref={root} className={`mathfield${invalid ? ' invalid' : ''}`}>
       <div ref={host} />
       <div ref={answer} className="mf-feedback" role="status">
         {feedback}
       </div>
       {!disabled && (
-        <div className="keypad" role="toolbar" aria-label="Teclado matemático: muévete con las flechas" ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
+        <div className={wide ? 'keypad keypad-wide' : 'keypad'} role="toolbar" aria-label="Teclado matemático: muévete con las flechas" ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
           <div className="keypad-main">{keys(variable, several).map(button)}</div>
-          <div className="keypad-extra">
-            <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} onClick={() => setMore((m) => !m)}>
-              {more ? 'Ocultar funciones' : 'Funciones'}
-            </button>
-            {button(DELETE)}
-          </div>
-          <div id={id} className="keypad-functions" hidden={!more}>
-            {FUNCTIONS.map(button)}
-          </div>
+          {wide ? (
+            <div className="keypad-side">
+              {FUNCTIONS.map(button)}
+              {button(DELETE)}
+            </div>
+          ) : (
+            <>
+              <div className="keypad-extra">
+                <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} onClick={() => setMore((m) => !m)}>
+                  {more ? 'Ocultar funciones' : 'Funciones'}
+                </button>
+                {button(DELETE)}
+              </div>
+              <div id={id} className="keypad-functions" hidden={!more}>
+                {FUNCTIONS.map(button)}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

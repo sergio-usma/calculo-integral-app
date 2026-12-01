@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
+import { attemptNote } from '../agent/shown'
 import { bumpCounter } from '../app-storage'
 import { latexToExpr } from '../engine/latex'
 import { diagnose, finalQuestions, lessonFor } from '../engine/practice'
@@ -375,6 +376,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
           {hintList}
         </div>
 
+        <div className="solve-bar">
         <div className="solve-actions">
           {settled && onNext ? (
             <button type="button" ref={nextButton} className="btn btn-primary btn-big" onClick={() => onNext(ok && !failed && shown === 0 && !askedAgent)}>
@@ -420,12 +422,14 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
                 void agent.send(
                   `Estoy practicando${progress ? `, pregunta "${q.label}"` : ''}. Mi intento es: ${texts.filter(Boolean).map((t) => `$${t}$`).join('; ') || '(nada todavía)'}. Dame UNA pista corta sobre qué sigue, sin darme la respuesta.` + LATEX_HINT,
                   `PREGUNTA ACTUAL: ${progress ? q.prompt : p.statement}\nRESPUESTA CORRECTA (SECRETA, NO LA REVELES): ${questions.map((x) => x.expectedTex ?? x.expected).join(' | ')}`,
+                  { action: 'Pista, por favor', note: [progress ? q.label : '', attemptNote(texts)].filter(Boolean).join('\n\n') },
                 )
               }}
             >
               Pista del agente
             </button>
           )}
+        </div>
         </div>
       </Line>
     </form>

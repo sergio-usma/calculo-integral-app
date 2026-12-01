@@ -210,6 +210,8 @@ main > .page.home { max-width: 1040px; }
 .solve-actions, .solve-more { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 0; }
 .solve-more:empty { display: none; }
 .solve-more { padding-top: 0; }
+/* Todo lo que se hace con la respuesta: en celular, dos grupos apilados; con sitio, una sola barra. */
+.solve-bar { display: contents; }
 .solve-statement .katex-display > .katex, .solve-math .katex-display > .katex { text-align: left; }
 .chooser > summary { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--blue); font-weight: 700; }
 .chooser > summary::after { content: ''; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -223,6 +225,14 @@ main > .page.home { max-width: 1040px; }
 .chooser .seg-b { flex: 1 0 auto; white-space: nowrap; overflow-wrap: normal; border-bottom: 1px solid var(--line); }
 /* En celular el botón principal queda a la vista, sobre la barra inferior. */
 .solve form .solve-actions { position: sticky; bottom: var(--tabbar-h); background: var(--bg); border-top: 1px solid var(--line); z-index: 3; }
+/* La barra única solo cuando cabe en una fila; si no (celular, agente abierto), queda fija solo la principal. */
+.solve-body, .fb-attempt form { container-type: inline-size; }
+@container (min-width: 600px) {
+  .solve-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; max-width: 720px; padding: 12px 0; border-top: 1px solid var(--line); background: var(--bg); }
+  .solve form .solve-bar { position: sticky; bottom: var(--tabbar-h); z-index: 3; }
+  .solve-bar .solve-actions, .solve form .solve-bar .solve-actions { position: static; border-top: 0; padding: 0; background: transparent; }
+  .solve-bar .solve-more { padding: 0; }
+}
 @media (min-width: 800px) {
   .solve-row { flex-direction: row; align-items: flex-start; gap: 0; }
   .solve-margin { order: -1; flex: none; width: 280px; align-self: stretch; padding: 12px 20px 0 0; border-right: 2px solid var(--margin); }
@@ -263,9 +273,12 @@ main > .page.home { max-width: 1040px; }
 .key-math:active { background: var(--mark); }
 .key-math .katex { font-size: 1.05rem; }
 .solve-answer-label { font-weight: 700; margin: 10px 0 6px; }
-/* Con espacio, el teclado ocupa dos filas en vez de cuatro. */
-/* En computador es la misma calculadora, con su ancho: repartirla en más columnas desordenaba las teclas. */
-@media (min-width: 800px) { .keypad { width: 100%; max-width: 480px; } }
+/* Con sitio, la calculadora no cambia: las funciones y Borrar van a su derecha, en las mismas cuatro filas. */
+.keypad-wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 16px; }
+.keypad-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; gap: 6px; }
+.keypad-side > :nth-child(2n+1) { grid-column: 1; }
+.keypad-side > :nth-child(2n) { grid-column: 2; }
+.keypad-side > :last-child { grid-column: 3; grid-row: 1 / -1; }
 
 .btn-big { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; font-size: 1rem; text-decoration: none; }
 
@@ -441,7 +454,12 @@ select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); backgr
 .chip:hover:not(:disabled) { border-color: var(--blue); }
 .agent-msgs { flex: 1 0 auto; padding: 8px 12px; min-width: 0; }
 .msg { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: var(--bg); overflow: visible; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; height: auto; }
-.msg.user { background: var(--mark); }
+.msg.user { background: var(--mark); width: fit-content; max-width: 92%; margin-left: auto; }
+.msg-action { display: block; }
+.msg.user .md p { margin: 4px 0 0; }
+.msg-text { white-space: pre-wrap; }
+.msg-ref { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+.msg-ref-n { flex: none; font-size: 0.8rem; font-weight: 700; }
 .msg.error { background: var(--warn); border: 1px solid var(--warn-line); }
 .agent-input { flex: none; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .agent-input textarea { flex: 1; min-width: 0; resize: none; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-family: inherit; font-size: 16px; }
