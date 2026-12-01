@@ -71,7 +71,7 @@ function viewDirection(axis: Axis, view: ViewName): Vector3 {
   return (axis === 'x' ? new Vector3(-0.85, 0.5, 1) : new Vector3(0.75, 0.75, 1)).normalize()
 }
 
-function depthColor(t: number): Color {
+export function depthColor(t: number): Color {
   const x = Math.min(0.999, Math.max(0, t)) * (DEPTH.length - 1)
   const i = Math.floor(x)
   return new Color(DEPTH[i]).lerp(new Color(DEPTH[i + 1]), x - i)
@@ -95,7 +95,7 @@ function geometry(mesh: Geometry, axis: Axis): BufferGeometry {
   return g
 }
 
-interface Paint {
+export interface Paint {
   color: string
   opacity: number
   depth: boolean
@@ -106,7 +106,7 @@ const material = ({ color, opacity, depth, side = DoubleSide }: Paint) =>
   new MeshStandardMaterial({ color: new Color(depth ? '#ffffff' : color), vertexColors: depth, roughness: 0.42, metalness: 0.08, side, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 })
 
 /** Una superficie; si es translúcida se pinta primero por dentro y luego por fuera, para que no se mezclen mal. */
-function surface(g: BufferGeometry, paint: Paint): Object3D {
+export function surface(g: BufferGeometry, paint: Paint): Object3D {
   if (paint.opacity >= 1) return new Mesh(g, material(paint))
   const group = new Group()
   for (const [side, order] of [[BackSide, 1], [FrontSide, 2]] as const) {
@@ -118,7 +118,7 @@ function surface(g: BufferGeometry, paint: Paint): Object3D {
 }
 
 /** Líneas gruesas y nítidas (los navegadores no engrosan las líneas corrientes de WebGL). */
-function strokes(segments: number[], color: string, width: number, resolution: Vector2, opacity = 1): LineSegments2 {
+export function strokes(segments: number[], color: string, width: number, resolution: Vector2, opacity = 1): LineSegments2 {
   const g = new LineSegmentsGeometry()
   g.setPositions(segments)
   const m = new LineMaterial({ color: new Color(color).getHex(), linewidth: width, transparent: opacity < 1, opacity })
@@ -126,7 +126,7 @@ function strokes(segments: number[], color: string, width: number, resolution: V
   return new LineSegments2(g, m)
 }
 
-const chain = (points: [number, number, number][]) => points.slice(1).flatMap((p, i) => [...points[i], ...p])
+export const chain = (points: [number, number, number][]) => points.slice(1).flatMap((p, i) => [...points[i], ...p])
 
 /** Circunferencia (o arco) que dibuja una esquina al girar. */
 function ring(point: Point, axis: Axis, angle: number): number[] {
@@ -135,12 +135,12 @@ function ring(point: Point, axis: Axis, angle: number): number[] {
   return chain(Array.from({ length: steps + 1 }, (_, i) => rotate(point, axis, (angle * i) / steps)))
 }
 
-function line(points: [number, number, number][], color: string): Line {
+export function line(points: [number, number, number][], color: string): Line {
   const g = new BufferGeometry().setFromPoints(points.map((p) => new Vector3(...p)))
   return new Line(g, new LineBasicMaterial({ color: new Color(color) }))
 }
 
-function bar(from: [number, number, number], to: [number, number, number], color: string, radius = 0.045): Mesh {
+export function bar(from: [number, number, number], to: [number, number, number], color: string, radius = 0.045): Mesh {
   const a = new Vector3(...from)
   const b = new Vector3(...to)
   const d = b.clone().sub(a)
@@ -151,7 +151,7 @@ function bar(from: [number, number, number], to: [number, number, number], color
 }
 
 /** Rótulo que siempre mira a la cámara y queda dentro de la imagen exportada. */
-function label(text: string, at: [number, number, number], color: string, halo: string, size = 0.6): Sprite {
+export function label(text: string, at: [number, number, number], color: string, halo: string, size = 0.6): Sprite {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
   const font = 'italic 700 96px "Times New Roman", serif'
@@ -347,7 +347,7 @@ function content(c: SolidConfig, p: Palette, resolution: Vector2): Group {
   return root
 }
 
-function free(object: Object3D) {
+export function free(object: Object3D) {
   object.traverse((o) => {
     const m = o as Mesh
     // Los sprites comparten una geometría interna de three: solo se liberan su textura y su material.
