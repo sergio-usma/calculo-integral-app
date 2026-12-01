@@ -16,6 +16,8 @@ export interface ProblemCtx {
   pyLines: string[]
   /** Extra opcional (p. ej. quiz): lo que el alumno escribió. */
   extra?: string
+  /** Preguntas rápidas propias de esta pantalla: [rótulo, mensaje]. Si faltan, van las generales. */
+  quick?: [string, string][]
 }
 
 export interface Ref {

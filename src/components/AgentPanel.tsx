@@ -110,10 +110,10 @@ export function AgentPanel() {
             <button className="btn-tiny" onClick={() => a.selectRef(null)} aria-label="Quitar referencia">Quitar</button>
           </div>
         )}
-        <div className="muted small">Toca una línea (L = procedimiento, P = Python) o escribe <code>@L5</code>, <code>@P12</code> en tu mensaje.</div>
+        <div className="muted small">{a.problem && !a.problem.pyLines.length ? <>Toca una línea del procedimiento o escribe <code>@L5</code> en tu mensaje.</> : <>Toca una línea (L = procedimiento, P = Python) o escribe <code>@L5</code>, <code>@P12</code> en tu mensaje.</>}</div>
       </div>
       <div className="quick">
-        {QUICK.map(([l, q]) => (
+        {(a.problem?.quick ?? QUICK.filter(([label]) => !a.problem || a.problem.pyLines.length > 0 || !label.includes('Python'))).map(([l, q]) => (
           <button key={l} className="chip" disabled={a.busy} onClick={() => void a.send(q + LATEX_HINT)}>
             {l}
           </button>

@@ -9,6 +9,7 @@ App web 100 % estática (React + TypeScript + Vite) para aprender integrales, á
 - **Campo de fórmulas** con teclado matemático: las respuestas se escriben como en el cuaderno.
 - **Álgebra desde cero**: lecciones cortas con ejemplo, práctica y diagnóstico.
 - **Modo examen** con reloj, marcado de cortes en la gráfica, rúbrica y un resumen de qué repasar.
+- **Final Boss:** una región girada sobre los dos ejes, con intento y pistas, paso a paso línea por línea con el agente, laboratorio 3D (arandelas y capas cilíndricas, colores por superficie, giro continuo), comparación de resultados, el mismo sólido en GeoGebra 3D e informe para guardar como PDF.
 - **Hoja de fórmulas** y tarjetas de repaso espaciado.
 - **Plan y progreso**, guardados solo en el navegador.
 - **Python** por ejercicio (SymPy), ejecutable en el navegador la primera vez con internet.
@@ -33,7 +34,10 @@ python scripts/verify-python.py py-scripts.json
 node scripts/e2e-ui.mjs <carpeta>      # examen, práctica y panel del agente
 node scripts/e2e-stage3.mjs <carpeta>  # fórmulas, tarjetas, álgebra y modo sin conexión
 node scripts/e2e-pyodide.mjs           # ejecuta Python dentro del navegador
+node scripts/e2e-final.mjs <carpeta>   # Final Boss: 3D, GeoGebra (con internet) e informe en PDF
 ```
+
+El 3D usa [three.js](https://threejs.org) (licencia MIT). La parte de GeoGebra se carga desde geogebra.org solo cuando se pide: Made with GeoGebra®, gratuito para uso no comercial según [su licencia](https://www.geogebra.org/license).
 
 ## Publicar
 

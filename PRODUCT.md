@@ -47,7 +47,8 @@ Funciones actuales:
 - lecciones de álgebra con diagnóstico;
 - plan de estudio, progreso y racha;
 - agente de IA opcional con la API key del propio usuario, citando líneas;
-- funcionamiento sin conexión tras la primera visita (menos el agente y Python).
+- sección **Final Boss**: un examen de volúmenes resuelto (la región entre $y=4$, $y=4-x^2$ y $x=2$ girada sobre los dos ejes), con intento y pistas, visor de pasos línea por línea citable por el agente, laboratorio 3D propio (three.js), comparación, GeoGebra 3D e informe imprimible;
+- funcionamiento sin conexión tras la primera visita (menos el agente, Python y GeoGebra). GeoGebra se carga de geogebra.org: uso no comercial y con atribución.
 
 Restricciones:
 

@@ -13,6 +13,8 @@ const AlgebraLesson = page(() => import('./pages/Algebra'), 'AlgebraLesson')
 const Cheatsheet = page(() => import('./pages/Cheat'), 'Cheatsheet')
 const Config = page(() => import('./pages/Config'), 'Config')
 const Exam = page(() => import('./pages/Exam'), 'Exam')
+const Final = page(() => import('./pages/Final'), 'Final')
+const FinalReport = page(() => import('./pages/FinalReport'), 'FinalReport')
 const Home = page(() => import('./pages/Home'), 'Home')
 const NotFound = page(() => import('./pages/NotFound'), 'NotFound')
 const Casio = page(() => import('./pages/Pages'), 'Casio')
@@ -26,12 +28,13 @@ interface Item {
   label: string
 }
 
-/** Cinco secciones; las que reúnen varias cosas muestran una segunda fila. */
+/** Seis secciones; las que reúnen varias cosas muestran una segunda fila. */
 const SECTIONS: (Item & { items?: Item[] })[] = [
   { to: '/', label: 'Inicio' },
   { to: '/taller', label: 'Aprender', items: [{ to: '/taller', label: 'Ejercicios resueltos' }, { to: '/algebra', label: 'Álgebra' }] },
   { to: '/practica', label: 'Practicar', items: [{ to: '/practica', label: 'Ejercicios' }, { to: '/cheatsheet?modo=tarjetas', label: 'Tarjetas' }] },
   { to: '/examen', label: 'Examen' },
+  { to: '/final', label: 'Final' },
   { to: '/cheatsheet', label: 'Consultar', items: [{ to: '/cheatsheet', label: 'Fórmulas' }, { to: '/casio', label: 'Casio' }, { to: '/estudio', label: 'Plan y progreso' }] },
 ]
 
@@ -135,6 +138,8 @@ function Shell() {
               <Route path="/quiz" element={<QuizRedirect />} />
               <Route path="/quiz/:fam/:level" element={<QuizRedirect />} />
               <Route path="/examen" element={<Exam />} />
+              <Route path="/final" element={<Final />} />
+              <Route path="/final/informe" element={<FinalReport />} />
               <Route path="/config" element={<Config />} />
               <Route path="/cheatsheet" element={<Cheatsheet />} />
               <Route path="/algebra" element={<AlgebraHome />} />

@@ -239,7 +239,7 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 
 ### Navigation
 - **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con borde translúcido que se invierten al estar activos.
-- **Secciones:** cinco, Inicio, Aprender, Practicar, Examen y Consultar. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
+- **Secciones:** seis, Inicio, Aprender, Practicar, Examen, Final y Consultar. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
 - **Subsección:** segunda fila sobre hoja blanca; la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
@@ -284,6 +284,17 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 - El teclado matemático es una sola parada de Tab; dentro se recorre con las flechas.
 - Una opción o cabecera que es solo una fórmula lleva su nombre en palabras (`src/speak.ts`).
 - El tamaño de letra del navegador se respeta. Con el texto muy grande la barra superior pasa a dos filas y la inferior se desplaza.
+
+### Final Boss (`/final`)
+- **Orden:** la región, giro en X, giro en Y, comparar, GeoGebra e informe. Una parte a la vez; el enunciado completo solo se muestra en la primera y en las demás queda plegado.
+- **Misma pedagogía que el resto:** en cada giro primero se intenta (campo de fórmulas, pistas graduadas, pista del agente) y después se abre el **visor de pasos** de la app, línea por línea, con «Pregúntale al agente». Cada línea lleva su explicación y no se saltan operaciones.
+- **Procedimiento y laboratorio:** el dibujo sigue la línea actual (plano al presentar la región y el elemento; 3D al girarlo, sumar y ver el sólido). En computador el visor va a la izquierda y el dibujo acompaña a la derecha; en celular el dibujo queda arriba y las vistas y la leyenda aparecen al abrir «Mover y colorear el sólido».
+- **Colores:** un color por frontera, igual en el dibujo plano y en el 3D: parábola `--fb-curva`, recta de arriba `--fb-arriba`, recta vertical `--fb-lado`, caras del corte `--fb-cara`; `--red` para el eje de giro y `--fb-radius` para las medidas. También se puede colorear por distancia al eje o con un solo color. De noche cambian con el resto; las imágenes del informe se generan siempre sobre blanco.
+- **Vitrina:** «Solo el sólido» quita ejes, región y rótulos y añade una sombra suave; «Girar sin parar» da una vuelta lenta, solo mientras el lienzo está a la vista y nunca arranca solo.
+- **Cámara:** los dos sólidos se miran desde la misma distancia, así que se comparan a la misma escala.
+- **Rótulos:** dentro de las gráficas son texto dibujado (excepción a KaTeX); fuera, todo va en KaTeX.
+- **Informe:** hoja blanca imprimible; nombre y curso no se guardan.
+- **GeoGebra:** se carga solo al pedirlo, dentro de un marco propio, y lleva «Made with GeoGebra®». Abre con el panel de fórmulas cerrado (queda su tirador), sin el plano gris, con el eje Y vertical, el sólido centrado y los botones de inicio y zoom.
 
 ### Panel del agente
 - **Cabecera:** 56px fijos. Título y modelo en una línea cada uno (se recortan con puntos suspensivos) y cuatro botones de icono: historial, conversación nueva, ampliar o reducir y cerrar. Iconos propios de trazo 1.8, con nombre y aviso al pasar el cursor; 44px al tacto y 38px con ratón.

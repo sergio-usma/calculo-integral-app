@@ -36,7 +36,8 @@ function fitLines(root: HTMLElement) {
   })
 }
 
-export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0 }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number }) {
+/** `stacked` usa siempre una columna: cuando comparte la pantalla con otra cosa (el 3D). */
+export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0, stacked = false }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number; stacked?: boolean }) {
   const flat = useMemo<Flat[]>(() => {
     const out: Flat[] = []
     steps.forEach((s, si) => s.lines.forEach((tex, li) => out.push({ n: out.length + 1, step: si, tex, first: li === 0, note: s.notes?.[li] })))
@@ -47,7 +48,8 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
   const [sel, setSel] = useState<number | null>(null)
   const [focus, setFocus] = useState(false)
   const [inline, setInline] = useState(false)
-  const compact = useCompact()
+  const narrow = useCompact()
+  const compact = narrow || stacked
   const codeRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const total = flat.length
@@ -109,10 +111,16 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
     const reveal = () => {
       const line = codeRef.current?.querySelector<HTMLElement>('.dbg-line.current')
       if (!line) return
-      const top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0) + 8
+      const from = line.getBoundingClientRect()
+      let top = (document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0) + 8
+      // Un dibujo fijo encima de las líneas (no al lado) también les quita sitio.
+      const stuck = document.querySelector<HTMLElement>('[data-sticky-top]')
+      if (stuck && getComputedStyle(stuck).position === 'sticky') {
+        const box = stuck.getBoundingClientRect()
+        if (box.left < from.right && box.right > from.left) top += box.height
+      }
       const tabbar = document.querySelector<HTMLElement>('.tabbar')?.offsetHeight ?? 0
       const bottom = window.innerHeight - tabbar - (barRef.current?.offsetHeight ?? 0) - 8
-      const from = line.getBoundingClientRect()
       const below = line.nextElementSibling?.classList.contains('dbg-here') ? line.nextElementSibling.getBoundingClientRect().bottom : from.bottom
       if (from.top >= top && below <= bottom) return
       // Si el conjunto no cabe, manda la línea: arriba, con su explicación debajo.
