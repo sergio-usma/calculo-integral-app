@@ -25,6 +25,7 @@ const NAMES: Record<string, string> = {
   'calculo-2/practica/*': 'Practicar',
   'calculo-2/examen': 'Examen',
   ...(FINAL_BOSS ? { 'calculo-2/final': 'Final Boss', 'calculo-2/final/informe': 'Informe del Final Boss' } : {}),
+  graficar: 'Graficar',
   consultar: 'Fórmulas',
   'consultar/tarjetas': 'Tarjetas',
 }

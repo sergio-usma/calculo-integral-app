@@ -93,7 +93,7 @@ p, li { text-wrap: pretty; }
 .logo span { display: block; font-weight: 400; font-size: 0.8rem; }
 .mainnav { display: none; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--tabbar-h); padding-bottom: env(safe-area-inset-bottom); display: flex; overflow-x: auto; overflow-y: hidden; background: var(--bar); color: var(--on-bar); }
-.tabbar a { flex: 1 0 auto; padding: 0 4px; display: flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; font-size: 0.8rem; }
+.tabbar a { flex: 1 0 auto; min-width: 0; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: inherit; text-decoration: none; font-size: 0.7rem; line-height: 1.1; }
 .tabbar a.on { font-weight: 700; background: var(--on-bar); color: var(--bar); }
 .subnav { display: flex; gap: 4px; overflow-x: auto; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .subnav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 0.95rem; }
@@ -404,6 +404,24 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .key-shift { background: #d4a017; color: #111; border-bottom-color: #8a6a0c; }
 .key-fn { background: #c0392b; border-bottom-color: #7b2118; }
 .key-expr { background: #1f5fa8; border-bottom-color: #123a68; max-width: 100%; overflow-wrap: anywhere; }
+/* Graficar: filas de entrada con un solo teclado, y los resultados como filas de la hoja. */
+.gi-rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.gi-line { display: flex; align-items: flex-start; gap: 8px; max-width: 720px; }
+.gi-field { flex: 1; min-width: 0; }
+.gi-field .mathfield { max-width: none; }
+.gi-swatch { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--swatch); background: transparent; color: var(--swatch); cursor: pointer; }
+.gi-swatch[aria-pressed='true'] { background: var(--swatch); color: #fff; }
+.gi-static { cursor: default; background: var(--swatch); }
+.gi-hint, .gi-error { margin: 2px 0 0 52px; font-size: 0.9rem; }
+.gi-error { color: var(--red); font-weight: 600; }
+.gi .keypad { margin-top: 12px; }
+.gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.gp-points li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.gp-area { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.gp-area label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+.gp-area select, .gp-area input { min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; min-width: 110px; }
+.graficar .graph + .btn { margin-top: 10px; }
+
 /* La ruta: unidades del temario como filas del cuaderno. */
 .path-module { margin: 16px 0 0; }
 .path-unit > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; color: var(--blue); font-weight: 600; list-style: none; }

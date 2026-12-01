@@ -29,6 +29,7 @@ const Taller = page(() => import('./pages/Pages'), 'Taller')
 const TallerItem = page(() => import('./pages/Pages'), 'TallerItem')
 const Study = page(() => import('./pages/Study'), 'Study')
 const Ruta = page(() => import('./pages/Ruta'), 'Ruta')
+const Graficar = page(() => import('./pages/Graficar'), 'Graficar')
 
 const SECTIONS = navSections(FINAL_BOSS)
 
@@ -78,7 +79,8 @@ function Shell() {
     <nav className={className} aria-label="Secciones">
       {SECTIONS.map((s) => (
         <Link key={s.label} to={s.to} className={s === section ? 'on' : ''} aria-current={s === section ? 'page' : undefined}>
-          {s.label}
+          {className === 'tabbar' && <Icon name={s.icon} size={22} />}
+          <span>{s.label}</span>
         </Link>
       ))}
     </nav>
@@ -115,6 +117,7 @@ function Shell() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/ruta" element={<Ruta />} />
+              <Route path="/graficar" element={<Graficar />} />
               <Route path="/plan" element={<Study />} />
               <Route path="/config" element={<Config />} />
               <Route path="/fundamentos" element={<AlgebraHome />} />

@@ -35,7 +35,9 @@ export function compileLatex(latex: string, vars: readonly string[]): Result {
   const text = latex.trim()
   if (!text) return { ok: false, error: 'Escribe una fórmula.' }
   if (text.length > MAX_LENGTH) return { ok: false, error: 'La fórmula es demasiado larga.' }
-  const expr = latexToExpr(text.replace(LEFT, ''))
+  const body = text.replace(LEFT, '')
+  if (!body.trim()) return { ok: false, error: 'Falta la fórmula después del signo igual.' }
+  const expr = latexToExpr(body)
   if (expr.includes('?')) return { ok: false, error: 'La fórmula está incompleta: falta un número o un paréntesis.' }
   if (expr.includes('=')) return { ok: false, error: 'Solo puede haber un signo igual, al principio (por ejemplo y = x²).' }
   let tree

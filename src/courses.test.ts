@@ -69,6 +69,7 @@ describe('navegación', () => {
     ['/calculo-2/examen', 'Cálculo II', 'Examen'],
     ['/calculo-2/final/informe', 'Cálculo II', 'Final'],
     ['/consultar', 'Consultar', 'Fórmulas'],
+    ['/graficar', 'Graficar', undefined],
   ])('%s está en %s · %s', (path, section, item) => expect(at(path)).toEqual([section, item]))
 
   it('sin Final Boss no hay entrada', () => {

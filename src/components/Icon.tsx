@@ -106,6 +106,35 @@ const PATHS = {
     </>
   ),
   play: <path d="M8 5.5v13l10-6.5-10-6.5Z" />,
+  integral: <path d="M15.5 4.5c-2-1.2-3.5.2-3.5 2.7v9.6c0 2.5-1.5 3.9-3.5 2.7M9 12h6" />,
+  cube: (
+    <>
+      <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+      <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  trash: <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5" />,
+  eyeOff: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5c1.6 0 3 .4 4.200 1M21.500 12S18 18.500 12 18.500c-1.600 0-3-.4-4.200-1" />
+      <path d="m4 4 16 16" />
+    </>
+  ),
+  download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
+  layers: <path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4ZM3.500 12.500 12 17l8.500-4.500M3.500 16.500 12 21l8.500-4.500" />,
+  copy: (
+    <>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+      <path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

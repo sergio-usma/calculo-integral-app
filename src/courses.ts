@@ -1,6 +1,7 @@
 /* Registro de la app: módulos, familias de ejercicios y direcciones. Es el único sitio que sabe
    a qué módulo pertenece cada ejercicio. No importa nada en tiempo de ejecución. */
 import type { Level, Problem } from './engine/types'
+import type { IconName } from './components/Icon'
 
 export type ModuleId = 'fundamentos' | 'calculo-1' | 'calculo-2'
 
@@ -117,6 +118,8 @@ export interface NavItem {
 }
 
 export interface NavSection extends NavItem {
+  /** Icono de la barra inferior del celular. */
+  icon: IconName
   /** Primer tramo de la dirección. */
   root: string
   /** Segunda fila: lo que se puede hacer dentro de la sección. */
@@ -124,16 +127,18 @@ export interface NavSection extends NavItem {
 }
 
 export const navSections = (finalBoss: boolean): NavSection[] => [
-  { root: '', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/ruta', label: 'Ruta' }, { to: '/plan', label: 'Plan y progreso' }] },
-  { root: 'fundamentos', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/practica', label: 'Practicar' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
+  { root: '', icon: 'home', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/ruta', label: 'Ruta' }, { to: '/plan', label: 'Plan y progreso' }] },
+  { root: 'fundamentos', icon: 'book', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/practica', label: 'Practicar' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
   {
     root: 'calculo-1',
+    icon: 'graph',
     to: '/calculo-1',
     label: 'Cálculo I',
     items: [{ to: '/calculo-1', label: 'Aprender' }, { to: '/calculo-1/practica', label: 'Practicar' }, { to: '/calculo-1/examen', label: 'Examen' }],
   },
   {
     root: 'calculo-2',
+    icon: 'integral',
     to: '/calculo-2',
     label: 'Cálculo II',
     items: [
@@ -143,7 +148,8 @@ export const navSections = (finalBoss: boolean): NavSection[] => [
       ...(finalBoss ? [{ to: '/calculo-2/final', label: 'Final' }] : []),
     ],
   },
-  { root: 'consultar', to: '/consultar', label: 'Consultar', items: [{ to: '/consultar', label: 'Fórmulas' }, { to: '/consultar/tarjetas', label: 'Tarjetas' }] },
+  { root: 'graficar', icon: 'cube', to: '/graficar', label: 'Graficar' },
+  { root: 'consultar', icon: 'search', to: '/consultar', label: 'Consultar', items: [{ to: '/consultar', label: 'Fórmulas' }, { to: '/consultar/tarjetas', label: 'Tarjetas' }] },
 ]
 
 /** Sección y subsección que corresponden a una dirección. */

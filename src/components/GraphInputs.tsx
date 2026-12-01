@@ -1,0 +1,95 @@
+/* Una fila de entrada por función o parámetro, con un solo teclado matemático compartido: escribe en la fila donde está el cursor. */
+import { useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Icon, IconButton } from './Icon'
+import { Keypad, graphKeys } from './Keypad'
+import { MathField } from './MathField'
+import type { MathFieldHandle } from './MathField'
+
+export interface InputRow {
+  id: number
+  latex: string
+  /** Color de la curva (se ve en la pastilla). */
+  color: string
+  visible: boolean
+  /** Qué problema tiene lo escrito, si alguno. */
+  error?: string
+  /** Nombre de la fila para lectores de pantalla («Función 1»). */
+  label: string
+  /** Texto breve a la derecha del campo (por ejemplo «x en función de y»). */
+  hint?: ReactNode
+}
+
+interface Props {
+  rows: InputRow[]
+  /** Letras del teclado. */
+  vars: string[]
+  onLatex: (id: number, latex: string) => void
+  onToggle?: (id: number) => void
+  onRemove?: (id: number) => void
+  onAdd?: () => void
+  addLabel?: string
+  /** Mínimo de filas que no se pueden quitar. */
+  keep?: number
+}
+
+export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, addLabel = 'Añadir otra', keep = 0 }: Props) {
+  const handles = useRef(new Map<number, MathFieldHandle>())
+  const [active, setActive] = useState<number | null>(null)
+  const target = () => handles.current.get(active !== null && handles.current.has(active) ? active : rows[0]?.id)
+  return (
+    <div className="gi">
+      <ul className="gi-rows">
+        {rows.map((row) => (
+          <li key={row.id} className="gi-row">
+            <div className="gi-line">
+              {onToggle ? (
+                <button
+                  type="button"
+                  className="gi-swatch"
+                  style={{ ['--swatch' as string]: row.color }}
+                  aria-pressed={row.visible}
+                  aria-label={`${row.visible ? 'Ocultar' : 'Mostrar'}: ${row.label}`}
+                  title={row.visible ? 'Ocultar' : 'Mostrar'}
+                  onClick={() => onToggle(row.id)}
+                >
+                  <Icon name={row.visible ? 'solution' : 'eyeOff'} size={18} />
+                </button>
+              ) : (
+                <span className="gi-swatch gi-static" style={{ ['--swatch' as string]: row.color }} aria-hidden="true" />
+              )}
+              <div className="gi-field">
+                <MathField
+                  label={row.label}
+                  value={row.latex}
+                  onChange={(latex) => onLatex(row.id, latex)}
+                  keypad={false}
+                  invalid={!!row.error}
+                  onFocus={() => setActive(row.id)}
+                  fieldRef={(h) => {
+                    if (h) handles.current.set(row.id, h)
+                    else handles.current.delete(row.id)
+                  }}
+                />
+              </div>
+              {onRemove && rows.length > keep && <IconButton icon="trash" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />}
+            </div>
+            {row.hint && <p className="gi-hint muted">{row.hint}</p>}
+            {row.error && (
+              <p className="gi-error" role="status">
+                {row.error}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+      {onAdd && (
+        <button type="button" className="btn btn-with-icon" onClick={onAdd}>
+          <Icon name="plus" />
+          <span>{addLabel}</span>
+        </button>
+      )}
+      <Keypad keys={graphKeys(vars)} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
+    </div>
+  )
+}

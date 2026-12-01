@@ -1,0 +1,128 @@
+/* El modo «Plano»: filas escritas con el teclado → curvas, ventana automática y puntos que importan. Sin pantalla. */
+import { compileLatex } from './expressions'
+import type { Result } from './expressions'
+import { intersections, roots } from './numeric'
+
+export type RowKind = 'fun' | 'inv'
+export type View = [number, number, number, number]
+
+/** `x = …` es x en función de y; todo lo demás (y = …, f(x) = …, o solo la fórmula) es y en función de x. */
+export const kindOf = (latex: string): RowKind => (/^\s*x\s*=/.test(latex) ? 'inv' : 'fun')
+
+export interface Curve {
+  id: number
+  latex: string
+  kind: RowKind
+  color: string
+  visible: boolean
+  result: Result
+}
+
+export function compileRow(id: number, latex: string, color: string, visible = true): Curve {
+  const kind = kindOf(latex)
+  return { id, latex, kind, color, visible, result: compileLatex(latex, kind === 'inv' ? ['y'] : ['x']) }
+}
+
+/** Evaluador de una curva válida (de x si es `fun`, de y si es `inv`). */
+export const evaluator = (c: Curve): ((t: number) => number) | null => {
+  const r = c.result
+  if (!r.ok) return null
+  const v = c.kind === 'inv' ? 'y' : 'x'
+  return (t) => r.at({ [v]: t })
+}
+
+const quantile = (sorted: number[], q: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))]
+
+export const DEFAULT_VIEW: View = [-6, 6, -3.5, 3.5]
+const ASPECT = 760 / 440
+
+/** Una ventana que muestra lo importante de las curvas, sin que una asíntota la desmesure. */
+export function autoView(curves: Curve[]): View {
+  const shown = curves.filter((c) => c.visible && c.result.ok)
+  if (!shown.length) return DEFAULT_VIEW
+  let [x0, x1, y0, y1] = [-6, 6, Infinity, -Infinity]
+  const xs: number[] = []
+  const ys: number[] = []
+  for (const c of shown) {
+    const f = evaluator(c)!
+    const values: number[] = []
+    for (let i = 0; i <= 400; i++) {
+      const v = f(-6 + (12 * i) / 400)
+      if (Number.isFinite(v)) values.push(v)
+    }
+    values.sort((a, b) => a - b)
+    if (values.length < 3) continue
+    // Se ignora el 3 % más extremo: una asíntota no debe decidir la escala.
+    const lo = quantile(values, 0.03)
+    const hi = quantile(values, 0.97)
+    if (c.kind === 'fun') ys.push(lo, hi)
+    else xs.push(lo, hi)
+  }
+  if (xs.length) {
+    x0 = Math.min(x0, ...xs, 0)
+    x1 = Math.max(x1, ...xs, 0)
+  }
+  y0 = ys.length ? Math.min(...ys, 0) : -3.5
+  y1 = ys.length ? Math.max(...ys, 0) : 3.5
+  // Aire alrededor y un mínimo para que no quede aplastada.
+  const padX = (x1 - x0) * 0.08
+  const padY = Math.max((y1 - y0) * 0.12, 0.5)
+  x0 -= padX
+  x1 += padX
+  y0 -= padY
+  y1 += padY
+  // La misma escala en los dos ejes mientras no aplaste la gráfica (una parábola alta pide otra escala vertical).
+  const cx = (x0 + x1) / 2
+  const cy = (y0 + y1) / 2
+  let w = x1 - x0
+  let h = y1 - y0
+  if (h <= (w / ASPECT) * 2.5) {
+    if (w / h < ASPECT) w = h * ASPECT
+    else h = w / ASPECT
+  }
+  w = Math.min(w, 4000)
+  h = Math.min(h, 4000)
+  return [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2]
+}
+
+export interface Point {
+  x: number
+  y: number
+  kind: 'cero' | 'eje y' | 'corte'
+  /** Números de las curvas (1, 2…) que pasan por el punto. */
+  of: number[]
+  /** También está sobre un eje (un corte que cae en el origen o sobre un eje). */
+  onAxis?: boolean
+}
+
+/** Cortes con el eje X, con el eje Y y entre curvas y = f(x), dentro de la ventana. */
+export function pointsOfInterest(curves: Curve[], [x0, x1]: View, cap = 30): Point[] {
+  const funs = curves.map((c, i) => ({ c, i, f: c.visible && c.kind === 'fun' ? evaluator(c) : null })).filter((q) => q.f)
+  const out: Point[] = []
+  const RANK = { cero: 0, 'eje y': 1, corte: 2 }
+  const add = (p: Point) => {
+    const same = out.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < 1e-6 * Math.max(1, Math.abs(p.x)))
+    if (!same) return void out.push(p)
+    // Un mismo lugar es un solo punto: se queda con lo más especial y reúne las curvas.
+    same.of = [...new Set([...same.of, ...p.of])].sort((a, b) => a - b)
+    if (p.kind !== same.kind) same.onAxis = true
+    if (RANK[p.kind] > RANK[same.kind]) same.kind = p.kind
+  }
+  for (const { i, f } of funs) {
+    for (const x of roots(f!, x0, x1)) add({ x, y: 0, kind: 'cero', of: [i + 1] })
+    if (x0 <= 0 && x1 >= 0) {
+      const y = f!(0)
+      if (Number.isFinite(y)) add({ x: 0, y, kind: 'eje y', of: [i + 1] })
+    }
+  }
+  for (let a = 0; a < funs.length; a++)
+    for (let b = a + 1; b < funs.length; b++)
+      for (const x of intersections(funs[a].f!, funs[b].f!, x0, x1)) add({ x, y: funs[a].f!(x), kind: 'corte', of: [funs[a].i + 1, funs[b].i + 1] })
+  return out.sort((p, q) => p.x - q.x || p.y - q.y).slice(0, cap)
+}
+
+/** Colores de las curvas: los dos primeros son los de la identidad (tinta azul y margen rojo). */
+export const COLORS = ['#1f5fa8', '#c0392b', '#2e8b57', '#8e44ad', '#c77700', '#0f8b8d']
+
+/** Texto de una fórmula tal como se muestra en la leyenda (con «y =» si no lo trae). */
+export const shown = (latex: string, kind: RowKind) => (/=/.test(latex) ? latex : `${kind === 'inv' ? 'x' : 'y'}=${latex}`)

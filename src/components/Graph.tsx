@@ -9,7 +9,8 @@ type View = [number, number, number, number]
 type Rect = { x0: number; x1: number; y0: number; y1: number }
 
 export interface GraphProps {
-  curves: { expr: string; color: string; label?: string; dashed?: boolean }[]
+  /** `inverse`: la curva es x = g(y) y `expr` está escrita en y. */
+  curves: { expr: string; color: string; label?: string; dashed?: boolean; inverse?: boolean }[]
   regions?: (Region & { fill?: string })[]
   points?: { x: number; y: number; label: string }[]
   view: View
@@ -19,15 +20,17 @@ export interface GraphProps {
   height?: number
   onPick?: (x: number, y: number) => void
   marks?: { x: number; y: number }[]
+  /** Avisa (sin prisa) de la ventana que se ve después de mover o acercar. */
+  onView?: (view: View) => void
 }
 
 const W = 760
 
-function mk(expr: string) {
+function mk(expr: string, variable = 'x') {
   const c = compile(expr)
   return (x: number) => {
     try {
-      const v = c.evaluate({ x })
+      const v = c.evaluate({ [variable]: x })
       return typeof v === 'number' && Number.isFinite(v) ? v : NaN
     } catch {
       return NaN
@@ -47,18 +50,23 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, rects = [], highlightRect, height = 440, onPick, marks = [] }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, rects = [], highlightRect, height = 440, onPick, marks = [], onView }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
     setV(view)
   }, [viewKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!onView) return
+    const wait = setTimeout(() => onView(v), 220)
+    return () => clearTimeout(wait)
+  }, [v]) // eslint-disable-line react-hooks/exhaustive-deps
   const drag = useRef<{ x: number; y: number; v: View; moved: boolean } | null>(null)
   const [x0, x1, y0, y1] = v
   const H = height
   const sx = (x: number) => ((x - x0) / (x1 - x0)) * W
   const sy = (y: number) => H - ((y - y0) / (y1 - y0)) * H
-  const fns = useMemo(() => curves.map((c) => mk(c.expr)), [curves])
+  const fns = useMemo(() => curves.map((c) => mk(c.expr, c.inverse ? 'y' : 'x')), [curves])
   const regFns = useMemo(() => regions.map((r) => ({ top: mk(r.top), bottom: mk(r.bottom) })), [regions])
 
   const path = (f: (x: number) => number) => {
@@ -90,6 +98,24 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
         to(x)
       }
       before = x
+    }
+    return d
+  }
+  /** x = g(y): se recorre y y se anota dónde cae x. */
+  const pathInverse = (g: (y: number) => number) => {
+    const N = 500
+    let d = ''
+    let pen = false
+    const wide = (x1 - x0) * 3
+    for (let i = 0; i <= N; i++) {
+      const y = y0 + ((y1 - y0) * i) / N
+      const x = g(y)
+      if (!Number.isFinite(x) || x > x1 + wide || x < x0 - wide) {
+        pen = false
+        continue
+      }
+      d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`
+      pen = true
     }
     return d
   }
@@ -158,7 +184,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
 
   return (
     <div className="graph">
-      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} role="img" aria-label={`Gráfica de ${curves.map((c) => `y igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
         {xt.map((t) => (
           <g key={`x${t}`}>
@@ -189,7 +215,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
         )}
         {vline !== undefined && <line x1={sx(vline)} x2={sx(vline)} y1={0} y2={H} className="g-vline" />}
         {fns.map((f, i) => (
-          <path key={i} d={path(f)} fill="none" style={{ stroke: paint(curves[i].color) }} strokeWidth={2.4} strokeDasharray={curves[i].dashed ? '6 5' : undefined} />
+          <path key={i} d={curves[i].inverse ? pathInverse(f) : path(f)} fill="none" style={{ stroke: paint(curves[i].color) }} strokeWidth={2.4} strokeDasharray={curves[i].dashed ? '6 5' : undefined} />
         ))}
         {marks.map((m, i) => (
           <g key={`m${i}`}>
