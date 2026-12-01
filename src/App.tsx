@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AgentProvider, useAgent } from './agent/AgentContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { FINAL_BOSS } from './features'
 import { pageTitle } from './titles'
 
 /** Cada pantalla se descarga cuando se visita: la app abre antes y el campo de fórmulas solo llega donde se usa. */
@@ -13,8 +14,9 @@ const AlgebraLesson = page(() => import('./pages/Algebra'), 'AlgebraLesson')
 const Cheatsheet = page(() => import('./pages/Cheat'), 'Cheatsheet')
 const Config = page(() => import('./pages/Config'), 'Config')
 const Exam = page(() => import('./pages/Exam'), 'Exam')
-const Final = page(() => import('./pages/Final'), 'Final')
-const FinalReport = page(() => import('./pages/FinalReport'), 'FinalReport')
+// La condición va escrita aquí (no con FINAL_BOSS) para que, apagado, la compilación ni siquiera genere sus archivos.
+const Final = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/Final'), 'Final') : null
+const FinalReport = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/FinalReport'), 'FinalReport') : null
 const Home = page(() => import('./pages/Home'), 'Home')
 const NotFound = page(() => import('./pages/NotFound'), 'NotFound')
 const Casio = page(() => import('./pages/Pages'), 'Casio')
@@ -28,13 +30,13 @@ interface Item {
   label: string
 }
 
-/** Seis secciones; las que reúnen varias cosas muestran una segunda fila. */
+/** Secciones; las que reúnen varias cosas muestran una segunda fila. */
 const SECTIONS: (Item & { items?: Item[] })[] = [
   { to: '/', label: 'Inicio' },
   { to: '/taller', label: 'Aprender', items: [{ to: '/taller', label: 'Ejercicios resueltos' }, { to: '/algebra', label: 'Álgebra' }] },
   { to: '/practica', label: 'Practicar', items: [{ to: '/practica', label: 'Ejercicios' }, { to: '/cheatsheet?modo=tarjetas', label: 'Tarjetas' }] },
   { to: '/examen', label: 'Examen' },
-  { to: '/final', label: 'Final' },
+  ...(FINAL_BOSS ? [{ to: '/final', label: 'Final' }] : []),
   { to: '/cheatsheet', label: 'Consultar', items: [{ to: '/cheatsheet', label: 'Fórmulas' }, { to: '/casio', label: 'Casio' }, { to: '/estudio', label: 'Plan y progreso' }] },
 ]
 
@@ -138,8 +140,8 @@ function Shell() {
               <Route path="/quiz" element={<QuizRedirect />} />
               <Route path="/quiz/:fam/:level" element={<QuizRedirect />} />
               <Route path="/examen" element={<Exam />} />
-              <Route path="/final" element={<Final />} />
-              <Route path="/final/informe" element={<FinalReport />} />
+              {Final && <Route path="/final" element={<Final />} />}
+              {FinalReport && <Route path="/final/informe" element={<FinalReport />} />}
               <Route path="/config" element={<Config />} />
               <Route path="/cheatsheet" element={<Cheatsheet />} />
               <Route path="/algebra" element={<AlgebraHome />} />

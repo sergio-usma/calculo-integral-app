@@ -5,6 +5,7 @@ import { MasteryMark } from '../components/MasteryMark'
 import { Inline, Md, Tex } from '../components/Tex'
 import { generate } from '../engine'
 import { LESSONS } from '../engine/algebra'
+import { FINAL_BOSS } from '../features'
 import { MASTERY_LABEL, exerciseCode, getLast, getMastery, getWork, resumeHref } from '../progress'
 import type { Last, Mastery } from '../progress'
 
@@ -200,13 +201,15 @@ function BelowFold({ returning }: { returning: boolean }) {
   const entries = Object.entries(mastery) as [string, Mastery][]
   return (
     <div className="sheet sheet-after">
-      <Row className="home-boss" margin="El examen final, resuelto y en 3D.">
-        <h2>Final Boss</h2>
-        <p>Una región, dos giros, dos sólidos. Con elemento de integración, GeoGebra e informe para entregar.</p>
-        <Link className="btn btn-big" to="/final">
-          Entrar al Final Boss
-        </Link>
-      </Row>
+      {FINAL_BOSS && (
+        <Row className="home-boss" margin="El examen final, resuelto y en 3D.">
+          <h2>Final Boss</h2>
+          <p>Una región, dos giros, dos sólidos. Con elemento de integración, GeoGebra e informe para entregar.</p>
+          <Link className="btn btn-big" to="/final">
+            Entrar al Final Boss
+          </Link>
+        </Row>
+      )}
       {returning && (
         <Row>
           <h2>Cambiar de ruta</h2>

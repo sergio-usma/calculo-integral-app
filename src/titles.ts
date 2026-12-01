@@ -1,4 +1,6 @@
 /* Título de la pestaña del navegador según la pantalla. */
+import { FINAL_BOSS } from './features'
+
 const APP = 'Cálculo Integral desde cero'
 
 const NAMES: Record<string, string> = {
@@ -7,7 +9,7 @@ const NAMES: Record<string, string> = {
   casio: 'Casio',
   quiz: 'Practicar',
   examen: 'Examen',
-  final: 'Final Boss',
+  ...(FINAL_BOSS ? { final: 'Final Boss' } : {}),
   config: 'Ajustes',
   cheatsheet: 'Fórmulas',
   algebra: 'Álgebra',
@@ -20,6 +22,6 @@ export function pageTitle(pathname: string, search: string): string {
   let name = section === 'cheatsheet' && search.includes('modo=tarjetas') ? 'Tarjetas' : NAMES[section]
   if (!name) return `Página no encontrada · ${APP}`
   if (section === 'taller' && detail) name = 'Ejercicio resuelto'
-  if (section === 'final' && detail === 'informe') name = 'Informe del Final Boss'
+  if (FINAL_BOSS && section === 'final' && detail === 'informe') name = 'Informe del Final Boss'
   return `${name} · ${APP}`
 }
