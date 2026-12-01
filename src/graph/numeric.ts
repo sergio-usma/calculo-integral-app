@@ -1,0 +1,109 @@
+/* Números sin pantalla: integrales, raíces, cortes entre curvas y áreas. */
+
+export type F1 = (x: number) => number
+
+/** Simpson adaptativo en un tramo con valores finitos en los extremos. */
+function go(f: F1, l: number, r: number, fl: number, fmid: number, fr: number, whole: number, eps: number, depth: number): number {
+  const mid = (l + r) / 2
+  const flm = f((l + mid) / 2)
+  const frm = f((mid + r) / 2)
+  const left = ((mid - l) / 6) * (fl + 4 * flm + fmid)
+  const right = ((r - mid) / 6) * (fmid + 4 * frm + fr)
+  if (!Number.isFinite(left + right)) return NaN
+  if (depth <= 0 || Math.abs(left + right - whole) <= 15 * eps) return left + right + (left + right - whole) / 15
+  return go(f, l, mid, fl, flm, fmid, left, eps / 2, depth - 1) + go(f, mid, r, fmid, frm, fr, right, eps / 2, depth - 1)
+}
+
+/** Integral de f entre a y b (adaptativa: afina solo donde la función cambia rápido). */
+export function integral(f: F1, a: number, b: number, tol = 1e-10): number {
+  if (a === b) return 0
+  if (a > b) return -integral(f, b, a, tol)
+  const fa = f(a)
+  const fb = f(b)
+  if (!Number.isFinite(fa) || !Number.isFinite(fb)) {
+    // Un extremo sin valor (1/√x en 0): se acerca por tramos que se achican a la mitad cada vez,
+    // así la parte que cae en el extremo es diminuta y la integral convergente no se pierde.
+    const w = b - a
+    let total = 0
+    for (let k = 0; k < 60; k++)
+      total += Number.isFinite(fa) ? integral(f, b - w / 2 ** k, b - w / 2 ** (k + 1), tol) : integral(f, a + w / 2 ** (k + 1), a + w / 2 ** k, tol)
+    return total
+  }
+  // Se parte en varios tramos primero: una función que solo se ve en un trocito no engaña al primer criterio.
+  const parts = 16
+  let total = 0
+  for (let i = 0; i < parts; i++) {
+    const l = a + ((b - a) * i) / parts
+    const r = a + ((b - a) * (i + 1)) / parts
+    const fl = i === 0 ? fa : f(l)
+    const fr = i === parts - 1 ? fb : f(r)
+    const fmid = f((l + r) / 2)
+    const s = ((r - l) / 6) * (fl + 4 * fmid + fr)
+    total += go(f, l, r, fl, fmid, fr, s, tol / parts, 18)
+  }
+  return total
+}
+
+/** Ceros de f en [a, b]: cambios de signo en una rejilla, afinados por bisección. No ve las tangencias (raíz doble). */
+export function roots(f: F1, a: number, b: number, samples = 2400): number[] {
+  const out: number[] = []
+  const step = (b - a) / samples
+  let x0 = a
+  let y0 = f(x0)
+  for (let i = 1; i <= samples; i++) {
+    const x1 = a + step * i
+    const y1 = f(x1)
+    if (y0 === 0) out.push(x0)
+    else if (Number.isFinite(y0) && Number.isFinite(y1) && y0 * y1 < 0) {
+      let lo = x0
+      let hi = x1
+      let flo = y0
+      for (let k = 0; k < 80; k++) {
+        const mid = (lo + hi) / 2
+        const fm = f(mid)
+        if (!Number.isFinite(fm)) break
+        if (flo * fm <= 0) hi = mid
+        else {
+          lo = mid
+          flo = fm
+        }
+      }
+      const root = (lo + hi) / 2
+      // Un salto (1/x en 0) también cambia de signo: solo cuenta si ahí el valor es pequeño.
+      if (Math.abs(f(root)) < 1e-6 * Math.max(1, Math.abs(y0), Math.abs(y1))) out.push(root)
+    }
+    x0 = x1
+    y0 = y1
+  }
+  if (Number.isFinite(y0) && y0 === 0) out.push(x0)
+  return out.filter((r, i) => i === 0 || Math.abs(r - out[i - 1]) > 1e-9)
+}
+
+/** Puntos de corte de dos curvas en [a, b]. */
+export const intersections = (f: F1, g: F1, a: number, b: number) => roots((x) => f(x) - g(x), a, b)
+
+/** Área entre dos curvas: integra el valor absoluto de la diferencia, partiendo en cada cruce. */
+export function areaBetween(f: F1, g: F1, a: number, b: number): number {
+  const cuts = [a, ...intersections(f, g, a, b).filter((x) => x > a && x < b), b]
+  let total = 0
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const mid = (cuts[i] + cuts[i + 1]) / 2
+    const sign = f(mid) >= g(mid) ? 1 : -1
+    total += integral((x) => sign * (f(x) - g(x)), cuts[i], cuts[i + 1])
+  }
+  return total
+}
+
+/** Mínimo y máximo de f en [a, b] (muestreo fino): sirve para elegir una ventana. */
+export function range(f: F1, a: number, b: number, samples = 400): [number, number] | null {
+  let lo = Infinity
+  let hi = -Infinity
+  for (let i = 0; i <= samples; i++) {
+    const y = f(a + ((b - a) * i) / samples)
+    if (Number.isFinite(y)) {
+      lo = Math.min(lo, y)
+      hi = Math.max(hi, y)
+    }
+  }
+  return Number.isFinite(lo) ? [lo, hi] : null
+}

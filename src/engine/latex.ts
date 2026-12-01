@@ -15,6 +15,7 @@ const tokenize = (latex: string): Token[] =>
 const FUNCTIONS: Record<string, string> = {
   '\\sin': 'sin', '\\sen': 'sin', '\\cos': 'cos', '\\tan': 'tan', '\\sec': 'sec', '\\csc': 'csc', '\\cot': 'cot',
   '\\arcsin': 'asin', '\\arccos': 'acos', '\\arctan': 'atan', '\\arcsen': 'asin',
+  '\\sinh': 'sinh', '\\cosh': 'cosh', '\\tanh': 'tanh',
   '\\asin': 'asin', '\\acos': 'acos', '\\atan': 'atan', '\\ln': 'log', '\\log': 'log', '\\exp': 'exp', '\\abs': 'abs',
 }
 const INVERSE: Record<string, string> = { sin: 'asin', cos: 'acos', tan: 'atan' }
