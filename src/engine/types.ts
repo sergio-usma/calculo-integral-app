@@ -164,6 +164,8 @@ export interface Problem {
   diff?: DiffMeta
   asks?: Ask[]
   plot?: Plot
+  /** Lista de verificación y errores frecuentes del método. */
+  review?: { steps: string[]; risks: string[] }
 }
 
 /** De qué trata cada ejercicio, sin decir el método (eso se decide al resolverlo). */

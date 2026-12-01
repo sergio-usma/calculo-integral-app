@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { DIFF_FAMILIES_IDS, LEVELS, generate } from './engine'
 import { finalQuestions } from './engine/practice'
 import { pythonFor } from './engine/python'
-import { exam1Problems } from './exam1'
+import { byTopic1, exam1Problems } from './exam1'
+import { LESSON_SECTION, sectionLinks } from './content/links'
+import { CHEATSHEET } from './content/cheatsheet'
+import { LESSONS } from './engine/algebra'
 import { parseExam1 } from './exam1-store'
 import { buildQuiz, numberOf } from './engine/quiz'
 import type { Problem } from './engine/types'
@@ -188,5 +191,29 @@ describe('examen de Cálculo I', () => {
     expect(parseExam1(JSON.stringify(good), 2000)).toEqual(good)
     for (const bad of ['', '{', JSON.stringify({ ...good, cur: 99 }), JSON.stringify({ ...good, answers: { a: 1 } })]) expect(parseExam1(bad, 2000), bad).toBeNull()
     expect(parseExam1(JSON.stringify(good), 1000 + 2 * 86_400_000)).toBeNull()
+  })
+})
+
+describe('qué repasar y enlaces', () => {
+  it('el examen ordena los temas de lo más flojo a lo más firme', () => {
+    const topics = byTopic1([{ family: 101, ok: 1, max: 1 }, { family: 108, ok: 0, max: 2 }, { family: 109, ok: 1, max: 2 }])
+    expect(topics.map((t) => [t.name, t.ok, t.max, t.weakest])).toEqual([['Reglas de derivación', 1, 4, 108], ['Límites y continuidad', 1, 1, 101]])
+  })
+
+  it('cada lección lleva a una sección que existe y vuelve a ella', () => {
+    const sections = new Set(CHEATSHEET.map((s) => s.id))
+    for (const l of LESSONS) {
+      expect(sections.has(LESSON_SECTION[l.id]), l.id).toBe(true)
+      expect(sectionLinks(LESSON_SECTION[l.id], (id) => id).map((x) => x.to), l.id).toContain(`/fundamentos/leccion/${l.id}`)
+    }
+  })
+
+  it('derivada por definición y rectas traen su lista de verificación', () => {
+    for (const family of [105, 106, 107]) {
+      const { review } = generate(family, 'G1', 3)
+      expect(review!.steps.length, `${family}`).toBeGreaterThanOrEqual(4)
+      expect(review!.risks.length, `${family}`).toBeGreaterThanOrEqual(3)
+      for (const t of [...review!.steps, ...review!.risks]) for (const m of t.matchAll(/\$([^$]+)\$/g)) expect(() => katex.renderToString(m[1], { throwOnError: true, strict: 'ignore' }), t).not.toThrow()
+    }
   })
 })

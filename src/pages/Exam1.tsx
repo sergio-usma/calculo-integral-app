@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { MathField } from '../components/MathField'
 import { Row } from '../components/Sheet'
 import { Inline, Md, Tex } from '../components/Tex'
-import { familyInfo, practiceHref } from '../courses'
+import { familyInfo, lessonHref, practiceHref } from '../courses'
 import { generate } from '../engine'
 import { latexToExpr } from '../engine/latex'
 import { finalQuestions } from '../engine/practice'
@@ -12,7 +12,7 @@ import type { Level } from '../engine/types'
 import { DEFAULT_MINUTES, MAX_MINUTES, MIN_MINUTES, clampMinutes } from '../exam-store'
 import { clearExam1, loadExam1, saveExam1 } from '../exam1-store'
 import type { Exam1State } from '../exam1-store'
-import { exam1Problems } from '../exam1'
+import { byTopic1, exam1Problems } from '../exam1'
 
 const newExam = (minutes: number): Exam1State => ({
   seed: Math.floor(Math.random() * 90000) + 1,
@@ -90,6 +90,7 @@ function Run({ initial, onExit }: { initial: Exam1State; onExit: () => void }) {
     const marks = items.map((it, i) => it.questions.map((q) => !!answers[key(i, q.id)]?.trim() && q.check(latexToExpr(answers[key(i, q.id)]))))
     const total = marks.flat().filter(Boolean).length
     const max = marks.flat().length
+    const topics = byTopic1(items.map(({ p }, i) => ({ family: p.family, ok: marks[i].filter(Boolean).length, max: marks[i].length })))
     return (
       <div className="page">
         <Row>
@@ -99,6 +100,24 @@ function Run({ initial, onExit }: { initial: Exam1State; onExit: () => void }) {
           </p>
           <p>{total === max ? 'Todo correcto. Prueba un examen nuevo en otro momento para confirmarlo.' : 'Un simulacro sirve para saber qué repasar: practica los que fallaste.'}</p>
         </Row>
+        {total < max && (
+          <Row rule margin={<h2>Qué repasar</h2>}>
+            <ol className="nb-list">
+              {topics.map((t, i) => (
+                <li key={t.name} className="nb-entry">
+                  <b>{t.name}</b>
+                  <span className="muted">{t.ok === t.max ? 'Completo' : `${t.ok} de ${t.max} puntos`}</span>
+                  {t.ok < t.max && (
+                    <div className="row tight">
+                      <Link className={i === 0 ? 'btn btn-primary btn-big' : 'btn btn-big'} to={practiceHref(t.weakest, 'G1', `seed=${seed + 7}&intento=1`)}>Practicar</Link>
+                      <Link className="btn btn-big" to={lessonHref(t.lesson)}>Repasar la base</Link>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </Row>
+        )}
         {items.map(({ p, seed: s, questions }, i) => (
           <Row key={p.id} rule margin={<><h2>Ejercicio {i + 1}</h2><p>{familyInfo(p.family).title}<br />{marks[i].filter(Boolean).length} de {questions.length}</p></>}>
             <Tex block>{p.statement}</Tex>

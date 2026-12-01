@@ -34,6 +34,7 @@ interface Parts {
   asks: Ask[]
   plot?: Plot
   usesTrig?: boolean
+  review?: { steps: string[]; risks: string[] }
 }
 
 export const draft = (p: Parts): Draft => p

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { getAlg, recordAlg } from '../app-storage'
+import { LESSON_SECTION } from '../content/links'
 import { familiesOf, lessonHref } from '../courses'
 import { ExerciseList } from './Pages'
 import { isReturnPath } from '../engine/practice'
@@ -179,7 +180,7 @@ function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | n
       </Row>
       <Row margin={<b>Para recordarlo</b>}>
         <div className="note tip"><Md>{l.memory}</Md></div>
-        <p className="links"><Link to="/consultar?modulo=fundamentos">Ver las fórmulas de Fundamentos</Link></p>
+        <p className="links"><Link to={`/consultar?tema=${LESSON_SECTION[l.id]}`}>Ver las fórmulas de este tema</Link></p>
       </Row>
       <Row
         rule

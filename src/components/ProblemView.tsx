@@ -82,6 +82,25 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       <Row margin={<><b>Método</b><p>{p.method}</p></>}>
         <Md>{p.methodWhy}</Md>
       </Row>
+      {p.review && (
+        <Row margin={<b>Antes de entregar</b>}>
+          <details className="nb-details">
+            <summary>Lista de verificación y errores frecuentes</summary>
+            <h3>Comprueba que</h3>
+            <ul>
+              {p.review.steps.map((t) => (
+                <li key={t}><Inline>{t}</Inline></li>
+              ))}
+            </ul>
+            <h3>Dónde se falla</h3>
+            <ul>
+              {p.review.risks.map((t) => (
+                <li key={t}><Inline>{t}</Inline></li>
+              ))}
+            </ul>
+          </details>
+        </Row>
+      )}
       <nav className="tabs" aria-label="Vista del ejercicio">
         {tabs.map(([k, t]) => (
           <button key={k} aria-pressed={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>

@@ -22,6 +22,38 @@ const atAsk = (x0: number, value: string, id = 'm', label = `Valor de $f'(${x0})
 
 const LIMIT = r`\lim_{h\to 0}`
 
+const DEFINITION_REVIEW = {
+  steps: [
+    'Escribí $f(x+h)$ cambiando **cada** $x$ por $\\left(x+h\\right)$.',
+    'Resté $f(x)$ completa, entre paréntesis.',
+    'Simplifiqué hasta poder sacar $h$ como factor y la cancelé.',
+    'Hice $h\\to 0$ solo después de cancelar.',
+    'Evalué la derivada en el punto, no la función.',
+  ],
+  risks: [
+    '**Alto:** olvidar el término $2xh$ al desarrollar $\\left(x+h\\right)^{2}$.',
+    '**Alto:** perder un signo al restar $f(x)$: el menos afecta a todos sus términos.',
+    '**Alto:** hacer $h=0$ antes de cancelar, y obtener $\\frac{0}{0}$.',
+    '**Medio:** confundir la pendiente $m$ con el ángulo $\\theta=\\arctan m$.',
+  ],
+}
+
+const LINES_REVIEW = {
+  steps: [
+    'Calculé $y_{0}=f(x_{0})$ con la función original.',
+    'Derivé y evalué en $x_{0}$: esa es $m_{T}$.',
+    'Usé $y-y_{0}=m\\left(x-x_{0}\\right)$ y despejé $y$.',
+    'Para la normal invertí la pendiente **y** cambié el signo.',
+    'Para la paralela usé el punto que pide el enunciado.',
+  ],
+  risks: [
+    '**Alto:** en la normal, $m_{N}=-\\frac{1}{m_{T}}$: son dos cambios, no uno.',
+    '**Medio:** usar el punto de tangencia en la paralela, cuando va por otro punto.',
+    '**Medio:** signos al reemplazar un $x_{0}$ negativo.',
+    '**Bajo:** dejar la recta sin despejar $y$.',
+  ],
+}
+
 function definition(q: {
   statement: string; fTex: string; f: string; df: string; dfTex: string; x0: number; value: string; valueTex: string
   steps: Step[]; why: string; pts: number[]; view: [number, number, number, number]
@@ -29,6 +61,7 @@ function definition(q: {
   const m = fn(q.df)(q.x0)
   const y0 = fn(q.f)(q.x0)
   return draft({
+    review: DEFINITION_REVIEW,
     title: 'Derivada por definición',
     statement: q.statement,
     task: `Halla $f'(x)$ **usando la definición** y calcula la pendiente de la recta tangente en $x=${q.x0}$.`,
@@ -247,6 +280,7 @@ function tangent(terms: Term[], x0: number, through?: [number, number]): Draft {
   // Misma escala en los dos ejes: así la normal se ve perpendicular.
   const half = Math.max(6, Math.min(14, Math.abs(y0)))
   return draft({
+    review: LINES_REVIEW,
     title: 'Rectas tangente y normal',
     statement: `f(x)=${fTex},\\quad P=${point(x0, y0)}`,
     task: `En el punto $P$, halla la recta **tangente** y la recta **normal**${through ? `; además, la recta **paralela** a la tangente por $Q=${Q}$` : ''}.`,

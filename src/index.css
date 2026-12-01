@@ -509,7 +509,7 @@ pre.py-code { background: #0f1720; color: #e6edf3; border-radius: 10px; padding:
 .cs-card > summary::-webkit-details-marker { display: none; }
 .cs-card[open] > summary { background: var(--mark); border-radius: 8px; }
 .cs-name { font-weight: 700; min-width: 210px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-.cs-tex { flex: 1 1 200px; min-width: 0; max-width: 100%; display: block; overflow-x: auto; overflow-y: hidden; }
+.cs-tex { flex: 1 1 200px; min-width: 0; max-width: 100%; display: block; overflow-x: auto; overflow-y: hidden; padding-block: 5px; }
 .cs-tex .katex { white-space: normal; }
 .cs-body { padding: 4px 4px 16px; }
 .cs-body h3 { font-size: 1rem; color: var(--blue); margin: 12px 0 4px; }
@@ -791,9 +791,13 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .diff-graph { max-width: 760px; margin-inline: auto; }
 .secant-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0; }
 .secant-h input { flex: 1 1 220px; min-height: 44px; accent-color: var(--blue); }
-.secant-values { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 10px; overflow-x: auto; }
+.secant-values { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 10px; }
 
 /* Filtro por módulo de la hoja de fórmulas: en celular se reparte en dos filas. */
 .seg-modules { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 8px; }
 .seg-modules .seg-b { border-bottom: 1px solid var(--line); }
 @media (min-width: 800px) { .seg-modules { display: flex; width: max-content; margin-bottom: 12px; } .seg-modules .seg-b { border-bottom: 0; } }
+
+/* Lecciones y ejercicios de cada sección de la hoja. */
+.cs-links { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.92rem; }
+.cs-links a { display: inline-block; padding: 6px 0; }

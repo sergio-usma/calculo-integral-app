@@ -6,6 +6,8 @@ import { Graph } from '../components/Graph'
 import { Row } from '../components/Sheet'
 import { Md, Tex } from '../components/Tex'
 import { ALL_ENTRIES, CHEATSHEET } from '../content/cheatsheet'
+import { sectionLinks } from '../content/links'
+import { LESSONS } from '../engine/algebra'
 import type { Entry } from '../content/cheatsheet'
 
 /** El filtro: vacío es todo. */
@@ -19,7 +21,9 @@ export function Cheatsheet() {
   const module = MODULES.find(([id]) => id === sp.get('modulo'))?.[0] ?? ''
   const setMode = (m: 'read' | 'cards') => nav(`${m === 'cards' ? '/consultar/tarjetas' : '/consultar'}${module ? `?modulo=${module}` : ''}`, { replace: true })
   const needle = q.trim().toLowerCase()
-  const shown = CHEATSHEET.filter((s) => !module || s.module === module)
+  // `?tema=` deja una sola sección: es a donde llevan las lecciones.
+  const topic = CHEATSHEET.find((s) => s.id === sp.get('tema'))
+  const shown = CHEATSHEET.filter((s) => (topic ? s.id === topic.id : !module || s.module === module))
     .map((s) => ({ ...s, entries: s.entries.filter((e) => !needle || `${s.title} ${e.name} ${e.mnemonic} ${e.why} ${e.tex}`.toLowerCase().includes(needle)) }))
     .filter((s) => s.entries.length)
   return (
@@ -47,6 +51,11 @@ export function Cheatsheet() {
       </Row>
       {mode === 'read' ? (
         <>
+          {topic && (
+            <Row>
+              <p className="links"><Link to="/consultar">Ver toda la hoja de fórmulas</Link></p>
+            </Row>
+          )}
           {!shown.length && (
             <Row>
               <p role="status">Nada coincide con «{q}». Prueba con otra palabra{module ? ' o mira en «Todo»' : ''}.</p>
@@ -60,6 +69,13 @@ export function Cheatsheet() {
                   <>
                     <h2>{s.title}</h2>
                     <Md>{s.intro}</Md>
+                    <ul className="cs-links">
+                      {sectionLinks(s.id, (id) => LESSONS.find((l) => l.id === id)!.title).map((x) => (
+                        <li key={x.to}>
+                          <Link to={x.to}>{x.label}</Link>
+                        </li>
+                      ))}
+                    </ul>
                   </>
                 }
               >

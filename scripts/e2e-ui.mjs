@@ -60,7 +60,8 @@ await sleep(300)
 await js(`localStorage.removeItem('ci.pasos')`) // sin avance de una corrida anterior
 await send('Page.navigate', { url: 'http://localhost:4173/#/quiz/6/G1' })
 await sleep(1500)
-await js(`document.querySelectorAll('input[type=radio]')[3].click()`)
+// Las opciones salen mezcladas: se elige por su texto.
+await js(`document.querySelector('input[type=radio][aria-label^="Fracciones parciales"]').click()`)
 await click('Comprobar')
 await sleep(400)
 ok.push(['paso a paso: método correcto', (await js(`document.body.innerText.includes('Correcto')`)) === true])
