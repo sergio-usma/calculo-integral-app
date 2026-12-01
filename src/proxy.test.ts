@@ -125,7 +125,8 @@ describe('proxy del agente: solo cálculo', () => {
     await call({ body: { messages: [{ role: 'system', content: 'c'.repeat(30_000) }, ...history, { role: 'user', content: 'fin' }] } })
     const { messages } = sent(f, 1)
     expect(messages.length).toBe(13) // instrucciones + 12
-    expect(messages[0].content.length).toBeLessThan(20_000)
+    // Solo el contexto: las instrucciones del servidor no cuentan para su tope.
+    expect(messages[0].content.split('<contexto>\n')[1].split('\n</contexto>')[0].length).toBe(16_000)
   })
 })
 
