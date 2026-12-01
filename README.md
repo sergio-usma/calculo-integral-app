@@ -1,4 +1,4 @@
-# Cálculo Integral desde cero
+# Cálculo desde cero
 
 App web 100 % estática (React + TypeScript + Vite) para aprender integrales, áreas y volúmenes de revolución partiendo de cero. Se usa igual en celular y en computador, es gratuita y no necesita servidor.
 

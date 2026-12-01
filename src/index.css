@@ -410,7 +410,7 @@ select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); backgr
 
 .btn-top { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 0.9rem; text-decoration: none; }
 .btn-top[aria-pressed='true'], .btn-top[aria-current='page'] { background: var(--on-bar); color: var(--bar); border-color: var(--on-bar); }
-@media (max-width: 359px) { .logo { font-size: 0.9rem; } .logo span { display: none; } .btn-top { padding: 4px 6px; font-size: 0.82rem; } }
+@media (max-width: 359px) { .tabbar a { padding: 0 2px; font-size: 0.72rem; } .logo { font-size: 0.9rem; } .logo span { display: none; } .btn-top { padding: 4px 6px; font-size: 0.82rem; } }
 .small { font-size: 0.8rem; }
 .row.tight { margin: 8px 0; align-items: center; }
 .field { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 0.9rem; color: var(--muted); }

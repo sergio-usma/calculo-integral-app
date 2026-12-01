@@ -3,11 +3,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
 import { Row } from '../components/Sheet'
+import { familiesOf, familyInfo, practiceHref, solvedHref } from '../courses'
 import { parseFamily, parseLevel, parseSeed } from '../params'
 import { NotFound } from './NotFound'
 import { Solve } from '../components/Solve'
 import { Inline, Md, Tex } from '../components/Tex'
-import { ALL_FAMILIES, FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
+import { FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
 import { familyKind, levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
 
@@ -38,9 +39,9 @@ export function Taller() {
                 </div>
                 <small className="muted">{FAMILY_TITLE[f]}</small>
                 <div className="row tight">
-                  <Link className="btn btn-primary btn-big" to={`/taller/${f}`}>Resuelto</Link>
+                  <Link className="btn btn-primary btn-big" to={solvedHref(f)}>Resuelto</Link>
                   {LEVELS.filter((l) => l !== 'T').map((l) => (
-                    <Link key={l} className="btn btn-big" to={`/practica/${f}/${l}`}>{levelLabel(f, l)}</Link>
+                    <Link key={l} className="btn btn-big" to={practiceHref(f, l)}>{levelLabel(f, l)}</Link>
                   ))}
                 </div>
               </li>
@@ -74,7 +75,7 @@ function ExerciseList({ families }: { families: readonly number[] }) {
         const p = generate(f, 'T')
         return (
           <li key={f}>
-            <Link className="nb-item" to={`/taller/${f}`}>
+            <Link className="nb-item" to={solvedHref(f)}>
               <span className="nb-title">{itemName(f)}</span>
               <span className="muted">{p.method}</span>
               <span className="nb-tex">
@@ -88,7 +89,7 @@ function ExerciseList({ families }: { families: readonly number[] }) {
   )
 }
 
-const itemName = (f: number) => (f >= 12 ? `Parcial ${TALLER_LABEL[f].replace('P-', '')}` : f >= 10 ? `Volumen ${TALLER_LABEL[f].replace('V-', '')}` : `Ejercicio ${TALLER_LABEL[f]}`)
+const itemName = (f: number) => familyInfo(f).name
 
 export function TallerItem() {
   const { fam } = useParams()
@@ -101,11 +102,14 @@ function SolvedExercise({ f }: { f: number }) {
   const nav = useNavigate()
   const [sp] = useSearchParams()
   const attempting = sp.get('intento') === '1'
+  const siblings = familiesOf(familyInfo(f).module)
+  const at = siblings.findIndex((x) => x.id === f)
+  const [prev, next] = [siblings[at - 1], siblings[at + 1]]
   return (
     <div className="page">
       <Row>
         <div className="crumbs">
-          <Link to="/taller">← Ejercicios resueltos</Link> / {itemName(f)}
+          <Link to={`/${familyInfo(f).module}`}>← Ejercicios resueltos</Link> / {itemName(f)}
         </div>
         <h1>
           {itemName(f)}
@@ -114,9 +118,9 @@ function SolvedExercise({ f }: { f: number }) {
       </Row>
       <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} />
       <div className="row">
-        {f > 1 && <button className="btn" onClick={() => nav(`/taller/${f - 1}`)}>Anterior</button>}
-        <button className="btn" onClick={() => nav(`/practica/${f}/G1`)}>Practicar variantes de este ejercicio</button>
-        {f < 13 && <button className="btn" onClick={() => nav(`/taller/${f + 1}`)}>Siguiente</button>}
+        {prev && <button className="btn" onClick={() => nav(solvedHref(prev.id))}>Anterior</button>}
+        <button className="btn" onClick={() => nav(practiceHref(f, 'G1'))}>Practicar variantes de este ejercicio</button>
+        {next && <button className="btn" onClick={() => nav(solvedHref(next.id))}>Siguiente</button>}
       </div>
     </div>
   )
@@ -154,8 +158,8 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
       <div className="panel selectors">
         <label>
           Ejercicio
-          <select value={f} onChange={(e) => nav(`/practica/${e.target.value}/${lv}`)}>
-            {ALL_FAMILIES.map((x) => (
+          <select value={f} onChange={(e) => nav(practiceHref(Number(e.target.value), lv))}>
+            {familiesOf(familyInfo(f).module).map(({ id: x }) => (
               <option key={x} value={x}>
                 {TALLER_LABEL[x]} · {solution ? FAMILY_TITLE[x] : familyKind(x)}
               </option>
@@ -164,7 +168,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
         </label>
         <div className="seg" role="group" aria-label="Nivel">
           {LEVELS.map((l) => (
-            <button key={l} className={l === lv ? 'seg-b on' : 'seg-b'} onClick={() => nav(`/practica/${f}/${l}`)}>
+            <button key={l} className={l === lv ? 'seg-b on' : 'seg-b'} onClick={() => nav(practiceHref(f, l))}>
               {levelLabel(f, l)}
             </button>
           ))}
@@ -174,7 +178,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
         </button>
       </div>
       <p className="muted">
-        {f >= 12 ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Parecido</b> = la misma dificultad del ejercicio base, con otros números · <b>Reto</b> = más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>} Variante #{seed}.
+        {familyInfo(f).parcial ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Parecido</b> = la misma dificultad del ejercicio base, con otros números · <b>Reto</b> = más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>} Variante #{seed}.
       </p>
       </details>
       {solution ? (

@@ -84,7 +84,7 @@ export function FinalReport() {
           ))}
         </div>
         <p className="muted">
-          También puedes tomarlas en la parte <Link to="/final?parte=geogebra">GeoGebra</Link> con «Usar en el informe».
+          También puedes tomarlas en la parte <Link to="/calculo-2/final?parte=geogebra">GeoGebra</Link> con «Usar en el informe».
         </p>
         <button className="btn btn-primary btn-big" onClick={() => window.print()} disabled={shots === 'pending'}>
           {shots === 'pending' ? 'Preparando las imágenes…' : 'Guardar como PDF'}

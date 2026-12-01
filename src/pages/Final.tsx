@@ -53,7 +53,7 @@ export function Final() {
             {text}
           </Link>
         ))}
-        <Link to="/final/informe">Informe</Link>
+        <Link to="/calculo-2/final/informe">Informe</Link>
       </nav>
 
       {part === 'region' && <RegionPart />}
@@ -72,7 +72,7 @@ export function Final() {
             Seguir: {next[1]}
           </Link>
         ) : (
-          <Link className="btn btn-primary btn-big" to="/final/informe">
+          <Link className="btn btn-primary btn-big" to="/calculo-2/final/informe">
             Armar el informe
           </Link>
         )}

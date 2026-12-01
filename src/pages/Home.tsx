@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { MasteryMark } from '../components/MasteryMark'
 import { Inline, Md, Tex } from '../components/Tex'
+import { practiceHref } from '../courses'
 import { generate } from '../engine'
 import { LESSONS } from '../engine/algebra'
 import { FINAL_BOSS } from '../features'
@@ -42,7 +43,7 @@ function FirstVisit() {
     <div className="sheet">
       <Row className="sheet-head">
         <h1>¿Por dónde empiezas?</h1>
-        <p className="muted">Cálculo integral paso a paso, aunque el álgebra se te enrede.</p>
+        <p className="muted">Cálculo paso a paso, aunque el álgebra se te enrede.</p>
       </Row>
       <Row className="route" margin="Si los signos o las fracciones te frenan.">
         <h2>Voy desde cero</h2>
@@ -52,17 +53,17 @@ function FirstVisit() {
         <div className="route-sample">
           <Tex>{lesson.example.steps[0].tex}</Tex>
         </div>
-        <Link className="btn btn-primary btn-big" to="/algebra?diagnostico=1">
+        <Link className="btn btn-primary btn-big" to="/fundamentos/diagnostico">
           Hacer el diagnóstico
         </Link>
       </Row>
       <Row className="route" margin="Si ya viste los temas y el examen está cerca.">
         <h2>Tengo examen pronto</h2>
-        <p>Un plan por bloques de 15 minutos. El primer ejercicio resuelto:</p>
+        <p>Cálculo II: un plan por bloques de 15 minutos. El primer ejercicio resuelto:</p>
         <div className="route-sample">
           <Tex>{first.statement}</Tex>
         </div>
-        <Link className="btn btn-primary btn-big" to="/estudio">
+        <Link className="btn btn-primary btn-big" to="/plan">
           Ver el plan
         </Link>
       </Row>
@@ -131,7 +132,7 @@ function ResumeProblem({ last }: { last: ProblemLast }) {
       <Row className="sheet-actions" margin={done ? 'Para saber si ya sale, prueba otro.' : null}>
         {done ? (
           <>
-            <Link className="btn btn-primary btn-big" to={`/practica/${last.family}/${practiceLevel}?seed=${practiceSeed}&intento=1`}>
+            <Link className="btn btn-primary btn-big" to={practiceHref(last.family, practiceLevel, `seed=${practiceSeed}&intento=1`)}>
               Ahora uno parecido, sin mirar
             </Link>
             <Link className="btn btn-big" to={here}>
@@ -205,7 +206,7 @@ function BelowFold({ returning }: { returning: boolean }) {
         <Row className="home-boss" margin="El examen final, resuelto y en 3D.">
           <h2>Final Boss</h2>
           <p>Una región, dos giros, dos sólidos. Con elemento de integración, GeoGebra e informe para entregar.</p>
-          <Link className="btn btn-big" to="/final">
+          <Link className="btn btn-big" to="/calculo-2/final">
             Entrar al Final Boss
           </Link>
         </Row>
@@ -214,9 +215,9 @@ function BelowFold({ returning }: { returning: boolean }) {
         <Row>
           <h2>Cambiar de ruta</h2>
           <p className="links">
-            <Link to="/algebra?diagnostico=1">Voy desde cero</Link>
-            <Link to="/estudio">Tengo examen pronto</Link>
-            <Link to="/taller">Todos los ejercicios</Link>
+            <Link to="/fundamentos/diagnostico">Voy desde cero</Link>
+            <Link to="/plan">Tengo examen pronto</Link>
+            <Link to="/calculo-2">Ejercicios de Cálculo II</Link>
           </p>
         </Row>
       )}
@@ -233,7 +234,7 @@ function BelowFold({ returning }: { returning: boolean }) {
             ))}
           </ul>
           <p className="links">
-            <Link to="/estudio">Ver plan y progreso</Link>
+            <Link to="/plan">Ver plan y progreso</Link>
           </p>
         </Row>
       )}

@@ -1,0 +1,160 @@
+/* Registro de la app: módulos, familias de ejercicios y direcciones. Es el único sitio que sabe
+   a qué módulo pertenece cada ejercicio. No importa nada en tiempo de ejecución. */
+import type { Level, Problem } from './engine/types'
+
+export type ModuleId = 'calculo-1' | 'calculo-2'
+
+/** Qué generador lo construye (ver `engine/index.ts`). */
+export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial'
+
+export interface FamilyInfo {
+  /** Número estable: se guarda en el progreso y va en la dirección. */
+  id: number
+  module: ModuleId
+  group: Group
+  kind: Problem['kind']
+  /** Rótulo corto en selectores ("1", "7a", "V-I"). */
+  label: string
+  /** Código con el que se anota el dominio ("E1", "V-I"). No cambiar: hay progreso guardado. */
+  code: string
+  /** Nombre de la ficha ("Ejercicio 1", "Volumen I"). */
+  name: string
+  /** De qué trata, sin decir el método (eso se decide al resolverlo). */
+  topic: string
+  /** Título con el método. */
+  title: string
+  /** Los del parcial usan niveles de dificultad en vez de parecido/reto. */
+  parcial?: boolean
+}
+
+const integral = (id: number, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'integrales', kind: 'integral', label: `${id}`, code: `E${id}`, name: `Ejercicio ${id}`, topic: 'Integral', title })
+const area = (id: number, letter: string, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'areas', kind: 'area', label: `7${letter}`, code: `E7${letter}`, name: `Ejercicio 7${letter}`, topic: 'Área entre curvas', title })
+const volume = (id: number, roman: string, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'volumen', kind: 'volume', label: `V-${roman}`, code: `V-${roman}`, name: `Volumen ${roman}`, topic: 'Volumen', title })
+const parcial = (id: number, roman: string, topic: string, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'parcial', kind: 'volume', label: `P-${roman}`, code: `P-${roman}`, name: `Parcial ${roman}`, topic, title, parcial: true })
+
+export const FAMILY_LIST: FamilyInfo[] = [
+  integral(1, 'Sustitución con potencia'),
+  integral(2, 'Sustitución con raíz'),
+  integral(3, 'Sustitución con exponencial'),
+  integral(4, 'Integración por partes'),
+  integral(5, 'Sustitución trigonométrica'),
+  integral(6, 'Fracciones parciales'),
+  area(7, 'a', 'Área entre rectas y parábolas'),
+  area(8, 'b', 'Área entre curvas (polinomios y exponenciales)'),
+  area(9, 'c', 'Área entre curvas trigonométricas'),
+  volume(10, 'I', 'Volumen por discos (sólido de revolución)'),
+  volume(11, 'II', 'Volumen por arandelas (sólido con hueco)'),
+  parcial(12, 'I', 'Parcial: volumen', 'Región entre semicircunferencias (volumen por tramos)'),
+  parcial(13, 'II', 'Parcial: área y volumen', 'Área entre parábolas y volumen de revolución'),
+]
+
+const BY_ID = new Map(FAMILY_LIST.map((f) => [f.id, f]))
+
+export function familyInfo(id: number): FamilyInfo {
+  const info = BY_ID.get(id)
+  if (!info) throw new Error(`Familia de ejercicios desconocida: ${id}`)
+  return info
+}
+
+export const familiesOf = (module: ModuleId) => FAMILY_LIST.filter((f) => f.module === module)
+export const familiesIn = (group: Group) => FAMILY_LIST.filter((f) => f.group === group).map((f) => f.id)
+
+// ------------------------------------------------------------------ direcciones
+
+const query = (q?: string) => (q ? `?${q}` : '')
+
+export const solvedHref = (family: number, q?: string) => `/${familyInfo(family).module}/resueltos/${family}${query(q)}`
+export const practiceHref = (family: number, level: Level, q?: string) => `/${familyInfo(family).module}/practica/${family}/${level}${query(q)}`
+export const lessonHref = (id: string, q?: string) => `/fundamentos/leccion/${id}${query(q)}`
+
+// ------------------------------------------------------------------ navegación
+
+export interface NavItem {
+  to: string
+  label: string
+}
+
+export interface NavSection extends NavItem {
+  /** Primer tramo de la dirección. */
+  root: string
+  /** Segunda fila: lo que se puede hacer dentro de la sección. */
+  items?: NavItem[]
+}
+
+export const navSections = (finalBoss: boolean): NavSection[] => [
+  { root: '', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/plan', label: 'Plan y progreso' }] },
+  { root: 'fundamentos', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
+  { root: 'calculo-1', to: '/calculo-1', label: 'Cálculo I' },
+  {
+    root: 'calculo-2',
+    to: '/calculo-2',
+    label: 'Cálculo II',
+    items: [
+      { to: '/calculo-2', label: 'Aprender' },
+      { to: '/calculo-2/practica', label: 'Practicar' },
+      { to: '/calculo-2/examen', label: 'Examen' },
+      ...(finalBoss ? [{ to: '/calculo-2/final', label: 'Final' }] : []),
+    ],
+  },
+  { root: 'consultar', to: '/consultar', label: 'Consultar', items: [{ to: '/consultar', label: 'Fórmulas' }, { to: '/consultar/tarjetas', label: 'Tarjetas' }, { to: '/consultar/casio', label: 'Casio' }] },
+]
+
+/** Sección y subsección que corresponden a una dirección. */
+export function whereAmI(sections: NavSection[], pathname: string) {
+  const [first = '', second = ''] = pathname.split('/').slice(1)
+  // El plan cuelga de Inicio aunque tenga su propia dirección.
+  const root = first === 'plan' ? '' : first
+  const section = sections.find((s) => s.root === root)
+  const matches = (to: string) => {
+    const [a = '', b = ''] = to.split('/').slice(1)
+    if (a !== first) return false
+    if (b) return b === second
+    // La portada de la sección también cubre las páginas que no tienen entrada propia (un ejercicio, una lección).
+    return !section?.items?.some((i) => i.to !== to && i.to === `/${first}/${second}`)
+  }
+  return { section, matches }
+}
+
+// ------------------------------------------------------------------ direcciones antiguas
+
+const num = (s: string | undefined, fallback: number) => (BY_ID.has(Number(s)) ? Number(s) : fallback)
+
+/** A dónde va un enlace de la versión anterior (con sus parámetros), o `null` si no es uno. */
+export function legacyTarget(pathname: string, search: string): string | null {
+  const [root, a, b] = pathname.split('/').slice(1)
+  const sp = new URLSearchParams(search)
+  const to = (path: string) => `${path}${query(sp.toString())}`
+  switch (root) {
+    case 'taller':
+      return a ? to(`/calculo-2/resueltos/${a}`) : to('/calculo-2')
+    case 'practica':
+      return a ? to(`/calculo-2/practica/${a}/${b ?? 'G1'}`) : to('/calculo-2/practica')
+    case 'quiz': {
+      const next = new URLSearchParams({ seed: sp.get('seed') ?? '1', modo: 'pasos' })
+      return `/calculo-2/practica/${num(a, 1)}/${b ?? 'G1'}?${next}`
+    }
+    case 'examen':
+      return to('/calculo-2/examen')
+    case 'final':
+      return to(a ? `/calculo-2/final/${a}` : '/calculo-2/final')
+    case 'algebra':
+      if (a) return to(`/fundamentos/leccion/${a}`)
+      if (sp.get('diagnostico') === '1') {
+        sp.delete('diagnostico')
+        return to('/fundamentos/diagnostico')
+      }
+      return to('/fundamentos')
+    case 'cheatsheet':
+      if (sp.get('modo') === 'tarjetas') {
+        sp.delete('modo')
+        return to('/consultar/tarjetas')
+      }
+      return to('/consultar')
+    case 'casio':
+      return to('/consultar/casio')
+    case 'estudio':
+      return to('/plan')
+    default:
+      return null
+  }
+}

@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect } from 'react'
 import type { ComponentType, ReactNode } from 'react'
-import { HashRouter, Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AgentProvider, useAgent } from './agent/AgentContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { legacyTarget, navSections, whereAmI } from './courses'
 import { FINAL_BOSS } from './features'
 import { pageTitle } from './titles'
 
@@ -11,6 +12,8 @@ const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, n
 const AgentPanel = page(() => import('./components/AgentPanel'), 'AgentPanel')
 const AlgebraHome = page(() => import('./pages/Algebra'), 'AlgebraHome')
 const AlgebraLesson = page(() => import('./pages/Algebra'), 'AlgebraLesson')
+const AlgebraDiagnostic = page(() => import('./pages/Algebra'), 'AlgebraDiagnostic')
+const Calculo1 = page(() => import('./pages/Calculo1'), 'Calculo1')
 const Cheatsheet = page(() => import('./pages/Cheat'), 'Cheatsheet')
 const Config = page(() => import('./pages/Config'), 'Config')
 const Exam = page(() => import('./pages/Exam'), 'Exam')
@@ -25,38 +28,13 @@ const Taller = page(() => import('./pages/Pages'), 'Taller')
 const TallerItem = page(() => import('./pages/Pages'), 'TallerItem')
 const Study = page(() => import('./pages/Study'), 'Study')
 
-interface Item {
-  to: string
-  label: string
-}
+const SECTIONS = navSections(FINAL_BOSS)
 
-/** Secciones; las que reúnen varias cosas muestran una segunda fila. */
-const SECTIONS: (Item & { items?: Item[] })[] = [
-  { to: '/', label: 'Inicio' },
-  { to: '/taller', label: 'Aprender', items: [{ to: '/taller', label: 'Ejercicios resueltos' }, { to: '/algebra', label: 'Álgebra' }] },
-  { to: '/practica', label: 'Practicar', items: [{ to: '/practica', label: 'Ejercicios' }, { to: '/cheatsheet?modo=tarjetas', label: 'Tarjetas' }] },
-  { to: '/examen', label: 'Examen' },
-  ...(FINAL_BOSS ? [{ to: '/final', label: 'Final' }] : []),
-  { to: '/cheatsheet', label: 'Consultar', items: [{ to: '/cheatsheet', label: 'Fórmulas' }, { to: '/casio', label: 'Casio' }, { to: '/estudio', label: 'Plan y progreso' }] },
-]
-
-const root = (path: string) => path.split('?')[0].split('/')[1] ?? ''
-
-/** Sección y subsección que corresponden a la dirección actual. */
-function where(pathname: string, search: string) {
-  const here = root(pathname)
-  const cards = here === 'cheatsheet' && search.includes('modo=tarjetas')
-  const matches = (to: string) => root(to) === here && (here !== 'cheatsheet' || to.includes('modo=tarjetas') === cards)
-  const section = SECTIONS.find((s) => (s.items ? s.items.some((i) => matches(i.to)) : matches(s.to)))
-  return { section, matches }
-}
-
-/** Los enlaces antiguos al quiz abren el paso a paso dentro de Practicar. */
-function QuizRedirect() {
-  const { fam = '1', level = 'G1' } = useParams()
-  const [sp] = useSearchParams()
-  const next = new URLSearchParams({ seed: sp.get('seed') ?? '1', modo: 'pasos' })
-  return <Navigate to={`/practica/${fam}/${level}?${next}`} replace />
+/** Los enlaces de la versión anterior siguen funcionando. */
+function Legacy() {
+  const loc = useLocation()
+  const target = legacyTarget(loc.pathname, loc.search)
+  return target ? <Navigate to={target} replace /> : <NotFound />
 }
 
 function AgentButton() {
@@ -86,13 +64,13 @@ function Agent() {
 
 function Shell() {
   const loc = useLocation()
-  const { section, matches } = where(loc.pathname, loc.search)
+  const { section, matches } = whereAmI(SECTIONS, loc.pathname)
   useEffect(() => {
     window.scrollTo(0, 0) // devuelve una promesa en Edge nuevo: no puede quedar como limpieza del efecto
   }, [loc.pathname])
   useEffect(() => {
-    document.title = pageTitle(loc.pathname, loc.search)
-  }, [loc.pathname, loc.search])
+    document.title = pageTitle(loc.pathname)
+  }, [loc.pathname])
   const nav = (className: string) => (
     <nav className={className} aria-label="Secciones">
       {SECTIONS.map((s) => (
@@ -109,10 +87,10 @@ function Shell() {
       </a>
       <header className="topbar">
         <Link className="logo" to="/">
-          Cálculo Integral <span>desde cero</span>
+          Cálculo <span>desde cero</span>
         </Link>
         {nav('mainnav')}
-        <Link className="btn-top" to="/config" aria-current={root(loc.pathname) === 'config' ? 'page' : undefined}>
+        <Link className="btn-top" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined}>
           Ajustes
         </Link>
         <AgentButton />
@@ -132,22 +110,23 @@ function Shell() {
             <Suspense fallback={<p className="loading" role="status">Cargando…</p>}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/taller" element={<Taller />} />
-              <Route path="/taller/:fam" element={<TallerItem />} />
-              <Route path="/practica" element={<Practica />} />
-              <Route path="/practica/:fam/:level" element={<Practica />} />
-              <Route path="/casio" element={<Casio />} />
-              <Route path="/quiz" element={<QuizRedirect />} />
-              <Route path="/quiz/:fam/:level" element={<QuizRedirect />} />
-              <Route path="/examen" element={<Exam />} />
-              {Final && <Route path="/final" element={<Final />} />}
-              {FinalReport && <Route path="/final/informe" element={<FinalReport />} />}
+              <Route path="/plan" element={<Study />} />
               <Route path="/config" element={<Config />} />
-              <Route path="/cheatsheet" element={<Cheatsheet />} />
-              <Route path="/algebra" element={<AlgebraHome />} />
-              <Route path="/algebra/:id" element={<AlgebraLesson />} />
-              <Route path="/estudio" element={<Study />} />
-              <Route path="*" element={<NotFound />} />
+              <Route path="/fundamentos" element={<AlgebraHome />} />
+              <Route path="/fundamentos/diagnostico" element={<AlgebraDiagnostic />} />
+              <Route path="/fundamentos/leccion/:id" element={<AlgebraLesson />} />
+              <Route path="/calculo-1" element={<Calculo1 />} />
+              <Route path="/calculo-2" element={<Taller />} />
+              <Route path="/calculo-2/resueltos/:fam" element={<TallerItem />} />
+              <Route path="/calculo-2/practica" element={<Practica />} />
+              <Route path="/calculo-2/practica/:fam/:level" element={<Practica />} />
+              <Route path="/calculo-2/examen" element={<Exam />} />
+              {Final && <Route path="/calculo-2/final" element={<Final />} />}
+              {FinalReport && <Route path="/calculo-2/final/informe" element={<FinalReport />} />}
+              <Route path="/consultar" element={<Cheatsheet />} />
+              <Route path="/consultar/tarjetas" element={<Cheatsheet />} />
+              <Route path="/consultar/casio" element={<Casio />} />
+              <Route path="*" element={<Legacy />} />
             </Routes>
             </Suspense>
           </Guard>

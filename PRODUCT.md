@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Público general: cualquier estudiante de Cálculo Integral que llegue al enlace. La app supone que parte de cero (sin base fuerte de álgebra), que le cuesta retener y mantener la atención (posible TDAH) y que lee en español.
+Público general: cualquier estudiante de cálculo que llegue al enlace. La app supone que parte de cero (sin base fuerte de álgebra), que le cuesta retener y mantener la atención (posible TDAH) y que lee en español.
 
 Estudia en celular y en computador por igual.
 
@@ -73,7 +73,8 @@ Un solo nombre para cada cosa, con trato de tú:
 
 ## Brand Commitments
 
-- Nombre actual: “Cálculo Integral desde cero”.
+- Nombre actual: “Cálculo desde cero”.
+- Tres módulos: **Fundamentos** (lo previo al cálculo), **Cálculo I** (diferencial, en construcción) y **Cálculo II** (integral), más **Consultar** para lo común a todos.
 - Idioma: español, trato de tú, con explicaciones para quien empieza.
 - Sin institución asociada.
 

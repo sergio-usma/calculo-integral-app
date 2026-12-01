@@ -1,5 +1,5 @@
 ---
-name: Cálculo Integral desde cero
+name: Cálculo desde cero
 description: "El cuaderno cuadriculado: papel, tinta azul, margen rojo y resaltador para aprender integrales línea por línea."
 colors:
   paper: "#fdfdfb"
@@ -130,7 +130,7 @@ components:
     padding: "9px 10px"
 ---
 
-# Design System: Cálculo Integral desde cero
+# Design System: Cálculo desde cero
 
 ## Overview
 
@@ -239,8 +239,8 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 
 ### Navigation
 - **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con borde translúcido que se invierten al estar activos.
-- **Secciones:** seis, Inicio, Aprender, Practicar, Examen, Final y Consultar. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
-- **Subsección:** segunda fila sobre hoja blanca; la activa lleva resaltador y negrita.
+- **Secciones:** cinco: Inicio, Fundamentos, Cálculo I, Cálculo II y Consultar. Los módulos no tienen color propio. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
+- **Subsección:** segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
 - **Style:** borde de 1px `rule-line`, hoja blanca, 8px de radio y 16px de letra en los campos de formulario.
@@ -285,7 +285,7 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 - Una opción o cabecera que es solo una fórmula lleva su nombre en palabras (`src/speak.ts`).
 - El tamaño de letra del navegador se respeta. Con el texto muy grande la barra superior pasa a dos filas y la inferior se desplaza.
 
-### Final Boss (`/final`)
+### Final Boss (`/calculo-2/final`)
 - **Orden:** la región, giro en X, giro en Y, comparar, GeoGebra e informe. Una parte a la vez; el enunciado completo solo se muestra en la primera y en las demás queda plegado.
 - **Misma pedagogía que el resto:** en cada giro primero se intenta (campo de fórmulas, pistas graduadas, pista del agente) y después se abre el **visor de pasos** de la app, línea por línea, con «Pregúntale al agente». Cada línea lleva su explicación y no se saltan operaciones.
 - **Procedimiento y laboratorio:** el dibujo sigue la línea actual (plano al presentar la región y el elemento; 3D al girarlo, sumar y ver el sólido). En computador el visor va a la izquierda y el dibujo acompaña a la derecha; en celular el dibujo queda arriba y las vistas y la leyenda aparecen al abrir «Mover y colorear el sólido».

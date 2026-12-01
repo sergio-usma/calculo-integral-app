@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { bumpCounter, getCards, rateCard, resetCards } from '../app-storage'
 import { Row } from '../components/Sheet'
@@ -9,9 +9,9 @@ import type { Entry } from '../content/cheatsheet'
 
 export function Cheatsheet() {
   const [q, setQ] = useState('')
-  const [sp, setSp] = useSearchParams()
-  const mode = sp.get('modo') === 'tarjetas' ? 'cards' : 'read'
-  const setMode = (m: 'read' | 'cards') => setSp(m === 'cards' ? { modo: 'tarjetas' } : {}, { replace: true })
+  const nav = useNavigate()
+  const mode = useLocation().pathname.endsWith('/tarjetas') ? 'cards' : 'read'
+  const setMode = (m: 'read' | 'cards') => nav(m === 'cards' ? '/consultar/tarjetas' : '/consultar', { replace: true })
   return (
     <div className="page">
       <Row>

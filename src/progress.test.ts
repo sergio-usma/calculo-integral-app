@@ -26,10 +26,10 @@ describe('lo último estudiado', () => {
   })
 
   it('lleva de vuelta al mismo punto', () => {
-    expect(resumeHref({ kind: 'problem', family: 1, level: 'T', seed: 1, line: 4, total: 13 })).toBe('/taller/1?line=4')
-    expect(resumeHref({ kind: 'problem', family: 2, level: 'G1', seed: 77, line: 3, total: 9 })).toBe('/practica/2/G1?seed=77&line=3')
-    expect(resumeHref({ kind: 'quiz', family: 6, level: 'G1', seed: 5 })).toBe('/practica/6/G1?seed=5&modo=pasos')
-    expect(resumeHref({ kind: 'algebra', id: 'signos' })).toBe('/algebra/signos')
+    expect(resumeHref({ kind: 'problem', family: 1, level: 'T', seed: 1, line: 4, total: 13 })).toBe('/calculo-2/resueltos/1?line=4')
+    expect(resumeHref({ kind: 'problem', family: 2, level: 'G1', seed: 77, line: 3, total: 9 })).toBe('/calculo-2/practica/2/G1?seed=77&line=3')
+    expect(resumeHref({ kind: 'quiz', family: 6, level: 'G1', seed: 5 })).toBe('/calculo-2/practica/6/G1?seed=5&modo=pasos')
+    expect(resumeHref({ kind: 'algebra', id: 'signos' })).toBe('/fundamentos/leccion/signos')
   })
 })
 

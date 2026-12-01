@@ -1,3 +1,4 @@
+import { lessonHref, practiceHref } from '../courses'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
@@ -75,7 +76,7 @@ export function Solve({ p, onSolution }: Props) {
   }
   const another = () => {
     const next = new URLSearchParams({ seed: String(nextSeed), intento: '1' })
-    return `/practica/${p.family}/${p.level === 'T' ? 'G1' : p.level}?${next}`
+    return practiceHref(p.family, p.level === 'T' ? 'G1' : p.level, String(next))
   }
   const openSolution = () => {
     markSeen(p.id)
@@ -304,7 +305,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
       <div className="wide-only">{hintList}</div>
       {lesson && (
         <p>
-          <Link to={`/algebra/${lesson.id}?volver=${encodeURIComponent(back)}`}>Repasar: {lesson.title}</Link>
+          <Link to={lessonHref(lesson.id, `volver=${encodeURIComponent(back)}`)}>Repasar: {lesson.title}</Link>
         </p>
       )}
     </>

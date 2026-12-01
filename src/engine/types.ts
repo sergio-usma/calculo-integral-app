@@ -1,3 +1,5 @@
+import { FAMILY_LIST, familyInfo } from '../courses'
+
 export type Level = 'T' | 'G1' | 'G2' | 'H1' | 'H2'
 
 export const LEVEL_LABEL: Record<Level, string> = {
@@ -10,7 +12,7 @@ export const LEVEL_LABEL: Record<Level, string> = {
 
 /** Nombre del nivel; las familias del parcial final (≥ 12) usan dificultad en vez de parecido/reto. */
 export const levelLabel = (family: number, level: Level): string =>
-  family >= 12 ? { T: 'Parcial', G1: 'Básico', G2: 'Intermedio', H1: 'Avanzado', H2: 'Experto' }[level] : LEVEL_LABEL[level]
+  familyInfo(family).parcial ? { T: 'Parcial', G1: 'Básico', G2: 'Intermedio', H1: 'Avanzado', H2: 'Experto' }[level] : LEVEL_LABEL[level]
 
 export interface Step {
   title: string
@@ -105,21 +107,6 @@ export interface Problem {
 }
 
 /** De qué trata cada ejercicio, sin decir el método (eso se decide al resolverlo). */
-export const familyKind = (family: number): string =>
-  family >= 13 ? 'Parcial: área y volumen' : family === 12 ? 'Parcial: volumen' : family >= 10 ? 'Volumen' : family >= 7 ? 'Área entre curvas' : 'Integral'
+export const familyKind = (family: number): string => familyInfo(family).topic
 
-export const FAMILY_TITLE: Record<number, string> = {
-  1: 'Sustitución con potencia',
-  2: 'Sustitución con raíz',
-  3: 'Sustitución con exponencial',
-  4: 'Integración por partes',
-  5: 'Sustitución trigonométrica',
-  6: 'Fracciones parciales',
-  7: 'Área entre rectas y parábolas',
-  8: 'Área entre curvas (polinomios y exponenciales)',
-  9: 'Área entre curvas trigonométricas',
-  10: 'Volumen por discos (sólido de revolución)',
-  11: 'Volumen por arandelas (sólido con hueco)',
-  12: 'Región entre semicircunferencias (volumen por tramos)',
-  13: 'Área entre parábolas y volumen de revolución',
-}
+export const FAMILY_TITLE: Record<number, string> = Object.fromEntries(FAMILY_LIST.map((f) => [f.id, f.title]))

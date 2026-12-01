@@ -8,6 +8,7 @@ import { MathField } from '../components/MathField'
 import { Row } from '../components/Sheet'
 import { latexToExpr } from '../engine/latex'
 import { Md, Tex } from '../components/Tex'
+import { lessonHref, practiceHref } from '../courses'
 import { generate } from '../engine'
 import { METHODS, derivativeIs, numberOf } from '../engine/quiz'
 import { fmtNum, fn } from '../engine/util'
@@ -180,8 +181,8 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
                   <span className="muted">{t.total === t.max ? 'Completo' : `${t.total} de ${t.max} puntos`}</span>
                   {t.total < t.max && (
                     <div className="row tight">
-                      <Link className={i === 0 ? 'btn btn-primary btn-big' : 'btn btn-big'} to={`/practica/${t.weakest}/G1?seed=${nextSeed}&intento=1`}>Practicar</Link>
-                      <Link className="btn btn-big" to={`/algebra/${t.lesson}`}>Repasar el álgebra</Link>
+                      <Link className={i === 0 ? 'btn btn-primary btn-big' : 'btn btn-big'} to={practiceHref(t.weakest, 'G1', `seed=${nextSeed}&intento=1`)}>Practicar</Link>
+                      <Link className="btn btn-big" to={lessonHref(t.lesson)}>Repasar el álgebra</Link>
                     </div>
                   )}
                 </li>
@@ -213,7 +214,7 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
               <summary>Ver respuesta y procedimiento</summary>
               <Tex block>{p.answer}</Tex>
               <p className="muted">Tu respuesta: {ans[i].text ? <Tex>{ans[i].text.replace(/\\placeholder\{\}/g, '\\square ')}</Tex> : '(vacía)'}</p>
-              <Link className="btn btn-big" to={`/practica/${p.family}/${p.level}?seed=${p.id.split('-')[2]}`}>Abrir paso a paso</Link>
+              <Link className="btn btn-big" to={practiceHref(p.family, p.level, `seed=${p.id.split('-')[2]}`)}>Abrir paso a paso</Link>
             </details>
           </Row>
         ))}

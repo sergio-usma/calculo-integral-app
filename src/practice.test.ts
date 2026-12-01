@@ -60,7 +60,7 @@ describe('mensajes al fallar', () => {
 
 describe('volver al ejercicio', () => {
   it('acepta las rutas de práctica y nada más', () => {
-    for (const ok of ['/practica?modo=pasos', '/practica/1/G1?seed=5', '/taller/1?intento=1']) expect(isReturnPath(ok), ok).toBe(true)
+    for (const ok of ['/practica?modo=pasos', '/taller/1?intento=1', '/calculo-2/practica/1/G1?seed=5', '/calculo-2/resueltos/1?intento=1']) expect(isReturnPath(ok), ok).toBe(true)
     for (const no of ['/practicas', '//otro.sitio', 'https://otro.sitio', '/config', '']) expect(isReturnPath(no), no).toBe(false)
   })
 })

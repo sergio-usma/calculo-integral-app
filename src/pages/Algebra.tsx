@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { getAlg, recordAlg } from '../app-storage'
+import { lessonHref } from '../courses'
 import { isReturnPath } from '../engine/practice'
 import { latexToExpr } from '../engine/latex'
 import { saveLast } from '../progress'
@@ -13,27 +14,22 @@ import { LESSONS, diagnostic } from '../engine/algebra'
 import { rng } from '../engine/util'
 
 export function AlgebraHome() {
-  const [alg, setAlg] = useState(getAlg)
-  const [sp] = useSearchParams()
-  const [diag, setDiag] = useState(sp.get('diagnostico') === '1')
+  const [alg] = useState(getAlg)
   return (
     <div className="page">
       <Row>
-        <h1>Álgebra desde cero</h1>
-        <p className="lead">Si el cálculo se te enreda, casi siempre es por el álgebra. Aquí repasas solo lo que necesitas, con ejemplos mínimos y práctica inmediata.</p>
-        {!diag && (
-          <button className="btn btn-primary btn-big" onClick={() => setDiag(true)}>Hacer diagnóstico (7 preguntas)</button>
-        )}
+        <h1>Fundamentos</h1>
+        <p className="lead">Lo que se necesita antes del cálculo. Si algo se te enreda, casi siempre es por aquí: ejemplos mínimos y práctica inmediata.</p>
+        <Link className="btn btn-primary btn-big" to="/fundamentos/diagnostico">Hacer diagnóstico ({LESSONS.length} preguntas)</Link>
       </Row>
-      {diag && <Diagnostic onDone={() => { setAlg(getAlg()); setDiag(false) }} />}
-      <Row rule margin={<h2>Lecciones</h2>}>
+      <Row rule margin={<h2>Álgebra</h2>}>
         <ul className="nb-list">
           {LESSONS.map((l) => {
             const s = alg[l.id]
             const pct = s ? Math.round((s.ok / s.total) * 100) : null
             return (
               <li key={l.id}>
-                <Link className="nb-item" to={`/algebra/${l.id}`}>
+                <Link className="nb-item" to={lessonHref(l.id)}>
                   <span className="nb-title">{l.title}</span>
                   <span className="muted">{s ? `Aciertos: ${s.ok}/${s.total}` : 'Sin practicar todavía'}</span>
                   {pct !== null && pct < 70 && <span className="weak">Conviene repasarla</span>}
@@ -43,6 +39,19 @@ export function AlgebraHome() {
           })}
         </ul>
       </Row>
+    </div>
+  )
+}
+
+export function AlgebraDiagnostic() {
+  const nav = useNavigate()
+  return (
+    <div className="page">
+      <Row>
+        <h1>Diagnóstico de álgebra</h1>
+        <p className="lead">{LESSONS.length} preguntas cortas para saber qué repasar. Fallar aquí no cuenta: solo señala por dónde empezar.</p>
+      </Row>
+      <Diagnostic onDone={() => nav('/fundamentos')} />
     </div>
   )
 }
@@ -71,10 +80,10 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
         {weak.length ? (
           <>
             <p>Te recomiendo repasar:</p>
-            <div className="links">{weak.map((w) => <Link key={w.id} to={`/algebra/${w.id}`}>{w.title}</Link>)}</div>
+            <div className="links">{weak.map((w) => <Link key={w.id} to={lessonHref(w.id)}>{w.title}</Link>)}</div>
           </>
         ) : (
-          <p>¡Excelente base! Pasa directo a los ejercicios resueltos.</p>
+          <p>¡Excelente base! Pasa directo a los <Link to="/calculo-2">ejercicios resueltos</Link>.</p>
         )}
         <button className="btn btn-primary btn-big" onClick={onDone}>Cerrar</button>
       </Row>
@@ -129,7 +138,7 @@ function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | n
   return (
     <div className="page">
       <Row>
-        <div className="crumbs"><Link to="/algebra">← Álgebra</Link></div>
+        <div className="crumbs"><Link to="/fundamentos">← Fundamentos</Link></div>
         {volver && <p><Link className="btn btn-primary btn-big" to={volver}>Volver a tu ejercicio</Link></p>}
         <h1>{l.title}</h1>
       </Row>

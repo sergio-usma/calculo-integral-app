@@ -4,20 +4,21 @@ import { Inline } from '../components/Tex'
 import { Row } from '../components/Sheet'
 import { counter, getAlg, getCards, currentStreak, getPlan, savePlan } from '../app-storage'
 import { ALL_ENTRIES } from '../content/cheatsheet'
+import { lessonHref } from '../courses'
 import { LESSONS } from '../engine/algebra'
 
 const PLAN: { when: string; what: string; link?: string; to?: string }[] = [
-  { when: 'Bloque 1 · 15 min', what: 'Diagnóstico de álgebra y repaso de la lección más débil.', link: 'Álgebra', to: '/algebra' },
-  { when: 'Bloque 2 · 15 min', what: 'Ejercicios resueltos 1 y 2, línea por línea y con «Modo foco».', link: 'Ejercicios resueltos', to: '/taller' },
+  { when: 'Bloque 1 · 15 min', what: 'Diagnóstico de álgebra y repaso de la lección más débil.', link: 'Fundamentos', to: '/fundamentos' },
+  { when: 'Bloque 2 · 15 min', what: 'Ejercicios resueltos 1 y 2, línea por línea y con «Modo foco».', link: 'Ejercicios resueltos', to: '/calculo-2' },
   { when: 'Pausa · 3 min', what: 'Levántate, toma agua, mira lejos. No uses el celular.' },
-  { when: 'Bloque 3 · 15 min', what: 'Ejercicios 3 y 4 (exponencial y por partes). Dos tarjetas de memoria al terminar.', link: 'Tarjetas', to: '/cheatsheet' },
-  { when: 'Bloque 4 · 15 min', what: 'Ejercicio 5 (trigonométrica) con el triángulo dibujado en papel.', link: 'Ejercicio 5', to: '/taller/5' },
-  { when: 'Bloque 5 · 15 min', what: 'Ejercicio 6 (fracciones parciales) y verifica $A$ y $B$ paso a paso.', link: 'Paso a paso', to: '/practica/6/G1?modo=pasos' },
-  { when: 'Bloque 6 · 20 min', what: 'Áreas 7a, 7b y 7c: grafica a mano, marca cortes y verifica con la Casio.', link: 'Casio', to: '/casio' },
-  { when: 'Bloque 6b · 20 min', what: 'Volúmenes de revolución: ejercicios I (esfera, discos) y II (arandelas). Dibuja el rectángulo y decide R y r antes de integrar.', link: 'Volumen I', to: '/taller/10' },
-  { when: 'Bloque 7 · 15 min', what: 'Ejercicios «Parecido A» y «Parecido B» de lo que más te costó (sin mirar la solución).', link: 'Práctica', to: '/practica' },
-  { when: 'Antes de dormir · 10 min', what: 'Tarjetas de memoria (solo las pendientes) y relee la tabla “qué método uso” de la hoja de fórmulas. Dormir bien consolida lo aprendido.', link: 'Hoja de fórmulas', to: '/cheatsheet' },
-  { when: 'Mañana · 30 min antes', what: 'Un modo examen corto: 2 integrales, 1 área y 1 volumen. Respira, escribe primero el método.', link: 'Examen', to: '/examen' },
+  { when: 'Bloque 3 · 15 min', what: 'Ejercicios 3 y 4 (exponencial y por partes). Dos tarjetas de memoria al terminar.', link: 'Tarjetas', to: '/consultar/tarjetas' },
+  { when: 'Bloque 4 · 15 min', what: 'Ejercicio 5 (trigonométrica) con el triángulo dibujado en papel.', link: 'Ejercicio 5', to: '/calculo-2/resueltos/5' },
+  { when: 'Bloque 5 · 15 min', what: 'Ejercicio 6 (fracciones parciales) y verifica $A$ y $B$ paso a paso.', link: 'Paso a paso', to: '/calculo-2/practica/6/G1?modo=pasos' },
+  { when: 'Bloque 6 · 20 min', what: 'Áreas 7a, 7b y 7c: grafica a mano, marca cortes y verifica con la Casio.', link: 'Casio', to: '/consultar/casio' },
+  { when: 'Bloque 6b · 20 min', what: 'Volúmenes de revolución: ejercicios I (esfera, discos) y II (arandelas). Dibuja el rectángulo y decide R y r antes de integrar.', link: 'Volumen I', to: '/calculo-2/resueltos/10' },
+  { when: 'Bloque 7 · 15 min', what: 'Ejercicios «Parecido A» y «Parecido B» de lo que más te costó (sin mirar la solución).', link: 'Práctica', to: '/calculo-2/practica' },
+  { when: 'Antes de dormir · 10 min', what: 'Tarjetas de memoria (solo las pendientes) y relee la tabla “qué método uso” de la hoja de fórmulas. Dormir bien consolida lo aprendido.', link: 'Hoja de fórmulas', to: '/consultar' },
+  { when: 'Mañana · 30 min antes', what: 'Un modo examen corto: 2 integrales, 1 área y 1 volumen. Respira, escribe primero el método.', link: 'Examen', to: '/calculo-2/examen' },
 ]
 
 const TECHNIQUES = [
@@ -59,7 +60,7 @@ export function Study() {
         <ul className="nb-list">
           {LESSONS.map((l) => (
             <li key={l.id}>
-              <Link className="nb-item nb-pair" to={`/algebra/${l.id}`}>
+              <Link className="nb-item nb-pair" to={lessonHref(l.id)}>
                 <span className="nb-title">{l.title}</span>
                 <span className="muted">{alg[l.id] ? `${alg[l.id].ok}/${alg[l.id].total}` : 'Sin practicar'}</span>
               </Link>
@@ -67,7 +68,7 @@ export function Study() {
           ))}
         </ul>
       </Row>
-      <Row rule margin={<h2>Plan para antes del examen</h2>}>
+      <Row rule margin={<h2>Plan para antes del examen de Cálculo II</h2>}>
         {PLAN.map((p, i) => (
           <label key={i} className={`plan-row ${done.includes(i) ? 'done' : ''}`}>
             <input type="checkbox" checked={done.includes(i)} onChange={() => toggle(i)} />

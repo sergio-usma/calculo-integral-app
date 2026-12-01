@@ -1,7 +1,8 @@
 /* Dónde iba quien estudia y qué tanto domina cada ejercicio. Todo queda en el navegador. */
 import { touchStreak } from './app-storage'
 import { LESSONS } from './engine/algebra'
-import { ALL_FAMILIES, LEVELS, TALLER_LABEL } from './engine'
+import { familyInfo, lessonHref, practiceHref, solvedHref } from './courses'
+import { ALL_FAMILIES, LEVELS } from './engine'
 import type { Level } from './engine/types'
 
 export type Last =
@@ -24,8 +25,7 @@ const WORK_MAX = 50
 
 /** E1, E7a-G1, V-I, P-II-H2. */
 export function exerciseCode(family: number, level: Level): string {
-  const label = TALLER_LABEL[family]
-  const base = family >= 10 ? label : `E${label}`
+  const base = familyInfo(family).code
   return level === 'T' ? base : `${base}-${level}`
 }
 
@@ -53,9 +53,9 @@ export function parseLast(raw: string | null): Last | null {
 }
 
 export function resumeHref(l: Last): string {
-  if (l.kind === 'algebra') return `/algebra/${l.id}`
-  if (l.kind === 'quiz') return `/practica/${l.family}/${l.level}?seed=${l.seed}&modo=pasos`
-  return l.level === 'T' ? `/taller/${l.family}?line=${l.line}` : `/practica/${l.family}/${l.level}?seed=${l.seed}&line=${l.line}`
+  if (l.kind === 'algebra') return lessonHref(l.id)
+  if (l.kind === 'quiz') return practiceHref(l.family, l.level, `seed=${l.seed}&modo=pasos`)
+  return l.level === 'T' ? solvedHref(l.family, `line=${l.line}`) : practiceHref(l.family, l.level, `seed=${l.seed}&line=${l.line}`)
 }
 
 /** Variantes (id del problema) cuya solución, pistas o respuesta ya se abrieron. */

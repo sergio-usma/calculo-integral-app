@@ -21,10 +21,12 @@ describe('fórmulas dichas en palabras', () => {
 
 describe('título de la pestaña', () => {
   it('cambia con la pantalla', () => {
-    expect(pageTitle('/', '')).toBe('Cálculo Integral desde cero')
-    expect(pageTitle('/examen', '')).toMatch(/^Examen · /)
-    expect(pageTitle('/cheatsheet', '?modo=tarjetas')).toMatch(/^Tarjetas · /)
-    expect(pageTitle('/taller/4', '')).toMatch(/^Ejercicio resuelto · /)
-    expect(pageTitle('/nada', '')).toMatch(/^Página no encontrada/)
+    expect(pageTitle('/')).toBe('Cálculo desde cero')
+    expect(pageTitle('/calculo-2/examen')).toMatch(/^Examen · /)
+    expect(pageTitle('/consultar/tarjetas')).toMatch(/^Tarjetas · /)
+    expect(pageTitle('/calculo-2/resueltos/4')).toMatch(/^Ejercicio resuelto · /)
+    expect(pageTitle('/fundamentos/leccion/signos')).toMatch(/^Lección · /)
+    expect(pageTitle('/calculo-1')).toMatch(/^Cálculo I · /)
+    expect(pageTitle('/nada')).toMatch(/^Página no encontrada/)
   })
 })
