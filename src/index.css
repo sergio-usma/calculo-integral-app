@@ -360,7 +360,7 @@ main > .page.home { max-width: 1040px; }
 .dbg-more-body { display: grid; gap: 8px; padding: 0 14px 12px; }
 .dbg-more-body .check { min-height: 44px; }
 .dbg-more-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.dbg-here { margin: 0 8px 8px; padding: 2px 12px 10px; background: var(--panel); border: 2px solid var(--blue); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+.dbg-here { margin: 10px 8px 8px; padding: 2px 12px 10px; background: var(--panel); border: 2px solid var(--blue); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
 .dbg-here details { margin: 8px 0; }
 .dbg-here summary { min-height: 44px; padding: 10px 0; color: var(--blue); font-weight: 600; cursor: pointer; }
 @media (max-width: 900px) { .dbg-note { margin-left: 24px; } }
@@ -419,8 +419,8 @@ select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); backgr
 .katex-display > .katex { text-align: left; }
 /* En el chat del agente y en la explicación de cada línea las fórmulas van centradas. */
 .msg .katex-display, .msg .katex-display > .katex { text-align: center; }
-.debugger :is(.dbg-explain, .dbg-here) :is(.md, .tex-block) .katex-display,
-.debugger :is(.dbg-explain, .dbg-here) :is(.md, .tex-block) .katex-display > .katex { text-align: center; }
+.debugger :is(.dbg-explain, .dbg-here, .dbg-float) :is(.md, .tex-block) .katex-display,
+.debugger :is(.dbg-explain, .dbg-here, .dbg-float) :is(.md, .tex-block) .katex-display > .katex { text-align: center; }
 
 .btn-top { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 0.9rem; text-decoration: none; }
 .btn-top[aria-pressed='true'], .btn-top[aria-current='page'] { background: var(--on-bar); color: var(--bar); border-color: var(--on-bar); }
@@ -646,7 +646,9 @@ input[type='range'] { width: 100%; max-width: 100%; margin: 0; display: block; }
 /* ===== Final Boss ===== */
 :root { --fb-curva: #2f6bd8; --fb-arriba: #d6453d; --fb-lado: #1f9d8b; --fb-cara: #f0b43c; --fb-uno: #4f78d1; --fb-solid: #5b7fd6; --fb-element: #f08a00; --fb-radius: #7a1f7a; }
 @media (prefers-color-scheme: dark) { :root { --fb-curva: #6f9dff; --fb-arriba: #ff7a70; --fb-lado: #45c9b4; --fb-cara: #f5c357; --fb-uno: #7d9cee; --fb-solid: #6f8fe6; --fb-element: #ffa329; --fb-radius: #e3a3e3; } }
-.fb { max-width: 1200px; }
+.fb { max-width: 1200px; container-type: inline-size; }
+/* Con pantalla ancha la explicación flota a la izquierda del procedimiento (StepDebugger la saca si mide 780px). */
+@media (min-width: 1400px) { .fb { max-width: 1600px; } }
 .fb-head h1 { margin-bottom: 0.2em; }
 .fb-statement { max-width: 70ch; margin: 0 0 12px; }
 details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--blue); }
@@ -725,6 +727,15 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 /* Con altura corta, un dibujo fijo no dejaría leer. */
 @media (max-width: 999px) and (max-height: 560px) { .fb-view, .fb-region-figure { position: static; } }
 
+@container (min-width: 1300px) {
+  .fb-lab { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .fb-region { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.debugger.floating { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 16px; align-items: start; align-content: start; }
+.debugger.floating > * { grid-column: 2; min-width: 0; }
+.debugger.floating > .dbg-float { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: calc(var(--topbar-h) + 8px); max-height: calc(100vh - var(--topbar-h) - 16px); overflow-y: auto; padding: 4px 14px 12px; background: var(--panel); border: 2px solid var(--blue); border-radius: 8px; overflow-wrap: anywhere; }
+.dbg-float details { margin: 8px 0; }
+.dbg-float summary { min-height: 44px; padding: 10px 0; color: var(--blue); font-weight: 600; cursor: pointer; }
 .fb-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin: 12px 0 20px; }
 .fb-pair figure { margin: 0; min-width: 0; }
 .fb-pair .fb-canvas { height: 360px; }

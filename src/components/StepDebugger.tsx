@@ -36,6 +36,9 @@ function fitLines(root: HTMLElement) {
   })
 }
 
+/** Desde este ancho, un visor de una columna saca la explicación a un panel a su izquierda. */
+const FLOAT_FROM = 780
+
 /** `stacked` usa siempre una columna: cuando comparte la pantalla con otra cosa (el 3D). */
 export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0, stacked = false }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number; stacked?: boolean }) {
   const flat = useMemo<Flat[]>(() => {
@@ -50,6 +53,16 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
   const [inline, setInline] = useState(false)
   const narrow = useCompact()
   const compact = narrow || stacked
+  // Se mide el visor: con el agente abierto o en pantallas normales no hay sitio para el panel.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [roomy, setRoomy] = useState(false)
+  useLayoutEffect(() => {
+    if (!stacked) return
+    const watch = new ResizeObserver(([entry]) => setRoomy(entry.contentRect.width >= FLOAT_FROM))
+    watch.observe(rootRef.current!)
+    return () => watch.disconnect()
+  }, [stacked])
+  const floating = stacked && roomy && !narrow
   const codeRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const total = flat.length
@@ -130,7 +143,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
     // Un fotograma después: al abrir en una línea guardada, la app primero sube la página al inicio.
     const frame = requestAnimationFrame(reveal)
     return () => cancelAnimationFrame(frame)
-  }, [cur, compact, focus])
+  }, [cur, compact, focus, floating])
 
   useLayoutEffect(() => {
     const root = codeRef.current
@@ -149,7 +162,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
     if (!root) return
     fitLines(root)
     void document.fonts?.ready.then(() => fitLines(root))
-  }, [cur, focus, steps, compact])
+  }, [cur, focus, steps, compact, floating])
 
   // Línea que se explica: la que se pulsó (si ya está visible) o la actual.
   const shownLine = sel !== null && sel <= cur ? sel : cur
@@ -214,7 +227,19 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
   )
 
   return (
-    <div className={`debugger${compact ? ' compact' : ''}`}>
+    <div ref={rootRef} className={`debugger${compact ? ' compact' : ''}${floating ? ' floating' : ''}`}>
+      {floating && (
+        <aside className="dbg-float" aria-live="polite" aria-label="Explicación de la línea">
+          {line ? (
+            <>
+              <p className="step-name"><span className="badge">L{line.n}</span> <Inline>{step.title}</Inline></p>
+              {explanation}
+            </>
+          ) : (
+            <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. Aquí verás la explicación de cada una.</p>
+          )}
+        </aside>
+      )}
       {compact ? (
         <details className="dbg-more">
           <summary>Más controles</summary>
@@ -230,7 +255,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
           <span className="muted dbg-keys">Teclado: → ← ↓ (F5 continúa hasta un punto de parada)</span>
         </div>
       )}
-      {compact && cur === 0 && <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. La explicación aparece debajo de cada línea.</p>}
+      {compact && !floating && cur === 0 && <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. La explicación aparece debajo de cada línea.</p>}
       <div className="dbg-body">
         <div className="dbg-code" ref={codeRef}>
           {steps.map((s, si) => {
@@ -244,7 +269,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
                 </div>
                 {lines.map((l) => {
                   const shown = cur >= l.n
-                  const here = compact && shownLine === l.n
+                  const here = compact && !floating && shownLine === l.n
                   return (
                     <Fragment key={l.n}>
                       <div

@@ -23,7 +23,7 @@ const PARTS = [
 ] as const
 type Part = (typeof PARTS)[number][0]
 
-const href = (part: Part) => (part === 'region' ? '/final' : `/final?parte=${part}`)
+const href = (part: Part) => (part === 'region' ? '/calculo-2/final' : `/calculo-2/final?parte=${part}`)
 
 export function Final() {
   const [sp, setSp] = useSearchParams()
