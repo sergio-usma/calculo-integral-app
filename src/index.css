@@ -800,7 +800,7 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .graph-legend { justify-content: center; }
 .legend-tex, .stage-bar .stage-row { justify-content: center; }
 .page .table-scroll table, .page .value-table table { width: fit-content; margin-inline: auto; }
-.secant, .diff-graph > .md { text-align: center; }
+.secant, .diff-graph > .md, .panel.value-table { text-align: center; }
 .secant-h, .secant-values { justify-content: center; }
 .secant-h input { max-width: 420px; }
 .fb-pair .fb-legend { justify-content: center; }
