@@ -57,7 +57,7 @@ function twoPoints(x1: number, y1: number, m: number, dx: number): Draft {
   const l = line(frac(m), x1, y1)
   return draft({
     title: 'Recta por dos puntos',
-    statement: `P=\\left(${x1},\\,${y1}\\right),\\quad Q=\\left(${x2},\\,${y2}\\right)`,
+    statement: `\\begin{gathered}P=\\left(${x1},\\,${y1}\\right)\\\\Q=\\left(${x2},\\,${y2}\\right)\\end{gathered}`,
     task: 'Halla la **pendiente** y la **ecuación** de la recta que pasa por $P$ y $Q$.',
     method: 'Pendiente y punto-pendiente',
     methodWhy: 'Con dos puntos se calcula la pendiente; con ella y uno de los puntos sale la ecuación.',
@@ -214,7 +214,7 @@ const rootsAndA = (a: number, r1: number, r2: number) => {
   const h = (r1 + r2) / 2
   const k = a * (h - r1) * (h - r2)
   return build({
-    statement: `\\text{cortes }\\left(${r1},0\\right),\\ \\left(${r2},0\\right),\\quad a=${a}`,
+    statement: `\\begin{gathered}\\text{cortes }\\left(${r1},0\\right),\\ \\left(${r2},0\\right)\\\\a=${a}\\end{gathered}`,
     given: 'Se conocen los **cortes con el eje X** y el coeficiente principal.',
     a, h, k,
     steps: [S('Usar las raíces', 'El vértice queda a la mitad de los dos cortes.', [
@@ -243,7 +243,7 @@ const maximumAndRoot = (h: number, k: number, d: number) => {
   const a = -k / (d * d)
   const root = h + d
   return build({
-    statement: `f_{\\text{máx}}=${k}\\ \\text{en }x=${h},\\quad\\text{raíz }x=${root}`,
+    statement: `\\begin{gathered}f_{\\text{máx}}=${k}\\ \\text{en }x=${h}\\\\\\text{raíz }x=${root}\\end{gathered}`,
     given: 'Se conocen el **valor máximo**, dónde ocurre y una raíz.',
     a, h, k,
     steps: [S('Leer el vértice', 'El máximo es la altura del vértice.', [
@@ -551,7 +551,7 @@ function sets(A: number[], B: number[], shape: Shape): Draft {
   const why = shape === 'function' ? 'cada elemento de $A$ aparece exactamente una vez como primera componente' : shape === 'repeated' ? 'un elemento de $A$ tiene dos imágenes distintas' : 'un elemento de $A$ se queda sin imagen'
   return draft({
     title: 'Producto cartesiano, relación y función',
-    statement: `A=${set(A)},\\quad B=${set(B)}`,
+    statement: `\\begin{gathered}A=${set(A)}\\\\B=${set(B)}\\end{gathered}`,
     task: `Cuenta las parejas de $A\\times B$ y decide si la relación $R=${pairs(R)}$ es una función de $A$ en $B$.`,
     method: 'Definiciones de producto cartesiano y función',
     methodWhy: 'Una relación es cualquier grupo de parejas de $A\\times B$; es función si cada elemento de $A$ tiene una y solo una imagen.',

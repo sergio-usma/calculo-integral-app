@@ -7,7 +7,7 @@ App web 100 % estática (React + TypeScript + Vite) para aprender cálculo parti
 - **Ejercicios resueltos** línea por línea, con la explicación de cada paso, gráfica y comprobación en la Casio fx-570ES PLUS. Cálculo I: límites, continuidad, derivada por definición (con la secante que se vuelve tangente), rectas, reglas, extremos, optimización, implícita, razones relacionadas y L’Hôpital. Cálculo II: integrales, áreas y volúmenes, con dos ejercicios tipo de parcial final.
 - **Práctica** en un solo recorrido: intentar el resultado, pedir pistas o ir paso a paso. Cada ejercicio tiene variantes ilimitadas (Parecido y Reto).
 - **Campo de fórmulas** con teclado matemático: las respuestas se escriben como en el cuaderno.
-- **Fundamentos**: lecciones cortas de álgebra, plano, funciones y gráficas, con ejemplo, práctica y diagnóstico.
+- **Fundamentos**: lecciones cortas de álgebra, plano, funciones y gráficas, con ejemplo, práctica y diagnóstico; y ejercicios con variantes para analizar rectas, parábolas, raíces y racionales, construir cuadráticas, resolver problemas, circunferencias y producto cartesiano.
 - **Modo examen** con reloj para Cálculo I y Cálculo II (este último con marcado de cortes en la gráfica, rúbrica y resumen de qué repasar).
 - **Final Boss** (oculto por ahora en la versión publicada, ver `src/features.ts`): una región girada sobre los dos ejes, con intento y pistas, paso a paso línea por línea con el agente, laboratorio 3D (arandelas y capas cilíndricas, colores por superficie, giro continuo), comparación de resultados, el mismo sólido en GeoGebra 3D e informe para guardar como PDF.
 - **Consultar**: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado.

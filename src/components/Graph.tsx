@@ -65,15 +65,31 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
     const N = 500
     let d = ''
     let pen = false
+    const seen = (y: number) => Number.isFinite(y) && y <= y1 + (y1 - y0) * 3 && y >= y0 - (y1 - y0) * 3
+    // El último punto que existe entre uno que sí y uno que no: así una raíz o un semicírculo llegan hasta su borde.
+    const edge = (inside: number, outside: number) => {
+      for (let k = 0; k < 30; k++) {
+        const mid = (inside + outside) / 2
+        if (seen(f(mid))) inside = mid
+        else outside = mid
+      }
+      return inside
+    }
+    const to = (x: number) => {
+      d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(f(x)).toFixed(1)}`
+      pen = true
+    }
+    let before: number | null = null
     for (let i = 0; i <= N; i++) {
       const x = x0 + ((x1 - x0) * i) / N
-      const y = f(x)
-      if (!Number.isFinite(y) || y > y1 + (y1 - y0) * 3 || y < y0 - (y1 - y0) * 3) {
+      if (!seen(f(x))) {
+        if (pen && before !== null) to(edge(before, x))
         pen = false
-        continue
+      } else {
+        if (!pen && i > 0) to(edge(x, x - (x1 - x0) / N))
+        to(x)
       }
-      d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`
-      pen = true
+      before = x
     }
     return d
   }

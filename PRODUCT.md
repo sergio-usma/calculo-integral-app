@@ -45,7 +45,9 @@ Funciones actuales:
 - modo examen: Cálculo II con marcado en la gráfica y rúbrica; Cálculo I con un punto por respuesta;
 - guía de la Casio fx-570ES PLUS;
 - Consultar: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado;
-- lecciones de Fundamentos (álgebra, plano, funciones) con diagnóstico;
+- lecciones de Fundamentos (álgebra, plano, funciones) con diagnóstico, y ejercicios de análisis de funciones con práctica;
+- las opciones múltiples salen en orden sin patrón, fijo para cada variante;
+- lista de verificación y errores frecuentes en derivada por definición y rectas;
 - plan de estudio, progreso y racha;
 - agente de IA opcional, citando líneas: el incluido es público y solo responde sobre Cálculo y los ejercicios de la app; también admite la API key del propio usuario;
 - sección **Final Boss**: un examen de volúmenes resuelto (la región entre $y=4$, $y=4-x^2$ y $x=2$ girada sobre los dos ejes), con intento y pistas, visor de pasos línea por línea citable por el agente, laboratorio 3D propio (three.js), comparación, GeoGebra 3D e informe imprimible;
