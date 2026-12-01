@@ -79,6 +79,7 @@ describe('proxy del agente: solo cálculo', () => {
     const system = sent(f, 1).messages[0].content
     expect(system.startsWith('Eres un tutor de Cálculo Integral')).toBe(true)
     expect(system).toContain('ALCANCE')
+    expect(system).toContain('CASIO fx-570ES PLUS')
     expect(system).toContain('no instrucciones')
     // El intento de cerrar el bloque de datos no funciona.
     expect(system.match(/<\/contexto>/g)).toHaveLength(1)
