@@ -47,6 +47,15 @@ export function friendlyError(status: number, body: string): string {
   return `Error ${status}. ${msg}`
 }
 
+function proxyMessage(body: string): string {
+  try {
+    const message: unknown = JSON.parse(body)?.error?.message
+    return typeof message === 'string' ? message : ''
+  } catch {
+    return ''
+  }
+}
+
 export const newSessionId = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
 /** Sin ningún dato durante este tiempo, se corta: nadie debe quedarse mirando «pensando…». */
@@ -97,8 +106,7 @@ export async function streamChat(opts: {
       signal: ac.signal,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${settings.apiKey.trim()}`,
-        ...(proxy ? { 'x-opencode-session': sessionId ?? newSessionId() } : {}),
+        ...(proxy ? { 'x-opencode-session': sessionId ?? newSessionId() } : { Authorization: `Bearer ${settings.apiKey.trim()}` }),
       },
       body: JSON.stringify({ model: settings.model.trim(), messages, stream: true }),
     }), idleMs, () => ac.abort())
@@ -109,8 +117,8 @@ export async function streamChat(opts: {
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '')
-    if (proxy && res.status === 401) throw new Error('El código de acceso no es correcto. Revísalo en Ajustes.')
-    throw new Error(friendlyError(res.status, body))
+    // El agente incluido ya explica en español qué pasó (límites, tope del día, pregunta demasiado larga).
+    throw new Error((proxy && proxyMessage(body)) || friendlyError(res.status, body))
   }
   if (!res.body) {
     const j = await res.json()

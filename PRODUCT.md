@@ -46,7 +46,7 @@ Funciones actuales:
 - cheatsheet explicado con tarjetas de repaso espaciado;
 - lecciones de álgebra con diagnóstico;
 - plan de estudio, progreso y racha;
-- agente de IA opcional con la API key del propio usuario, citando líneas;
+- agente de IA opcional, citando líneas: el incluido es público y solo responde sobre Cálculo Integral y los ejercicios de la app; también admite la API key del propio usuario;
 - sección **Final Boss**: un examen de volúmenes resuelto (la región entre $y=4$, $y=4-x^2$ y $x=2$ girada sobre los dos ejes), con intento y pistas, visor de pasos línea por línea citable por el agente, laboratorio 3D propio (three.js), comparación, GeoGebra 3D e informe imprimible;
 - funcionamiento sin conexión tras la primera visita (menos el agente, Python y GeoGebra). GeoGebra se carga de geogebra.org: uso no comercial y con atribución.
 
@@ -68,7 +68,7 @@ Un solo nombre para cada cosa, con trato de tú:
 - **Ejercicios resueltos** (no "Taller").
 - Niveles: **Base**, **Parecido A/B** (misma dificultad, otros números) y **Reto A/B**. En el parcial final: Parcial, Básico, Intermedio, Avanzado y Experto.
 - **Hoja de fórmulas** (no "Cheatsheet") y **Tarjetas**.
-- **Ajustes** para la pantalla de configuración; **clave de API** y **código de acceso** para el agente.
+- **Ajustes** para la pantalla de configuración; **clave de API** para el agente con proveedor propio.
 - **Plan y progreso**.
 
 ## Brand Commitments

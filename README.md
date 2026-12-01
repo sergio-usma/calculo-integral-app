@@ -13,7 +13,7 @@ App web 100 % estática (React + TypeScript + Vite) para aprender integrales, á
 - **Hoja de fórmulas** y tarjetas de repaso espaciado.
 - **Plan y progreso**, guardados solo en el navegador.
 - **Python** por ejercicio (SymPy), ejecutable en el navegador la primera vez con internet.
-- **Agente de IA opcional**, con código de acceso o clave de API propia.
+- **Agente de IA opcional**, de acceso público y limitado a dudas de Cálculo Integral; o con clave de API propia.
 - **Sin conexión**: la primera visita guarda la app completa.
 
 El diseño se describe en [DESIGN.md](DESIGN.md) y las decisiones de producto y vocabulario en [PRODUCT.md](PRODUCT.md).
@@ -48,3 +48,7 @@ La app usa rutas con `#` y `base: './'`, así que funciona con cualquier nombre 
 ### Agente de IA
 
 `VITE_AGENT_PROXY_URL` (archivo `.env`) es la dirección pública del intermediario de la carpeta `proxy/`. No es una clave: la clave vive solo en ese intermediario. No pongas claves en `.env`, porque está dentro del repositorio.
+
+El agente incluido no pide código. La protección está en `proxy/worker.ts`: él pone las instrucciones (`src/agent/system.ts`), un filtro previo rechaza lo que no sea de la materia, lo que envía el navegador se trata como datos y hay límites por minuto y por día (`proxy/wrangler.toml`). Ningún filtro de IA es infalible y el control de origen se puede falsificar: por eso los topes. Con clave propia no hay blindaje, porque se habla directo con el proveedor.
+
+Los cambios en `proxy/` o en `src/agent/system.ts` no se publican con la app: hay que desplegar el Worker (`cd proxy` y `npx wrangler deploy`).

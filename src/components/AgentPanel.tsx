@@ -78,7 +78,7 @@ export function AgentPanel() {
         <div className="agent-body">
           <div className="agent-off">
             <p><b>El agente es opcional.</b> Explica con más detalle la línea que elijas. Todo lo demás de la app funciona sin él.</p>
-            <p>{a.settings.provider === 'proxy' ? 'Para usarlo necesitas un código de acceso.' : 'Para usarlo necesitas tu clave de API y el ID de un modelo.'}</p>
+            <p>Para usarlo con tu proveedor necesitas tu clave de API y el ID de un modelo.</p>
             <Link className="btn btn-primary btn-big" to="/config" onClick={() => a.setOpen(false)}>Configurarlo en Ajustes</Link>
             {a.ref && (
               <div className="ref-chip">
@@ -120,7 +120,7 @@ export function AgentPanel() {
         ))}
       </div>
       <div className="agent-msgs">
-        {a.messages.length === 0 && <p className="muted">Pregunta lo que quieras: el agente responde con fórmulas en LaTeX y paso a paso.</p>}
+        {a.messages.length === 0 && <p className="muted">Pregunta tu duda de cálculo: el agente responde paso a paso y con fórmulas. No atiende otros temas.</p>}
         {a.messages.map((m) => (
           <div key={m.id} className={`msg ${m.role}`}>
             {m.role === 'user' ? (

@@ -1,8 +1,8 @@
 # Despliegue (desde esta carpeta):
 #   npx wrangler login
 #   npx wrangler secret put OPENCODE_API_KEY
-#   npx wrangler secret put ACCESS_CODE
 #   npx wrangler deploy
+# El agente es de acceso público: ya no hay código de acceso (se puede borrar con `npx wrangler secret delete ACCESS_CODE`).
 name = "calculo-agente"
 main = "worker.ts"
 compatibility_date = "2026-11-01"
@@ -12,9 +12,21 @@ preview_urls = false
 [vars]
 MODEL = "deepseek-v4.1-flash"
 ALLOWED_ORIGINS = "https://sergio-usma.github.io,http://localhost:5173"
+# Máximo de preguntas al día (se reinicia a medianoche UTC): en total y por dirección IP.
+DAILY_TOTAL = "300"
+DAILY_PER_IP = "100"
 
 # Máximo de peticiones por minuto y por dirección IP.
 [[ratelimits]]
 name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 15, period = 60 }
+
+# Contador de preguntas del día (Durable Object con SQLite, incluido en el plan gratuito).
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "DailyCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyCounter"]

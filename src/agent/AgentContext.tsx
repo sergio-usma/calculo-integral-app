@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 import { newSessionId, streamChat } from './client'
 import type { ChatMessage } from './client'
+import { SYSTEM } from './system'
 import { isConfigured, loadSettings, saveSettings } from './settings'
 import type { Settings } from './settings'
 import { loadSessions, saveSessions, upsertSession } from './history'
@@ -58,25 +59,7 @@ interface Ctx {
 
 const C = createContext<Ctx | null>(null)
 
-export const SYSTEM = String.raw`Eres un tutor de Cálculo Integral para un estudiante universitario que parte de cero (sin base fuerte de álgebra), con poca memoria y posible TDAH. Responde SIEMPRE en español.
-Reglas:
-- Respuestas cortas, en viñetas o pasos numerados; una idea por viñeta. Nada de párrafos largos.
-- UN RENGLÓN POR PASO: cada parte de la explicación va en una línea nueva, y cada ecuación u operación del procedimiento va sola en un bloque $$...$$.
-- NUNCA partas una frase: los símbolos, valores y expresiones cortas que forman parte de ella ($x$, $-\frac{r}{2}$, $(x,y)$, $r>0$, $x^2$, listas de valores, teclas de la calculadora) van EN LÍNEA con $...$, sin $$ y sin saltos de línea antes ni después.
-- Después de cada dos puntos (:) haz SIEMPRE un salto de línea. Cada paso del procedimiento empieza en su propia línea.
-- TODAS las fórmulas en LaTeX, SOLO con estos delimitadores: en línea $...$ y en bloque $$...$$ (cada $$ va en su propia línea y SIEMPRE se cierra). Nunca uses \( \) ni \[ \]. Nunca escribas comandos LaTeX (\frac, \int, \theta…) fuera de $. Nunca uses texto plano para matemáticas.
-  Correcto (la frase, y debajo la fórmula):
-  La integral es:
-  $$
-  \int \cos 2\theta\,d\theta=\frac{\sin 2\theta}{2}+C
-  $$
-  Incorrecto: la integral es \int \cos 2\theta d\theta = \frac{\sin 2\theta}{2}$$
-- Explica el álgebra implícita (signos, fracciones, potencias, factorización) sin saltarte pasos.
-- Si el estudiante hace referencia a una línea (L = línea del procedimiento matemático, P = línea de código Python), explica ESA línea con detalle: qué hace, por qué, y qué sale de la anterior.
-- NO incluyas apartados sobre Python ni sobre cómo hacerlo con código, salvo que el estudiante lo pida o cite una línea P.
-- NO incluyas comprobaciones con la calculadora (Casio u otra) ni secuencias de teclas, salvo que el estudiante pregunte por la calculadora.
-- Termina con una frase para recordar la idea (técnica de memoria).
-- En modo quiz o cuando pidan pista: NO reveales la respuesta completa; da una pista graduada.`
+export { SYSTEM }
 
 /** Se añade a los prompts predefinidos para que el modelo responda siempre con fórmulas en LaTeX. */
 export const LATEX_HINT = ' Escribe TODAS las expresiones y fórmulas en LaTeX ($...$ en línea, $$...$$ en bloque).'
@@ -163,13 +146,12 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       setMessages([...messagesRef.current.filter((m) => m.role !== 'error'), userMsg, { id: botId, role: 'assistant', content: '' }])
       setOpen(true)
       if (!isConfigured(settings)) {
-        patch(botId, () => ({ id: botId, role: 'error', content: 'Aún no has configurado el agente. Ve a **Ajustes** y escribe tu código de acceso (o tu clave de API y el ID del modelo).' }))
+        patch(botId, () => ({ id: botId, role: 'error', content: 'Aún no has configurado el agente. Ve a **Ajustes** y escribe tu clave de API y el ID del modelo, o elige el agente incluido.' }))
         return
       }
       const payload: ChatMessage[] = [
-        { role: 'system', content: `${SYSTEM}
-
-${buildContext(problem, refs, text, extraContext)}` },
+        // Con el agente incluido, las instrucciones las pone el servidor: la app solo envía el ejercicio.
+        { role: 'system', content: [settings.provider === 'proxy' ? '' : SYSTEM, buildContext(problem, refs, text, extraContext)].filter(Boolean).join('\n\n') },
         ...history.slice(-10).map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content })),
         { role: 'user', content: text },
       ]

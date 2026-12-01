@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAgent } from '../agent/AgentContext'
 import { streamChat } from '../agent/client'
 import { DEFAULT_SETTINGS, PROVIDERS, PROXY_MODEL, PROXY_URL } from '../agent/settings'
+import { REFUSAL } from '../agent/system'
 import type { ProviderId } from '../agent/settings'
 import { Row } from '../components/Sheet'
 
@@ -18,8 +19,9 @@ export function Config() {
     setStatus(null)
     let out = ''
     try {
-      await streamChat({ settings, messages: [{ role: 'user', content: 'Responde únicamente con la palabra: LISTO' }], onDelta: (d) => (out += d) })
-      setStatus(out ? { ok: true, text: `Conexión correcta. Respuesta del modelo: “${out.trim().slice(0, 80)}”` } : { ok: false, text: 'Conectó pero el modelo no devolvió texto. Revisa el ID del modelo.' })
+      // Una duda de cálculo: el agente incluido no contesta otra cosa.
+      await streamChat({ settings, messages: [{ role: 'user', content: '¿Cuál es la integral de 2x? Responde en una sola línea.' }], onDelta: (d) => (out += d) })
+      setStatus(out && out !== REFUSAL ? { ok: true, text: `Conexión correcta. Respuesta del modelo: “${out.trim().slice(0, 80)}”` } : { ok: false, text: 'Conectó pero el modelo no devolvió texto. Revisa el ID del modelo.' })
     } catch (e) {
       setStatus({ ok: false, text: (e as Error).message })
     }
@@ -31,7 +33,7 @@ export function Config() {
       <Row>
         <h1>Ajustes del agente de IA</h1>
         <p className="lead">
-          {PROXY_URL ? 'Usa el agente incluido con tu código de acceso, o pega tu propia clave de API (API key).' : 'Pega tu propia clave de API (API key).'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
+          {PROXY_URL ? 'El agente incluido funciona sin clave y solo responde dudas de Cálculo Integral y de los ejercicios de la app. También puedes usar tu propia clave de API (API key).' : 'Pega tu propia clave de API (API key).'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
         </p>
       </Row>
       <Row rule margin={<h2>Conexión</h2>}>
@@ -41,7 +43,7 @@ export function Config() {
             value={settings.provider}
             onChange={(e) => {
               const pv = e.target.value as ProviderId
-              // El código de acceso y las API keys no se mezclan al cambiar de proveedor.
+              // La clave de un proveedor no pasa al otro tipo.
               const crossing = (pv === 'proxy') !== proxy
               set({
                 provider: pv,
@@ -64,13 +66,15 @@ export function Config() {
           <small className="muted">Se llama a <code>{'{URL base}'}/chat/completions</code> (formato compatible con OpenAI, con streaming).</small>
         </label>
         )}
+        {!proxy && (
         <label className="field">
-          {proxy ? 'Código de acceso' : 'Clave de API (API key)'}
+          Clave de API (API key)
           <span className="inline">
-            <input type={show ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder={proxy ? 'el código que te dieron' : 'sk-…'} autoComplete="off" spellCheck={false} />
+            <input type={show ? 'text' : 'password'} value={settings.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder="sk-…" autoComplete="off" spellCheck={false} />
             <button className="btn-tiny" onClick={() => setShow(!show)}>{show ? 'Ocultar' : 'Mostrar'}</button>
           </span>
         </label>
+        )}
         {!proxy && (
         <label className="field">
           ID del modelo (texto libre)
@@ -78,7 +82,7 @@ export function Config() {
           <small className="muted">Escribe exactamente el ID que quieras usar; no hay lista cerrada.</small>
         </label>
         )}
-        {proxy && <p className="muted">Modelo: <code>{PROXY_MODEL}</code> (opencode Go).</p>}
+        {proxy && <p className="muted">No necesita clave. Modelo: <code>{PROXY_MODEL}</code> (opencode Go). Tiene un máximo de preguntas por minuto y por día.</p>}
         <div className="row">
           <button className="btn btn-primary" onClick={test} disabled={!configured || testing}>
             {testing ? 'Probando…' : 'Probar conexión'}
@@ -89,8 +93,8 @@ export function Config() {
       </Row>
       <Row rule margin={<h2>Privacidad y seguridad</h2>}>
         <ul>
-          <li>Tu clave o código de acceso se guarda <b>solo en este navegador</b>. No se sube a internet ni viene dentro de la app publicada.</li>
-          <li>Con tu propia clave, las preguntas van <b>directamente desde tu navegador</b> al proveedor. Con el <b>agente incluido</b> pasan por un servidor intermedio (Cloudflare Worker) que añade la clave y las reenvía a opencode Go; no guarda las conversaciones.</li>
+          <li>Si usas tu propia clave, se guarda <b>solo en este navegador</b>. No se sube a internet ni viene dentro de la app publicada.</li>
+          <li>Con tu propia clave, las preguntas van <b>directamente desde tu navegador</b> al proveedor. Con el <b>agente incluido</b> pasan por un servidor intermedio (Cloudflare Worker) que las revisa para que sean de la materia, añade la clave y las reenvía a opencode Go; no guarda las conversaciones, solo cuenta cuántas hay al día. No escribas datos personales.</li>
           <li>No uses este equipo si es compartido, o pulsa «Borrar clave y ajustes» al terminar. Usa una clave con límite de gasto.</li>
           <li>Si el proveedor bloquea llamadas desde el navegador (CORS), verás un mensaje de conexión: en ese caso usa otra URL base compatible.</li>
           <li>La URL de opencode Go (<code>https://opencode.ai/inference/go/v1</code>) puede cambiar: si falla, corrígela con la de tu plan.</li>
