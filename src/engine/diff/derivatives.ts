@@ -267,7 +267,6 @@ function tangent(terms: Term[], x0: number, through?: [number, number]): Draft {
       ],
       points: [{ x: x0, y: y0, label: 'P' }, ...(through ? [{ x: through[0], y: through[1], label: 'Q' }] : [])],
       view: square(x0, y0, half),
-      secant: { f: ex(...terms), x0, slope: m },
     },
   })
 }

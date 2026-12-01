@@ -88,6 +88,8 @@ export const EXTREMA: DiffFamily = {
 // ------------------------------------------------------------------ optimización
 
 interface Optim {
+  /** De qué va, en pocas palabras (LaTeX): es lo que se ve en las listas. */
+  short: string
   statement: string
   /** Cómo se arma la función. */
   model: [string, string][]
@@ -110,7 +112,7 @@ function optimize(q: Optim): Draft {
   const pts = [0.2, 0.4, 0.6, 0.8].map((t) => q.a + (q.b - q.a) * t)
   return draft({
     title: 'Optimización',
-    statement: `\\text{Máximo con }${fmtNum(q.a, 2)}\\le x\\le ${fmtNum(q.b, 2)}`,
+    statement: q.short,
     task: `${q.statement} Llama $x$ a ${q.variable}.`,
     method: 'Modelar, derivar e igualar a cero',
     methodWhy: 'Primero se escribe lo que se quiere maximizar como función de **una sola** variable. El máximo está donde esa función deja de subir: $f\'(x)=0$.',
@@ -139,6 +141,7 @@ function rectangle(P: number): Draft {
   const half = P / 2
   const at = half / 2
   return optimize({
+    short: `\\text{Rectángulo con }${P}\\text{ m de borde}`,
     statement: `Con $${P}$ metros de cuerda se marca el borde de un rectángulo. ¿Cuál es el mayor **área** posible?`,
     variable: 'un lado del rectángulo', fTex: `x\\left(${half}-x\\right)`, f: `x*(${half}-x)`, a: 0, b: half, at, atTex: fmtNum(at, 4), best: at * at, bestTex: fmtNum(at * at, 4),
     model: [
@@ -154,6 +157,7 @@ function rectangle(P: number): Draft {
 function wallFence(L: number): Draft {
   const at = L / 4
   return optimize({
+    short: `\\text{Cerca junto a un muro: }${L}\\text{ m}`,
     statement: `Se cercan tres lados de un terreno rectangular que da a un muro (ese lado no se cerca). Hay $${L}$ metros de cerca. ¿Cuál es el mayor **área** posible?`,
     variable: 'cada uno de los dos lados perpendiculares al muro', fTex: `x\\left(${L}-2x\\right)`, f: `x*(${L}-2*x)`, a: 0, b: L / 2, at, atTex: fmtNum(at, 4), best: at * (L - 2 * at), bestTex: fmtNum(at * (L - 2 * at), 4),
     model: [
@@ -171,6 +175,7 @@ function revenue(a: number, b: number): Draft {
   const best = -a * at * at + b * at
   const A = a === 1 ? '' : `${a}`
   return optimize({
+    short: `I(x)=-${A}x^{2}+${b}x`,
     statement: `El ingreso por vender $x$ unidades de un producto es $I(x)=-${A}x^{2}+${b}x$. ¿Cuál es el **ingreso máximo**?`,
     variable: 'el número de unidades', fTex: `-${A}x^{2}+${b}x`, f: `-${a}*x^2+${b}*x`, a: 0, b: b / a, at, atTex: fmtNum(at, 4), best, bestTex: fmtNum(best, 4),
     model: [[`f(x)=-${A}x^{2}+${b}x`, 'El enunciado ya entrega la función en una sola variable.']],
@@ -184,6 +189,7 @@ function openBox(L: number): Draft {
   const at = L / 6
   const best = at * (L - 2 * at) ** 2
   return optimize({
+    short: `\\text{Caja sin tapa de un cartón de }${L}\\text{ cm}`,
     statement: `De un cartón cuadrado de $${L}$ cm de lado se recortan cuadrados iguales en las esquinas y se doblan los bordes para armar una caja sin tapa. ¿Cuál es el mayor **volumen** posible?`,
     variable: 'el lado de cada cuadrado recortado', fTex: `x\\left(${L}-2x\\right)^{2}`, f: `x*(${L}-2*x)^2`, a: 0, b: L / 2, at, atTex: fmtNum(at, 4), best, bestTex: fmtNum(best, 4),
     model: [
@@ -204,6 +210,7 @@ function numbers(sum: number): Draft {
   const at = (2 * sum) / 3
   const best = at * at * (sum - at)
   return optimize({
+    short: `\\text{Dos números que suman }${sum}`,
     statement: `Dos números positivos suman $${sum}$. ¿Cuál es el mayor valor posible del producto del **cuadrado** de uno por el otro?`,
     variable: 'el número que va al cuadrado', fTex: `x^{2}\\left(${sum}-x\\right)`, f: `x^2*(${sum}-x)`, a: 0, b: sum, at, atTex: fmtNum(at, 4), best, bestTex: fmtNum(best, 4),
     model: [

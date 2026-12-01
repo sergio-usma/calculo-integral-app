@@ -433,7 +433,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
 }
 
 const answerLabel = (q: Question, p: Problem) =>
-  q.id === 'area' ? 'Área' : q.id === 'vol' ? 'Volumen' : p.kind === 'integral' ? 'Antiderivada $F(x)$, sin la constante' : 'Resultado'
+  p.asks ? q.label : q.id === 'area' ? 'Área' : q.id === 'vol' ? 'Volumen' : p.kind === 'integral' ? 'Antiderivada $F(x)$, sin la constante' : 'Resultado'
 
 function Answer({ q, label, value, disabled, onChange, onEnter, message }: { q: Question; label: string; value: string; disabled: boolean; onChange: (v: string) => void; onEnter: () => void; message?: string }) {
   const id = `resp-${q.id}`

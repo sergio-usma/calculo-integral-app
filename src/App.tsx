@@ -17,6 +17,7 @@ const Calculo1 = page(() => import('./pages/Calculo1'), 'Calculo1')
 const Cheatsheet = page(() => import('./pages/Cheat'), 'Cheatsheet')
 const Config = page(() => import('./pages/Config'), 'Config')
 const Exam = page(() => import('./pages/Exam'), 'Exam')
+const Exam1 = page(() => import('./pages/Exam1'), 'Exam1')
 // La condición va escrita aquí (no con FINAL_BOSS) para que, apagado, la compilación ni siquiera genere sus archivos.
 const Final = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/Final'), 'Final') : null
 const FinalReport = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/FinalReport'), 'FinalReport') : null
@@ -116,6 +117,10 @@ function Shell() {
               <Route path="/fundamentos/diagnostico" element={<AlgebraDiagnostic />} />
               <Route path="/fundamentos/leccion/:id" element={<AlgebraLesson />} />
               <Route path="/calculo-1" element={<Calculo1 />} />
+              <Route path="/calculo-1/resueltos/:fam" element={<TallerItem />} />
+              <Route path="/calculo-1/practica" element={<Practica />} />
+              <Route path="/calculo-1/practica/:fam/:level" element={<Practica />} />
+              <Route path="/calculo-1/examen" element={<Exam1 />} />
               <Route path="/calculo-2" element={<Taller />} />
               <Route path="/calculo-2/resueltos/:fam" element={<TallerItem />} />
               <Route path="/calculo-2/practica" element={<Practica />} />

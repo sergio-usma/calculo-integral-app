@@ -12,6 +12,7 @@ import { Row } from './Sheet'
 import { parseLine } from '../params'
 import { StepDebugger } from './StepDebugger'
 import { Inline, Md, Tex } from './Tex'
+import { DiffViz } from './DiffViz'
 import { AreaViz, IntegralViz, VolumeViz } from './Viz'
 
 const TABS = ['steps', 'graph', 'casio', 'py', 'result'] as const
@@ -45,9 +46,10 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       else q.delete('intento')
       return q
     }, { replace: true })
+  const graphable = !p.diff || !!p.plot
   const tabs: [Tab, string][] = [
     ['steps', 'Paso a paso'],
-    ['graph', 'Gráfica'],
+    ...(graphable ? ([['graph', 'Gráfica']] as [Tab, string][]) : []),
     ['casio', 'Casio'],
     ['py', 'Python'],
     ['result', 'Resultado y pistas'],
@@ -66,6 +68,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           <Tex block>{p.kind === 'integral' ? p.statement + '\\,' : p.statement}</Tex>
           {p.kind === 'area' && <p className="muted">Encuentra el área de la región comprendida entre las gráficas de las funciones dadas.</p>}
           {p.kind === 'volume' && <Md>{p.task ?? 'Halla el volumen del sólido que se forma al hacer girar sobre el eje X la región plana limitada por las gráficas dadas.'}</Md>}
+          {p.kind === 'diff' && <Md>{p.task!}</Md>}
       </Row>
       {attempting ? (
         <Solve p={p} onSolution={() => setAttempt(false)} />
@@ -87,11 +90,11 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
         ))}
       </nav>
       {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT)} />}
-      {tab === 'graph' && (p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
+      {tab === 'graph' && graphable && (p.plot ? <DiffViz key={p.id} plot={p.plot} /> : p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
       {tab === 'casio' && (
         <div className="casio-list">
           <p className="muted">
-            La Casio fx-570ES PLUS <b>no da la antiderivada</b>: integra y deriva <b>numéricamente</b>. Úsala para <b>verificar</b> lo que hiciste a mano, no para saltarte el procedimiento.
+            La Casio fx-570ES PLUS <b>{p.diff ? 'no da derivadas con letras ni límites' : 'no da la antiderivada'}</b>: {p.diff ? 'calcula' : 'integra y deriva'} <b>numéricamente</b>. Úsala para <b>verificar</b> lo que hiciste a mano, no para saltarte el procedimiento.
           </p>
           {p.casio.map((c, i) => (
             <div key={i} className="panel casio-card">
@@ -139,7 +142,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           </div>
           {showAns && (
             <div className="panel ok">
-              <h3>Verificación (derivar la respuesta y comprobar)</h3>
+              <h3>{p.diff ? 'Comprobación' : 'Verificación (derivar la respuesta y comprobar)'}</h3>
               {p.verification.map((v, i) => (
                 <Tex key={i} block>
                   {v}

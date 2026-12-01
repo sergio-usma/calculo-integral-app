@@ -21,6 +21,19 @@ const PLAN: { when: string; what: string; link?: string; to?: string }[] = [
   { when: 'Mañana · 30 min antes', what: 'Un modo examen corto: 2 integrales, 1 área y 1 volumen. Respira, escribe primero el método.', link: 'Examen', to: '/calculo-2/examen' },
 ]
 
+const PLAN_1: typeof PLAN = [
+  { when: 'Bloque 1 · 15 min', what: 'Repasa funciones y factorización: sin eso los límites no salen.', link: 'Fundamentos', to: '/fundamentos' },
+  { when: 'Bloque 2 · 15 min', what: 'Límites 1, 2 y 3, línea por línea.', link: 'Límite con factorización', to: '/calculo-1/resueltos/101' },
+  { when: 'Bloque 3 · 15 min', what: 'Derivada por definición y la secante que se vuelve tangente (pestaña «Gráfica»).', link: 'Derivada por definición', to: '/calculo-1/resueltos/105?tab=graph' },
+  { when: 'Bloque 4 · 20 min', what: 'Rectas tangente, normal y paralela. Hazlo entero en papel.', link: 'Rectas', to: '/calculo-1/resueltos/107' },
+  { when: 'Bloque 5 · 15 min', what: 'Reglas: potencia, producto, cociente y cadena. Un «Parecido A» de cada una.', link: 'Practicar', to: '/calculo-1/practica/108/G1' },
+  { when: 'Bloque 6 · 20 min', what: 'Extremos y optimización: dibuja, modela y deriva.', link: 'Optimización', to: '/calculo-1/resueltos/113' },
+  { when: 'Antes de dormir · 10 min', what: 'Tarjetas de la tabla de derivadas.', link: 'Tarjetas', to: '/consultar/tarjetas?modulo=calculo-1' },
+  { when: 'Mañana · 30 min antes', what: 'Un modo examen y repasa solo lo que falle.', link: 'Examen de Cálculo I', to: '/calculo-1/examen' },
+]
+/** Las casillas de Cálculo I se guardan a partir de este número, junto a las de Cálculo II. */
+const OFFSET = 100
+
 const TECHNIQUES = [
   ['Pomodoro 15/3', 'Trabaja 15 minutos con un solo objetivo y descansa 3. Pon un reloj o el temporizador del celular.'],
   ['Un paso a la vez', 'Activa «Modo foco» en el paso a paso. Tapa con la mano lo que viene. No leas dos pasos a la vez.'],
@@ -56,7 +69,7 @@ export function Study() {
           <div><dt>Fórmulas dominadas</dt><dd>{known}/{ALL_ENTRIES.length}</dd></div>
         </dl>
       </Row>
-      <Row rule margin={<h2>Álgebra</h2>}>
+      <Row rule margin={<h2>Fundamentos</h2>}>
         <ul className="nb-list">
           {LESSONS.map((l) => (
             <li key={l.id}>
@@ -68,14 +81,19 @@ export function Study() {
           ))}
         </ul>
       </Row>
-      <Row rule margin={<h2>Plan para antes del examen de Cálculo II</h2>}>
-        {PLAN.map((p, i) => (
-          <label key={i} className={`plan-row ${done.includes(i) ? 'done' : ''}`}>
-            <input type="checkbox" checked={done.includes(i)} onChange={() => toggle(i)} />
-            <span><b>{p.when}</b>: <Inline>{p.what}</Inline> {p.to && <Link to={p.to}>{p.link}</Link>}</span>
-          </label>
-        ))}
-      </Row>
+      {([['Cálculo I', PLAN_1, OFFSET], ['Cálculo II', PLAN, 0]] as const).map(([name, plan, offset]) => (
+        <Row key={name} rule margin={<h2>Plan para antes del examen de {name}</h2>}>
+          {plan.map((p, k) => {
+            const i = k + offset
+            return (
+              <label key={i} className={`plan-row ${done.includes(i) ? 'done' : ''}`}>
+                <input type="checkbox" checked={done.includes(i)} onChange={() => toggle(i)} />
+                <span><b>{p.when}</b>: <Inline>{p.what}</Inline> {p.to && <Link to={p.to}>{p.link}</Link>}</span>
+              </label>
+            )
+          })}
+        </Row>
+      ))}
       <Row rule margin={<h2>Atención y memoria</h2>}>
         <p>Técnicas que ayudan mientras estudias.</p>
       </Row>

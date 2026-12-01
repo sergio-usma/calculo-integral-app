@@ -57,6 +57,16 @@ function FirstVisit() {
           Hacer el diagnóstico
         </Link>
       </Row>
+      <Row className="route" margin="Si estás viendo límites y derivadas.">
+        <h2>Estoy en Cálculo I</h2>
+        <p>Cálculo diferencial en orden. El primer ejercicio resuelto:</p>
+        <div className="route-sample">
+          <Tex>{generate(101, 'T').statement}</Tex>
+        </div>
+        <Link className="btn btn-primary btn-big" to="/calculo-1">
+          Empezar Cálculo I
+        </Link>
+      </Row>
       <Row className="route" margin="Si ya viste los temas y el examen está cerca.">
         <h2>Tengo examen pronto</h2>
         <p>Cálculo II: un plan por bloques de 15 minutos. El primer ejercicio resuelto:</p>
@@ -217,7 +227,8 @@ function BelowFold({ returning }: { returning: boolean }) {
           <p className="links">
             <Link to="/fundamentos/diagnostico">Voy desde cero</Link>
             <Link to="/plan">Tengo examen pronto</Link>
-            <Link to="/calculo-2">Ejercicios de Cálculo II</Link>
+            <Link to="/calculo-1">Cálculo I</Link>
+            <Link to="/calculo-2">Cálculo II</Link>
           </p>
         </Row>
       )}

@@ -66,7 +66,8 @@ function factored(q: Quot): Draft {
       ], { warn: '$\\frac{0}{0}$ no es $0$ ni $1$: es una forma indeterminada.' }),
       S('Factorizar', q.how, [
         [`${q.num}=${q.numFactor}`, 'Se escribe el numerador como producto: aparece el factor que se anula.'],
-        [q.den === minus(at) ? `${q.den}=${q.den}` : `${q.den}=${q.denFactor}`, q.den === minus(at) ? 'El denominador ya es el factor que se anula; se deja como está.' : 'El denominador también tiene ese mismo factor.'],
+        // Si el denominador ya es el factor, no hay nada que escribir.
+        ...(q.den === minus(at) ? [] : [[`${q.den}=${q.denFactor}`, 'El denominador también tiene ese mismo factor.'] as [string, string]]),
       ]),
       S('Cancelar', `Como $x$ se acerca a $${at}$ pero no es igual, $${minus(at)}\\neq 0$ y se puede cancelar.`, [
         [`${lim}\\frac{${q.numFactor}}{${q.denFactor}}`, 'Se reemplaza la fracción por su forma factorizada.'],

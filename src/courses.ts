@@ -104,7 +104,12 @@ export interface NavSection extends NavItem {
 export const navSections = (finalBoss: boolean): NavSection[] => [
   { root: '', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/plan', label: 'Plan y progreso' }] },
   { root: 'fundamentos', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
-  { root: 'calculo-1', to: '/calculo-1', label: 'Cálculo I' },
+  {
+    root: 'calculo-1',
+    to: '/calculo-1',
+    label: 'Cálculo I',
+    items: [{ to: '/calculo-1', label: 'Aprender' }, { to: '/calculo-1/practica', label: 'Practicar' }, { to: '/calculo-1/examen', label: 'Examen' }],
+  },
   {
     root: 'calculo-2',
     to: '/calculo-2',

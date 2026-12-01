@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { DIFF_FAMILIES_IDS, LEVELS, generate } from './engine'
 import { finalQuestions } from './engine/practice'
 import { pythonFor } from './engine/python'
+import { exam1Problems } from './exam1'
+import { parseExam1 } from './exam1-store'
 import { buildQuiz, numberOf } from './engine/quiz'
 import type { Problem } from './engine/types'
 import { fn } from './engine/util'
@@ -135,5 +137,22 @@ describe('Cálculo I', () => {
     expect(generate(105, 'T').answer).toBe("f'(x)=-2x,\\quad f'(1)=-2")
     expect(generate(101, 'T').answer).toBe('4')
     expect(generate(112, 'T').asks![0].answer).toBe('-1; 3')
+  })
+})
+
+describe('examen de Cálculo I', () => {
+  it('siempre arma diez ejercicios con preguntas', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const items = exam1Problems(seed)
+      expect(items.length).toBe(10)
+      for (const [family, level, s] of items) expect(finalQuestions(generate(family, level, s)).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('un examen guardado dañado o viejo no se retoma', () => {
+    const good = { seed: 3, deadline: 1000, cur: 0, submitted: false, answers: { '0:lim': '4' } }
+    expect(parseExam1(JSON.stringify(good), 2000)).toEqual(good)
+    for (const bad of ['', '{', JSON.stringify({ ...good, cur: 99 }), JSON.stringify({ ...good, answers: { a: 1 } })]) expect(parseExam1(bad, 2000), bad).toBeNull()
+    expect(parseExam1(JSON.stringify(good), 1000 + 2 * 86_400_000)).toBeNull()
   })
 })

@@ -785,3 +785,9 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
   .page table.fb-table { display: table; width: 100%; font-size: 9.5pt; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* La secante que se vuelve tangente (Cálculo I). */
+.diff-graph { max-width: 760px; margin-inline: auto; }
+.secant-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0; }
+.secant-h input { flex: 1 1 220px; min-height: 44px; accent-color: var(--blue); }
+.secant-values { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 10px; overflow-x: auto; }

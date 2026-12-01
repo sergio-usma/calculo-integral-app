@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { KeyChips } from '../components/KeyChips'
 import { ProblemView } from '../components/ProblemView'
 import { Row } from '../components/Sheet'
 import { familiesOf, familyInfo, practiceHref, solvedHref } from '../courses'
+import type { ModuleId } from '../courses'
 import { parseFamily, parseLevel, parseSeed } from '../params'
 import { NotFound } from './NotFound'
 import { Solve } from '../components/Solve'
@@ -67,8 +68,8 @@ export function Taller() {
   )
 }
 
-/** Ejercicios resueltos como renglones: cada uno es un enlace completo. */
-function ExerciseList({ families }: { families: readonly number[] }) {
+/** Ejercicios resueltos como renglones: cada uno es un enlace completo. `titled` muestra de qué trata en vez del método. */
+export function ExerciseList({ families, titled }: { families: readonly number[]; titled?: boolean }) {
   return (
     <ul className="nb-list">
       {families.map((f) => {
@@ -77,7 +78,7 @@ function ExerciseList({ families }: { families: readonly number[] }) {
           <li key={f}>
             <Link className="nb-item" to={solvedHref(f)}>
               <span className="nb-title">{itemName(f)}</span>
-              <span className="muted">{p.method}</span>
+              <span className="muted">{titled ? FAMILY_TITLE[f] : p.method}</span>
               <span className="nb-tex">
                 <Tex>{p.kind === 'area' ? p.statement.split(',\\quad')[0] + ',\\ \\dots' : p.statement}</Tex>
               </span>
@@ -91,10 +92,18 @@ function ExerciseList({ families }: { families: readonly number[] }) {
 
 const itemName = (f: number) => familyInfo(f).name
 
+/** El módulo de la dirección (`/calculo-1/…`). */
+const useModule = (): ModuleId => (useLocation().pathname.startsWith('/calculo-1') ? 'calculo-1' : 'calculo-2')
+
 export function TallerItem() {
   const { fam } = useParams()
+  const [sp] = useSearchParams()
+  const module = useModule()
   const f = parseFamily(fam)
-  return f === null ? <NotFound /> : <SolvedExercise key={f} f={f} />
+  if (f === null) return <NotFound />
+  // Un ejercicio escrito bajo el módulo que no es: se lleva al suyo.
+  if (familyInfo(f).module !== module) return <Navigate to={solvedHref(f, String(sp) || undefined)} replace />
+  return <SolvedExercise key={f} f={f} />
 }
 
 function SolvedExercise({ f }: { f: number }) {
@@ -128,9 +137,13 @@ function SolvedExercise({ f }: { f: number }) {
 
 export function Practica() {
   const { fam, level } = useParams()
-  const f = parseFamily(fam ?? '1')
+  const [sp] = useSearchParams()
+  const module = useModule()
+  const f = parseFamily(fam ?? String(familiesOf(module)[0].id))
   const lv = parseLevel(level ?? 'G1')
-  return f === null || lv === null ? <NotFound /> : <Practice f={f} lv={lv} />
+  if (f === null || lv === null) return <NotFound />
+  if (familyInfo(f).module !== module) return <Navigate to={practiceHref(f, lv, String(sp) || undefined)} replace />
+  return <Practice key={module} f={f} lv={lv} />
 }
 
 function Practice({ f, lv }: { f: number; lv: Level }) {
@@ -178,7 +191,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
         </button>
       </div>
       <p className="muted">
-        {familyInfo(f).parcial ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Parecido</b> = la misma dificultad del ejercicio base, con otros números · <b>Reto</b> = más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>} Variante #{seed}.
+        {familyInfo(f).parcial ? <><b>Básico</b> → <b>Experto</b>: de límites sencillos a regiones desplazadas o no simétricas.</> : <><b>Parecido</b> = la misma dificultad del ejercicio base, con otros números · <b>Reto</b> = {familyInfo(f).kind === 'diff' ? 'más difícil o un caso distinto.' : <>más difícil (trigonometría, <Tex>{'\\pi'}</Tex>, dos pasos).</>}</>} Variante #{seed}.
       </p>
       </details>
       {solution ? (
@@ -189,6 +202,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
             <Tex block>{p.statement}</Tex>
             {p.kind === 'area' && <p>Encuentra el área de la región comprendida entre las gráficas.</p>}
             {p.kind === 'volume' && <Md>{p.task ?? 'Halla el volumen del sólido que se forma al girar la región sobre el eje X.'}</Md>}
+            {p.kind === 'diff' && <Md>{p.task!}</Md>}
           </div>
           <Solve
             key={p.id}
