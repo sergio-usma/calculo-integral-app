@@ -8,7 +8,7 @@ import { lessonHref } from '../courses'
 import { LESSONS } from '../engine/algebra'
 
 const PLAN: { when: string; what: string; link?: string; to?: string }[] = [
-  { when: 'Bloque 1 · 15 min', what: 'Diagnóstico de álgebra y repaso de la lección más débil.', link: 'Fundamentos', to: '/fundamentos' },
+  { when: 'Bloque 1 · 15 min', what: 'Diagnóstico de fundamentos y repaso de la lección más débil.', link: 'Fundamentos', to: '/fundamentos' },
   { when: 'Bloque 2 · 15 min', what: 'Ejercicios resueltos 1 y 2, línea por línea y con «Modo foco».', link: 'Ejercicios resueltos', to: '/calculo-2' },
   { when: 'Pausa · 3 min', what: 'Levántate, toma agua, mira lejos. No uses el celular.' },
   { when: 'Bloque 3 · 15 min', what: 'Ejercicios 3 y 4 (exponencial y por partes). Dos tarjetas de memoria al terminar.', link: 'Tarjetas', to: '/consultar/tarjetas' },

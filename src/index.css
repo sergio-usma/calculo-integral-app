@@ -791,3 +791,8 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .secant-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0; }
 .secant-h input { flex: 1 1 220px; min-height: 44px; accent-color: var(--blue); }
 .secant-values { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 10px; overflow-x: auto; }
+
+/* Filtro por módulo de la hoja de fórmulas: en celular se reparte en dos filas. */
+.seg-modules { display: flex; flex-wrap: wrap; margin: 4px 0 8px; }
+.seg-modules .seg-b { flex: 1 0 auto; }
+@media (min-width: 800px) { .seg-modules { display: inline-flex; flex-wrap: nowrap; } }

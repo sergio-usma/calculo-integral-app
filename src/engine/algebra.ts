@@ -1,3 +1,4 @@
+import { FOUNDATION_LESSONS } from './foundations'
 import { numberOf, sameExpr } from './quiz'
 import { rng } from './util'
 import type { Rng } from './util'
@@ -13,6 +14,8 @@ export interface AlgEx {
 }
 
 export interface Lesson {
+  /** Las de funciones y plano; sin marca, álgebra. */
+  unit?: 'funciones'
   id: string
   title: string
   why: string
@@ -30,7 +33,7 @@ const fracTex = (n: number, d: number) => `\\frac{${n}}{${d}}`
 const lin = (a: number, b: number) => `${a === 1 ? '' : a === -1 ? '-' : a}x${b < 0 ? '-' : '+'}${Math.abs(b)}`
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a))
 
-export const LESSONS: Lesson[] = [
+const ALGEBRA_LESSONS: Lesson[] = [
   {
     id: 'signos',
     title: 'Signos y paréntesis',
@@ -227,6 +230,8 @@ export const LESSONS: Lesson[] = [
     },
   },
 ]
+
+export const LESSONS: Lesson[] = [...ALGEBRA_LESSONS, ...FOUNDATION_LESSONS]
 
 export function diagnostic(seed: number): { lesson: Lesson; ex: AlgEx }[] {
   const r = rng(seed)

@@ -1,3 +1,5 @@
+import type { ModuleId } from '../courses'
+import { APPLICATIONS_1, CATALOG, CONCEPTS, GEOMETRY, LIMITS, MORE_DERIVATIVES, MORE_INTEGRALS } from './reference'
 export type Chk =
   | { kind: 'id'; l: string; r: string } // identidad: l = r
   | { kind: 'der'; f: string; d: string } // d/dx f = d
@@ -14,18 +16,25 @@ export interface Entry {
   /** Técnica de memoria. */
   mnemonic: string
   chk?: Chk
+  /** Gráfica de la función, en el catálogo. */
+  plot?: { expr: string; view: [number, number, number, number] }
+  /** Dónde se ve en acción. */
+  see?: { to: string; label: string }
 }
 
 export interface Section {
+  /** En qué módulo se estudia (sirve para filtrar). */
+  module: ModuleId | 'fundamentos'
   id: string
   title: string
   intro: string
   entries: Entry[]
 }
 
-export const CHEATSHEET: Section[] = [
+const BASE: Section[] = [
   {
     id: 'alg',
+    module: 'fundamentos',
     title: 'Potencias, raíces y álgebra',
     intro: 'Aquí está el 80 % de los errores de examen. Dominar esto vale más que cualquier fórmula de integrales.',
     entries: [
@@ -39,6 +48,7 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'log',
+    module: 'fundamentos',
     title: 'Logaritmos y exponenciales',
     intro: 'El logaritmo natural $\\ln$ y el número $e$ son inversos: se "deshacen" mutuamente.',
     entries: [
@@ -49,6 +59,7 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'trig',
+    module: 'fundamentos',
     title: 'Trigonometría',
     intro: 'Con la Casio en RADIANES. Estas identidades son las herramientas de las integrales con seno y coseno.',
     entries: [
@@ -62,8 +73,9 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'der',
-    title: 'Derivadas (para verificar)',
-    intro: 'Derivar tu respuesta es la mejor forma de comprobar una integral. Solo debes recordar pocas derivadas.',
+    module: 'calculo-1',
+    title: 'Tabla de derivadas',
+    intro: 'La base de Cálculo I y la forma de comprobar cualquier integral.',
     entries: [
       { id: 'd-pow', name: 'Potencia', tex: '\\frac{d}{dx}x^{n}=nx^{n-1}', why: '"Baja el exponente y réstale 1". Es la regla inversa de integrar potencias.', example: ['\\frac{d}{dx}x^{5}=5x^{4}'], mnemonic: 'El exponente BAJA como multiplicador y el nuevo exponente es uno menos.', chk: { kind: 'der', f: 'x^5', d: '5*x^4' } },
       { id: 'd-sin', name: 'Seno y coseno', tex: '(\\sin x)^{\\prime}=\\cos x\\qquad(\\cos x)^{\\prime}=-\\sin x', why: 'Las funciones que empiezan con **co-** (coseno, cotangente, cosecante) tienen derivada **negativa**.', example: ['\\frac{d}{dx}\\cos(\\pi x)=-\\pi\\sin(\\pi x)'], mnemonic: 'CO-seno, CO-tangente, CO-secante $\\to$ derivadas con signo MENOS ("co" = “contra”).', chk: { kind: 'der', f: 'cos(x)', d: '-sin(x)' } },
@@ -75,7 +87,8 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'int',
-    title: 'Integrales básicas',
+    module: 'calculo-2',
+    title: 'Tabla de integrales',
     intro: 'Cada integral básica es una derivada leída al revés. Si recuerdas la derivada, recuerdas la integral.',
     entries: [
       { id: 'i-pow', name: 'Regla de la potencia', tex: '\\int u^{n}du=\\frac{u^{n+1}}{n+1}+C\\quad(n\\neq-1)', why: 'Sube el exponente en 1 y divide entre el nuevo exponente. Con raíces: pasa a potencia fraccionaria primero.', example: ['\\int u^{-1/2}du=\\frac{u^{1/2}}{1/2}=2\\sqrt{u}'], mnemonic: '"Sube uno y divide": al derivar bajabas; al integrar subes.', chk: { kind: 'int', f: 'x^3', F: 'x^4/4' } },
@@ -89,6 +102,7 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'tec',
+    module: 'calculo-2',
     title: 'Técnicas de integración',
     intro: 'Antes de resolver, identifica el método. Esta tabla es tu brújula.',
     entries: [
@@ -101,6 +115,7 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'area',
+    module: 'calculo-2',
     title: 'Áreas',
     intro: 'La regla de oro: arriba menos abajo, y parte donde las curvas se cruzan.',
     entries: [
@@ -111,6 +126,7 @@ export const CHEATSHEET: Section[] = [
   },
   {
     id: 'vol',
+    module: 'calculo-2',
     title: 'Volúmenes de sólidos de revolución',
     intro: 'Al girar una región plana alrededor del eje X se forma un sólido. Lo cortas en rebanadas de grosor $dx$: cada una es un **disco** o una **arandela**. Suma (integra) sus volúmenes.',
     entries: [
@@ -126,4 +142,26 @@ export const CHEATSHEET: Section[] = [
   },
 ]
 
-export const ALL_ENTRIES = CHEATSHEET.flatMap((s) => s.entries.map((e) => ({ ...e, section: s.title })))
+const pick = (id: string, more: Entry[] = []): Section => {
+  const s = BASE.find((x) => x.id === id)!
+  return { ...s, entries: [...s.entries, ...more] }
+}
+
+/** En el orden en que se estudia: Fundamentos, Cálculo I y Cálculo II. */
+export const CHEATSHEET: Section[] = [
+  CONCEPTS,
+  pick('alg'),
+  GEOMETRY,
+  CATALOG,
+  pick('log'),
+  pick('trig'),
+  LIMITS,
+  pick('der', MORE_DERIVATIVES),
+  APPLICATIONS_1,
+  pick('int', MORE_INTEGRALS),
+  pick('tec'),
+  pick('area'),
+  pick('vol'),
+]
+
+export const ALL_ENTRIES = CHEATSHEET.flatMap((s) => s.entries.map((e) => ({ ...e, section: s.title, module: s.module })))

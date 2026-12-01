@@ -1,22 +1,39 @@
 import { useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { bumpCounter, getCards, rateCard, resetCards } from '../app-storage'
+import { Graph } from '../components/Graph'
 import { Row } from '../components/Sheet'
 import { Md, Tex } from '../components/Tex'
 import { ALL_ENTRIES, CHEATSHEET } from '../content/cheatsheet'
 import type { Entry } from '../content/cheatsheet'
 
+/** El filtro: vacío es todo. */
+const MODULES = [['', 'Todo'], ['fundamentos', 'Fundamentos'], ['calculo-1', 'Cálculo I'], ['calculo-2', 'Cálculo II']] as const
+
 export function Cheatsheet() {
   const [q, setQ] = useState('')
   const nav = useNavigate()
   const mode = useLocation().pathname.endsWith('/tarjetas') ? 'cards' : 'read'
-  const setMode = (m: 'read' | 'cards') => nav(m === 'cards' ? '/consultar/tarjetas' : '/consultar', { replace: true })
+  const [sp, setSp] = useSearchParams()
+  const module = MODULES.find(([id]) => id === sp.get('modulo'))?.[0] ?? ''
+  const setMode = (m: 'read' | 'cards') => nav(`${m === 'cards' ? '/consultar/tarjetas' : '/consultar'}${module ? `?modulo=${module}` : ''}`, { replace: true })
+  const needle = q.trim().toLowerCase()
+  const shown = CHEATSHEET.filter((s) => !module || s.module === module)
+    .map((s) => ({ ...s, entries: s.entries.filter((e) => !needle || `${s.title} ${e.name} ${e.mnemonic} ${e.why} ${e.tex}`.toLowerCase().includes(needle)) }))
+    .filter((s) => s.entries.length)
   return (
     <div className="page">
       <Row>
         <h1>Hoja de fórmulas</h1>
-        <p className="lead">Cada fórmula con su <b>por qué</b>, un ejemplo y una <b>regla para recordarla</b>. Luego practícala con tarjetas de repaso espaciado.</p>
+        <p className="lead">Conceptos, tablas y fórmulas de todo el curso. Cada una con su <b>por qué</b>, un ejemplo y una <b>regla para recordarla</b>.</p>
+        <div className="seg seg-modules" role="group" aria-label="Módulo">
+          {MODULES.map(([id, label]) => (
+            <button key={id} aria-pressed={module === id} className={module === id ? 'seg-b on' : 'seg-b'} onClick={() => setSp(id ? { modulo: id } : {}, { replace: true })}>
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="seg" role="group" aria-label="Modo">
           <button aria-pressed={mode === 'read'} className={mode === 'read' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('read')}>Leer y entender</button>
           <button aria-pressed={mode === 'cards'} className={mode === 'cards' ? 'seg-b on' : 'seg-b'} onClick={() => setMode('cards')}>Tarjetas de memoria</button>
@@ -24,15 +41,18 @@ export function Cheatsheet() {
         {mode === 'read' && (
           <label className="field">
             Buscar
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="p. ej. seno, partes, logaritmo…" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="p. ej. seno, límite, cociente…" />
           </label>
         )}
       </Row>
       {mode === 'read' ? (
-        CHEATSHEET.map((s) => {
-          const es = s.entries.filter((e) => !q.trim() || `${e.name} ${e.mnemonic} ${e.why}`.toLowerCase().includes(q.toLowerCase()))
-          if (!es.length) return null
-          return (
+        <>
+          {!shown.length && (
+            <Row>
+              <p role="status">Nada coincide con «{q}». Prueba con otra palabra{module ? ' o mira en «Todo»' : ''}.</p>
+            </Row>
+          )}
+          {shown.map((s) => (
             <section key={s.id} className="cs-section">
               <Row
                 rule
@@ -43,15 +63,15 @@ export function Cheatsheet() {
                   </>
                 }
               >
-                {es.map((e) => (
+                {s.entries.map((e) => (
                   <EntryCard key={e.id} e={e} />
                 ))}
               </Row>
             </section>
-          )
-        })
+          ))}
+        </>
       ) : (
-        <Flashcards />
+        <Flashcards key={module} module={module} />
       )}
     </div>
   )
@@ -72,6 +92,8 @@ function EntryCard({ e }: { e: Entry }) {
         <Md>{e.why}</Md>
         <h3>Ejemplo</h3>
         {e.example.map((t, i) => <Tex key={i} block>{t}</Tex>)}
+        {e.plot && <div className="diff-graph"><Graph curves={[{ expr: e.plot.expr, color: '#1f5fa8' }]} view={e.plot.view} /></div>}
+        {e.see && <p className="links"><Link to={e.see.to}>{e.see.label}</Link></p>}
         <div className="note tip"><b>Para recordarlo:</b> <Md>{e.mnemonic}</Md></div>
         <button
           className="btn"
@@ -84,16 +106,17 @@ function EntryCard({ e }: { e: Entry }) {
   )
 }
 
-function Flashcards() {
+function Flashcards({ module }: { module: string }) {
   const [cards, setCards] = useState(getCards)
+  const mine = useMemo(() => ALL_ENTRIES.filter((e) => !module || e.module === module), [module])
   const [i, setI] = useState(0)
   const [flip, setFlip] = useState(false)
   const now = Date.now()
   const deck = useMemo(() => {
-    const due = ALL_ENTRIES.filter((e) => (cards[e.id]?.due ?? 0) <= now)
+    const due = mine.filter((e) => (cards[e.id]?.due ?? 0) <= now)
     return due.sort((a, b) => (cards[a.id]?.box ?? 1) - (cards[b.id]?.box ?? 1))
   }, [cards]) // eslint-disable-line react-hooks/exhaustive-deps
-  const known = ALL_ENTRIES.filter((e) => (cards[e.id]?.box ?? 1) >= 3).length
+  const known = mine.filter((e) => (cards[e.id]?.box ?? 1) >= 3).length
   const cur = deck[i % Math.max(1, deck.length)]
 
   const rate = (r: 'know' | 'doubt' | 'no') => {
@@ -108,8 +131,8 @@ function Flashcards() {
       rule
       margin={
         <>
-          <p>Dominadas: {known} de {ALL_ENTRIES.length}<br />Por repasar ahora: {deck.length}</p>
-          <div className="progress"><i style={{ width: `${(known / ALL_ENTRIES.length) * 100}%` }} /></div>
+          <p>Dominadas: {known} de {mine.length}<br />Por repasar ahora: {deck.length}</p>
+          <div className="progress"><i style={{ width: `${(known / mine.length) * 100}%` }} /></div>
           <button className="btn-tiny" onClick={() => { resetCards(); setCards({}) }}>Reiniciar progreso</button>
         </>
       }

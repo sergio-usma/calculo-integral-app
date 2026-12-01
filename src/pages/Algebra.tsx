@@ -22,9 +22,10 @@ export function AlgebraHome() {
         <p className="lead">Lo que se necesita antes del cálculo. Si algo se te enreda, casi siempre es por aquí: ejemplos mínimos y práctica inmediata.</p>
         <Link className="btn btn-primary btn-big" to="/fundamentos/diagnostico">Hacer diagnóstico ({LESSONS.length} preguntas)</Link>
       </Row>
-      <Row rule margin={<h2>Álgebra</h2>}>
+      {([['Álgebra', undefined, 'Signos, fracciones, potencias, factorización, despejes, trigonometría y logaritmos.'], ['Funciones y plano', 'funciones', 'Números, parejas ordenadas, funciones y sus gráficas.']] as const).map(([title, unit, what]) => (
+      <Row key={title} rule margin={<><h2>{title}</h2><p>{what}</p></>}>
         <ul className="nb-list">
-          {LESSONS.map((l) => {
+          {LESSONS.filter((l) => l.unit === unit).map((l) => {
             const s = alg[l.id]
             const pct = s ? Math.round((s.ok / s.total) * 100) : null
             return (
@@ -39,6 +40,12 @@ export function AlgebraHome() {
           })}
         </ul>
       </Row>
+      ))}
+      <Row rule>
+        <p className="links">
+          <Link to="/consultar?modulo=fundamentos">Fórmulas, conceptos y catálogo de funciones</Link>
+        </p>
+      </Row>
     </div>
   )
 }
@@ -48,7 +55,7 @@ export function AlgebraDiagnostic() {
   return (
     <div className="page">
       <Row>
-        <h1>Diagnóstico de álgebra</h1>
+        <h1>Diagnóstico de fundamentos</h1>
         <p className="lead">{LESSONS.length} preguntas cortas para saber qué repasar. Fallar aquí no cuenta: solo señala por dónde empezar.</p>
       </Row>
       <Diagnostic onDone={() => nav('/fundamentos')} />
@@ -168,6 +175,7 @@ function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | n
       </Row>
       <Row margin={<b>Para recordarlo</b>}>
         <div className="note tip"><Md>{l.memory}</Md></div>
+        <p className="links"><Link to="/consultar?modulo=fundamentos">Ver las fórmulas de Fundamentos</Link></p>
       </Row>
       <Row
         rule
