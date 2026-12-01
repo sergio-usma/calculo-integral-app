@@ -7,6 +7,7 @@ describe('registro de familias', () => {
     expect(FAMILY_LIST.filter((f) => f.id < 100).map((f) => exerciseCode(f.id, 'T'))).toEqual(['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7a', 'E7b', 'E7c', 'V-I', 'V-II', 'P-I', 'P-II'])
     expect(exerciseCode(7, 'G1')).toBe('E7a-G1')
     expect(exerciseCode(101, 'T')).toBe('D1')
+    expect(exerciseCode(202, 'G1')).toBe('F2-G1')
     expect(new Set(FAMILY_LIST.map((f) => exerciseCode(f.id, 'T'))).size).toBe(FAMILY_LIST.length)
   })
 
@@ -54,6 +55,8 @@ describe('navegación', () => {
     ['/fundamentos', 'Fundamentos', 'Aprender'],
     ['/fundamentos/leccion/signos', 'Fundamentos', 'Aprender'],
     ['/fundamentos/diagnostico', 'Fundamentos', 'Diagnóstico'],
+    ['/fundamentos/resueltos/202', 'Fundamentos', 'Aprender'],
+    ['/fundamentos/practica/202/G1', 'Fundamentos', 'Practicar'],
     ['/calculo-1', 'Cálculo I', 'Aprender'],
     ['/calculo-1/resueltos/105', 'Cálculo I', 'Aprender'],
     ['/calculo-1/practica/108/G1', 'Cálculo I', 'Practicar'],

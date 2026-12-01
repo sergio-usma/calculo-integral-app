@@ -2,10 +2,10 @@
    a qué módulo pertenece cada ejercicio. No importa nada en tiempo de ejecución. */
 import type { Level, Problem } from './engine/types'
 
-export type ModuleId = 'calculo-1' | 'calculo-2'
+export type ModuleId = 'fundamentos' | 'calculo-1' | 'calculo-2'
 
 /** Qué generador lo construye (ver `engine/index.ts`). */
-export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial' | 'limites' | 'derivada' | 'reglas' | 'aplicaciones'
+export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial' | 'limites' | 'derivada' | 'reglas' | 'aplicaciones' | 'funciones'
 
 export interface FamilyInfo {
   /** Número estable: se guarda en el progreso y va en la dirección. */
@@ -34,6 +34,9 @@ const parcial = (id: number, roman: string, topic: string, title: string): Famil
 
 /** Cálculo I: la familia 101 es el ejercicio 1, y así sucesivamente. */
 const diff = (id: number, group: Group, topic: string, title: string): FamilyInfo => ({ id, module: 'calculo-1', group, kind: 'diff', label: `${id - 100}`, code: `D${id - 100}`, name: `Ejercicio ${id - 100}`, topic, title })
+
+/** Ejercicios de Fundamentos: del 201 en adelante. */
+const base = (id: number, topic: string, title: string): FamilyInfo => ({ id, module: 'fundamentos', group: 'funciones', kind: 'diff', label: `${id - 200}`, code: `F${id - 200}`, name: `Ejercicio ${id - 200}`, topic, title })
 
 /** En el orden en que se estudian dentro de cada módulo. */
 export const FAMILY_LIST: FamilyInfo[] = [
@@ -66,6 +69,14 @@ export const FAMILY_LIST: FamilyInfo[] = [
   diff(114, 'aplicaciones', 'Derivada', 'Derivación implícita'),
   diff(115, 'aplicaciones', 'Problema de aplicación', 'Razones relacionadas'),
   diff(116, 'aplicaciones', 'Límite', 'Regla de L’Hôpital'),
+  base(201, 'Recta', 'Analiza una recta'),
+  base(202, 'Parábola', 'Analiza una parábola'),
+  base(203, 'Parábola', 'Construye la función cuadrática'),
+  base(204, 'Problema de aplicación', 'Problemas con parábolas'),
+  base(205, 'Función con raíz', 'Analiza una función con raíz'),
+  base(206, 'Función racional', 'Analiza una función racional'),
+  base(207, 'Relación', 'Circunferencia: relación y no función'),
+  base(208, 'Conjuntos', 'Producto cartesiano y función'),
 ]
 
 const BY_ID = new Map(FAMILY_LIST.map((f) => [f.id, f]))
@@ -103,7 +114,7 @@ export interface NavSection extends NavItem {
 
 export const navSections = (finalBoss: boolean): NavSection[] => [
   { root: '', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/plan', label: 'Plan y progreso' }] },
-  { root: 'fundamentos', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
+  { root: 'fundamentos', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/practica', label: 'Practicar' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
   {
     root: 'calculo-1',
     to: '/calculo-1',

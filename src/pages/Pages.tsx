@@ -93,7 +93,7 @@ export function ExerciseList({ families, titled }: { families: readonly number[]
 const itemName = (f: number) => familyInfo(f).name
 
 /** El módulo de la dirección (`/calculo-1/…`). */
-const useModule = (): ModuleId => (useLocation().pathname.startsWith('/calculo-1') ? 'calculo-1' : 'calculo-2')
+const useModule = (): ModuleId => useLocation().pathname.split('/')[1] as ModuleId
 
 export function TallerItem() {
   const { fam } = useParams()
@@ -118,7 +118,7 @@ function SolvedExercise({ f }: { f: number }) {
     <div className="page">
       <Row>
         <div className="crumbs">
-          <Link to={`/${familyInfo(f).module}`}>← Ejercicios resueltos</Link> / {itemName(f)}
+          <Link to={`/${familyInfo(f).module}`}>← {familyInfo(f).module === 'fundamentos' ? 'Fundamentos' : 'Ejercicios resueltos'}</Link> / {itemName(f)}
         </div>
         <h1>
           {itemName(f)}

@@ -27,6 +27,38 @@ export function diffScript(p: Problem): PyBlock[] {
   const d = p.diff!
   const head = setup(p)
   switch (d.kind) {
+    case 'function': {
+      const checks = [
+        ...d.zeros.map((z) => `assert abs(float(N(f.subs(x, ${num(z)})))) < 1e-8   # corte con el eje X`),
+        ...(d.y0 === null ? [] : [`assert abs(float(N(f.subs(x, 0))) - (${num(d.y0)})) < 1e-8   # corte con el eje Y`]),
+        ...(d.vertex ? [`assert abs(float(N(diff(f, x).subs(x, ${num(d.vertex[0])})))) < 1e-8   # vértice`, `assert abs(float(N(f.subs(x, ${num(d.vertex[0])}))) - (${num(d.vertex[1])})) < 1e-8`] : []),
+        ...(d.horizontal === undefined ? [] : [`assert limit(f, x, oo) == ${num(d.horizontal)}   # asíntota horizontal`]),
+        ...(d.points ?? []).map(([a, b]) => `assert abs(float(N(f.subs(x, ${num(a)}))) - (${num(b)})) < 1e-8   # punto`),
+      ]
+      return [
+        head,
+        block('La función', undefined, 'Se escribe en la variable x.', `f = leer(${q(d.f)})\nprint("f(x) =", f)`),
+        block('Cortes', undefined, 'Dónde vale cero y cuánto vale en cero.', `print("ceros:", solve(f, x))\nprint("f(0) =", f.subs(x, 0))`),
+        block('Forma de la función', undefined, 'La derivada y la forma factorizada ayudan a leerla.', `print("factorizada:", factor(f))\nprint("derivada:", simplify(diff(f, x)))`),
+        block('Comprobación', undefined, 'Cada dato de la app debe cumplirse.', `${checks.join('\n')}\nprint("✔ Coincide")`),
+      ]
+    }
+    case 'circle':
+      return [
+        head,
+        block('La circunferencia', '(x-h)^2+(y-k)^2=r^2', 'Todo se escribe en un lado.', `F = (x - (${d.h}))**2 + (y - (${d.k}))**2 - ${d.r * d.r}`),
+        block('Dos mitades', undefined, 'Al despejar y salen dos soluciones: no es función.', `mitades = solve(F, y)\nprint(mitades)`),
+        block('Puntos', undefined, 'Los cuatro extremos.', `extremos = [(${d.h + d.r}, ${d.k}), (${d.h - d.r}, ${d.k}), (${d.h}, ${d.k + d.r}), (${d.h}, ${d.k - d.r})]`),
+        block('Comprobación', undefined, 'Los extremos cumplen la ecuación y hay dos mitades.', `assert all(F.subs({x: a, y: b}) == 0 for a, b in extremos)\nassert len(mitades) == 2\nprint("✔ Coincide")`),
+      ]
+    case 'sets':
+      return [
+        head,
+        block('Los conjuntos', undefined, 'Un conjunto se escribe con llaves.', `A = [${d.A.join(', ')}]\nB = [${d.B.join(', ')}]`),
+        block('Producto cartesiano', 'A\\times B', 'Cada elemento de A con cada elemento de B.', `AxB = [(a, b) for a in A for b in B]\nprint(AxB)`),
+        block('Contar', undefined, 'La cantidad de parejas.', `print(len(AxB), "parejas")`),
+        block('Comprobación', undefined, 'Coincide con la app y el orden importa.', `assert len(AxB) == ${d.count} == len(A) * len(B)\nassert set(AxB) != {(b, a) for a, b in AxB}\nprint("✔ Coincide")`),
+      ]
     case 'limit': {
       const to = d.at === 'inf' ? 'oo' : `${d.at}`
       return [

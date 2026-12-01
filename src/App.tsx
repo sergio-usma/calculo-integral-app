@@ -116,6 +116,9 @@ function Shell() {
               <Route path="/fundamentos" element={<AlgebraHome />} />
               <Route path="/fundamentos/diagnostico" element={<AlgebraDiagnostic />} />
               <Route path="/fundamentos/leccion/:id" element={<AlgebraLesson />} />
+              <Route path="/fundamentos/resueltos/:fam" element={<TallerItem />} />
+              <Route path="/fundamentos/practica" element={<Practica />} />
+              <Route path="/fundamentos/practica/:fam/:level" element={<Practica />} />
               <Route path="/calculo-1" element={<Calculo1 />} />
               <Route path="/calculo-1/resueltos/:fam" element={<TallerItem />} />
               <Route path="/calculo-1/practica" element={<Practica />} />

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { getAlg, recordAlg } from '../app-storage'
-import { lessonHref } from '../courses'
+import { familiesOf, lessonHref } from '../courses'
+import { ExerciseList } from './Pages'
 import { isReturnPath } from '../engine/practice'
 import { latexToExpr } from '../engine/latex'
 import { saveLast } from '../progress'
@@ -41,6 +42,9 @@ export function AlgebraHome() {
         </ul>
       </Row>
       ))}
+      <Row rule margin={<><h2>Ejercicios resueltos</h2><p>Analizar, construir y resolver con funciones. Cada uno tiene variantes para practicar.</p></>}>
+        <ExerciseList families={familiesOf('fundamentos').map((f) => f.id)} titled />
+      </Row>
       <Row rule>
         <p className="links">
           <Link to="/consultar?modulo=fundamentos">Fórmulas, conceptos y catálogo de funciones</Link>

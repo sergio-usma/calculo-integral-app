@@ -64,5 +64,5 @@ describe('volúmenes: contenido', () => {
           }
         }
   })
-  it('hay 13 familias de Cálculo II y 16 de Cálculo I', () => expect([ALL_FAMILIES.filter((f) => f < 100).length, ALL_FAMILIES.filter((f) => f > 100).length]).toEqual([13, 16]))
+  it('hay 13 familias de Cálculo II, 16 de Cálculo I y 8 de Fundamentos', () => expect([ALL_FAMILIES.filter((f) => f < 100).length, ALL_FAMILIES.filter((f) => f > 100 && f < 200).length, ALL_FAMILIES.filter((f) => f > 200).length]).toEqual([13, 16, 8]))
 })

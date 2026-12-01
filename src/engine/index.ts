@@ -34,9 +34,10 @@ const TABLES: Record<Group, Record<number, Record<Level, (r: ReturnType<typeof r
   derivada: DIFF_FAMILIES,
   reglas: DIFF_FAMILIES,
   aplicaciones: DIFF_FAMILIES,
+  funciones: DIFF_FAMILIES,
 }
 
-/** Las de Cálculo I (101 en adelante). */
+/** Las guiadas por datos: Cálculo I (101 en adelante) y Fundamentos (201 en adelante). */
 export const DIFF_FAMILIES_IDS = FAMILY_LIST.filter((f) => f.kind === 'diff').map((f) => f.id)
 
 export function generate(family: number, level: Level, seed = 1): Problem {

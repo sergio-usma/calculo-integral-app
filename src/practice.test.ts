@@ -75,3 +75,20 @@ describe('lección de álgebra', () => {
       }
   })
 })
+
+describe('opciones sin patrón', () => {
+  it('la correcta cambia de lugar entre variantes y no cambia al recargar', () => {
+    for (const [family, id] of [[1, 'method'], [10, 'elem'], [101, 'forma'], [103, 'grado'], [115, 'rel']] as const) {
+      const where = new Set<number>()
+      for (let seed = 1; seed <= 40; seed++) {
+        const p = generate(family, 'G1', seed)
+        const q = buildQuiz(p).find((x) => x.id === id)!
+        expect(buildQuiz(p).find((x) => x.id === id)!.choices).toEqual(q.choices)
+        expect(q.check('', q.correct)).toBe(true)
+        expect(q.choices![q.correct!]).toBe(q.expected.startsWith('$') || q.expected.length > 30 ? q.expected : q.choices![q.correct!])
+        where.add(q.correct!)
+      }
+      expect([...where].sort(), `familia ${family}`).toEqual(buildQuiz(generate(family, 'G1', 1)).find((x) => x.id === id)!.choices!.map((_, i) => i))
+    }
+  })
+})

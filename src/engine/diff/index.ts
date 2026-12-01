@@ -2,6 +2,7 @@
 import { CONTINUITY, LHOPITAL, LIMIT_FACTOR, LIMIT_INFINITY, LIMIT_ROOT } from './limits'
 import { CHAIN_RULE, DEF_POLY, DEF_ROOT, POWER_RULE, PRODUCT_RULE, TANGENT, TRANSCENDENTAL } from './derivatives'
 import { EXTREMA, IMPLICIT, OPTIMIZATION, RATES } from './applications'
+import { APPLIED_QUADRATIC, BUILD_QUADRATIC, CIRCLE, LINES, PARABOLA, RATIONAL, ROOT_FUNCTION, SETS } from './functions'
 import type { DiffFamily } from './common'
 
 export const DIFF_FAMILIES: Record<number, DiffFamily> = {
@@ -21,4 +22,12 @@ export const DIFF_FAMILIES: Record<number, DiffFamily> = {
   114: IMPLICIT,
   115: RATES,
   116: LHOPITAL,
+  201: LINES,
+  202: PARABOLA,
+  203: BUILD_QUADRATIC,
+  204: APPLIED_QUADRATIC,
+  205: ROOT_FUNCTION,
+  206: RATIONAL,
+  207: CIRCLE,
+  208: SETS,
 }

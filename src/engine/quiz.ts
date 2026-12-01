@@ -1,6 +1,6 @@
 import { compile, derivative, parse } from 'mathjs/number'
 import type { Ask, Problem } from './types'
-import { fmtNum, fn } from './util'
+import { fmtNum, fn, rng } from './util'
 
 /* ---------- entrada del alumno: texto plano → función evaluable ---------- */
 export function normalizeInput(s: string): string {
@@ -195,7 +195,29 @@ function askQ(ask: Ask): Question {
   }
 }
 
-export function buildQuiz(p: Problem): Question[] {
+/** Número fijo a partir de un texto (FNV-1a). */
+const seedFrom = (text: string) => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
+
+/** Las opciones salen en un orden sin patrón, fijo para cada variante (al recargar no cambian). */
+function mixed(q: Question, id: string): Question {
+  if (q.kind !== 'choice') return q
+  const r = rng(seedFrom(`${id}:${q.id}`))
+  const order = q.choices!.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = r.int(0, i)
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return {
+    ...q,
+    choices: order.map((i) => q.choices![i]),
+    correct: order.indexOf(q.correct!),
+    check: (answer, choice) => q.check(answer, choice === undefined ? undefined : order[choice]),
+  }
+}
+
+export const buildQuiz = (p: Problem): Question[] => ordered(p).map((q) => mixed(q, p.id))
+
+function ordered(p: Problem): Question[] {
   if (p.asks) return p.asks.map(askQ)
   const qs: Question[] = []
   const mi = methodIndex(p)

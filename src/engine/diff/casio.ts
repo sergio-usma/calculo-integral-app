@@ -27,6 +27,21 @@ export function casioForDiff(p: Omit<Problem, 'casio'>): CasioKeys[] {
   const d = p.diff!
   const items: CasioKeys[] = [PREP(!!p.usesTrig)]
   switch (d.kind) {
+    case 'function': {
+      const centre = d.vertex?.[0] ?? d.points?.[0]?.[0] ?? d.vertical ?? d.zeros[0] ?? 0
+      items.push({ title: 'Explorar la función (TABLE)', keys: ['MODE', '7 (TABLE)', X(d.f), '=', fmtNum(centre - 5, 2), '=', fmtNum(centre + 5, 2), '=', '0.5', '='], note: 'La tabla deja ver dónde sube, dónde baja y dónde cambia de signo. Un ERROR marca un valor fuera del dominio. Para volver: MODE 1.' })
+      if (d.zeros.length) items.push(calc('Comprobar los cortes con el eje $X$ (CALC)', d.f, d.zeros, 'En cada corte la función debe dar cero (o un número diminuto).', '$0$'))
+      if (d.vertex) items.push(calc('Altura del vértice (CALC)', d.f, [d.vertex[0]], 'Evalúa la función en la coordenada del vértice.', `$\\approx ${num(d.vertex[1])}$`))
+      else if (d.horizontal !== undefined) items.push(calc('Ver la asíntota horizontal (CALC)', d.f, [1000], 'Con un valor muy grande de $X$ el resultado se pega a la asíntota.', `valores cercanos a $${num(d.horizontal)}$`))
+      else if (d.points?.length) items.push(calc('Comprobar un punto (CALC)', d.f, [d.points[0][0]], 'La función debe pasar por ese punto.', `$\\approx ${num(d.points[0][1])}$`))
+      break
+    }
+    case 'circle':
+      items.push({ title: 'Comprobar un punto de la circunferencia', keys: ['(', `${d.h + d.r}`, '−', `(${d.h})`, ')', 'x²', '+', '(', `${d.k}`, '−', `(${d.k})`, ')', 'x²', '='], expect: `$${d.r * d.r}$`, note: 'Un punto está en la circunferencia si la suma de los cuadrados da el radio al cuadrado.' })
+      break
+    case 'sets':
+      items.push({ title: 'Contar las parejas', keys: [`${d.A.length}`, '×', `${d.B.length}`, '='], expect: `$${d.count}$`, note: 'La calculadora no maneja conjuntos: solo sirve para multiplicar las cantidades.' })
+      break
     case 'limit': {
       const at = d.at === 'inf' ? [10, 100, 1000] : [d.at + 0.1, d.at + 0.001, d.at - 0.001]
       const f = d.lhopital && d.at === 'inf' ? [5, 10, 20] : at

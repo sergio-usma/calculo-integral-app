@@ -18,7 +18,41 @@ const close = (a: number, b: number, tol: number, what: string) => expect(Math.a
 function checkMath(p: Problem) {
   const d = p.diff!
   const id = `${p.id} ${p.statement}`
+  const asked = (ask: string) => numberOf(buildQuiz(p).find((q) => q.id === ask)!.expected)!
   switch (d.kind) {
+    case 'function': {
+      const f = fn(d.f)
+      for (const z of d.zeros) close(f(z), 0, 1e-6, `${id} corte ${z}`)
+      if (d.y0 !== null) close(f(0), d.y0, 1e-9, `${id} f(0)`)
+      else expect(Number.isFinite(f(0)), id).toBe(false)
+      if (d.vertex) {
+        close(f(d.vertex[0]), d.vertex[1], 1e-9, `${id} vértice`)
+        close(slope(f, d.vertex[0]), 0, 1e-4, `${id} pendiente en el vértice`)
+      }
+      if (d.vertical !== undefined) expect(Math.abs(f(d.vertical + 1e-7)), id).toBeGreaterThan(1e4)
+      if (d.horizontal !== undefined) close(f(1e7), d.horizontal, 1e-4, `${id} asíntota`)
+      for (const [x, y] of d.points ?? []) close(f(x), y, 1e-6, `${id} punto ${x}`)
+      const ids = new Set(buildQuiz(p).map((q) => q.id))
+      if (ids.has('vx')) expect([asked('vx'), asked('vy')], id).toEqual(d.vertex)
+      if (ids.has('zeros')) expect(buildQuiz(p).find((q) => q.id === 'zeros')!.check(d.zeros.join(';')), id).toBe(true)
+      if (ids.has('f')) expect(buildQuiz(p).find((q) => q.id === 'f')!.check(d.f), id).toBe(true)
+      if (ids.has('xv')) close(asked('xv'), d.vertex![0], 1e-4, id)
+      if (ids.has('cero')) close(asked('cero'), d.zeros[0], 1e-4, id)
+      break
+    }
+    case 'circle': {
+      for (const t of [0, 1, 2.5, 4]) close((d.r * Math.cos(t)) ** 2 + (d.r * Math.sin(t)) ** 2, d.r ** 2, 1e-9, id)
+      expect([asked('h'), asked('k'), asked('r')], id).toEqual([d.h, d.k, d.r])
+      const top = fn(p.plot!.curves[0].expr)
+      close(top(d.h), d.k + d.r, 1e-6, `${id} cima`)
+      break
+    }
+    case 'sets': {
+      expect(new Set(d.A.flatMap((a) => d.B.map((b) => `${a},${b}`))).size, id).toBe(d.count)
+      expect(d.A.some((a) => d.B.includes(a)), `${id}: A y B no comparten`).toBe(false)
+      expect(asked('n'), id).toBe(d.count)
+      break
+    }
     case 'limit': {
       const f = fn(d.f)
       if (d.at === 'inf') close(f(d.lhopital ? 60 : 1e5), d.value, 1e-3, id)
