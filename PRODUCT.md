@@ -45,6 +45,7 @@ Funciones actuales:
 - modo examen: Cálculo II con marcado en la gráfica y rúbrica; Cálculo I con un punto por respuesta;
 - Casio fx-570ES PLUS como modo acompañante: ideas plegadas, paso por paso, y una guía de teclas en Consultar;
 - ruta de aprendizaje única, de Fundamentos a integrales, con avance por unidad;
+- Cálculo II completo: antiderivadas, Riemann, integral definida y Teorema Fundamental, técnicas, impropias, áreas, volúmenes, longitud de arco y trabajo;
 - Consultar: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado;
 - lecciones de Fundamentos (álgebra, plano, funciones) con diagnóstico, y ejercicios de análisis de funciones con práctica;
 - las opciones múltiples salen en orden sin patrón, fijo para cada variante;

@@ -3,6 +3,8 @@ import type { PyBlock } from '../python'
 import type { Problem } from '../types'
 import { fn } from '../util'
 
+const bound = (v: number) => (Math.abs(v - Math.PI / 2) < 1e-9 ? 'pi/2' : num(v))
+
 /** mathjs → texto que entiende sympify (los números exactos se conservan). */
 const q = (s: string) => JSON.stringify(s.replace(/\^/g, '**').replace(/\blog\(/g, 'log(').replace(/\s+/g, ''))
 const num = (v: number) => Number(v.toPrecision(12)).toString()
@@ -11,7 +13,7 @@ const setup = (p: Problem): PyBlock => ({
   title: 'Preparación: importar SymPy',
   math: p.statement,
   note: 'SymPy trabaja con letras como `x`. En Python la potencia es `**`, no `^`.',
-  code: `from sympy import symbols, sympify, diff, limit, solve, simplify, factor, N, oo, pi, E, Rational
+  code: `from sympy import symbols, sympify, diff, integrate, Integral, limit, solve, simplify, factor, sqrt, N, oo, pi, E, Rational
 
 x, y, k = symbols('x y k', real=True)
 VARS = {"x": x, "y": y, "k": k, "pi": pi, "e": E}
@@ -118,6 +120,53 @@ export function diffScript(p: Problem): PyBlock[] {
         block('El punto está en la curva', undefined, 'Al reemplazar debe dar cero.', `P = {x: ${d.x0}, y: ${d.y0}}\nassert F.subs(P) == 0`),
         block('Pendiente implícita', "y'=-\\frac{F_x}{F_y}", 'Es la derivación implícita escrita con derivadas parciales.', `yp = -diff(F, x) / diff(F, y)\nprint("y' =", simplify(yp))\nm = yp.subs(P)\nprint("pendiente en P:", m)`),
         block('Comprobación', undefined, 'Debe coincidir con la app.', `assert abs(float(m) - (${num(d.slope)})) < 1e-9\nprint("✔ Coincide")`),
+      ]
+    case 'antiderivative':
+      return [
+        head,
+        block('La función', undefined, 'Se escribe en la variable x.', `f = leer(${q(d.f)})\nprint("f(x) =", f)`),
+        block('Integrar', '\\int f(x)\\,dx', '`integrate` calcula una antiderivada (sin la constante).', `F = integrate(f, x)\nprint("F(x) =", simplify(F))`),
+        block('Comprobación', undefined, 'Tu antiderivada y la de SymPy se diferencian, a lo sumo, en una constante: sus derivadas coinciden.', `mia = leer(${q(d.F)})\nassert simplify(diff(mia, x) - f) == 0\nassert simplify(diff(F, x) - f) == 0\nprint("✔ Coincide")`),
+      ]
+    case 'definite':
+      return [
+        head,
+        block('La función y los límites', undefined, 'Se declaran f, a y b.', `f = leer(${q(d.f)})\na, b = ${bound(d.a)}, ${bound(d.b)}`),
+        block('Teorema Fundamental', 'F(b)-F(a)', 'Se halla una antiderivada y se evalúa arriba menos abajo.', `F = integrate(f, x)\nvalor = simplify(F.subs(x, b) - F.subs(x, a))\nprint("valor =", valor)`),
+        block('Comprobación', undefined, 'La integral definida directa coincide con la resta.', `assert abs(float(N(integrate(f, (x, a, b)))) - float(N(valor))) < 1e-9\nassert abs(float(N(valor)) - (${num(d.value)})) < 1e-8\nprint("✔ Coincide")`),
+      ]
+    case 'riemann': {
+      const shift = d.rule === 'right' ? '(i + 1)' : d.rule === 'left' ? 'i' : '(i + Rational(1, 2))'
+      return [
+        head,
+        block('La función y el intervalo', undefined, 'Se declaran f, los límites y el número de rectángulos.', `f = leer(${q(d.f)})\na, b, n = Rational(${num(d.a)}), Rational(${num(d.b)}), ${d.n}`),
+        block('Ancho y puntos', '\\Delta x=\\frac{b-a}{n}', 'Se reparte el intervalo y se eligen los puntos donde se mide la altura.', `dx = (b - a) / n\npuntos = [a + dx * ${shift} for i in range(n)]\nprint("dx =", dx, " puntos:", puntos)`),
+        block('Suma de Riemann', 'S_n=\\Delta x\\sum f(x_i)', 'Se suman las alturas y se multiplica por el ancho.', `suma = dx * sum(f.subs(x, p) for p in puntos)\nprint("S =", suma)`),
+        block('Comparar con la integral', undefined, 'El valor exacto y la suma deben ser los de la app.', `exacta = integrate(f, (x, a, b))\nassert abs(float(N(suma)) - (${num(d.sum)})) < 1e-9\nassert abs(float(N(exacta)) - (${num(d.exact)})) < 1e-9\nprint("✔ Coincide")`),
+      ]
+    }
+    case 'ftc':
+      return [
+        head,
+        block('El integrando y el límite', undefined, 'El integrando está escrito en x: se renombra a t.', `t = symbols('t', real=True)\nh = leer(${q(d.h)}).subs(x, t)\ng = leer(${q(d.g)})`),
+        block('La función definida por la integral', 'F(x)=\\int_c^{g(x)}h(t)\\,dt', 'SymPy calcula la integral y la deriva.', `F = integrate(h, (t, ${d.lower ? 'g' : num(d.c)}, ${d.lower ? num(d.c) : 'g'}))\ndF = diff(F, x)\nprint("F'(x) =", simplify(dF))`),
+        block('Teorema Fundamental', undefined, 'El resultado coincide con h(g(x))·g\'(x), sin integrar.', `ftc = ${d.lower ? '-' : ''}h.subs(t, g) * diff(g, x)\nassert simplify(dF - ftc) == 0`),
+        block('Comprobación', undefined, 'Evaluada en el punto, coincide con la app.', `assert abs(float(N(ftc.subs(x, ${num(d.x0)}))) - (${num(d.value)})) < 1e-8\nprint("✔ Coincide")`),
+      ]
+    case 'improper':
+      return [
+        head,
+        block('La función', undefined, 'Se escribe en x.', `f = leer(${q(d.f)})`),
+        block('La integral impropia', '\\int_a^{\\infty}f(x)\\,dx', 'SymPy toma el límite cuando el extremo superior crece.', `valor = integrate(f, (x, ${num(d.a)}, oo))\nprint("valor =", valor)`),
+        block('Comprobación', undefined, d.value === null ? 'La integral diverge: SymPy devuelve infinito.' : 'Debe coincidir con la app.', d.value === null ? 'assert valor == oo\nprint("✔ Diverge, como en la app")' : `assert abs(float(N(valor)) - (${num(d.value)})) < 1e-8\nprint("✔ Coincide")`),
+      ]
+    case 'arc':
+      return [
+        head,
+        block('La curva y su derivada', undefined, 'Se declara f y se deriva.', `f = leer(${q(d.f)})\ndf = diff(f, x)`),
+        block('El radicando', '1+\\left(f\'\\right)^2', 'En estos ejercicios es un cuadrado perfecto.', `radicando = simplify(1 + df**2)\nprint(factor(radicando))`),
+        block('Longitud', 'L=\\int_a^b\\sqrt{1+(f\')^2}\\,dx', 'Se integra la raíz entre los límites (valor numérico).', `L = Integral(sqrt(radicando), (x, ${num(d.a)}, ${num(d.b)})).evalf()\nprint("L ≈", L)`),
+        block('Comprobación', undefined, 'Debe coincidir con la app.', `assert abs(float(L) - (${num(d.value)})) < 1e-6\nprint("✔ Coincide")`),
       ]
     case 'rates':
       return [

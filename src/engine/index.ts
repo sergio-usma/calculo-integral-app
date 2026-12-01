@@ -36,6 +36,7 @@ const TABLES: Record<Group, Record<number, Record<Level, (r: ReturnType<typeof r
   reglas: DIFF_FAMILIES,
   aplicaciones: DIFF_FAMILIES,
   funciones: DIFF_FAMILIES,
+  integracion: DIFF_FAMILIES,
 }
 
 /** Las guiadas por datos: Cálculo I (101 en adelante) y Fundamentos (201 en adelante). */

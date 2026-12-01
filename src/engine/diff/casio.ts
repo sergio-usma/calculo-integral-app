@@ -1,6 +1,7 @@
 /* Cómo comprobar con la Casio fx-570ES PLUS un ejercicio de Cálculo I. Solo teclas verificadas. */
 import type { CasioKeys, Problem } from '../types'
 import { fmtNum, fn, toCasio } from '../util'
+import { riemannPoints } from './integration2'
 
 const PREP = (trig: boolean): CasioKeys => ({
   title: 'Preparar la calculadora',
@@ -91,6 +92,43 @@ export function casioForDiff(p: Omit<Problem, 'casio'>): CasioKeys[] {
       break
     case 'implicit':
       items.push({ title: 'Comprobar la pendiente', keys: ['Tu fracción de pendiente', 'S⇔D'], expect: `$\\approx ${num(d.slope)}$`, note: 'Escribe los números del punto en tu fórmula de la pendiente y pásala a decimal.' })
+      break
+    case 'antiderivative': {
+      const pt = 1.5
+      items.push(
+        derivative('Comprobar tu antiderivada derivándola', d.F, pt, fn(d.f)(pt), `Escribe $F(X)$ dentro de la derivada numérica y evalúa en $X=${pt}$: debe dar lo mismo que el integrando evaluado ahí.`),
+        calc('Evaluar el integrando en ese punto (CALC)', d.f, [pt], 'Debe coincidir con el resultado de la derivada numérica. La constante $C$ no afecta.', `$\\approx ${num(fn(d.f)(pt))}$`),
+      )
+      break
+    }
+    case 'definite':
+      items.push(
+        { title: 'Comprobar el valor de la integral definida', keys: ['∫', X(d.f), '▶', fmtNum(d.a, 6), '▶', fmtNum(d.b, 6), '='], expect: `$\\approx ${num(d.value)}$`, note: 'La calculadora integra numéricamente: debe coincidir con $F(b)-F(a)$ hecho a mano.' },
+        calc('Comprobar con $F(b)-F(a)$ (CALC)', d.F, [d.b, d.a], 'Escribe tu antiderivada una vez y evalúala en los dos límites; resta el segundo resultado al primero.', `$F(b)-F(a)\\approx ${num(d.value)}$`),
+      )
+      break
+    case 'riemann':
+      items.push(
+        calc('Evaluar $f$ en cada punto (CALC)', d.f, riemannPoints(d.a, d.b, d.n, d.rule), `Suma los resultados y multiplica por $\\Delta x=${fmtNum((d.b - d.a) / d.n, 4)}$: debe dar $S\\approx ${num(d.sum)}$.`),
+        { title: 'Comparar con la integral exacta', keys: ['∫', X(d.f), '▶', fmtNum(d.a, 6), '▶', fmtNum(d.b, 6), '='], expect: `$\\approx ${num(d.exact)}$`, note: 'La suma de Riemann se acerca a este valor cuando $n$ crece.' },
+      )
+      break
+    case 'ftc': {
+      const answer = `${d.lower ? '-' : ''}${d.h.replace(/\bx\b/g, `(${d.g})`)}*(${d.dg})`
+      items.push(calc('Evaluar tu derivada (CALC)', answer, [d.x0], 'Escribe $h(g(x))\\cdot g\'(x)$ una sola vez y evalúala en el punto. La calculadora no puede derivar una integral con límite variable.', `$\\approx ${num(d.value)}$`))
+      break
+    }
+    case 'improper': {
+      const big = [100, 1000]
+      const F = fn(d.F)
+      items.push(
+        { title: 'Aproximar con un límite superior grande', keys: ['∫', X(d.f), '▶', fmtNum(d.a, 6), '▶', `${big[0]}`, '='], expect: d.value === null ? undefined : `$\\approx ${num(F(big[0]) - F(d.a))}$`, note: 'La calculadora no maneja el infinito: se sustituye por un número grande.' },
+        { title: 'Subir el límite superior', keys: ['∫', X(d.f), '▶', fmtNum(d.a, 6), '▶', `${big[1]}`, '='], expect: d.value === null ? undefined : `$\\approx ${num(F(big[1]) - F(d.a))}$`, note: d.value === null ? 'El resultado sigue creciendo cuando subes el límite: la integral diverge.' : 'El resultado casi no cambia: se estabiliza en el valor de la integral.' },
+      )
+      break
+    }
+    case 'arc':
+      items.push({ title: 'Comprobar la longitud con la integral', keys: ['∫', `√(1+(${X(d.df)})²)`, '▶', fmtNum(d.a, 6), '▶', fmtNum(d.b, 6), '='], expect: `$\\approx ${num(d.value)}$`, note: 'Es la fórmula de longitud de arco escrita tal cual: el integrando es $\\sqrt{1+(f\')^{2}}$.' })
       break
     case 'rates':
       items.push(derivative('Derivada respecto al tiempo', d.f, d.t0, d.rate, `Aquí $X$ hace de tiempo: la expresión es la cantidad pedida escrita en función de $t$ y se deriva en $t\\approx ${num(d.t0)}$.`))

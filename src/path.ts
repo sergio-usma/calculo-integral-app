@@ -37,9 +37,12 @@ export const PATH: PathUnit[] = [
   { id: 'derivada', module: 'calculo-1', title: 'La derivada', why: 'La pendiente como límite, $\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$, y las rectas que salen de ella.', items: families(familiesIn('derivada')) },
   { id: 'reglas', module: 'calculo-1', title: 'Reglas de derivación', why: 'Derivar sin repetir el límite cada vez.', items: families(familiesIn('reglas')) },
   { id: 'aplicaciones', module: 'calculo-1', title: 'Aplicaciones de la derivada', why: 'Para qué sirve: máximos, mínimos, curvas sin despejar y cantidades que cambian juntas.', items: families(familiesIn('aplicaciones')) },
-  { id: 'tecnicas', module: 'calculo-2', title: 'Técnicas de integración', why: 'Sustitución, partes, sustitución trigonométrica y fracciones parciales: cuál usar y por qué.', items: families(familiesIn('integrales')) },
+  { id: 'integral', module: 'calculo-2', title: 'La integral', why: 'Integrar es deshacer la derivada y, a la vez, acumular: antiderivadas, sumas de Riemann y el Teorema Fundamental que los une.', items: families([301, 304, 302, 303]) },
+  { id: 'tecnicas', module: 'calculo-2', title: 'Técnicas de integración', why: 'Sustitución, partes, potencias trigonométricas, sustitución trigonométrica y fracciones parciales: cuál usar y por qué.', items: families([...familiesIn('integrales'), 305]) },
+  { id: 'impropias', module: 'calculo-2', title: 'Integrales impropias', why: 'Qué pasa cuando el intervalo no se acaba: algunas áreas infinitas valen un número finito.', items: families([306]) },
   { id: 'areas', module: 'calculo-2', title: 'Áreas entre curvas', why: 'La integral como área: quién está arriba, dónde se cruzan y qué se resta.', items: families(familiesIn('areas')) },
   { id: 'volumenes', module: 'calculo-2', title: 'Volúmenes de revolución', why: 'Girar una región plana: discos cuando es sólido y arandelas cuando tiene hueco.', items: families(familiesIn('volumen')) },
+  { id: 'aplicaciones-integral', module: 'calculo-2', title: 'Más aplicaciones', why: 'La integral mide también la longitud de una curva y el trabajo de una fuerza que cambia.', items: families([307, 308]) },
   { id: 'parcial', module: 'calculo-2', title: 'Ejercicios tipo parcial', why: 'Todo junto: una región, varios tramos, área y volumen.', items: families(familiesIn('parcial')) },
 ]
 

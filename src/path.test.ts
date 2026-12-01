@@ -20,13 +20,18 @@ describe('la ruta de aprendizaje', () => {
     for (const u of PATH) {
       expect(u.items.length, u.id).toBeGreaterThan(0)
       for (const i of u.items) if (i.kind === 'family') expect(FAMILY_LIST.find((f) => f.id === i.id)!.module, `${u.id}:${i.id}`).toBe(u.module)
-      const ids = u.items.filter((i) => i.kind === 'family').map((i) => i.id as number)
-      expect(ids, u.id).toEqual([...ids].sort((a, b) => a - b))
+    }
+    // Los ejercicios siguen el orden de estudio del registro.
+    for (const m of ['fundamentos', 'calculo-1', 'calculo-2'] as const) {
+      const inList = FAMILY_LIST.filter((f) => f.module === m).map((f) => f.id)
+      const inPath = unitsOf(m).flatMap((u) => u.items.filter((i) => i.kind === 'family').map((i) => i.id as number))
+      expect(inPath, m).toEqual(inList)
     }
     // Fundamentos va antes de Cálculo I, y este antes de Cálculo II.
     const order = ['fundamentos', 'calculo-1', 'calculo-2']
     expect(PATH.map((u) => order.indexOf(u.module))).toEqual([...PATH.map((u) => order.indexOf(u.module))].sort())
     expect(unitsOf('calculo-1').map((u) => u.id)).toEqual(['limites', 'derivada', 'reglas', 'aplicaciones'])
+    expect(unitsOf('calculo-2').map((u) => u.id)).toEqual(['integral', 'tecnicas', 'impropias', 'areas', 'volumenes', 'aplicaciones-integral', 'parcial'])
   })
 
   it('cada ítem tiene título y dirección', () => {

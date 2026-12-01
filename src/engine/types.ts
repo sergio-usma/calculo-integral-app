@@ -105,6 +105,18 @@ export type DiffMeta =
   | { kind: 'implicit'; F: string; x0: number; y0: number; slope: number }
   /** Razones relacionadas: cantidad en función del tiempo `x`; se pide su rapidez en t0. */
   | { kind: 'rates'; f: string; t0: number; rate: number }
+  /** Antiderivada: F' = f (las expresiones son mathjs en `x`). */
+  | { kind: 'antiderivative'; f: string; F: string }
+  /** Integral definida de `a` a `b` (también el trabajo de una fuerza variable): `value` es el resultado. */
+  | { kind: 'definite'; f: string; F: string; a: number; b: number; value: number }
+  /** Suma de Riemann de f en [a, b] con `n` rectángulos; `exact` es el valor de la integral. */
+  | { kind: 'riemann'; f: string; a: number; b: number; n: number; rule: 'right' | 'left' | 'mid'; sum: number; exact: number }
+  /** Teorema Fundamental: d/dx de la integral de h desde `c` hasta g(x) es h(g(x))·g'(x). */
+  | { kind: 'ftc'; h: string; g: string; dg: string; c: number; x0: number; value: number; lower?: boolean }
+  /** Integral impropia de f desde `a` hasta infinito; `value` es null si diverge. */
+  | { kind: 'improper'; f: string; F: string; a: number; value: number | null }
+  /** Longitud de arco de y = f(x) entre a y b. */
+  | { kind: 'arc'; f: string; df: string; a: number; b: number; value: number }
 
 /** Una pregunta guiada de un ejercicio de Cálculo I. */
 export interface Ask {

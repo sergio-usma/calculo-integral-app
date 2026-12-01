@@ -5,7 +5,7 @@ import type { Level, Problem } from './engine/types'
 export type ModuleId = 'fundamentos' | 'calculo-1' | 'calculo-2'
 
 /** Qué generador lo construye (ver `engine/index.ts`). */
-export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial' | 'limites' | 'derivada' | 'reglas' | 'aplicaciones' | 'funciones'
+export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial' | 'limites' | 'derivada' | 'reglas' | 'aplicaciones' | 'funciones' | 'integracion'
 
 export interface FamilyInfo {
   /** Número estable: se guarda en el progreso y va en la dirección. */
@@ -38,19 +38,30 @@ const diff = (id: number, group: Group, topic: string, title: string): FamilyInf
 /** Ejercicios de Fundamentos: del 201 en adelante. */
 const base = (id: number, topic: string, title: string): FamilyInfo => ({ id, module: 'fundamentos', group: 'funciones', kind: 'diff', label: `${id - 200}`, code: `F${id - 200}`, name: `Ejercicio ${id - 200}`, topic, title })
 
+/** Cálculo II guiado por datos: del 301 en adelante (los ejercicios 1 a 13 conservan su número). */
+const integ = (id: number, topic: string, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'integracion', kind: 'diff', label: `I${id - 300}`, code: `I${id - 300}`, name: `Integración ${id - 300}`, topic, title })
+
 /** En el orden en que se estudian dentro de cada módulo. */
 export const FAMILY_LIST: FamilyInfo[] = [
+  integ(301, 'Antiderivada', 'Antiderivadas y regla de la potencia'),
+  integ(304, 'Suma de Riemann', 'Sumas de Riemann: aproximar un área'),
+  integ(302, 'Integral definida', 'Integral definida y Teorema Fundamental'),
+  integ(303, 'Teorema Fundamental', 'Derivar una integral con límite variable'),
   integral(1, 'Sustitución con potencia'),
   integral(2, 'Sustitución con raíz'),
   integral(3, 'Sustitución con exponencial'),
   integral(4, 'Integración por partes'),
   integral(5, 'Sustitución trigonométrica'),
   integral(6, 'Fracciones parciales'),
+  integ(305, 'Integral trigonométrica', 'Potencias de seno y coseno'),
+  integ(306, 'Integral impropia', 'Integrales impropias'),
   area(7, 'a', 'Área entre rectas y parábolas'),
   area(8, 'b', 'Área entre curvas (polinomios y exponenciales)'),
   area(9, 'c', 'Área entre curvas trigonométricas'),
   volume(10, 'I', 'Volumen por discos (sólido de revolución)'),
   volume(11, 'II', 'Volumen por arandelas (sólido con hueco)'),
+  integ(307, 'Longitud de arco', 'Longitud de una curva'),
+  integ(308, 'Trabajo', 'Trabajo de una fuerza variable'),
   parcial(12, 'I', 'Parcial: volumen', 'Región entre semicircunferencias (volumen por tramos)'),
   parcial(13, 'II', 'Parcial: área y volumen', 'Área entre parábolas y volumen de revolución'),
   diff(101, 'limites', 'Límite', 'Límite con factorización'),

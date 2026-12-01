@@ -3,6 +3,8 @@ import { CONTINUITY, LHOPITAL, LIMIT_FACTOR, LIMIT_INFINITY, LIMIT_ROOT } from '
 import { CHAIN_RULE, DEF_POLY, DEF_ROOT, POWER_RULE, PRODUCT_RULE, TANGENT, TRANSCENDENTAL } from './derivatives'
 import { EXTREMA, IMPLICIT, OPTIMIZATION, RATES } from './applications'
 import { APPLIED_QUADRATIC, BUILD_QUADRATIC, CIRCLE, LINES, PARABOLA, RATIONAL, ROOT_FUNCTION, SETS } from './functions'
+import { ANTIDERIVATIVES, DEFINITE, FTC } from './integration'
+import { ARC_LENGTH, IMPROPER, RIEMANN, TRIG_POWERS, WORK } from './integration2'
 import type { DiffFamily } from './common'
 
 export const DIFF_FAMILIES: Record<number, DiffFamily> = {
@@ -30,4 +32,12 @@ export const DIFF_FAMILIES: Record<number, DiffFamily> = {
   206: RATIONAL,
   207: CIRCLE,
   208: SETS,
+  301: ANTIDERIVATIVES,
+  302: DEFINITE,
+  303: FTC,
+  304: RIEMANN,
+  305: TRIG_POWERS,
+  306: IMPROPER,
+  307: ARC_LENGTH,
+  308: WORK,
 }

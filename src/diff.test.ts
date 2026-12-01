@@ -11,7 +11,8 @@ import { LESSONS } from './engine/algebra'
 import { parseExam1 } from './exam1-store'
 import { buildQuiz, numberOf } from './engine/quiz'
 import type { Problem } from './engine/types'
-import { fn } from './engine/util'
+import { fn, simpson } from './engine/util'
+import { riemannPoints } from './engine/diff/integration2'
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1)
 
@@ -120,11 +121,74 @@ function checkMath(p: Problem) {
       close(d.slope, m, 1e-4, `${id} pendiente`)
       break
     }
+    case 'antiderivative': {
+      const f = fn(d.f)
+      const F = fn(d.F)
+      for (const t of [0.4, 1.3, 2.2]) close(slope(F, t), f(t), 1e-4, `${id} F' en ${t}`)
+      expect(buildQuiz(p).find((q) => q.id === 'F')!.check(d.F), id).toBe(true)
+      break
+    }
+    case 'definite': {
+      const f = fn(d.f)
+      const F = fn(d.F)
+      close(F(d.b) - F(d.a), d.value, 1e-9, `${id} F(b)-F(a)`)
+      close(simpson(f, d.a, d.b), d.value, 1e-6, `${id} Simpson`)
+      const mid = (d.a + d.b) / 2
+      close(slope(F, mid), f(mid), 1e-4, `${id} F'`)
+      const last = buildQuiz(p).filter((q) => q.final).at(-1)!
+      expect(last.check(last.expected), id).toBe(true)
+      expect(near(numberOf(last.expected)!, d.value), `${id} respuesta pedida`).toBe(true)
+      break
+    }
+    case 'riemann': {
+      const f = fn(d.f)
+      const dx = (d.b - d.a) / d.n
+      close(riemannPoints(d.a, d.b, d.n, d.rule).reduce((s, x) => s + f(x), 0) * dx, d.sum, 1e-9, `${id} suma`)
+      close(simpson(f, d.a, d.b), d.exact, 1e-6, `${id} integral`)
+      expect(near(asked('S'), d.sum), `${id} S`).toBe(true)
+      expect(near(asked('I'), d.exact), `${id} I`).toBe(true)
+      expect(near(asked('dx'), dx), `${id} dx`).toBe(true)
+      break
+    }
+    case 'ftc': {
+      const h = fn(d.h)
+      const g = fn(d.g)
+      const integral = (x: number) => (d.lower ? -1 : 1) * simpson(h, d.c, g(x))
+      close(slope(integral, d.x0, 1e-4), d.value, 1e-4, `${id} F'(x0)`)
+      for (const t of [0.4, 0.9, 1.6]) close(slope(integral, t, 1e-4), buildQuizValue(p, 'd', t), 1e-3, `${id} F'(${t})`)
+      break
+    }
+    case 'improper': {
+      const f = fn(d.f)
+      const F = fn(d.F)
+      for (const t of [d.a + 0.4, d.a + 1.3, d.a + 2.2]) close(slope(F, t), f(t), 1e-4, `${id} F'`)
+      const grows = F(1e9) - F(d.a)
+      if (d.value !== null) close(F(1e6) - F(d.a), d.value, 1e-4, `${id} límite`)
+      else expect(grows, `${id} diverge`).toBeGreaterThan(15)
+      const conv = buildQuiz(p).find((q) => q.id === 'conv')!
+      expect(conv.check('', conv.correct), id).toBe(true)
+      expect(conv.choices![conv.correct!], id).toBe(d.value === null ? 'Diverge' : 'Converge')
+      break
+    }
+    case 'arc': {
+      const f = fn(d.f)
+      const df = fn(d.df)
+      for (const t of [d.a + 0.37, d.a + 0.81]) close(slope(f, t), df(t), 1e-4, `${id} f'`)
+      close(simpson((x) => Math.sqrt(1 + df(x) ** 2), d.a, d.b), d.value, 1e-6, `${id} longitud`)
+      break
+    }
     case 'rates':
       close(d.rate, slope(fn(d.f), d.t0, d.t0 * 1e-5), 1e-3, `${id} rapidez`)
       expect(buildQuiz(p).find((q) => q.id === 'rate')!.check(`${d.rate}`), id).toBe(true)
       break
   }
+}
+
+const near = (a: number, b: number) => Math.abs(a - b) < 1e-3 * Math.max(1, Math.abs(b))
+
+/** Lo que responde la pregunta de expresión `id` en el punto `x`. */
+function buildQuizValue(p: Problem, id: string, x: number) {
+  return fn(buildQuiz(p).find((q) => q.id === id)!.expected)(x)
 }
 
 function fnXY(expr: string, x: number, y: number) {
