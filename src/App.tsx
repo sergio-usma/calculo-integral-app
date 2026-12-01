@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AgentProvider, useAgent } from './agent/AgentContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { Icon } from './components/Icon'
 import { legacyTarget, navSections, whereAmI } from './courses'
 import { FINAL_BOSS } from './features'
 import { pageTitle } from './titles'
@@ -41,8 +42,9 @@ function Legacy() {
 function AgentButton() {
   const a = useAgent()
   return (
-    <button className="btn-top" onClick={() => a.setOpen(!a.open)} aria-pressed={a.open} aria-label="Agente de IA">
-      Agente
+    <button className="btn-top" onClick={() => a.setOpen(!a.open)} aria-pressed={a.open} aria-label="Agente de IA" title="Agente de IA">
+      <Icon name="agent" size={20} />
+      <span className="lbl">Agente</span>
     </button>
   )
 }
@@ -91,8 +93,9 @@ function Shell() {
           Cálculo <span>desde cero</span>
         </Link>
         {nav('mainnav')}
-        <Link className="btn-top" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined}>
-          Ajustes
+        <Link className="btn-top" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined} aria-label="Ajustes" title="Ajustes">
+          <Icon name="settings" size={20} />
+          <span className="lbl">Ajustes</span>
         </Link>
         <AgentButton />
       </header>

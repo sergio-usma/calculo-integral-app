@@ -238,9 +238,9 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 - **Disabled:** opacidad 0.45.
 
 ### Navigation
-- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con borde translúcido que se invierten al estar activos.
+- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con icono y borde translúcido que se invierten al estar activos. En pantallas de menos de 900px son solo icono, con nombre accesible y tooltip.
 - **Secciones:** cinco: Inicio, Fundamentos, Cálculo I, Cálculo II y Consultar. Los módulos no tienen color propio. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
-- **Subsección:** segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
+- **Subsección:** segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en Inicio: Hoy, Ruta y Plan y progreso; en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
 - **Style:** borde de 1px `rule-line`, hoja blanca, 8px de radio y 16px de letra en los campos de formulario.
@@ -274,6 +274,23 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 ### Secante que se vuelve tangente (Cálculo I)
 En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante en rojo y, al pedirla, la tangente punteada en verde. Un control deslizante acerca $Q$ a $P$ y debajo se leen $h$ y la pendiente. Nada se anima solo. Las gráficas de Cálculo I se limitan a 760px de ancho.
 
+### Iconos
+- **Origen:** SVG propios en `src/components/Icon.tsx`, un solo trazo (1.75, redondeado, `currentColor`), autoalojados: funcionan sin conexión y heredan el tema.
+- **Uso:** las acciones principales y las de la barra de práctica llevan icono y texto (`Lbl` dentro de un botón `btn-with-icon`). Solo icono, con `aria-label` y `title`, donde el espacio manda (Ajustes y Agente en pantalla angosta). Nunca un icono solo para una acción nueva o poco repetida.
+- **Estado:** el marcador de dominio (`MasteryMark`) usa forma: anillo punteado (sin empezar), vacío (visto), medio (intentado), lleno (sin mirar), siempre con su palabra al lado.
+
+### La ruta
+- **Qué es:** un índice del cuaderno, no una portada de curso: `/ruta` lista, por módulo, las unidades del temario (`src/path.ts`) como filas de la hoja. El margen dice para qué sirve la unidad; a la derecha van el conteo, una barra de avance y sus lecciones y ejercicios en orden.
+- **Qué sigue:** una sola acción principal, «Continuar», lleva a lo siguiente no intentado; ese renglón va resaltado y marcado con «Sigue». Solo la unidad actual llega abierta.
+- **Avance:** una unidad se completa al intentar todos sus ejercicios y aprender sus lecciones (70 % de aciertos). Mirar la solución no cuenta. Nada se guarda aparte: sale del dominio por ejercicio.
+- **En el ejercicio:** «Unidad: n de m» en las migas y Anterior/Siguiente siguen la ruta, aunque cambie de unidad.
+
+### Modo acompañante de la Casio
+- **Idea:** la calculadora no tiene página propia. Un interruptor con el icono de la calculadora (apagado por defecto, se recuerda) muestra, bajo el paso que se puede comprobar, una nota plegada con las teclas (`KeyChips`) y el valor esperado, sobre fondo de «idea» (`tip`).
+- **Dónde:** en el visor de pasos junto a la explicación de la línea, y en la práctica bajo la barra de acciones. Mientras se intenta solo se ofrece preparar la calculadora: las demás notas traen valores que delatarían el resultado.
+- **Colocación:** `placeCasio` reparte las comprobaciones: preparar al inicio, explorar (cortes, tablas) al principio y verificar al final.
+- **Guía:** las teclas de siempre viven en Consultar (`?tema=casio`).
+
 ### Regla del centro
 Lo que se **mira** (tablas, gráficas con su leyenda y sus controles, figuras comparadas) va centrado y con ancho máximo (900px). Lo que se **lee** (títulos, texto, procedimiento, formularios) sigue alineado a la izquierda, como en la hoja. La gráfica del examen queda a la izquierda, junto a sus campos.
 
@@ -283,7 +300,7 @@ Lo que se **mira** (tablas, gráficas con su leyenda y sus controles, figuras co
 - **Listas:** renglones separados por líneas; todo el renglón es el enlace y mide al menos 44px.
 - **Qué va al margen:** el porqué de una regla o de un paso, la instrucción numerada del examen, el nombre de la sección o el estado (nota, racha, tiempo).
 - **Curvas:** los colores de las gráficas salen de la identidad (`src/components/paint.ts`): primera curva en tinta azul y segunda en rojo, con sus versiones nocturnas.
-- **Controles:** texto, sin emojis ni símbolos como iconos. Excepción: las teclas físicas de la Casio.
+- **Controles:** acción con icono propio (ver «Iconos»); sin emojis ni caracteres como iconos. Excepción: las teclas físicas de la Casio.
 
 ### Teclado, lector de pantalla y texto ampliado
 - Todo lo que se toca se alcanza con teclado: las líneas del visor y de Python son botones y los cortes del examen también se pueden escribir.

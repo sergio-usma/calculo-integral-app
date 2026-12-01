@@ -7,6 +7,8 @@ import { Solve } from './Solve'
 import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
 import { CompanionToggle } from './CasioNote'
+import { Icon, Lbl } from './Icon'
+import type { IconName } from './Icon'
 import { casioByStep } from '../engine/casioPlacement'
 import { PythonView } from './PythonView'
 import { Row } from './Sheet'
@@ -49,6 +51,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
     }, { replace: true })
   const graphable = !p.diff || !!p.plot
   const casioAt = useMemo(() => casioByStep(p.casio), [p])
+  const ICONS: Record<Tab, IconName> = { steps: 'steps', graph: 'graph', py: 'code', result: 'result' }
   const tabs: [Tab, string][] = [
     ['steps', 'Paso a paso'],
     ...(graphable ? ([['graph', 'Gráfica']] as [Tab, string][]) : []),
@@ -76,8 +79,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       ) : (
         <>
       <Row>
-        <button className="btn btn-big" onClick={() => setAttempt(true)}>
-          Lo intento en papel
+        <button className="btn btn-big btn-with-icon" onClick={() => setAttempt(true)}>
+          <Lbl icon="pencil">Lo intento en papel</Lbl>
         </button>
       </Row>
       <Row margin={<><b>Método</b><p>{p.method}</p></>}>
@@ -105,7 +108,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       <nav className="tabs" aria-label="Vista del ejercicio">
         {tabs.map(([k, t]) => (
           <button key={k} aria-pressed={tab === k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>
-            {t}
+            <Icon name={ICONS[k]} size={18} />
+            <span>{t}</span>
           </button>
         ))}
         <CompanionToggle />
@@ -123,8 +127,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
               </div>
             ))}
             {hint < p.hints.length ? (
-              <button className="btn" onClick={() => { markSeen(p.id); setHint(hint + 1) }}>
-                Pista {hint + 1} de {p.hints.length}
+              <button className="btn btn-with-icon" onClick={() => { markSeen(p.id); setHint(hint + 1) }}>
+                <Lbl icon="hint">Pista {hint + 1} de {p.hints.length}</Lbl>
               </button>
             ) : (
               <p className="muted">Ya no hay más pistas: ¡revisa el paso a paso!</p>
@@ -135,8 +139,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
               {showAns ? (
                 <Tex block>{p.answer}</Tex>
               ) : (
-                <button className="btn btn-primary" onClick={() => { markSeen(p.id); setShowAns(true) }}>
-                  Mostrar la respuesta final
+                <button className="btn btn-primary btn-with-icon" onClick={() => { markSeen(p.id); setShowAns(true) }}>
+                  <Lbl icon="solution">Mostrar la respuesta final</Lbl>
                 </button>
               )}
           </div>

@@ -13,6 +13,7 @@ import type { Problem } from '../engine/types'
 import { speakText } from '../speak'
 import { clearWork, exerciseCode, getWork, markMastery, markSeen, saveLast, saveWork, wasSeen } from '../progress'
 import { CasioNotes, CompanionToggle } from './CasioNote'
+import { Icon, Lbl } from './Icon'
 import { MasteryMark } from './MasteryMark'
 import { MathField } from './MathField'
 import { Inline, Md, Tex } from './Tex'
@@ -118,10 +119,12 @@ export function Solve({ p, onSolution }: Props) {
             </button>
           </div>
         </Line>
-        <div className="casio-dock">
-          <CompanionToggle />
-          <CasioNotes items={p.casio} />
-        </div>
+        <Line>
+          <div className="casio-dock">
+            <CompanionToggle />
+            <CasioNotes items={p.casio} />
+          </div>
+        </Line>
       </div>
     )
 
@@ -150,13 +153,13 @@ export function Solve({ p, onSolution }: Props) {
           extra={(exhausted) => (
             <>
               {questions.length > 0 && (
-                <button type="button" className="btn btn-big" onClick={toSteps}>
-                  Ir paso a paso
+                <button type="button" className="btn btn-big btn-with-icon" onClick={toSteps}>
+                  <Lbl icon="steps">Ir paso a paso</Lbl>
                 </button>
               )}
               {exhausted && (
-                <button type="button" className="btn btn-big" onClick={openSolution}>
-                  Ver la solución
+                <button type="button" className="btn btn-big btn-with-icon" onClick={openSolution}>
+                  <Lbl icon="solution">Ver la solución</Lbl>
                 </button>
               )}
             </>
@@ -195,7 +198,7 @@ export function Solve({ p, onSolution }: Props) {
           extra={() => (
             <button
               type="button"
-              className="btn btn-big"
+              className="btn btn-big btn-with-icon"
               onClick={() => {
                 setStage('attempt')
                 saveWork(p.id, { mode: 'attempt', q: index, first: firstTry, hints: hintsUsed, ...current.current })
@@ -206,16 +209,18 @@ export function Solve({ p, onSolution }: Props) {
                   }, { replace: true })
               }}
             >
-              Volver a intentar el resultado
+              <Lbl icon="again">Volver a intentar el resultado</Lbl>
             </button>
           )}
         />
       )}
       {/* Mientras se intenta solo se ofrece preparar la calculadora: las demás notas traen valores que delatarían el resultado. */}
-      <div className="casio-dock">
-        <CompanionToggle />
-        <CasioNotes items={stage === 'attempt' ? p.casio.slice(0, 1) : p.casio} />
-      </div>
+      <Line>
+        <div className="casio-dock">
+          <CompanionToggle />
+          <CasioNotes items={stage === 'attempt' ? p.casio.slice(0, 1) : p.casio} />
+        </div>
+      </Line>
     </div>
   )
 }
@@ -389,18 +394,19 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
         <div className="solve-bar">
         <div className="solve-actions">
           {settled && onNext ? (
-            <button type="button" ref={nextButton} className="btn btn-primary btn-big" onClick={() => onNext(ok && !failed && shown === 0 && !askedAgent)}>
-              {nextLabel}
+            <button type="button" ref={nextButton} className="btn btn-primary btn-big btn-with-icon" onClick={() => onNext(ok && !failed && shown === 0 && !askedAgent)}>
+              <span>{nextLabel}</span>
+              <Icon name="next" />
             </button>
           ) : (
-            <button type="submit" className="btn btn-primary btn-big" disabled={empty}>
-              Comprobar
+            <button type="submit" className="btn btn-primary btn-big btn-with-icon" disabled={empty}>
+              <Lbl icon="check">Comprobar</Lbl>
             </button>
           )}
           {!settled && !exhausted && (
             <button
               type="button"
-              className="btn btn-big"
+              className="btn btn-big btn-with-icon"
               onClick={() => {
                 asked.current = true
                 setShown(shown + 1)
@@ -408,12 +414,12 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
                 onHint()
               }}
             >
-              Pista {shown + 1} de {hints.length}
+              <Lbl icon="hint">Pista {shown + 1} de {hints.length}</Lbl>
             </button>
           )}
           {!settled && exhausted && reveal && (
-            <button type="button" className="btn btn-big" onClick={() => setRevealed(true)}>
-              Ver respuesta
+            <button type="button" className="btn btn-big btn-with-icon" onClick={() => setRevealed(true)}>
+              <Lbl icon="solution">Ver respuesta</Lbl>
             </button>
           )}
         </div>
@@ -422,7 +428,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
           {!settled && agent.configured && (
             <button
               type="button"
-              className="btn btn-big"
+              className="btn btn-big btn-with-icon"
               disabled={agent.busy}
               onClick={() => {
                 agent.setOpen(true)
@@ -436,7 +442,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
                 )
               }}
             >
-              Pista del agente
+              <Lbl icon="agent">Pista del agente</Lbl>
             </button>
           )}
         </div>

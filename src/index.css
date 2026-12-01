@@ -417,6 +417,11 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .nb-list > li > .path-item.is-next { background: var(--mark); }
 .path-next { flex: none; font-weight: 700; color: var(--blue); }
 .btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-with-icon > span { min-width: 0; }
+.tab { display: inline-flex; align-items: center; gap: 8px; }
+.btn-top { gap: 8px; }
+/* En pantallas angostas los botones de la barra superior son solo icono (con nombre accesible y tooltip). */
+@media (max-width: 899px) { .btn-top .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .path-nav { flex-wrap: wrap; }
 
 /* Modo acompañante: una idea plegada bajo el paso que se puede comprobar. */

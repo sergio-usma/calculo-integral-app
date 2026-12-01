@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CasioKeys, Step } from '../engine/types'
 import { CasioNotes } from './CasioNote'
+import { Icon, Lbl } from './Icon'
 import { Inline, Md, Tex } from './Tex'
 import { speak } from '../speak'
 
@@ -196,7 +197,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       {step.tip && <div className="note tip"><b>Truco:</b> <Md steps>{step.tip}</Md></div>}
       {step.warn && <div className="note warn"><b>Cuidado:</b> <Md steps>{step.warn}</Md></div>}
       <CasioNotes items={casio?.[curStepIdx]} />
-      {onAsk && <button className="btn" onClick={() => onAsk(line.n)}>Pregúntale al agente sobre L{line.n}</button>}
+      {onAsk && <button className="btn btn-with-icon" onClick={() => onAsk(line.n)}><Lbl icon="agent">Pregúntale al agente sobre L{line.n}</Lbl></button>}
     </>
   )
 
@@ -214,9 +215,9 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
     </table>
   )
 
-  const restart = <button className="btn" onClick={() => setCur(0)} disabled={cur === 0}>Reiniciar</button>
-  const jumpStep = <button className="btn" onClick={nextStep} disabled={cur === total} title="↓ / F11">Siguiente paso</button>
-  const resume = <button className="btn" onClick={run} disabled={cur === total} title="F5">Continuar</button>
+  const restart = <button className="btn btn-with-icon" onClick={() => setCur(0)} disabled={cur === 0}><Lbl icon="restart">Reiniciar</Lbl></button>
+  const jumpStep = <button className="btn btn-with-icon" onClick={nextStep} disabled={cur === total} title="↓ / F11"><Lbl icon="skip">Siguiente paso</Lbl></button>
+  const resume = <button className="btn btn-with-icon" onClick={run} disabled={cur === total} title="F5"><Lbl icon="play">Continuar</Lbl></button>
   const options = (
     <>
       <label className="check">
@@ -325,8 +326,8 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       )}
       <div className="dbg-actions" ref={barRef} role="group" aria-label="Avance del procedimiento">
         {!compact && restart}
-        <button className="btn dbg-prev" onClick={prev} disabled={cur === 0} title="←">Atrás</button>
-        <button className="btn btn-primary dbg-next" onClick={next} disabled={cur === total} title="→ / F10 / Espacio">Siguiente línea</button>
+        <button className="btn btn-with-icon dbg-prev" onClick={prev} disabled={cur === 0} title="←"><Lbl icon="prev">Atrás</Lbl></button>
+        <button className="btn btn-primary btn-with-icon dbg-next" onClick={next} disabled={cur === total} title="→ / F10 / Espacio"><span>Siguiente línea</span><Icon name="next" /></button>
         {!compact && jumpStep}
         {!compact && resume}
         <span className="muted dbg-count" aria-label={`Línea ${cur} de ${total}`}>{compact ? '' : 'Línea '}{cur}/{total}</span>

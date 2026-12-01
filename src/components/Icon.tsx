@@ -92,6 +92,7 @@ const PATHS = {
       <path d="M10 19h4" />
     </>
   ),
+  pencil: <path d="m4 20 4-1L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4ZM14.5 6.5l3 3" />,
   chevron: <path d="m7 10 5 5 5-5" />,
   restart: (
     <>
@@ -114,6 +115,16 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     <svg className="icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {PATHS[name]}
     </svg>
+  )
+}
+
+/** Icono + texto para dentro de un botón que ya lleva la clase `btn-with-icon`. */
+export function Lbl({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <>
+      <Icon name={icon} />
+      <span>{children}</span>
+    </>
   )
 }
 

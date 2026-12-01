@@ -8,6 +8,7 @@ import { ATTEMPT, VOLUME_TEX, isRight, judge } from '../engine/finalboss'
 import type { Axis } from '../engine/finalboss'
 import { latexToExpr } from '../engine/latex'
 import { ATTEMPT_QUICK, useBossContext } from './boss-agent'
+import { Lbl } from './Icon'
 import { MathField } from './MathField'
 import { RegionFigure } from './RegionFigure'
 import { Md, Tex } from './Tex'
@@ -91,24 +92,24 @@ export function BossAttempt({ axis, onSteps }: { axis: Axis; onSteps: () => void
         <div className="solve-bar">
         <div className="solve-actions">
           {!ok && (
-            <button type="submit" id="fb-check" className="btn btn-primary btn-big" disabled={!text.trim()}>
-              Comprobar
+            <button type="submit" id="fb-check" className="btn btn-primary btn-big btn-with-icon" disabled={!text.trim()}>
+              <Lbl icon="check">Comprobar</Lbl>
             </button>
           )}
           {!ok && shown < hints.length && (
-            <button type="button" className="btn btn-big" onClick={() => setShown(shown + 1)}>
-              Pista {shown + 1} de {hints.length}
+            <button type="button" className="btn btn-big btn-with-icon" onClick={() => setShown(shown + 1)}>
+              <Lbl icon="hint">Pista {shown + 1} de {hints.length}</Lbl>
             </button>
           )}
         </div>
         <div className="solve-more">
-          <button type="button" className={ok ? 'btn btn-primary btn-big' : 'btn btn-big'} onClick={onSteps}>
-            Ver paso a paso
+          <button type="button" className={ok ? 'btn btn-primary btn-big btn-with-icon' : 'btn btn-big btn-with-icon'} onClick={onSteps}>
+            <Lbl icon="steps">Ver paso a paso</Lbl>
           </button>
           {!ok && (
             <button
               type="button"
-              className="btn btn-big"
+              className="btn btn-big btn-with-icon"
               disabled={agent.busy}
               onClick={() => {
                 agent.setOpen(true)
@@ -120,7 +121,7 @@ export function BossAttempt({ axis, onSteps }: { axis: Axis; onSteps: () => void
                 )
               }}
             >
-              Pista del agente
+              <Lbl icon="agent">Pista del agente</Lbl>
             </button>
           )}
         </div>
