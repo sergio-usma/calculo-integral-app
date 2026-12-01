@@ -1,19 +1,19 @@
 # Cálculo desde cero
 
-App web 100 % estática (React + TypeScript + Vite) para aprender integrales, áreas y volúmenes de revolución partiendo de cero. Se usa igual en celular y en computador, es gratuita y no necesita servidor.
+App web 100 % estática (React + TypeScript + Vite) para aprender cálculo partiendo de cero, en tres módulos: **Fundamentos**, **Cálculo I** (diferencial) y **Cálculo II** (integral). Se usa igual en celular y en computador, es gratuita y no necesita servidor.
 
 ## Qué incluye
 
-- **Ejercicios resueltos** línea por línea, con la explicación de cada paso, gráfica y comprobación en la Casio fx-570ES PLUS. Incluye dos ejercicios tipo de parcial final.
+- **Ejercicios resueltos** línea por línea, con la explicación de cada paso, gráfica y comprobación en la Casio fx-570ES PLUS. Cálculo I: límites, continuidad, derivada por definición (con la secante que se vuelve tangente), rectas, reglas, extremos, optimización, implícita, razones relacionadas y L’Hôpital. Cálculo II: integrales, áreas y volúmenes, con dos ejercicios tipo de parcial final.
 - **Práctica** en un solo recorrido: intentar el resultado, pedir pistas o ir paso a paso. Cada ejercicio tiene variantes ilimitadas (Parecido y Reto).
 - **Campo de fórmulas** con teclado matemático: las respuestas se escriben como en el cuaderno.
-- **Álgebra desde cero**: lecciones cortas con ejemplo, práctica y diagnóstico.
-- **Modo examen** con reloj, marcado de cortes en la gráfica, rúbrica y un resumen de qué repasar.
+- **Fundamentos**: lecciones cortas de álgebra, plano, funciones y gráficas, con ejemplo, práctica y diagnóstico.
+- **Modo examen** con reloj para Cálculo I y Cálculo II (este último con marcado de cortes en la gráfica, rúbrica y resumen de qué repasar).
 - **Final Boss** (oculto por ahora en la versión publicada, ver `src/features.ts`): una región girada sobre los dos ejes, con intento y pistas, paso a paso línea por línea con el agente, laboratorio 3D (arandelas y capas cilíndricas, colores por superficie, giro continuo), comparación de resultados, el mismo sólido en GeoGebra 3D e informe para guardar como PDF.
-- **Hoja de fórmulas** y tarjetas de repaso espaciado.
+- **Consultar**: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado.
 - **Plan y progreso**, guardados solo en el navegador.
 - **Python** por ejercicio (SymPy), ejecutable en el navegador la primera vez con internet.
-- **Agente de IA opcional**, de acceso público y limitado a dudas de Cálculo Integral; o con clave de API propia.
+- **Agente de IA opcional**, de acceso público y limitado a dudas de Cálculo; o con clave de API propia.
 - **Sin conexión**: la primera visita guarda la app completa.
 
 El diseño se describe en [DESIGN.md](DESIGN.md) y las decisiones de producto y vocabulario en [PRODUCT.md](PRODUCT.md).

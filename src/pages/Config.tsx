@@ -33,7 +33,7 @@ export function Config() {
       <Row>
         <h1>Ajustes del agente de IA</h1>
         <p className="lead">
-          {PROXY_URL ? 'El agente incluido funciona sin clave y solo responde dudas de Cálculo Integral y de los ejercicios de la app. También puedes usar tu propia clave de API (API key).' : 'Pega tu propia clave de API (API key).'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
+          {PROXY_URL ? 'El agente incluido funciona sin clave y solo responde dudas de Cálculo y de los ejercicios de la app. También puedes usar tu propia clave de API (API key).' : 'Pega tu propia clave de API (API key).'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
         </p>
       </Row>
       <Row rule margin={<h2>Conexión</h2>}>

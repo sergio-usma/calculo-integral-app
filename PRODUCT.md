@@ -14,7 +14,7 @@ Estudia en celular y en computador por igual.
 
 ## Product Purpose
 
-Llevar a esa persona desde el álgebra base hasta resolver por su cuenta integrales, áreas y volúmenes de revolución. Cubre dos usos:
+Llevar a esa persona desde el álgebra base hasta resolver por su cuenta límites, derivadas y sus aplicaciones, integrales, áreas y volúmenes de revolución. Cubre dos usos:
 
 - una ruta de curso completo, para todo el semestre;
 - un repaso intensivo antes de un examen.
@@ -30,23 +30,24 @@ Cada ejercicio resuelto es a la vez un procedimiento línea por línea y un gene
 - Se estudia en bloques cortos (15 minutos de trabajo y 3 de pausa).
 - Se resuelve a mano en papel; la calculadora Casio fx-570ES PLUS sirve para verificar.
 - El recorrido va de ver un ejercicio resuelto, a practicar variantes y al modo examen con temporizador.
-- Los ejercicios base provienen de un taller de curso y de dos ejercicios tipo de parcial final.
+- Los ejercicios base provienen de talleres y guías de curso (reescritos) y de dos ejercicios tipo de parcial final.
 
 ## Capabilities and Constraints
 
 Funciones actuales:
 
-- taller resuelto (integrales, áreas, volúmenes por discos y arandelas, ejercicios de parcial) con visor de pasos tipo depurador y breakpoints;
+- ejercicios resueltos de Cálculo I (límites, continuidad, derivada por definición, rectas, reglas, extremos, optimización, implícita, razones relacionadas, L’Hôpital) y de Cálculo II (integrales, áreas, volúmenes por discos y arandelas, ejercicios de parcial), con visor de pasos tipo depurador y breakpoints; las familias se registran en `src/courses.ts`;
+- secante interactiva que se vuelve tangente;
 - práctica con variantes y niveles de dificultad;
 - gráficas interactivas;
 - versión en Python (SymPy) por ejercicio, ejecutable en el navegador con Pyodide;
 - práctica en un solo recorrido: intentar el resultado, pistas graduadas y paso a paso;
-- modo examen con marcado en la gráfica y corrección con rúbrica;
+- modo examen: Cálculo II con marcado en la gráfica y rúbrica; Cálculo I con un punto por respuesta;
 - guía de la Casio fx-570ES PLUS;
-- cheatsheet explicado con tarjetas de repaso espaciado;
-- lecciones de álgebra con diagnóstico;
+- Consultar: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado;
+- lecciones de Fundamentos (álgebra, plano, funciones) con diagnóstico;
 - plan de estudio, progreso y racha;
-- agente de IA opcional, citando líneas: el incluido es público y solo responde sobre Cálculo Integral y los ejercicios de la app; también admite la API key del propio usuario;
+- agente de IA opcional, citando líneas: el incluido es público y solo responde sobre Cálculo y los ejercicios de la app; también admite la API key del propio usuario;
 - sección **Final Boss**: un examen de volúmenes resuelto (la región entre $y=4$, $y=4-x^2$ y $x=2$ girada sobre los dos ejes), con intento y pistas, visor de pasos línea por línea citable por el agente, laboratorio 3D propio (three.js), comparación, GeoGebra 3D e informe imprimible;
 - funcionamiento sin conexión tras la primera visita (menos el agente, Python y GeoGebra). GeoGebra se carga de geogebra.org: uso no comercial y con atribución.
 
@@ -66,6 +67,7 @@ La app es genérica: no nombra ninguna institución.
 Un solo nombre para cada cosa, con trato de tú:
 
 - **Ejercicios resueltos** (no "Taller").
+- **Fundamentos**, **Cálculo I**, **Cálculo II** y **Consultar** son los nombres de las secciones.
 - Niveles: **Base**, **Parecido A/B** (misma dificultad, otros números) y **Reto A/B**. En el parcial final: Parcial, Básico, Intermedio, Avanzado y Experto.
 - **Hoja de fórmulas** (no "Cheatsheet") y **Tarjetas**.
 - **Ajustes** para la pantalla de configuración; **clave de API** para el agente con proveedor propio.
@@ -74,7 +76,7 @@ Un solo nombre para cada cosa, con trato de tú:
 ## Brand Commitments
 
 - Nombre actual: “Cálculo desde cero”.
-- Tres módulos: **Fundamentos** (lo previo al cálculo), **Cálculo I** (diferencial, en construcción) y **Cálculo II** (integral), más **Consultar** para lo común a todos.
+- Tres módulos: **Fundamentos** (lo previo al cálculo), **Cálculo I** (diferencial) y **Cálculo II** (integral), más **Consultar** para lo común a todos.
 - Idioma: español, trato de tú, con explicaciones para quien empieza.
 - Sin institución asociada.
 
