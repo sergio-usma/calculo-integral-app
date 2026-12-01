@@ -1,6 +1,8 @@
 import { FAMILY_LIST, familiesIn, familyInfo } from '../courses'
 import type { Group } from '../courses'
 import { AREA_FAMILIES } from './areas'
+import { DIFF_FAMILIES } from './diff'
+import { casioForDiff } from './diff/casio'
 import { casioForArea, casioForIntegral, casioForVolume } from './casio'
 import { INTEGRAL_FAMILIES } from './integrals'
 import { explain } from './notes'
@@ -28,13 +30,20 @@ const TABLES: Record<Group, Record<number, Record<Level, (r: ReturnType<typeof r
   areas: AREA_FAMILIES,
   volumen: VOLUME_FAMILIES,
   parcial: PARCIAL_FAMILIES,
+  limites: DIFF_FAMILIES,
+  derivada: DIFF_FAMILIES,
+  reglas: DIFF_FAMILIES,
+  aplicaciones: DIFF_FAMILIES,
 }
+
+/** Las de Cálculo I (101 en adelante). */
+export const DIFF_FAMILIES_IDS = FAMILY_LIST.filter((f) => f.kind === 'diff').map((f) => f.id)
 
 export function generate(family: number, level: Level, seed = 1): Problem {
   const r = rng(seed * 7919 + family * 131 + LEVELS.indexOf(level) * 17)
   const { kind, group } = familyInfo(family)
   const draft: Draft = TABLES[group][family][level](r)
   const base = { ...draft, steps: explain(family, level, draft.steps), id: `${family}-${level}-${seed}`, family, level, kind }
-  const casio = kind === 'volume' ? casioForVolume(base) : kind === 'area' ? casioForArea(base) : casioForIntegral(base)
+  const casio = kind === 'diff' ? casioForDiff(base) : kind === 'volume' ? casioForVolume(base) : kind === 'area' ? casioForArea(base) : casioForIntegral(base)
   return { ...base, casio }
 }

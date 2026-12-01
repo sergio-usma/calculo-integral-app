@@ -1,5 +1,5 @@
 import { compile, derivative, parse } from 'mathjs/number'
-import type { Problem } from './types'
+import type { Ask, Problem } from './types'
 import { fmtNum, fn } from './util'
 
 /* ---------- entrada del alumno: texto plano → función evaluable ---------- */
@@ -117,7 +117,12 @@ export interface Question {
   choices?: string[]
   correct?: number
   hints: string[]
-  explain: string  chips?: string[]
+  explain: string
+  /** Forma parte del resultado que se pide al intentar. */
+  final?: boolean
+  /** Lección de Fundamentos que más ayuda. */
+  lesson?: string
+  chips?: string[]
   check: (answer: string, choice?: number) => boolean
 }
 
@@ -158,7 +163,40 @@ const shape = (expr: string) => `Tiene la forma: $${parse(normalizeInput(expr)).
 const firstV = (p: Problem) =>
   p.steps.flatMap((s) => s.lines).map((l) => l.match(/(?:^|\\quad\s*)v=(.*)$/)?.[1]).find(Boolean)
 
+/** Quita el «y =», «f'(x) =» o «m =» que se escribe por costumbre delante de la respuesta. */
+export const dropLeft = (answer: string) => answer.replace(/^\s*[a-zA-Z](?:'|\^\(?'?\)?)?(?:\*?\(x\))?\s*=/, '')
+
+const near = (a: number | null, b: number) => a !== null && Math.abs(a - b) < 1e-3 * Math.max(1, Math.abs(b))
+
+function askQ(ask: Ask): Question {
+  const check = (answer: string, choice?: number): boolean => {
+    if (ask.type === 'choice') return choice === ask.correct
+    const text = dropLeft(answer)
+    if (ask.type === 'expr') return sameExpr(text, ask.answer, 'x', ask.pts)
+    if (ask.type === 'num') return near(numberOf(text), numberOf(ask.answer)!)
+    const mine = text.split(';').map(numberOf)
+    const want = ask.answer.split(';').map((s) => numberOf(s)!)
+    return mine.length === want.length && mine.every((v, i) => near(v, want[i]))
+  }
+  return {
+    id: ask.id,
+    label: ask.label,
+    prompt: ask.prompt,
+    kind: ask.type,
+    v: ask.type === 'expr' ? 'x' : undefined,
+    expected: ask.type === 'choice' ? ask.choices![ask.correct!] : ask.answer,
+    choices: ask.choices,
+    correct: ask.correct,
+    hints: ask.hints,
+    explain: ask.explain,
+    final: ask.final,
+    lesson: ask.lesson,
+    check,
+  }
+}
+
 export function buildQuiz(p: Problem): Question[] {
+  if (p.asks) return p.asks.map(askQ)
   const qs: Question[] = []
   const mi = methodIndex(p)
   if (mi >= 0 && p.kind === 'integral')

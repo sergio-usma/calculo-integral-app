@@ -4,8 +4,10 @@ import { exerciseCode } from './progress'
 
 describe('registro de familias', () => {
   it('conserva los códigos con los que hay progreso guardado', () => {
-    expect(FAMILY_LIST.map((f) => exerciseCode(f.id, 'T'))).toEqual(['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7a', 'E7b', 'E7c', 'V-I', 'V-II', 'P-I', 'P-II'])
+    expect(FAMILY_LIST.filter((f) => f.id < 100).map((f) => exerciseCode(f.id, 'T'))).toEqual(['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7a', 'E7b', 'E7c', 'V-I', 'V-II', 'P-I', 'P-II'])
     expect(exerciseCode(7, 'G1')).toBe('E7a-G1')
+    expect(exerciseCode(101, 'T')).toBe('D1')
+    expect(new Set(FAMILY_LIST.map((f) => exerciseCode(f.id, 'T'))).size).toBe(FAMILY_LIST.length)
   })
 
   it('arma las direcciones dentro de su módulo', () => {

@@ -5,7 +5,7 @@ import type { Level, Problem } from './engine/types'
 export type ModuleId = 'calculo-1' | 'calculo-2'
 
 /** Qué generador lo construye (ver `engine/index.ts`). */
-export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial'
+export type Group = 'integrales' | 'areas' | 'volumen' | 'parcial' | 'limites' | 'derivada' | 'reglas' | 'aplicaciones'
 
 export interface FamilyInfo {
   /** Número estable: se guarda en el progreso y va en la dirección. */
@@ -32,6 +32,10 @@ const area = (id: number, letter: string, title: string): FamilyInfo => ({ id, m
 const volume = (id: number, roman: string, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'volumen', kind: 'volume', label: `V-${roman}`, code: `V-${roman}`, name: `Volumen ${roman}`, topic: 'Volumen', title })
 const parcial = (id: number, roman: string, topic: string, title: string): FamilyInfo => ({ id, module: 'calculo-2', group: 'parcial', kind: 'volume', label: `P-${roman}`, code: `P-${roman}`, name: `Parcial ${roman}`, topic, title, parcial: true })
 
+/** Cálculo I: la familia 101 es el ejercicio 1, y así sucesivamente. */
+const diff = (id: number, group: Group, topic: string, title: string): FamilyInfo => ({ id, module: 'calculo-1', group, kind: 'diff', label: `${id - 100}`, code: `D${id - 100}`, name: `Ejercicio ${id - 100}`, topic, title })
+
+/** En el orden en que se estudian dentro de cada módulo. */
 export const FAMILY_LIST: FamilyInfo[] = [
   integral(1, 'Sustitución con potencia'),
   integral(2, 'Sustitución con raíz'),
@@ -46,6 +50,22 @@ export const FAMILY_LIST: FamilyInfo[] = [
   volume(11, 'II', 'Volumen por arandelas (sólido con hueco)'),
   parcial(12, 'I', 'Parcial: volumen', 'Región entre semicircunferencias (volumen por tramos)'),
   parcial(13, 'II', 'Parcial: área y volumen', 'Área entre parábolas y volumen de revolución'),
+  diff(101, 'limites', 'Límite', 'Límite con factorización'),
+  diff(102, 'limites', 'Límite', 'Límite con raíz (conjugado)'),
+  diff(103, 'limites', 'Límite', 'Límite al infinito'),
+  diff(104, 'limites', 'Continuidad', 'Continuidad de funciones a trozos'),
+  diff(105, 'derivada', 'Derivada', 'Derivada por definición: polinomios'),
+  diff(106, 'derivada', 'Derivada', 'Derivada por definición: raíces y fracciones'),
+  diff(107, 'derivada', 'Rectas', 'Rectas tangente, normal y paralela'),
+  diff(108, 'reglas', 'Derivada', 'Regla de la potencia'),
+  diff(109, 'reglas', 'Derivada', 'Producto y cociente'),
+  diff(110, 'reglas', 'Derivada', 'Regla de la cadena'),
+  diff(111, 'reglas', 'Derivada', 'Trigonométricas, exponenciales y logarítmicas'),
+  diff(112, 'aplicaciones', 'Análisis de una función', 'Extremos, concavidad e inflexión'),
+  diff(113, 'aplicaciones', 'Problema de aplicación', 'Optimización'),
+  diff(114, 'aplicaciones', 'Derivada', 'Derivación implícita'),
+  diff(115, 'aplicaciones', 'Problema de aplicación', 'Razones relacionadas'),
+  diff(116, 'aplicaciones', 'Límite', 'Regla de L’Hôpital'),
 ]
 
 const BY_ID = new Map(FAMILY_LIST.map((f) => [f.id, f]))

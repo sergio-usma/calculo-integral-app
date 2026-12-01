@@ -78,11 +78,61 @@ export type PyMeta =
   /** Parcial final: tramos [R, r, a, b] que se suman; `area` pide además el área ∫(R − r). */
   | { kind: 'parcial'; pieces: [string, string, string, string][]; area?: boolean }
 
+/** El dato matemático de un ejercicio de Cálculo I. De aquí salen la Casio, el Python, la gráfica
+    y las comprobaciones independientes de las pruebas. Las expresiones son mathjs en `x`. */
+export type DiffMeta =
+  /** Límite cuando x tiende a `at` (o a infinito). `value` es el resultado. */
+  | { kind: 'limit'; f: string; at: number | 'inf'; value: number; lhopital?: boolean }
+  /** Hallar k para que la función a trozos sea continua en `at`. `left` usa k. */
+  | { kind: 'continuity'; left: string; right: string; at: number; k: number }
+  /** Derivada de f; `x0` es el punto donde además se evalúa. */
+  | { kind: 'deriv'; f: string; df: string; x0: number; byDefinition?: boolean }
+  /** Rectas en x0: tangente, normal y (si hay `through`) paralela por ese punto. */
+  | { kind: 'tangent'; f: string; df: string; x0: number; through?: [number, number] }
+  /** Máximo y mínimo locales de una cúbica y su punto de inflexión. */
+  | { kind: 'extrema'; f: string; df: string; max: number; min: number; inflection: number }
+  /** Optimización: el mejor valor de `f` en [a, b]. */
+  | { kind: 'optim'; f: string; a: number; b: number; goal: 'max' | 'min'; at: number }
+  /** Curva F(x, y) = 0 y la pendiente en (x0, y0). `F` usa x e y. */
+  | { kind: 'implicit'; F: string; x0: number; y0: number; slope: number }
+  /** Razones relacionadas: cantidad en función del tiempo `x`; se pide su rapidez en t0. */
+  | { kind: 'rates'; f: string; t0: number; rate: number }
+
+/** Una pregunta guiada de un ejercicio de Cálculo I. */
+export interface Ask {
+  id: string
+  label: string
+  /** Markdown con $LaTeX$. */
+  prompt: string
+  type: 'expr' | 'num' | 'nums' | 'choice'
+  /** Expresión o número esperado (texto mathjs). En 'nums', separados por punto y coma. */
+  answer: string
+  choices?: string[]
+  correct?: number
+  hints: string[]
+  explain: string
+  /** Es parte del resultado (lo que se pide al intentar). */
+  final?: boolean
+  /** Puntos donde comparar expresiones. */
+  pts?: number[]
+  /** Lección de Fundamentos que más ayuda. */
+  lesson?: string
+}
+
+export interface Plot {
+  curves: { expr: string; label: string; color: 'blue' | 'red' | 'green'; dashed?: boolean }[]
+  points?: { x: number; y: number; label: string }[]
+  view: [number, number, number, number]
+  note?: string
+  /** Activa el control de la secante que se vuelve tangente en x0. */
+  secant?: { f: string; x0: number; slope: number }
+}
+
 export interface Problem {
   id: string
   family: number
   level: Level
-  kind: 'integral' | 'area' | 'volume'
+  kind: 'integral' | 'area' | 'volume' | 'diff'
   title: string
   statement: string
   /** Instrucción del ejercicio (markdown con $LaTeX$); si falta, se usa la genérica del tipo. */
@@ -104,6 +154,10 @@ export interface Problem {
   area?: AreaInfo
   usesTrig?: boolean
   py?: PyMeta
+  /** Solo en los ejercicios de Cálculo I. */
+  diff?: DiffMeta
+  asks?: Ask[]
+  plot?: Plot
 }
 
 /** De qué trata cada ejercicio, sin decir el método (eso se decide al resolverlo). */

@@ -1,3 +1,4 @@
+import { diffScript } from './diff/python'
 import type { Problem } from './types'
 import { fmtNum } from './util'
 
@@ -476,7 +477,7 @@ print("✔ Todo coincide")`,
 export function pythonFor(p: Problem): PyScript {
   const k = p.py?.kind
   const blocks =
-    p.kind === 'area' ? areaScript(p) : k === 'parcial' ? parcialScript(p) : p.kind === 'volume' ? volumeScript(p) : k === 'subst' ? substScript(p) : k === 'parts' ? partsScript(p) : k === 'trig' ? trigScript(p) : pfScript(p)
+    p.diff ? diffScript(p) : p.kind === 'area' ? areaScript(p) : k === 'parcial' ? parcialScript(p) : p.kind === 'volume' ? volumeScript(p) : k === 'subst' ? substScript(p) : k === 'parts' ? partsScript(p) : k === 'trig' ? trigScript(p) : pfScript(p)
   const head = `# ${p.method} — ${p.title.replace(/\$/g, '')}\n# Ejecuta con:  pip install sympy  &&  python ejercicio.py\n`
   const starts: number[] = []
   let line = head.split('\n').length

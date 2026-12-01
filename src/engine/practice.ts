@@ -2,7 +2,7 @@
 import { parse } from 'mathjs/number'
 import { LESSONS } from './algebra'
 import type { Lesson } from './algebra'
-import { buildQuiz, normalizeInput } from './quiz'
+import { buildQuiz, dropLeft, normalizeInput } from './quiz'
 import type { Question } from './quiz'
 import type { Problem } from './types'
 
@@ -11,7 +11,7 @@ export const isReturnPath = (path: string) => /^\/(practica|taller|calculo-[12]\
 
 /** Preguntas que piden el resultado del ejercicio (área y volumen pueden ir juntos). */
 export function finalQuestions(p: Problem): Question[] {
-  return buildQuiz(p).filter((q) => q.id === 'final' || q.id === 'area' || q.id === 'vol')
+  return buildQuiz(p).filter((q) => q.final || q.id === 'final' || q.id === 'area' || q.id === 'vol')
 }
 
 const CONSTANTS = ['pi', 'e']
@@ -45,8 +45,9 @@ function strangeSymbols(src: string, v: string): string[] | null {
 const sym = (name: string) => (name === 'theta' ? '$\\theta$' : `$${name}$`)
 
 /** Qué revisar según el tipo de error. No revela la respuesta. */
-export function diagnose(q: Question, text: string): string {
+export function diagnose(q: Question, answer: string): string {
   if (q.kind === 'choice') return 'No es esa. Mira una pista y vuelve a elegir.'
+  const text = dropLeft(answer)
   if (!balanced(text)) return 'Revisa si falta abrir o cerrar un paréntesis.'
   if (q.kind === 'nums') {
     const parts = text.split(';')
@@ -70,6 +71,7 @@ export function diagnose(q: Question, text: string): string {
 
 /** Lección de álgebra que más ayuda con esa pregunta, si la hay. */
 export function lessonFor(q: Question, p: Problem): Lesson | null {
+  if (p.asks) return LESSONS.find((l) => l.id === q.lesson) ?? null
   const answer = q.expected + (p.fExpr ?? '')
   const byAnswer = /log/.test(answer) ? 'logs' : /sin|cos|tan/.test(answer) ? 'trig' : 'potencias'
   const ids: Record<string, string> = {

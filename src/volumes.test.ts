@@ -64,5 +64,5 @@ describe('volúmenes: contenido', () => {
           }
         }
   })
-  it('hay 13 familias en total', () => expect(ALL_FAMILIES.length).toBe(13))
+  it('hay 13 familias de Cálculo II y 16 de Cálculo I', () => expect([ALL_FAMILIES.filter((f) => f < 100).length, ALL_FAMILIES.filter((f) => f > 100).length]).toEqual([13, 16]))
 })
