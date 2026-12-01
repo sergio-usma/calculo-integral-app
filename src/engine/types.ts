@@ -34,6 +34,8 @@ export interface CasioKeys {
   keys: string[]
   expect?: string
   note?: string
+  /** Paso de la solución donde conviene comprobarlo (lo reparte `placeCasio`). */
+  step?: number
 }
 
 export interface Curve {

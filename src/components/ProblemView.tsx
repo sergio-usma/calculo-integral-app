@@ -6,7 +6,8 @@ import { exerciseCode, markMastery, markSeen, saveLast } from '../progress'
 import { Solve } from './Solve'
 import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
-import { KeyChips } from './KeyChips'
+import { CompanionToggle } from './CasioNote'
+import { casioByStep } from '../engine/casioPlacement'
 import { PythonView } from './PythonView'
 import { Row } from './Sheet'
 import { parseLine } from '../params'
@@ -15,7 +16,7 @@ import { Inline, Md, Tex } from './Tex'
 import { DiffViz } from './DiffViz'
 import { AreaViz, IntegralViz, VolumeViz } from './Viz'
 
-const TABS = ['steps', 'graph', 'casio', 'py', 'result'] as const
+const TABS = ['steps', 'graph', 'py', 'result'] as const
 type Tab = (typeof TABS)[number]
 
 export function ProblemView({ p, label }: { p: Problem; label?: string }) {
@@ -47,10 +48,10 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
       return q
     }, { replace: true })
   const graphable = !p.diff || !!p.plot
+  const casioAt = useMemo(() => casioByStep(p.casio), [p])
   const tabs: [Tab, string][] = [
     ['steps', 'Paso a paso'],
     ...(graphable ? ([['graph', 'Gráfica']] as [Tab, string][]) : []),
-    ['casio', 'Casio'],
     ['py', 'Python'],
     ['result', 'Resultado y pistas'],
   ]
@@ -107,30 +108,10 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
             {t}
           </button>
         ))}
+        <CompanionToggle />
       </nav>
-      {tab === 'steps' && <StepDebugger onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' })} />}
+      {tab === 'steps' && <StepDebugger casio={casioAt} onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' })} />}
       {tab === 'graph' && graphable && (p.plot ? <DiffViz key={p.id} plot={p.plot} /> : p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
-      {tab === 'casio' && (
-        <div className="casio-list">
-          <p className="muted">
-            La Casio fx-570ES PLUS <b>{p.diff ? 'no da derivadas con letras ni límites' : 'no da la antiderivada'}</b>: {p.diff ? 'calcula' : 'integra y deriva'} <b>numéricamente</b>. Úsala para <b>verificar</b> lo que hiciste a mano, no para saltarte el procedimiento.
-          </p>
-          {p.casio.map((c, i) => (
-            <div key={i} className="panel casio-card">
-              <h3>
-                {i + 1}. <Inline>{c.title}</Inline>
-              </h3>
-              <KeyChips keys={c.keys} />
-              {c.expect && (
-                <p className="calc">
-                  Debe mostrar: <b><Inline>{c.expect}</Inline></b>
-                </p>
-              )}
-              {c.note && <p><Inline>{c.note}</Inline></p>}
-            </div>
-          ))}
-        </div>
-      )}
       {tab === 'py' && <PythonView p={p} />}
       {tab === 'result' && (
         <div>

@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { Step } from '../engine/types'
+import type { CasioKeys, Step } from '../engine/types'
+import { CasioNotes } from './CasioNote'
 import { Inline, Md, Tex } from './Tex'
 import { speak } from '../speak'
 
@@ -40,7 +41,7 @@ function fitLines(root: HTMLElement) {
 const FLOAT_FROM = 780
 
 /** `stacked` usa siempre una columna: cuando comparte la pantalla con otra cosa (el 3D). */
-export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0, stacked = false }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number; stacked?: boolean }) {
+export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0, stacked = false, casio }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number; stacked?: boolean; /** Ideas para la calculadora, por paso. */ casio?: Record<number, CasioKeys[]> }) {
   const flat = useMemo<Flat[]>(() => {
     const out: Flat[] = []
     steps.forEach((s, si) => s.lines.forEach((tex, li) => out.push({ n: out.length + 1, step: si, tex, first: li === 0, note: s.notes?.[li] })))
@@ -194,6 +195,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       </details>
       {step.tip && <div className="note tip"><b>Truco:</b> <Md steps>{step.tip}</Md></div>}
       {step.warn && <div className="note warn"><b>Cuidado:</b> <Md steps>{step.warn}</Md></div>}
+      <CasioNotes items={casio?.[curStepIdx]} />
       {onAsk && <button className="btn" onClick={() => onAsk(line.n)}>Pregúntale al agente sobre L{line.n}</button>}
     </>
   )

@@ -404,7 +404,21 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .key-shift { background: #d4a017; color: #111; border-bottom-color: #8a6a0c; }
 .key-fn { background: #c0392b; border-bottom-color: #7b2118; }
 .key-expr { background: #1f5fa8; border-bottom-color: #123a68; max-width: 100%; overflow-wrap: anywhere; }
-.casio-card h3 { color: var(--blue); font-size: 1.05rem; }
+/* Modo acompañante: una idea plegada bajo el paso que se puede comprobar. */
+.casio-notes { display: grid; gap: 8px; margin: 10px 0; }
+.casio-note { border: 1px solid var(--tip-line); background: var(--tip); border-radius: 8px; padding: 0 12px; }
+.casio-note > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; cursor: pointer; color: var(--blue); font-weight: 600; list-style: none; }
+.casio-note > summary::-webkit-details-marker { display: none; }
+.casio-note > summary::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.15s ease; flex: none; }
+.casio-note[open] > summary::after { transform: rotate(-135deg); }
+.casio-note[open] { padding-bottom: 8px; }
+.casio-dock { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 12px 0; }
+.casio-dock .casio-notes { flex: 1 1 100%; margin: 0; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; }
+.btn-icon[aria-pressed='true'] { background: var(--tip); border-color: var(--blue); color: var(--blue); font-weight: 700; }
+.icon { flex: none; }
+.tabs .btn-companion { margin: 0 0 6px auto; align-self: center; flex: none; }
+@media (max-width: 799px) { .tabs .btn-companion { margin-left: 0; } }
 
 .selectors { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
 .selectors label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); flex: 1 1 200px; min-width: 0; max-width: 100%; }

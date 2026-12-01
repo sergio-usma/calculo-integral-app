@@ -12,6 +12,7 @@ import type { Question } from '../engine/quiz'
 import type { Problem } from '../engine/types'
 import { speakText } from '../speak'
 import { clearWork, exerciseCode, getWork, markMastery, markSeen, saveLast, saveWork, wasSeen } from '../progress'
+import { CasioNotes, CompanionToggle } from './CasioNote'
 import { MasteryMark } from './MasteryMark'
 import { MathField } from './MathField'
 import { Inline, Md, Tex } from './Tex'
@@ -117,6 +118,10 @@ export function Solve({ p, onSolution }: Props) {
             </button>
           </div>
         </Line>
+        <div className="casio-dock">
+          <CompanionToggle />
+          <CasioNotes items={p.casio} />
+        </div>
       </div>
     )
 
@@ -206,6 +211,11 @@ export function Solve({ p, onSolution }: Props) {
           )}
         />
       )}
+      {/* Mientras se intenta solo se ofrece preparar la calculadora: las demás notas traen valores que delatarían el resultado. */}
+      <div className="casio-dock">
+        <CompanionToggle />
+        <CasioNotes items={stage === 'attempt' ? p.casio.slice(0, 1) : p.casio} />
+      </div>
     </div>
   )
 }

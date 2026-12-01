@@ -26,7 +26,6 @@ const NAMES: Record<string, string> = {
   ...(FINAL_BOSS ? { 'calculo-2/final': 'Final Boss', 'calculo-2/final/informe': 'Informe del Final Boss' } : {}),
   consultar: 'Fórmulas',
   'consultar/tarjetas': 'Tarjetas',
-  'consultar/casio': 'Casio',
 }
 
 export function pageTitle(pathname: string): string {

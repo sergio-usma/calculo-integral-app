@@ -33,7 +33,8 @@ describe('enlaces de la versión anterior', () => {
     ['/algebra/signos', '?volver=%2Fpractica%2F1%2FG1', '/fundamentos/leccion/signos?volver=%2Fpractica%2F1%2FG1'],
     ['/cheatsheet', '', '/consultar'],
     ['/cheatsheet', '?modo=tarjetas', '/consultar/tarjetas'],
-    ['/casio', '', '/consultar/casio'],
+    ['/casio', '', '/consultar?tema=casio'],
+    ['/consultar/casio', '', '/consultar?tema=casio'],
     ['/estudio', '', '/plan'],
   ])('%s%s → %s', (path, search, target) => expect(legacyTarget(path, search)).toBe(target))
 
@@ -67,7 +68,6 @@ describe('navegación', () => {
     ['/calculo-2/examen', 'Cálculo II', 'Examen'],
     ['/calculo-2/final/informe', 'Cálculo II', 'Final'],
     ['/consultar', 'Consultar', 'Fórmulas'],
-    ['/consultar/casio', 'Consultar', 'Casio'],
   ])('%s está en %s · %s', (path, section, item) => expect(at(path)).toEqual([section, item]))
 
   it('sin Final Boss no hay entrada', () => {

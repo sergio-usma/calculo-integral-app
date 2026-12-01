@@ -132,7 +132,7 @@ export const navSections = (finalBoss: boolean): NavSection[] => [
       ...(finalBoss ? [{ to: '/calculo-2/final', label: 'Final' }] : []),
     ],
   },
-  { root: 'consultar', to: '/consultar', label: 'Consultar', items: [{ to: '/consultar', label: 'Fórmulas' }, { to: '/consultar/tarjetas', label: 'Tarjetas' }, { to: '/consultar/casio', label: 'Casio' }] },
+  { root: 'consultar', to: '/consultar', label: 'Consultar', items: [{ to: '/consultar', label: 'Fórmulas' }, { to: '/consultar/tarjetas', label: 'Tarjetas' }] },
 ]
 
 /** Sección y subsección que corresponden a una dirección. */
@@ -187,9 +187,12 @@ export function legacyTarget(pathname: string, search: string): string | null {
       }
       return to('/consultar')
     case 'casio':
-      return to('/consultar/casio')
+      return to('/consultar?tema=casio')
     case 'estudio':
       return to('/plan')
+    case 'consultar':
+      // La guía de la Casio ya no es una pestaña: vive dentro de Consultar.
+      return a === 'casio' ? to('/consultar?tema=casio') : null
     default:
       return null
   }

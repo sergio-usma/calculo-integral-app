@@ -4,6 +4,7 @@ import { AREA_FAMILIES } from './areas'
 import { DIFF_FAMILIES } from './diff'
 import { casioForDiff } from './diff/casio'
 import { casioForArea, casioForIntegral, casioForVolume } from './casio'
+import { placeCasio } from './casioPlacement'
 import { INTEGRAL_FAMILIES } from './integrals'
 import { explain } from './notes'
 import { PARCIAL_FAMILIES } from './parcial'
@@ -45,6 +46,6 @@ export function generate(family: number, level: Level, seed = 1): Problem {
   const { kind, group } = familyInfo(family)
   const draft: Draft = TABLES[group][family][level](r)
   const base = { ...draft, steps: explain(family, level, draft.steps), id: `${family}-${level}-${seed}`, family, level, kind }
-  const casio = kind === 'diff' ? casioForDiff(base) : kind === 'volume' ? casioForVolume(base) : kind === 'area' ? casioForArea(base) : casioForIntegral(base)
-  return { ...base, casio }
+  const keys = kind === 'diff' ? casioForDiff(base) : kind === 'volume' ? casioForVolume(base) : kind === 'area' ? casioForArea(base) : casioForIntegral(base)
+  return { ...base, casio: placeCasio(keys, base.steps.length) }
 }

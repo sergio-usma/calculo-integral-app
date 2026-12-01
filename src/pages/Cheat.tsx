@@ -4,6 +4,7 @@ import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { bumpCounter, getCards, rateCard, resetCards } from '../app-storage'
 import { Graph } from '../components/Graph'
 import { Row } from '../components/Sheet'
+import { CasioGuide } from '../components/CasioGuide'
 import { Md, Tex } from '../components/Tex'
 import { ALL_ENTRIES, CHEATSHEET } from '../content/cheatsheet'
 import { sectionLinks } from '../content/links'
@@ -22,10 +23,12 @@ export function Cheatsheet() {
   const setMode = (m: 'read' | 'cards') => nav(`${m === 'cards' ? '/consultar/tarjetas' : '/consultar'}${module ? `?modulo=${module}` : ''}`, { replace: true })
   const needle = q.trim().toLowerCase()
   // `?tema=` deja una sola sección: es a donde llevan las lecciones.
+  const casioOnly = sp.get('tema') === 'casio'
   const topic = CHEATSHEET.find((s) => s.id === sp.get('tema'))
   const shown = CHEATSHEET.filter((s) => (topic ? s.id === topic.id : !module || s.module === module))
     .map((s) => ({ ...s, entries: s.entries.filter((e) => !needle || `${s.title} ${e.name} ${e.mnemonic} ${e.why} ${e.tex}`.toLowerCase().includes(needle)) }))
     .filter((s) => s.entries.length)
+  if (casioOnly) return <CasioGuide />
   return (
     <div className="page">
       <Row>
@@ -60,6 +63,14 @@ export function Cheatsheet() {
             <Row>
               <p role="status">Nada coincide con «{q}». Prueba con otra palabra{module ? ' o mira en «Todo»' : ''}.</p>
             </Row>
+          )}
+          {!topic && !needle && (
+            <section className="cs-section">
+              <Row rule margin={<><h2>Usar la Casio</h2><p>fx-570ES PLUS: lo que la calculadora comprueba y cómo.</p></>}>
+                <p className="links"><Link to="/consultar?tema=casio">Teclas y estrategia para comprobar</Link></p>
+                <p className="muted">Dentro de cada ejercicio, el icono de la calculadora pone la idea justo en el paso que se puede comprobar.</p>
+              </Row>
+            </section>
           )}
           {shown.map((s) => (
             <section key={s.id} className="cs-section">

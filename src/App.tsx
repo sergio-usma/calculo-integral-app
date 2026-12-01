@@ -23,7 +23,6 @@ const Final = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? p
 const FinalReport = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/FinalReport'), 'FinalReport') : null
 const Home = page(() => import('./pages/Home'), 'Home')
 const NotFound = page(() => import('./pages/NotFound'), 'NotFound')
-const Casio = page(() => import('./pages/Pages'), 'Casio')
 const Practica = page(() => import('./pages/Pages'), 'Practica')
 const Taller = page(() => import('./pages/Pages'), 'Taller')
 const TallerItem = page(() => import('./pages/Pages'), 'TallerItem')
@@ -133,7 +132,6 @@ function Shell() {
               {FinalReport && <Route path="/calculo-2/final/informe" element={<FinalReport />} />}
               <Route path="/consultar" element={<Cheatsheet />} />
               <Route path="/consultar/tarjetas" element={<Cheatsheet />} />
-              <Route path="/consultar/casio" element={<Casio />} />
               <Route path="*" element={<Legacy />} />
             </Routes>
             </Suspense>
