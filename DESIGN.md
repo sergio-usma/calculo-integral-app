@@ -274,6 +274,9 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 ### Secante que se vuelve tangente (Cálculo I)
 En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante en rojo y, al pedirla, la tangente punteada en verde. Un control deslizante acerca $Q$ a $P$ y debajo se leen $h$ y la pendiente. Nada se anima solo. Las gráficas de Cálculo I se limitan a 760px de ancho.
 
+### Regla del centro
+Lo que se **mira** (tablas, gráficas con su leyenda y sus controles, figuras comparadas) va centrado y con ancho máximo (900px). Lo que se **lee** (títulos, texto, procedimiento, formularios) sigue alineado a la izquierda, como en la hoja. La gráfica del examen queda a la izquierda, junto a sus campos.
+
 ### La hoja en las demás pantallas
 - **Fila:** margen y cuerpo. Desde 800px el margen mide 220px (280px desde 980px), con la línea roja a su derecha; en celular va encima del cuerpo, sin línea.
 - **Separación:** una línea de 1px `rule-line` entre secciones. Sin tarjetas, sombras ni elevación.

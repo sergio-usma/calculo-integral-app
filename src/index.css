@@ -793,6 +793,19 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .report-steps .tex-block { display: block; overflow-x: auto; overflow-y: hidden; }
 .report-steps .katex-display { margin: 0.35em 0; }
 
+/* ===== Regla del centro: lo que se mira va centrado y acotado; lo que se lee, a la izquierda ===== */
+.graph, .panel.controls, .panel.value-table, .panel.stage-bar { max-width: 900px; margin-inline: auto; }
+/* En el examen la gráfica va con sus campos, que están a la izquierda. */
+.nb-body > .graph { margin-inline: 0; }
+.graph-legend { justify-content: center; }
+.legend-tex, .stage-bar .stage-row { justify-content: center; }
+.page .table-scroll table, .page .value-table table { width: fit-content; margin-inline: auto; }
+.secant, .diff-graph > .md { text-align: center; }
+.secant-h, .secant-values { justify-content: center; }
+.secant-h input { max-width: 420px; }
+.fb-pair .fb-legend { justify-content: center; }
+.fb-compare-tools { justify-content: center; }
+
 @media print {
   @page { margin: 16mm 14mm; }
   :root { color-scheme: light; --bg: #fff; --panel: #fff; --ink: #111; --muted: #444; --line: #bbb; --blue: #1f3a93; --red: #a8322e; --grid: transparent; --fb-curva: #2f6bd8; --fb-arriba: #d6453d; --fb-lado: #1f9d8b; --fb-cara: #f0b43c; --fb-solid: #5b7fd6; --fb-element: #f08a00; --fb-radius: #7a1f7a; }

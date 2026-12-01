@@ -143,7 +143,7 @@ function ComparePart() {
   return (
     <section aria-labelledby="fb-compare-title">
       <h2 id="fb-compare-title">Los dos sólidos, a la misma escala</h2>
-      <div className="fb-toolbar">
+      <div className="fb-toolbar fb-compare-tools">
         <label className="check">
           <input type="checkbox" checked={cut} disabled={pure} onChange={(e) => setCut(e.target.checked)} /> Cortados, para ver el hueco
         </label>
