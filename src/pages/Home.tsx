@@ -7,6 +7,8 @@ import { practiceHref } from '../courses'
 import { generate } from '../engine'
 import { LESSONS } from '../engine/algebra'
 import { FINAL_BOSS } from '../features'
+import { getAlg } from '../app-storage'
+import { itemHref, itemTitle, nextItem } from '../path'
 import { MASTERY_LABEL, exerciseCode, getLast, getMastery, getWork, resumeHref } from '../progress'
 import type { Last, Mastery } from '../progress'
 
@@ -43,7 +45,7 @@ function FirstVisit() {
     <div className="sheet">
       <Row className="sheet-head">
         <h1>¿Por dónde empiezas?</h1>
-        <p className="muted">Cálculo paso a paso, aunque el álgebra se te enrede.</p>
+        <p className="muted">Cálculo paso a paso, aunque el álgebra se te enrede. <Link to="/ruta">Ver el temario completo</Link></p>
       </Row>
       <Row className="route" margin="Si los signos o las fracciones te frenan.">
         <h2>Voy desde cero</h2>
@@ -209,6 +211,7 @@ function ResumeOther({ last }: { last: Exclude<Last, ProblemLast> }) {
 
 function BelowFold({ returning }: { returning: boolean }) {
   const [mastery] = useState(getMastery)
+  const next = nextItem(mastery, getAlg())
   const entries = Object.entries(mastery) as [string, Mastery][]
   return (
     <div className="sheet sheet-after">
@@ -219,6 +222,18 @@ function BelowFold({ returning }: { returning: boolean }) {
           <Link className="btn btn-big" to="/calculo-2/final">
             Entrar al Final Boss
           </Link>
+        </Row>
+      )}
+      {returning && next && (
+        <Row margin="Lo que sigue en el temario.">
+          <h2>Tu ruta</h2>
+          <p>
+            {next.unit.title}: <b>{itemTitle(next.item)}</b>
+          </p>
+          <p className="links">
+            <Link to={itemHref(next.item)}>Ir a lo siguiente</Link>
+            <Link to="/ruta">Ver toda la ruta</Link>
+          </p>
         </Row>
       )}
       {returning && (

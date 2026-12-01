@@ -53,6 +53,7 @@ describe('navegación', () => {
   it.each([
     ['/', 'Inicio', 'Hoy'],
     ['/plan', 'Inicio', 'Plan y progreso'],
+    ['/ruta', 'Inicio', 'Ruta'],
     ['/fundamentos', 'Fundamentos', 'Aprender'],
     ['/fundamentos/leccion/signos', 'Fundamentos', 'Aprender'],
     ['/fundamentos/diagnostico', 'Fundamentos', 'Diagnóstico'],

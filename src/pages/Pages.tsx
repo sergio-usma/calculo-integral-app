@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { getAlg } from '../app-storage'
+import { Icon } from '../components/Icon'
 import { ProblemView } from '../components/ProblemView'
+import { UnitRow } from '../components/UnitRow'
+import { followingItem, itemHref, itemTitle, nextItem, precedingItem, unitOf, unitsOf } from '../path'
+import type { PathItem } from '../path'
+import { getMastery } from '../progress'
 import { Row } from '../components/Sheet'
 import { familiesOf, familyInfo, practiceHref, solvedHref } from '../courses'
 import type { ModuleId } from '../courses'
@@ -8,84 +14,28 @@ import { parseFamily, parseLevel, parseSeed } from '../params'
 import { NotFound } from './NotFound'
 import { Solve } from '../components/Solve'
 import { Md, Tex } from '../components/Tex'
-import { FAMILIES, FAMILY_TITLE, LEVELS, PARCIAL_FAMILIES_IDS, TALLER_LABEL, VOLUME_FAMILIES_IDS, generate } from '../engine'
+import { FAMILY_TITLE, LEVELS, TALLER_LABEL, generate } from '../engine'
 import { familyKind, levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
 
 export function Taller() {
+  const [mastery] = useState(getMastery)
+  const [alg] = useState(getAlg)
+  const next = nextItem(mastery, alg)
   return (
     <div className="page">
       <Row>
-        <h1>Ejercicios resueltos</h1>
+        <h1>Cálculo II: ejercicios resueltos</h1>
         <p className="lead">Cada uno está explicado línea por línea. Míralo y después practica con otros parecidos.</p>
+        <p className="links">
+          <Link to="/calculo-1">¿Te falta base? Repasa Cálculo I</Link>
+          <Link to="/ruta">Ver toda la ruta</Link>
+        </p>
       </Row>
-      <Row
-        rule
-        margin={
-          <>
-            <h2>Parcial final</h2>
-            <p>Dos ejercicios tipo, justificados paso a paso. Estudia primero el resuelto y luego sube de nivel; en cada nivel puedes pedir otra variante.</p>
-          </>
-        }
-      >
-        <ul className="nb-list">
-          {PARCIAL_FAMILIES_IDS.map((f) => {
-            const p = generate(f, 'T')
-            return (
-              <li key={f} className="nb-entry">
-                <b className="nb-code">{itemName(f)}</b>
-                <div className="nb-tex">
-                  <Tex>{p.statement}</Tex>
-                </div>
-                <small className="muted">{FAMILY_TITLE[f]}</small>
-                <div className="row tight">
-                  <Link className="btn btn-primary btn-big" to={solvedHref(f)}>Resuelto</Link>
-                  {LEVELS.filter((l) => l !== 'T').map((l) => (
-                    <Link key={l} className="btn btn-big" to={practiceHref(f, l)}>{levelLabel(f, l)}</Link>
-                  ))}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      </Row>
-      <Row rule margin={<h2>Integrales y áreas</h2>}>
-        <ExerciseList families={FAMILIES} />
-      </Row>
-      <Row
-        rule
-        margin={
-          <>
-            <h2>Volúmenes de revolución</h2>
-            <p>Gira una región plana sobre el eje X y calcula el volumen del sólido: <b>I</b> con discos (la esfera) y <b>II</b> con arandelas (región entre dos curvas).</p>
-          </>
-        }
-      >
-        <ExerciseList families={VOLUME_FAMILIES_IDS} />
-      </Row>
+      {unitsOf('calculo-2').map((u) => (
+        <UnitRow key={u.id} unit={u} mastery={mastery} alg={alg} next={next?.unit.id === u.id ? next.item : undefined} open />
+      ))}
     </div>
-  )
-}
-
-/** Ejercicios resueltos como renglones: cada uno es un enlace completo. `titled` muestra de qué trata en vez del método. */
-export function ExerciseList({ families, titled }: { families: readonly number[]; titled?: boolean }) {
-  return (
-    <ul className="nb-list">
-      {families.map((f) => {
-        const p = generate(f, 'T')
-        return (
-          <li key={f}>
-            <Link className="nb-item" to={solvedHref(f)}>
-              <span className="nb-title">{itemName(f)}</span>
-              <span className="muted">{titled ? FAMILY_TITLE[f] : p.method}</span>
-              <span className="nb-tex">
-                <Tex>{p.kind === 'area' ? p.statement.split(',\\quad')[0] + ',\\ \\dots' : p.statement}</Tex>
-              </span>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
   )
 }
 
@@ -107,17 +57,18 @@ export function TallerItem() {
 
 function SolvedExercise({ f }: { f: number }) {
   const p = useMemo(() => generate(f, 'T'), [f])
-  const nav = useNavigate()
   const [sp] = useSearchParams()
   const attempting = sp.get('intento') === '1'
-  const siblings = familiesOf(familyInfo(f).module)
-  const at = siblings.findIndex((x) => x.id === f)
-  const [prev, next] = [siblings[at - 1], siblings[at + 1]]
+  const item: PathItem = { kind: 'family', id: f }
+  const unit = unitOf(item)
+  const [prev, next] = [precedingItem(item), followingItem(item)]
+  const place = unit ? unit.items.findIndex((i) => i.kind === 'family' && i.id === f) + 1 : 0
   return (
     <div className="page">
       <Row>
         <div className="crumbs">
           <Link to={`/${familyInfo(f).module}`}>← {familyInfo(f).module === 'fundamentos' ? 'Fundamentos' : 'Ejercicios resueltos'}</Link> / {itemName(f)}
+          {unit && <span className="muted"> · {unit.title}: {place} de {unit.items.length}</span>}
         </div>
         <h1>
           {itemName(f)}
@@ -125,11 +76,24 @@ function SolvedExercise({ f }: { f: number }) {
         </h1>
       </Row>
       <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} />
-      <div className="row">
-        {prev && <button className="btn" onClick={() => nav(solvedHref(prev.id))}>Anterior</button>}
-        <button className="btn" onClick={() => nav(practiceHref(f, 'G1'))}>Practicar variantes de este ejercicio</button>
-        {next && <button className="btn" onClick={() => nav(solvedHref(next.id))}>Siguiente</button>}
-      </div>
+      <nav className="row path-nav" aria-label="Ruta">
+        {prev && (
+          <Link className="btn btn-with-icon" to={itemHref(prev)} title={itemTitle(prev)}>
+            <Icon name="prev" />
+            <span>Anterior</span>
+          </Link>
+        )}
+        <Link className="btn btn-with-icon" to={practiceHref(f, 'G1')}>
+          <Icon name="again" />
+          <span>Practicar variantes</span>
+        </Link>
+        {next && (
+          <Link className="btn btn-primary btn-with-icon" to={itemHref(next)} title={itemTitle(next)}>
+            <span>Siguiente</span>
+            <Icon name="next" />
+          </Link>
+        )}
+      </nav>
     </div>
   )
 }

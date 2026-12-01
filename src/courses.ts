@@ -113,7 +113,7 @@ export interface NavSection extends NavItem {
 }
 
 export const navSections = (finalBoss: boolean): NavSection[] => [
-  { root: '', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/plan', label: 'Plan y progreso' }] },
+  { root: '', to: '/', label: 'Inicio', items: [{ to: '/', label: 'Hoy' }, { to: '/ruta', label: 'Ruta' }, { to: '/plan', label: 'Plan y progreso' }] },
   { root: 'fundamentos', to: '/fundamentos', label: 'Fundamentos', items: [{ to: '/fundamentos', label: 'Aprender' }, { to: '/fundamentos/practica', label: 'Practicar' }, { to: '/fundamentos/diagnostico', label: 'Diagnóstico' }] },
   {
     root: 'calculo-1',
@@ -138,8 +138,8 @@ export const navSections = (finalBoss: boolean): NavSection[] => [
 /** Sección y subsección que corresponden a una dirección. */
 export function whereAmI(sections: NavSection[], pathname: string) {
   const [first = '', second = ''] = pathname.split('/').slice(1)
-  // El plan cuelga de Inicio aunque tenga su propia dirección.
-  const root = first === 'plan' ? '' : first
+  // El plan y la ruta cuelgan de Inicio aunque tengan su propia dirección.
+  const root = first === 'plan' || first === 'ruta' ? '' : first
   const section = sections.find((s) => s.root === root)
   const matches = (to: string) => {
     const [a = '', b = ''] = to.split('/').slice(1)

@@ -5,6 +5,7 @@ const APP = 'Cálculo desde cero'
 
 /** Por los primeros tramos de la dirección; `*` es un ejercicio o una lección concretos. */
 const NAMES: Record<string, string> = {
+  ruta: 'Tu ruta',
   plan: 'Plan y progreso',
   config: 'Ajustes',
   fundamentos: 'Fundamentos',

@@ -27,6 +27,7 @@ const Practica = page(() => import('./pages/Pages'), 'Practica')
 const Taller = page(() => import('./pages/Pages'), 'Taller')
 const TallerItem = page(() => import('./pages/Pages'), 'TallerItem')
 const Study = page(() => import('./pages/Study'), 'Study')
+const Ruta = page(() => import('./pages/Ruta'), 'Ruta')
 
 const SECTIONS = navSections(FINAL_BOSS)
 
@@ -110,6 +111,7 @@ function Shell() {
             <Suspense fallback={<p className="loading" role="status">Cargando…</p>}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/ruta" element={<Ruta />} />
               <Route path="/plan" element={<Study />} />
               <Route path="/config" element={<Config />} />
               <Route path="/fundamentos" element={<AlgebraHome />} />

@@ -3,8 +3,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { getAlg, recordAlg } from '../app-storage'
 import { LESSON_SECTION } from '../content/links'
-import { familiesOf, lessonHref } from '../courses'
-import { ExerciseList } from './Pages'
+import { lessonHref } from '../courses'
+import { UnitRow } from '../components/UnitRow'
+import { getMastery } from '../progress'
+import { nextItem, unitsOf } from '../path'
 import { isReturnPath } from '../engine/practice'
 import { latexToExpr } from '../engine/latex'
 import { saveLast } from '../progress'
@@ -17,6 +19,8 @@ import { rng } from '../engine/util'
 
 export function AlgebraHome() {
   const [alg] = useState(getAlg)
+  const [mastery] = useState(getMastery)
+  const next = nextItem(mastery, alg)
   return (
     <div className="page">
       <Row>
@@ -24,28 +28,9 @@ export function AlgebraHome() {
         <p className="lead">Lo que se necesita antes del cálculo. Si algo se te enreda, casi siempre es por aquí: ejemplos mínimos y práctica inmediata.</p>
         <Link className="btn btn-primary btn-big" to="/fundamentos/diagnostico">Hacer diagnóstico ({LESSONS.length} preguntas)</Link>
       </Row>
-      {([['Álgebra', undefined, 'Signos, fracciones, potencias, factorización, despejes, trigonometría y logaritmos.'], ['Funciones y plano', 'funciones', 'Números, parejas ordenadas, funciones y sus gráficas.']] as const).map(([title, unit, what]) => (
-      <Row key={title} rule margin={<><h2>{title}</h2><p>{what}</p></>}>
-        <ul className="nb-list">
-          {LESSONS.filter((l) => l.unit === unit).map((l) => {
-            const s = alg[l.id]
-            const pct = s ? Math.round((s.ok / s.total) * 100) : null
-            return (
-              <li key={l.id}>
-                <Link className="nb-item" to={lessonHref(l.id)}>
-                  <span className="nb-title">{l.title}</span>
-                  <span className="muted">{s ? `Aciertos: ${s.ok}/${s.total}` : 'Sin practicar todavía'}</span>
-                  {pct !== null && pct < 70 && <span className="weak">Conviene repasarla</span>}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </Row>
+      {unitsOf('fundamentos').map((u) => (
+        <UnitRow key={u.id} unit={u} mastery={mastery} alg={alg} next={next?.unit.id === u.id ? next.item : undefined} open />
       ))}
-      <Row rule margin={<><h2>Ejercicios resueltos</h2><p>Analizar, construir y resolver con funciones. Cada uno tiene variantes para practicar.</p></>}>
-        <ExerciseList families={familiesOf('fundamentos').map((f) => f.id)} titled />
-      </Row>
       <Row rule>
         <p className="links">
           <Link to="/consultar?modulo=fundamentos">Fórmulas, conceptos y catálogo de funciones</Link>
