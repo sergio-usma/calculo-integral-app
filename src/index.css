@@ -264,7 +264,8 @@ main > .page.home { max-width: 1040px; }
 .key-math .katex { font-size: 1.05rem; }
 .solve-answer-label { font-weight: 700; margin: 10px 0 6px; }
 /* Con espacio, el teclado ocupa dos filas en vez de cuatro. */
-@media (min-width: 800px) { .keypad-main { grid-template-columns: repeat(12, minmax(0, 1fr)); } .keypad-functions { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+/* En computador es la misma calculadora, con su ancho: repartirla en más columnas desordenaba las teclas. */
+@media (min-width: 800px) { .keypad { width: 100%; max-width: 480px; } }
 
 .btn-big { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; font-size: 1rem; text-decoration: none; }
 

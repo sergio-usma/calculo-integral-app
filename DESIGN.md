@@ -263,7 +263,7 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 ### Campo de fórmulas y teclado matemático
 - **Campo:** hoja blanca, borde de 2px, radio de 10px, mínimo 56px de alto, matemática a 1.4rem. Al enfocar, borde y contorno en tinta azul; con error, borde rojo y mensaje debajo.
 - **Teclado:** siempre visible bajo el campo, en reemplazo del teclado flotante de la librería. Teclas de al menos 44px, borde de 1px, 8px de radio, etiquetadas en KaTeX y con nombre para lectores de pantalla.
-- **Disposición:** 6 columnas en celular (como una calculadora) y 12 en computador; "Funciones" despliega las trigonométricas, logaritmo, exponencial y valor absoluto. La tecla de variable cambia según la pregunta.
+- **Disposición:** siempre 6 columnas, como una calculadora (en computador con un ancho máximo de 480px, sin repartir las teclas en más columnas); "Funciones" despliega las trigonométricas, logaritmo, exponencial y valor absoluto. La tecla de variable cambia según la pregunta.
 
 ### Visor de pasos
 - **Barra de avance:** fija abajo en todos los tamaños, con "Siguiente línea" como acción principal y el contador de línea.
