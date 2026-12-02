@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { Graph } from '../components/Graph'
 import type { GraphHandle } from '../components/Graph'
@@ -13,7 +12,6 @@ import { ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
-import { planeCommands } from '../graph/geogebra'
 import { areaBetween, intersections } from '../graph/numeric'
 import { MODES as MODE_IDS, decodeShare, encodeShare, isMode, seed, snapshot, useField } from '../graph/persist'
 import type { Mode } from '../graph/persist'
@@ -182,10 +180,18 @@ function PlaneMode() {
     }
   })
   const edit = (id: number, change: Partial<Entry>) => setEntries((list) => list.map((e) => (e.id === id ? { ...e, ...change } : e)))
+  // La proporción real del dibujo: con ella, la vista inicial encuadra los cortes sin deformarse.
+  const aspect = useRef<number | undefined>(undefined)
   const fit = () => {
-    const v = autoView(curves)
+    const v = autoView(curves, aspect.current)
     setFitted(v)
     setSeen(v)
+  }
+  const onAspect = (a: number) => {
+    if (aspect.current && Math.abs(a - aspect.current) / aspect.current < 0.04) return
+    aspect.current = a
+    // Solo si la persona no ha movido ni acercado la vista.
+    if (seen.join() === fitted.join()) fit()
   }
 
   const tools = (
@@ -262,15 +268,9 @@ function PlaneMode() {
 
   return (
     <Workspace
+      match
       tools={tools}
-      stage={<Graph fill bare handle={gr} curves={plotted} view={fitted ?? DEFAULT_VIEW} regions={region} marks={points.map((p) => ({ x: p.x, y: p.y }))} onView={setSeen} />}
-      below={
-        plotted.length > 0 ? (
-          <WsSection title="GeoGebra">
-            <GeoGebraBox commands={planeCommands(plotted.map((c) => ({ inverse: c.inverse, expr: c.expr })))} />
-          </WsSection>
-        ) : undefined
-      }
+      stage={<Graph fill bare handle={gr} curves={plotted} view={fitted ?? DEFAULT_VIEW} regions={region} marks={points.map((p) => ({ x: p.x, y: p.y }))} onView={setSeen} onAspect={onAspect} />}
     >
       <WsSection title="Funciones" hint="Toca una fila para escribir en ella; el teclado es de todas.">
         <GraphInputs

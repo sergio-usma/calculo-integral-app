@@ -1,8 +1,7 @@
-// Recordar, compartir, GeoGebra y valor exacto de «Graficar».
+// Recordar, compartir y valor exacto de «Graficar».
 import { describe, expect, it } from 'vitest'
 import { exactScript, parseExact } from './graph/exact'
 import { fn1 } from './graph/expressions'
-import { ggb, parametricCommands, planeCommands, solidCommands, surfaceCommands } from './graph/geogebra'
 import { decodeShare, encodeShare, isMode, parseStore } from './graph/persist'
 import { revolve } from './graph/revolution'
 
@@ -32,33 +31,6 @@ describe('guardar y compartir', () => {
     expect(isMode('solido')).toBe(true)
     expect(isMode('otro')).toBe(false)
     expect(isMode(null)).toBe(false)
-  })
-})
-
-describe('GeoGebra', () => {
-  it('traduce a su sintaxis', () => {
-    expect(ggb('log(x) + sign(x)')).toBe('ln(x)+sgn(x)')
-    expect(surfaceCommands('sin(x)*cos(y)')).toEqual(['f(x, y) = sin(x)*cos(y)'])
-    expect(planeCommands([{ inverse: false, expr: 'x^2' }, { inverse: true, expr: 'y^2' }])).toEqual(['f1(x) = x^2', 'c2: x = y^2'])
-  })
-
-  it('las paramétricas', () => {
-    expect(parametricCommands('curva', 'cos(t)', 'sin(t)', 't/4', ['0', '4*pi'])).toEqual(['c = Curve(cos(t), sin(t), t/4, t, 0, 4*pi)'])
-    expect(parametricCommands('superficie', 'u', 'v', '', ['0', '1', '0', '2'])).toEqual(['s = Surface(u, v, 0, u, 0, 1, v, 0, 2)'])
-  })
-
-  it('el sólido de revolución sobre cada tipo de eje', () => {
-    const base = { variable: 'x' as const, top: 'sqrt(x)', bottom: 'x^2', from: '0', to: '1' }
-    const x = solidCommands({ ...base, axis: { horizontal: true, c: 0 } })
-    expect(x[2]).toBe('outer = Surface(u, (sqrt(u))*cos(v), -(sqrt(u))*sin(v), u, 0, 1, v, 0, 2pi)')
-    expect(x).toHaveLength(4)
-    const y = solidCommands({ ...base, axis: { horizontal: false, c: 0 } })
-    expect(y[2]).toBe('outer = Surface((u)*cos(v), sqrt(u), -(u)*sin(v), u, 0, 1, v, 0, 2pi)')
-    const k = solidCommands({ ...base, axis: { horizontal: true, c: 3 } })
-    expect(k[3]).toContain('3+((u^2)-3)*cos(v)')
-    // Con la región descrita con x = g(y) las curvas van en la variable y.
-    const inv = solidCommands({ variable: 'y', top: 'sqrt(y)', bottom: 'y', from: '0', to: '1', axis: { horizontal: false, c: 0 } })
-    expect(inv[2]).toContain('Surface((sqrt(u))*cos(v), u, -(sqrt(u))*sin(v)')
   })
 })
 

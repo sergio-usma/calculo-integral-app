@@ -2,7 +2,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Vector2 } from 'three'
 import { ContourPlot } from '../components/ContourPlot'
-import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import { Stage3D } from '../components/Stage3D'
@@ -13,7 +12,6 @@ import { Control, FullscreenTool, StageMessage, Switch, Tool, ToolMenu, Tools, W
 import { fmtNum } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { fn2, numberFrom } from '../graph/expressions'
-import { surfaceCommands } from '../graph/geogebra'
 import { useField } from '../graph/persist'
 import { surfaceMesh } from '../graph/meshes'
 import { surfaceContent } from '../graph/spaceContent'
@@ -142,14 +140,9 @@ export function SurfaceMode() {
       }
       below={
         ready ? (
-          <>
-            <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
-              <ViewsPanel build={paper} signature={fitKey + colors + wire} name="superficie" title={`Superficie z = ${f.expr.replace(/\*/g, '·')}`} facts={facts} />
-            </WsSection>
-            <WsSection title="GeoGebra">
-              <GeoGebraBox commands={surfaceCommands(f.expr)} />
-            </WsSection>
-          </>
+          <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
+            <ViewsPanel build={paper} signature={fitKey + colors + wire} name="superficie" title={`Superficie z = ${f.expr.replace(/\*/g, '·')}`} facts={facts} />
+          </WsSection>
         ) : undefined
       }
     >

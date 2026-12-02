@@ -28,6 +28,8 @@ export interface GraphProps {
   onView?: (view: View) => void
   /** Llena el alto de su contenedor (la mesa de trabajo) en vez de usar `height`. */
   fill?: boolean
+  /** Con `fill`: la proporción (ancho / alto) del dibujo, para encuadrar con la misma escala en los dos ejes. */
+  onAspect?: (aspect: number) => void
   /** Sin los botones y la pista de abajo: las herramientas están en el dibujo. */
   bare?: boolean
   /** Para acercar y restablecer desde fuera. */
@@ -65,7 +67,7 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView, fill = false, bare = false, handle }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView, fill = false, onAspect, bare = false, handle }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
@@ -81,6 +83,8 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
   const outer = useRef<HTMLDivElement>(null)
   const legend = useRef<HTMLDivElement>(null)
   const [fillH, setFillH] = useState(height)
+  const aspectRef = useRef(onAspect)
+  aspectRef.current = onAspect
   useEffect(() => {
     if (!fill) return
     const el = outer.current!
@@ -88,7 +92,10 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
     const watch = new ResizeObserver(() => {
       const w = el.clientWidth
       const h = el.clientHeight - (legend.current?.offsetHeight ?? 0) - 10
-      if (w > 0 && h > 120) setFillH(Math.round((W * h) / w))
+      if (w > 0 && h > 120) {
+        setFillH(Math.round((W * h) / w))
+        aspectRef.current?.(w / h)
+      }
     })
     watch.observe(el)
     return () => watch.disconnect()

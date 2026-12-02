@@ -37,8 +37,24 @@ interface Props {
   keep?: number
 }
 
+/**
+ * En una columna el dibujo va fijo arriba: si tapa la fila que se acaba de tocar, la página baja lo justo
+ * para que la fila (y el teclado de debajo) queden a la vista, bajo el dibujo.
+ */
+function clearOfStage(row: HTMLElement | null | undefined) {
+  const stage = row?.closest('.ws')?.querySelector('.ws-stage')
+  if (!row || !stage) return
+  const r = row.getBoundingClientRect()
+  const s = stage.getBoundingClientRect()
+  const covers = s.left < r.right && s.right > r.left && s.bottom > r.top - 8
+  if (!covers) return
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollBy({ top: r.top - s.bottom - 8, behavior: calm ? 'auto' : 'smooth' })
+}
+
 export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, addLabel = 'Añadir otra', keep = 0 }: Props) {
   const handles = useRef(new Map<number, MathFieldHandle>())
+  const items = useRef(new Map<number, HTMLLIElement>())
   const [active, setActive] = useState<number | null>(null)
   const target = () => handles.current.get(active !== null && handles.current.has(active) ? active : rows[0]?.id)
   // La tecla de nombre muestra el de la fila donde está el cursor.
@@ -49,7 +65,14 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
     <div className="gi">
       <ul className="gi-rows">
         {rows.map((row) => (
-          <li key={row.id} className="gi-row">
+          <li
+            key={row.id}
+            className="gi-row"
+            ref={(el) => {
+              if (el) items.current.set(row.id, el)
+              else items.current.delete(row.id)
+            }}
+          >
             <div className="gi-line">
               {onToggle ? (
                 <button
@@ -74,7 +97,10 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   keypad={false}
                   invalid={!!row.error}
                   lead={row.leads?.[0]}
-                  onFocus={() => setActive(row.id)}
+                  onFocus={() => {
+                    setActive(row.id)
+                    requestAnimationFrame(() => clearOfStage(items.current.get(row.id)))
+                  }}
                   fieldRef={(h) => {
                     if (h) handles.current.set(row.id, h)
                     else handles.current.delete(row.id)

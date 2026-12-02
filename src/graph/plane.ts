@@ -36,10 +36,39 @@ const quantile = (sorted: number[], q: number) => sorted[Math.min(sorted.length 
 export const DEFAULT_VIEW: View = [-6, 6, -3.5, 3.5]
 const ASPECT = 760 / 440
 
-/** Una ventana que muestra lo importante de las curvas, sin que una asíntota la desmesure. */
-export function autoView(curves: Curve[]): View {
+/** Lo más pequeño que se encuadra alrededor de los cortes, para que se vea por dónde llegan las curvas. */
+const MIN_W = 8
+const MIN_H = 5
+
+/** Ajusta un ancho y un alto a la proporción del dibujo: la misma escala en los dos ejes mientras no aplaste la gráfica. */
+function shape(cx: number, cy: number, w: number, h: number, aspect: number): View {
+  if (h <= (w / aspect) * 2.5) {
+    if (w / h < aspect) w = h * aspect
+    else h = w / aspect
+  }
+  w = Math.min(w, 4000)
+  h = Math.min(h, 4000)
+  return [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2]
+}
+
+/**
+ * La ventana inicial: centrada en los cortes (con los ejes y entre curvas), con aire alrededor.
+ * Sin cortes, muestra lo importante de las curvas sin que una asíntota la desmesure.
+ * `aspect` es ancho / alto del dibujo, para que la misma escala se vea igual en cualquier pantalla.
+ */
+export function autoView(curves: Curve[], aspect = ASPECT): View {
   const shown = curves.filter((c) => c.visible && c.result.ok)
   if (!shown.length) return DEFAULT_VIEW
+  const cuts = pointsOfInterest(shown, DEFAULT_VIEW)
+  if (cuts.length) {
+    const xs = cuts.map((p) => p.x)
+    const ys = cuts.map((p) => p.y)
+    const [bx0, bx1, by0, by1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    // Un 35 % de aire por lado.
+    const w = Math.max((bx1 - bx0) * 1.7, MIN_W)
+    const h = Math.max((by1 - by0) * 1.7, MIN_H)
+    return shape((bx0 + bx1) / 2, (by0 + by1) / 2, w, h, aspect)
+  }
   let [x0, x1, y0, y1] = [-6, 6, Infinity, -Infinity]
   const xs: number[] = []
   const ys: number[] = []
@@ -67,22 +96,7 @@ export function autoView(curves: Curve[]): View {
   // Aire alrededor y un mínimo para que no quede aplastada.
   const padX = (x1 - x0) * 0.08
   const padY = Math.max((y1 - y0) * 0.12, 0.5)
-  x0 -= padX
-  x1 += padX
-  y0 -= padY
-  y1 += padY
-  // La misma escala en los dos ejes mientras no aplaste la gráfica (una parábola alta pide otra escala vertical).
-  const cx = (x0 + x1) / 2
-  const cy = (y0 + y1) / 2
-  let w = x1 - x0
-  let h = y1 - y0
-  if (h <= (w / ASPECT) * 2.5) {
-    if (w / h < ASPECT) w = h * ASPECT
-    else h = w / ASPECT
-  }
-  w = Math.min(w, 4000)
-  h = Math.min(h, 4000)
-  return [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2]
+  return shape((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 2 * padX, y1 - y0 + 2 * padY, aspect)
 }
 
 export interface Point {

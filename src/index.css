@@ -433,15 +433,19 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi .keypad { margin-top: 12px; }
 .gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
 .gp-points li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.gp-area { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-.gp-area label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
-.gp-area select, .gp-area input { min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; min-width: 110px; }
+.gp-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
+.gp-area label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.9rem; color: var(--muted); }
+.gp-area select, .gp-area input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; }
+.gp-area select:focus-visible, .gp-area input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+/* Una acción dentro de la rejilla («Entre los cortes») va en su propia fila, al ancho de su texto. */
+.gp-area > .btn { grid-column: 1 / -1; justify-self: start; }
 .graficar .graph + .btn { margin-top: 10px; }
 .graficar .seg { margin-bottom: 12px; }
 .gs-problems { margin: 0; padding-left: 1.2em; color: var(--red); font-weight: 600; }
 .gs-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* Los ejemplos: botones que se aciertan con el dedo, del mismo tono que las teclas. */
+.ws-panel .gs-buttons .btn-tiny { min-height: 40px; padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; }
 .gs-exact { margin: 8px 0 0; display: grid; gap: 6px; justify-items: start; }
-.ggb-commands { margin: 8px 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; white-space: pre; max-width: 100%; }
 .gs-range { display: block; max-width: 420px; margin: 10px 0; }
 .gs-cut { margin-top: 12px; }
 .gs-range input[type='range'] { max-width: 100%; }
@@ -482,7 +486,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .ws-message.is-problem { color: var(--red); border-color: var(--red); font-weight: 600; }
 .ws-message p { margin: 0; max-width: 34ch; }
 .ws-panel { display: grid; align-content: start; min-width: 0; }
-.ws-section > .seg { justify-self: start; max-width: 100%; }
+.ws-section > .seg { display: flex; width: 100%; max-width: 100%; }
+.ws-section > .seg > .seg-b { flex: 1 1 0; min-width: 0; min-height: 44px; text-align: center; }
 .ws-section > .gs-buttons, .ws-section > .res-actions { justify-self: start; }
 .ws-section { display: grid; gap: 10px; padding: 16px 0 18px; border-top: 1px solid var(--line); min-width: 0; }
 .ws-section:first-child { padding-top: 4px; border-top: 0; }
@@ -495,7 +500,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .ws-below .ws-section:first-child { padding-top: 16px; border-top: 0; }
 .res-value { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--blue); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .res-pi { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.res-dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; }
+.res-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; align-items: baseline; }
 .res-dl dt { color: var(--muted); }
 .res-dl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ws-view > .contour { max-width: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -556,6 +561,21 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
   .ws-rail { flex-wrap: nowrap; overflow-y: auto; scrollbar-width: none; }
   .tool-pop-body { padding: 12px; gap: 10px; }
 }
+/* Plano: con dos columnas, el dibujo mide lo que el panel (sin pasar del alto de la pantalla). Las funciones plegadas
+   reservan su sitio, así que abrirlas no cambia la altura y el dibujo no salta. */
+@container (min-width: 980px) {
+  .ws-match { align-items: stretch; }
+  .ws-match > .ws-stage { align-self: stretch; height: auto; min-height: 420px; max-height: min(780px, calc(100dvh - var(--topbar-h) - 84px)); }
+  .ws-match .keypad-functions[hidden] { display: grid; visibility: hidden; }
+}
+/* Los números de los ejes y las etiquetas son parte del dibujo: no se seleccionan como texto al arrastrar. */
+.graph svg, .ws-view .contour svg, .s3d { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.graph svg text { pointer-events: none; }
+/* La leyenda no queda bajo los botones de la esquina. */
+.ws-view .graph-legend { justify-content: flex-start; padding-right: 220px; }
+@container (max-width: 639px) { .ws-view .graph-legend { padding-right: 200px; } }
+/* Celular en pantallas bajas: el dibujo cede sitio al teclado. */
+@media (max-height: 700px) and (max-width: 979px) { .ws-view { height: clamp(220px, 36vh, 300px); } }
 .ws-stage:fullscreen { padding: 12px; background: var(--bg); height: 100dvh; max-height: none; }
 .ws-stage:fullscreen .ws-view { flex: 1; height: auto; }
 

@@ -16,14 +16,16 @@ interface WorkspaceProps {
   tools?: ReactNode
   /** Los controles, en bloques (`WsSection`). */
   children: ReactNode
-  /** Lo secundario, a todo el ancho debajo de la mesa (imágenes, GeoGebra). */
+  /** Lo secundario, a todo el ancho debajo de la mesa (las imágenes). */
   below?: ReactNode
+  /** Con dos columnas, el dibujo toma la altura del panel (y el panel reserva el sitio de las funciones plegadas). */
+  match?: boolean
 }
 
-export function Workspace({ stage, bar, tools, children, below }: WorkspaceProps) {
+export function Workspace({ stage, bar, tools, children, below, match = false }: WorkspaceProps) {
   return (
     <>
-      <div className="ws">
+      <div className={match ? 'ws ws-match' : 'ws'}>
         <div className="ws-stage">
           {bar && <div className="ws-bar">{bar}</div>}
           <div className="ws-view">

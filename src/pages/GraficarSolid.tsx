@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Vector2 } from 'three'
 import { Graph } from '../components/Graph'
 import type { GraphHandle } from '../components/Graph'
-import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { runPython } from '../components/pyrun'
 import { GraphInputs } from '../components/GraphInputs'
@@ -18,7 +17,6 @@ import { Control, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSect
 import { fmtNum } from '../engine/util'
 import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
-import { solidCommands } from '../graph/geogebra'
 import { useField } from '../graph/persist'
 import { outline } from '../graph/meshes'
 import { intersections } from '../graph/numeric'
@@ -212,7 +210,6 @@ export function SolidMode() {
       setExact({ state: 'error', text: String((e as Error).message ?? e) })
     }
   }
-  const ggbCommands = ready && ft.ok && fb.ok ? solidCommands({ variable, top: ft.expr, bottom: fb.expr, from: String(rev.from), to: String(rev.to), axis: rev.axis }) : []
   useGraphAgent({
     id: 'graficar-solido',
     title: 'Graficar: sólido de revolución',
@@ -340,14 +337,9 @@ export function SolidMode() {
       }
       below={
         ready ? (
-          <>
-            <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
-              <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} />
-            </WsSection>
-            <WsSection title="GeoGebra">
-              <GeoGebraBox commands={ggbCommands} />
-            </WsSection>
-          </>
+          <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
+            <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} />
+          </WsSection>
         ) : undefined
       }
     >

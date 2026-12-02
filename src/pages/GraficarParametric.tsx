@@ -1,7 +1,6 @@
 /* Graficar › Paramétricas: curvas (x(t), y(t), z(t)) y superficies (x(u, v), y(u, v), z(u, v)). */
 import { useCallback, useMemo, useRef } from 'react'
 import { Vector2 } from 'three'
-import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
@@ -13,7 +12,6 @@ import { StageMessage, Tools, ToolMenu, Workspace, WsSection } from '../componen
 import { fmtNum } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { compileLatex, numberFrom } from '../graph/expressions'
-import { parametricCommands } from '../graph/geogebra'
 import { useField } from '../graph/persist'
 import type { Result } from '../graph/expressions'
 import { curvePoints, parametricSurfaceMesh } from '../graph/meshes'
@@ -163,16 +161,9 @@ export function ParametricMode() {
       }
       below={
         !problem ? (
-          <>
-            <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
-              <ViewsPanel build={paper} signature={fitKey + colors} name="parametrica" title={kind === 'curva' ? 'Curva paramétrica' : 'Superficie paramétrica'} facts={facts} />
-            </WsSection>
-            {cx.ok && cy.ok && (
-              <WsSection title="GeoGebra">
-                <GeoGebraBox commands={parametricCommands(kind, cx.expr, cy.expr, cz.ok && zs.trim() ? cz.expr : '', kind === 'curva' ? [a[0], a[1]] : [a[0], a[1], b[0], b[1]])} />
-              </WsSection>
-            )}
-          </>
+          <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
+            <ViewsPanel build={paper} signature={fitKey + colors} name="parametrica" title={kind === 'curva' ? 'Curva paramétrica' : 'Superficie paramétrica'} facts={facts} />
+          </WsSection>
         ) : undefined
       }
     >

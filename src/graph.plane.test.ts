@@ -40,10 +40,31 @@ describe('ventana automática', () => {
     expect(x0).toBeLessThan(0)
     expect(x1).toBeGreaterThan(0)
     expect((x1 - x0) / (y1 - y0)).toBeCloseTo(760 / 440, 6)
+    // Una parábola con un solo corte (su vértice en el origen) queda centrada en él, con aire alrededor.
     const [a0, a1, b0, b1] = autoView(rows('x^{2}'))
-    expect(b0).toBeLessThanOrEqual(0)
-    expect(b1).toBeGreaterThan(20)
+    expect((a0 + a1) / 2).toBeCloseTo(0, 6)
+    expect((b0 + b1) / 2).toBeCloseTo(0, 6)
+    expect(a1 - a0).toBeGreaterThanOrEqual(8)
     expect(a1 - a0).toBeLessThan(20) // la horizontal no se desmesura
+  })
+
+  it('encuadra los cortes y los deja al centro', () => {
+    const curves = rows('2x+5', 'x^{2}')
+    const cuts = pointsOfInterest(curves, [-6, 6, 0, 0])
+    expect(cuts.length).toBe(5)
+    for (const aspect of [760 / 440, 1.25, 0.8]) {
+      const [x0, x1, y0, y1] = autoView(curves, aspect)
+      for (const p of cuts) {
+        expect(p.x).toBeGreaterThan(x0)
+        expect(p.x).toBeLessThan(x1)
+        expect(p.y).toBeGreaterThan(y0)
+        expect(p.y).toBeLessThan(y1)
+      }
+      const xs = cuts.map((p) => p.x)
+      const ys = cuts.map((p) => p.y)
+      expect((x0 + x1) / 2).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 6)
+      expect((y0 + y1) / 2).toBeCloseTo((Math.min(...ys) + Math.max(...ys)) / 2, 6)
+    }
   })
 
   it('una asíntota no desmesura la escala', () => {
