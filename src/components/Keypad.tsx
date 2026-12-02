@@ -130,11 +130,11 @@ export const GRAPH_FUNCTIONS: Key[] = FUNCTIONS.filter((k) => k.name !== 'ln' &&
 /**
  * Las teclas de «Graficar», en su propio orden de calculadora:
  * edición arriba (DEL, ← →), números a la izquierda, × − + en una columna, y a la derecha paréntesis, fracción y potencia,
- * cuadrado y raíz; la quinta fila con π, e, ln y log□ bajo los números y las operaciones, y |□| y eˣ. Después, la fila de Funciones con los nombres
- * («g(x)», «g(y)») y las variables del modo, completada con raíces y potencias.
+ * cuadrado y raíz; la quinta fila con π, e, ln y log□ bajo los números y las operaciones, y |□| y eˣ. Después, la fila de Funciones con las variables del modo
+ * y los nombres («g(x)», «g(y)»), completada con raíces y potencias.
  */
 export function graphKeys(vars: string[], leads: string[] = []): Key[] {
-  const tail = [...leads.map(leadKey), ...vars.map(variableKey)]
+  const tail = [...vars.map(variableKey), ...leads.map(leadKey)]
   for (let i = 0; tail.length < GRAPH_TAIL || (tail.length - GRAPH_TAIL) % COLUMNS; i++) tail.push(FILL[i % FILL.length])
   return [
     digit('7'), digit('8'), digit('9'), DEL, BACK, NEXT,

@@ -115,7 +115,7 @@ describe('teclados sin huecos', () => {
       ['0', '.', '\\times10^{\\square}', '+', '\\square^{2}', '\\sqrt{\\square}'],
       ['\\pi', 'e', '\\ln', '\\log_{\\square}', '|\\square|', 'e^{\\square}'],
     ])
-    expect(keys.slice(GRAPH_MAIN).map((k) => k.tex)).toEqual(['g(x)', 'g(y)', 'x', 'y'])
+    expect(keys.slice(GRAPH_MAIN).map((k) => k.tex)).toEqual(['x', 'y', 'g(x)', 'g(y)'])
   })
 
   it.each(answers)('respuesta · %s: rejilla llena, agrupada y con |□| y eˣ a la vista', (_, keys) => {
