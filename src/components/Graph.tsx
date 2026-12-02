@@ -25,6 +25,8 @@ export interface GraphProps {
   marks?: { x: number; y: number }[]
   /** Avisa (sin prisa) de la ventana que se ve después de mover o acercar. */
   onView?: (view: View) => void
+  /** Llena el alto de su contenedor (la mesa de trabajo) en vez de usar `height`. */
+  fill?: boolean
 }
 
 const W = 760
@@ -53,7 +55,7 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView, fill = false }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
@@ -66,7 +68,22 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
   }, [v]) // eslint-disable-line react-hooks/exhaustive-deps
   const drag = useRef<{ x: number; y: number; v: View; moved: boolean } | null>(null)
   const [x0, x1, y0, y1] = v
-  const H = height
+  const outer = useRef<HTMLDivElement>(null)
+  const legend = useRef<HTMLDivElement>(null)
+  const [fillH, setFillH] = useState(height)
+  useEffect(() => {
+    if (!fill) return
+    const el = outer.current!
+    // El dibujo toma la forma del espacio disponible (sin la leyenda): así llena la mesa sin deformarse.
+    const watch = new ResizeObserver(() => {
+      const w = el.clientWidth
+      const h = el.clientHeight - (legend.current?.offsetHeight ?? 0) - 10
+      if (w > 0 && h > 120) setFillH(Math.round((W * h) / w))
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [fill])
+  const H = fill ? fillH : height
   const sx = (x: number) => ((x - x0) / (x1 - x0)) * W
   const sy = (y: number) => H - ((y - y0) / (y1 - y0)) * H
   const fns = useMemo(() => curves.map((c) => mk(c.expr, c.inverse ? 'y' : 'x')), [curves])
@@ -191,7 +208,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
   }
 
   return (
-    <div className="graph">
+    <div className={fill ? 'graph graph-fill' : 'graph'} ref={outer}>
       <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
         {xt.map((t) => (
@@ -243,7 +260,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
           </g>
         ))}
       </svg>
-      <div className="graph-legend">
+      <div className="graph-legend" ref={legend}>
         {curves
           .filter((c) => c.label)
           .map((c, i) => (

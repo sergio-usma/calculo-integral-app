@@ -5,9 +5,9 @@ import { ContourPlot } from '../components/ContourPlot'
 import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
-import { Row } from '../components/Sheet'
 import { Stage3D } from '../components/Stage3D'
 import { ViewsPanel } from '../components/ViewsPanel'
+import { Control, StageMessage, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { fn2, numberFrom } from '../graph/expressions'
 import { surfaceCommands } from '../graph/geogebra'
@@ -38,6 +38,7 @@ export function SurfaceMode() {
   const [resolution, setResolution] = useField<number>('superficie', 'resolution', 96)
   const [colors, setColors] = useField<SurfaceLook['colors']>('superficie', 'colors', 'altura')
   const [wire, setWire] = useField<boolean>('superficie', 'wire', true)
+  const [tab, setTab] = useState<'3d' | 'niveles'>('3d')
   const [cutOn, setCutOn] = useState(false)
   const [cut, setCut] = useState(0.5)
 
@@ -78,8 +79,40 @@ export function SurfaceMode() {
   })
 
   return (
-    <>
-      <Row rule margin={<><h2>La función</h2><p>De x e y. Prueba un ejemplo o escribe la tuya.</p></>}>
+    <Workspace
+      bar={
+        <div className="seg" role="group" aria-label="Qué dibujo ver">
+          <button type="button" className={tab === '3d' ? 'seg-b on' : 'seg-b'} aria-pressed={tab === '3d'} onClick={() => setTab('3d')}>
+            Superficie en 3D
+          </button>
+          <button type="button" className={tab === 'niveles' ? 'seg-b on' : 'seg-b'} aria-pressed={tab === 'niveles'} onClick={() => setTab('niveles')}>
+            Curvas de nivel
+          </button>
+        </div>
+      }
+      stage={
+        !ready ? (
+          <StageMessage tone="problem">{problem}</StageMessage>
+        ) : tab === '3d' ? (
+          <Stage3D build={live} fitKey={fitKey} name="superficie" description={`Superficie z igual a ${f.ok ? f.expr : ''}`} />
+        ) : (
+          <ContourPlot f={f.f} x={domain.x} y={domain.y} zRange={range!} cut={cutOn ? level : null} />
+        )
+      }
+      below={
+        ready ? (
+          <>
+            <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
+              <ViewsPanel build={paper} signature={fitKey + colors + wire} name="superficie" title={`Superficie z = ${f.expr.replace(/\*/g, '·')}`} facts={facts} />
+            </WsSection>
+            <WsSection title="GeoGebra">
+              <GeoGebraBox commands={surfaceCommands(f.expr)} />
+            </WsSection>
+          </>
+        ) : undefined
+      }
+    >
+      <WsSection title="Función" hint="De x e y. Prueba un ejemplo o escribe la tuya.">
         <GraphInputs rows={[{ id: 1, latex, color: '#1f5fa8', visible: true, label: 'z = f(x, y)', error: f.ok || !latex.trim() ? undefined : f.error }]} vars={['x', 'y']} onLatex={(_, l) => setLatex(l)} />
         <div className="gs-buttons" role="group" aria-label="Ejemplos">
           {EXAMPLES.map(([name, tex]) => (
@@ -88,9 +121,9 @@ export function SurfaceMode() {
             </button>
           ))}
         </div>
-      </Row>
+      </WsSection>
 
-      <Row rule margin={<><h2>Dominio y aspecto</h2><p>Qué parte del plano se dibuja y cómo se pinta.</p></>}>
+      <WsSection title="Dominio y aspecto">
         <div className="gp-area">
           {(
             [
@@ -106,10 +139,9 @@ export function SurfaceMode() {
             </label>
           ))}
         </div>
-        <label className="gs-range">
-          Resolución: <b>{resolution}</b> × <b>{resolution}</b>
+        <Control label="Resolución" value={`${resolution} × ${resolution}`}>
           <input type="range" min={24} max={160} step={8} value={resolution} onChange={(e) => setResolution(Number(e.target.value))} />
-        </label>
+        </Control>
         <div className="seg" role="group" aria-label="Color de la superficie">
           <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
             Color por altura
@@ -121,45 +153,32 @@ export function SurfaceMode() {
         <label className="check">
           <input type="checkbox" checked={wire} onChange={(e) => setWire(e.target.checked)} /> Líneas de la rejilla
         </label>
-      </Row>
+      </WsSection>
 
-      <Row rule margin={<><h2>Superficie en 3D</h2><p>Arrastra para girarla; dos dedos o Ctrl y rueda para acercar.</p></>}>
-        {problem ? (
+      <WsSection title="Resultado y plano de corte">
+        {ready ? (
+          <>
+            <dl className="res-dl">
+              <dt>Altura mínima</dt>
+              <dd>{num(range![0])}</dd>
+              <dt>Altura máxima</dt>
+              <dd>{num(range![1])}</dd>
+            </dl>
+            <label className="check gs-cut">
+              <input type="checkbox" checked={cutOn} onChange={(e) => setCutOn(e.target.checked)} /> Plano de corte
+            </label>
+            {cutOn && (
+              <Control label="Altura del plano z =" value={num(level)}>
+                <input type="range" min={range![0]} max={range![1]} step={(range![1] - range![0]) / 200 || 0.01} value={level} onChange={(e) => setCut(Number(e.target.value))} />
+              </Control>
+            )}
+          </>
+        ) : (
           <p className="gs-problems" role="status">
             {problem}
           </p>
-        ) : (
-          <>
-            <p className="calc" role="status">
-              z va de <b>{num(range![0])}</b> a <b>{num(range![1])}</b>
-            </p>
-            <Stage3D build={live} fitKey={fitKey} name="superficie" description={`Superficie z igual a ${f.ok ? f.expr : ''}`} />
-            <label className="check gs-cut">
-              <input type="checkbox" checked={cutOn} onChange={(e) => setCutOn(e.target.checked)} /> Plano de corte z = <b>{num(level)}</b>
-            </label>
-            {cutOn && (
-              <label className="gs-range">
-                Altura del plano
-                <input type="range" min={range![0]} max={range![1]} step={(range![1] - range![0]) / 200 || 0.01} value={level} onChange={(e) => setCut(Number(e.target.value))} />
-              </label>
-            )}
-          </>
         )}
-      </Row>
-
-      <Row rule margin={<><h2>Curvas de nivel</h2><p>La superficie vista desde arriba: cada línea une los puntos de la misma altura.</p></>}>
-        {ready ? <ContourPlot f={f.f} x={domain.x} y={domain.y} zRange={range!} cut={cutOn ? level : null} /> : <p className="muted">Aparecen cuando la función y el dominio estén bien escritos.</p>}
-      </Row>
-
-      <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
-        {ready ? <ViewsPanel build={paper} signature={fitKey + colors + wire} name="superficie" title={`Superficie z = ${f.expr.replace(/\*/g, '·')}`} facts={facts} /> : <p className="muted">Primero escribe una función que se pueda dibujar.</p>}
-      </Row>
-
-      {ready && (
-        <Row rule margin={<h2>GeoGebra</h2>}>
-          <GeoGebraBox commands={surfaceCommands(f.expr)} />
-        </Row>
-      )}
-    </>
+      </WsSection>
+    </Workspace>
   )
 }

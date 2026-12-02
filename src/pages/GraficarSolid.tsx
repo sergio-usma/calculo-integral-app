@@ -8,10 +8,10 @@ import { runPython } from '../components/pyrun'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon } from '../components/Icon'
-import { Row } from '../components/Sheet'
 import { Stage3D } from '../components/Stage3D'
 import { Tex } from '../components/Tex'
 import { ViewsPanel } from '../components/ViewsPanel'
+import { Control, StageMessage, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
@@ -90,6 +90,7 @@ export function SolidMode() {
   const [view, setView] = useState<SolidView>(INITIAL_VIEW)
   const [turning, setTurning] = useState(false)
   const frame = useRef(0)
+  const [tab, setTab] = useState<'3d' | 'plano'>('3d')
 
   const ft = useMemo(() => fn1(top, variable), [top, variable])
   const fb = useMemo(() => fn1(bottom.trim() ? bottom : '0', variable), [bottom, variable])
@@ -243,9 +244,42 @@ export function SolidMode() {
     return Array.from({ length: view.n }, (_, i) => rev.strip(rev.from + w * i, rev.from + w * (i + 1)))
   }, [ready, rev, view.show.slices, view.n])
 
+  const message = problems[0] ?? 'Cuando la región y el eje estén bien escritos, el sólido aparece aquí.'
   return (
-    <>
-      <Row rule margin={<><h2>La región</h2><p>Entre dos curvas. Con el teclado de abajo o con el del dispositivo.</p></>}>
+    <Workspace
+      bar={
+        <div className="seg" role="group" aria-label="Qué dibujo ver">
+          <button type="button" className={tab === '3d' ? 'seg-b on' : 'seg-b'} aria-pressed={tab === '3d'} onClick={() => setTab('3d')}>
+            Sólido en 3D
+          </button>
+          <button type="button" className={tab === 'plano' ? 'seg-b on' : 'seg-b'} aria-pressed={tab === 'plano'} onClick={() => setTab('plano')}>
+            Región plana
+          </button>
+        </div>
+      }
+      stage={
+        !ready ? (
+          <StageMessage tone={problems.length ? 'problem' : 'plain'}>{message}</StageMessage>
+        ) : tab === '3d' ? (
+          <Stage3D build={live} fitKey={fitKey} name="solido-de-revolucion" description={`Sólido de revolución sobre ${axisText}, ${view.angle} grados`} spin={turning} />
+        ) : (
+          <Graph fill curves={curves} regions={regions} view={planeView} rects={strips} highlightRect={element} vline={geometry && !geometry.horizontal ? geometry.c : undefined} hline={geometry?.horizontal ? geometry.c : undefined} />
+        )
+      }
+      below={
+        ready ? (
+          <>
+            <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
+              <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} />
+            </WsSection>
+            <WsSection title="GeoGebra">
+              <GeoGebraBox commands={ggbCommands} />
+            </WsSection>
+          </>
+        ) : undefined
+      }
+    >
+      <WsSection title="Región" hint="Entre dos curvas. Con el teclado de abajo o con el del dispositivo.">
         <div className="seg" role="group" aria-label="Cómo se describe la región">
           <button type="button" className={variable === 'x' ? 'seg-b on' : 'seg-b'} aria-pressed={variable === 'x'} onClick={() => swap('x')}>
             Curvas y = f(x)
@@ -268,9 +302,9 @@ export function SolidMode() {
             Entre los cortes
           </button>
         </div>
-      </Row>
+      </WsSection>
 
-      <Row rule margin={<><h2>El eje de giro</h2><p>El eje decide el método: perpendicular a las franjas da discos o arandelas; paralelo, capas.</p></>}>
+      <WsSection title="Eje de giro" hint="Perpendicular a las franjas da discos o arandelas; paralelo, capas.">
         <div className="seg" role="group" aria-label="Eje de giro">
           {AXES.map(([kind, text]) => (
             <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} onClick={() => setAxisKind(kind)}>
@@ -286,9 +320,9 @@ export function SolidMode() {
             </label>
           </div>
         )}
-      </Row>
+      </WsSection>
 
-      <Row rule margin={<><h2>Resultado</h2><p>Se calcula con la integral que se muestra.</p></>}>
+      <WsSection title="Resultado">
         {problems.length ? (
           <ul className="gs-problems" role="status">
             {problems.map((p) => (
@@ -298,140 +332,120 @@ export function SolidMode() {
         ) : (
           ready && (
             <>
-              <p>
-                Método: <b>{info!.name}</b>
+              <p className="res-value" role="status" aria-label={`Volumen ${num(rev.volume, 6)}`}>
+                V = {num(rev.volume, 6)}
               </p>
+              <p className="res-pi">= {num(pi, 6)} π</p>
+              <dl className="res-dl">
+                <dt>Método</dt>
+                <dd>{info!.name}</dd>
+                <dt>Área de la región</dt>
+                <dd>{num(rev.area, 6)}</dd>
+              </dl>
               {rev.integralTex && <Tex block>{rev.integralTex}</Tex>}
-              <p className="calc" role="status">
-                Volumen: <b>{num(rev.volume, 6)}</b> <span className="muted">(= {num(pi, 6)} π)</span>
-                <br />
-                Área de la región: <b>{num(rev.area, 6)}</b>
-              </p>
-              <div className="gs-exact">
-                <button type="button" className="btn btn-with-icon" onClick={() => void runExact()} disabled={exact.state === 'running'}>
-                  <Icon name="check" />
-                  <span>Valor exacto con SymPy</span>
-                </button>
-                {exact.state === 'running' && <span className="muted">{exact.text}</span>}
-                {exact.state === 'done' && exact.volume && exact.area && (
-                  <div role="status">
-                    <Tex block>{`V=${exact.volume}`}</Tex>
-                    <Tex block>{`A=${exact.area}`}</Tex>
-                  </div>
-                )}
-                {exact.state === 'error' && (
-                  <p className="note warn" role="status">
-                    {exact.text} <span className="muted">(Python necesita internet la primera vez.)</span>
-                  </p>
-                )}
-              </div>
               {rev.notes.map((n) => (
                 <p key={n} className="note tip">
                   {n}
                 </p>
               ))}
+              <div className="res-actions">
+                <button type="button" className="btn btn-with-icon" onClick={() => void runExact()} disabled={exact.state === 'running'}>
+                  <Icon name="check" />
+                  <span>Valor exacto con SymPy</span>
+                </button>
+                {exact.state === 'running' && <span className="muted">{exact.text}</span>}
+              </div>
+              {exact.state === 'done' && exact.volume && exact.area && (
+                <div role="status" className="gs-exact">
+                  <Tex block>{`V=${exact.volume}`}</Tex>
+                  <Tex block>{`A=${exact.area}`}</Tex>
+                </div>
+              )}
+              {exact.state === 'error' && (
+                <p className="note warn" role="status">
+                  {exact.text} <span className="muted">(Python necesita internet la primera vez.)</span>
+                </p>
+              )}
             </>
           )
         )}
-      </Row>
-
-      <Row rule margin={<><h2>Región plana</h2><p>La recta de giro va marcada en verde.</p></>}>
-        <Graph
-          curves={curves}
-          regions={regions}
-          view={planeView}
-          rects={strips}
-          highlightRect={element}
-          vline={geometry && !geometry.horizontal ? geometry.c : undefined}
-          hline={geometry?.horizontal ? geometry.c : undefined}
-        />
-      </Row>
-
-      <Row rule margin={<><h2>Sólido en 3D</h2><p>Arrastra para girarlo; dos dedos o Ctrl y rueda para acercar.</p></>}>
-        {ready ? (
-          <div className="gs-stage">
-            <Stage3D build={live} fitKey={fitKey} name="solido-de-revolucion" description={`Sólido de revolución sobre ${axisText}, ${view.angle} grados`} spin={turning} />
-            <details className="fb-controls" open>
-              <summary>Mover y colorear el sólido</summary>
-              <div className="controls">
-                <p className="fb-label">Colores</p>
-                <div className="seg" role="group" aria-label="Colores del sólido">
-                  {COLORS.map(([mode, text]) => (
-                    <button key={mode} type="button" className={view.colors === mode ? 'seg-b on' : 'seg-b'} aria-pressed={view.colors === mode} onClick={() => set({ colors: mode })}>
-                      {text}
-                    </button>
-                  ))}
-                </div>
-                <label>
-                  Ángulo girado: <b>{view.angle}°</b>
-                  <input type="range" min={0} max={360} step={5} value={view.angle} onChange={(e) => set({ angle: Number(e.target.value), pure: false })} />
-                </label>
-                <label>
-                  Cantidad de {info!.many}: <b>{view.n}</b>
-                  <input type="range" min={1} max={80} value={view.n} onChange={(e) => set({ n: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
-                </label>
-                <label>
-                  Separar las {info!.many}
-                  <input type="range" min={0} max={1} step={0.02} value={view.gap} onChange={(e) => set({ gap: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
-                </label>
-                <label>
-                  Posición del elemento
-                  <input type="range" min={0} max={1} step={0.01} value={view.pos} onChange={(e) => set({ pos: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
-                </label>
-                <label>
-                  Sacar el elemento del sólido
-                  <input type="range" min={0} max={1} step={0.02} value={view.pull} onChange={(e) => set({ pull: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
-                </label>
-                <p className="calc">
-                  Suma de {view.n} {view.n === 1 ? info!.element : info!.many}: <b>{num(sum, 5)}</b>
-                  <br />
-                  Volumen exacto: <b>{num(rev.volume, 5)}</b>
-                  <br />
-                  Diferencia: <b>{num(Math.abs(sum - rev.volume), 5)}</b>
-                </p>
-                <div className="fb-toggles">
-                  {(
-                    [
-                      ['solid', 'Sólido'],
-                      ['slices', 'Rebanadas'],
-                      ['element', 'Un elemento'],
-                      ['region', 'Región'],
-                    ] as const
-                  ).map(([key, text]) => (
-                    <label key={key} className="check">
-                      <input type="checkbox" checked={view.show[key]} onChange={(e) => show({ [key]: e.target.checked })} /> {text}
-                    </label>
-                  ))}
-                </div>
-                <div className="gs-buttons">
-                  <button type="button" className={view.pure ? 'btn btn-primary' : 'btn'} aria-pressed={view.pure} onClick={() => set({ pure: !view.pure, angle: 360, show: { ...view.show, solid: true } })}>
-                    Solo el sólido
-                  </button>
-                  <button type="button" className={turning ? 'btn btn-primary' : 'btn'} aria-pressed={turning} onClick={() => setTurning(!turning)}>
-                    {turning ? 'Detener el giro' : 'Girar sin parar'}
-                  </button>
-                  <button type="button" className="btn btn-with-icon" onClick={trace}>
-                    <Icon name="again" />
-                    <span>Trazar el giro desde cero</span>
-                  </button>
-                </div>
-              </div>
-            </details>
-          </div>
-        ) : (
-          <p className="muted">Cuando la región y el eje estén bien escritos, el sólido aparece aquí.</p>
-        )}
-      </Row>
-
-      <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
-        {ready ? <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} /> : <p className="muted">Primero escribe una región y un eje que se puedan calcular.</p>}
-      </Row>
+      </WsSection>
 
       {ready && (
-        <Row rule margin={<h2>GeoGebra</h2>}>
-          <GeoGebraBox commands={ggbCommands} />
-        </Row>
+        <WsSection title="Mover y colorear">
+          <details className="nb-details" open>
+            <summary>Giro</summary>
+            <div className="ws-section-body">
+              <Control label="Ángulo girado" value={`${view.angle}°`}>
+                <input type="range" min={0} max={360} step={5} value={view.angle} onChange={(e) => set({ angle: Number(e.target.value), pure: false })} />
+              </Control>
+              <div className="gs-buttons">
+                <button type="button" className={turning ? 'btn btn-primary' : 'btn'} aria-pressed={turning} onClick={() => setTurning(!turning)}>
+                  {turning ? 'Detener el giro' : 'Girar sin parar'}
+                </button>
+                <button type="button" className="btn btn-with-icon" onClick={trace}>
+                  <Icon name="again" />
+                  <span>Trazar el giro</span>
+                </button>
+              </div>
+            </div>
+          </details>
+          <details className="nb-details">
+            <summary>Elemento y {info!.many}</summary>
+            <div className="ws-section-body">
+              <Control label={`Cantidad de ${info!.many}`} value={view.n}>
+                <input type="range" min={1} max={80} value={view.n} onChange={(e) => set({ n: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+              </Control>
+              <Control label={`Separar las ${info!.many}`} value={`${Math.round(view.gap * 100)} %`}>
+                <input type="range" min={0} max={1} step={0.02} value={view.gap} onChange={(e) => set({ gap: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+              </Control>
+              <Control label="Posición del elemento" value={`${Math.round(view.pos * 100)} %`}>
+                <input type="range" min={0} max={1} step={0.01} value={view.pos} onChange={(e) => set({ pos: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
+              </Control>
+              <Control label="Sacar el elemento del sólido" value={`${Math.round(view.pull * 100)} %`}>
+                <input type="range" min={0} max={1} step={0.02} value={view.pull} onChange={(e) => set({ pull: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
+              </Control>
+              <dl className="res-dl">
+                <dt>Suma de {view.n} {view.n === 1 ? info!.element : info!.many}</dt>
+                <dd>{num(sum, 5)}</dd>
+                <dt>Volumen exacto</dt>
+                <dd>{num(rev.volume, 5)}</dd>
+                <dt>Diferencia</dt>
+                <dd>{num(Math.abs(sum - rev.volume), 5)}</dd>
+              </dl>
+            </div>
+          </details>
+          <details className="nb-details">
+            <summary>Aspecto</summary>
+            <div className="ws-section-body">
+              <div className="seg" role="group" aria-label="Colores del sólido">
+                {COLORS.map(([mode, text]) => (
+                  <button key={mode} type="button" className={view.colors === mode ? 'seg-b on' : 'seg-b'} aria-pressed={view.colors === mode} onClick={() => set({ colors: mode })}>
+                    {text}
+                  </button>
+                ))}
+              </div>
+              <div className="fb-toggles">
+                {(
+                  [
+                    ['solid', 'Sólido'],
+                    ['slices', 'Rebanadas'],
+                    ['element', 'Un elemento'],
+                    ['region', 'Región'],
+                  ] as const
+                ).map(([key, text]) => (
+                  <label key={key} className="check">
+                    <input type="checkbox" checked={view.show[key]} onChange={(e) => show({ [key]: e.target.checked })} /> {text}
+                  </label>
+                ))}
+              </div>
+              <button type="button" className={view.pure ? 'btn btn-primary' : 'btn'} aria-pressed={view.pure} onClick={() => set({ pure: !view.pure, angle: 360, show: { ...view.show, solid: true } })}>
+                Solo el sólido
+              </button>
+            </div>
+          </details>
+        </WsSection>
       )}
-    </>
+    </Workspace>
   )
 }

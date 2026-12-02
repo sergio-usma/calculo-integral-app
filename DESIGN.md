@@ -238,8 +238,8 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 - **Disabled:** opacidad 0.45.
 
 ### Navigation
-- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con icono y borde translúcido que se invierten al estar activos. En pantallas de menos de 900px son solo icono, con nombre accesible y tooltip.
-- **Secciones:** seis: Inicio, Fundamentos, Cálculo I, Cálculo II, Graficar y Consultar. Los módulos no tienen color propio. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con icono sobre la etiqueta y la activa invertida.
+- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, tres botones con icono y borde translúcido que se invierten al estar activos: "Graficar" (a la izquierda), "Ajustes" y "Agente". Ajustes y Agente son solo icono por debajo de 1000px; Graficar, por debajo de 900px (con nombre accesible y tooltip) y en celular se oculta, porque ya está en la barra inferior.
+- **Secciones:** seis: Inicio, Fundamentos, Cálculo I, Cálculo II, Graficar y Consultar. Los módulos no tienen color propio. En computador, las cinco primeras (sin Graficar, que es un botón) van arriba como texto, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con icono sobre la etiqueta y la activa invertida.
 - **Subsección:** segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en Inicio: Hoy, Ruta y Plan y progreso; en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
@@ -292,7 +292,8 @@ En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante
 - **Guía:** las teclas de siempre viven en Consultar (`?tema=casio`).
 
 ### Graficar (`/graficar`)
-- **Qué es:** la calculadora de gráficas, abierta a todo público y sin depender del Final Boss. Cuatro modos en un control segmentado: Plano, Sólido de revolución, Superficie z = f(x, y) y Paramétricas. Todo son filas de la hoja: el margen dice qué es cada bloque y a la derecha va el trabajo.
+- **Qué es:** la calculadora de gráficas, abierta a todo público y sin depender del Final Boss. Cuatro modos en pestañas con icono: Plano, Sólido de revolución, Superficie y Paramétricas.
+- **Mesa de trabajo:** el dibujo, grande y fijo bajo la barra, ocupa el centro de la pantalla; los controles van a su derecha en bloques con filete (`Workspace`, `WsSection`, `Control`), separados del dibujo por la línea roja del margen. El cambio de una a dos columnas se decide con el ancho de la página (no el de la ventana): con el panel del agente abierto pasa solo a una columna. En una columna el dibujo va primero, fijo y bajo, para ver el resultado mientras se escribe. Lo secundario (imágenes, GeoGebra) va a todo el ancho debajo.
 - **Entradas:** una fila por fórmula (`GraphInputs`), cada una con su campo y una pastilla de color que oculta o muestra la curva. Hay **un solo teclado** (`Keypad`) para todas las filas: escribe en donde está el cursor; trae las variables del modo, la e y el igual. Los límites se escriben como números (`pi/2`, `2*pi`).
 - **Dibujo:** el plano usa `Graph`; el 3D, el escenario general (`src/graph/stage.ts`) con la paleta del cuaderno, de noche también. Los números de los ejes se esconden tras el sólido. El giro y el zoom no cambian la cámara cuando se edita un control: solo una fórmula nueva vuelve a encuadrar.
 - **Imágenes:** siete vistas fijas (cuatro isométricas: noreste, noroeste, sureste y suroeste; frente, planta y lateral), cada una encuadrada con las esquinas de la caja del dibujo, sobre papel blanco y sin conexión; descargables una a una o en una hoja con todas y los datos.

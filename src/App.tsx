@@ -77,7 +77,8 @@ function Shell() {
   }, [loc.pathname])
   const nav = (className: string) => (
     <nav className={className} aria-label="Secciones">
-      {SECTIONS.map((s) => (
+      {/* Graficar es un botón de la barra superior (junto a Ajustes); en la barra inferior sigue como una sección más. */}
+      {SECTIONS.filter((s) => className === 'tabbar' || s.root !== 'graficar').map((s) => (
         <Link key={s.label} to={s.to} className={s === section ? 'on' : ''} aria-current={s === section ? 'page' : undefined}>
           {className === 'tabbar' && <Icon name={s.icon} size={22} />}
           <span>{s.label}</span>
@@ -95,6 +96,10 @@ function Shell() {
           Cálculo <span>desde cero</span>
         </Link>
         {nav('mainnav')}
+        <Link className="btn-top btn-top-graph" to="/graficar" aria-current={section?.root === 'graficar' ? 'page' : undefined} aria-label="Graficar" title="Graficar: gráficas y sólidos en 2D y 3D">
+          <Icon name="cube" size={20} />
+          <span className="lbl">Graficar</span>
+        </Link>
         <Link className="btn-top" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined} aria-label="Ajustes" title="Ajustes">
           <Icon name="settings" size={20} />
           <span className="lbl">Ajustes</span>

@@ -5,8 +5,9 @@ import { useGraphAgent } from '../components/graph-agent'
 import { Graph } from '../components/Graph'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
-import { Icon } from '../components/Icon'
-import { Row } from '../components/Sheet'
+import { Icon, IconButton } from '../components/Icon'
+import type { IconName } from '../components/Icon'
+import { Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
@@ -34,11 +35,11 @@ const START: Entry[] = [
 
 const num = (v: number) => fmtNum(v, 4)
 
-const MODES: [Mode, string][] = [
-  ['plano', 'Plano'],
-  ['solido', 'Sólido de revolución'],
-  ['superficie', 'Superficie z = f(x, y)'],
-  ['parametricas', 'Paramétricas'],
+const MODES: [Mode, string, IconName][] = [
+  ['plano', 'Plano', 'graph'],
+  ['solido', 'Sólido de revolución', 'cube'],
+  ['superficie', 'Superficie', 'layers'],
+  ['parametricas', 'Paramétricas', 'route'],
 ]
 
 const parseEntries = (raw: string): Entry[] => {
@@ -77,23 +78,18 @@ export function Graficar() {
   }
   return (
     <div className="page graficar">
-      <Row>
+      <div className="gh">
         <h1>Graficar</h1>
-        <p className="lead">
-          Dibuja y calcula lo que escribas. En el plano, funciones <Tex>{'y=f(x)'}</Tex> o <Tex>{'x=g(y)'}</Tex>; en 3D, sólidos de revolución, superficies y curvas paramétricas, con sus vistas.
-        </p>
-        <div className="seg" role="group" aria-label="Qué quieres graficar">
-          {MODES.map(([id, text]) => (
-            <button key={id} type="button" className={mode === id ? 'seg-b on' : 'seg-b'} aria-pressed={mode === id} onClick={() => setMode(id)}>
-              {text}
+        <div className="gtabs" role="tablist" aria-label="Qué quieres graficar">
+          {MODES.map(([id, text, icon]) => (
+            <button key={id} type="button" role="tab" aria-selected={mode === id} className="gtab" onClick={() => setMode(id)}>
+              <Icon name={icon} size={18} />
+              <span>{text}</span>
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn-with-icon gs-share" onClick={() => void share()}>
-          <Icon name="copy" />
-          <span>{copied ? 'Enlace copiado' : 'Copiar un enlace a esta gráfica'}</span>
-        </button>
-      </Row>
+        <IconButton icon="copy" label={copied ? 'Enlace copiado' : 'Copiar un enlace a esta gráfica'} onClick={() => void share()} />
+      </div>
       {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
     </div>
   )
@@ -180,8 +176,23 @@ function PlaneMode() {
   }
 
   return (
-    <>
-      <Row rule margin={<><h2>Funciones</h2><p>Toca una fila para escribir en ella; el teclado de abajo es de todas.</p></>}>
+    <Workspace
+      stage={<Graph fill curves={plotted} view={fitted ?? DEFAULT_VIEW} regions={region} marks={points.map((p) => ({ x: p.x, y: p.y }))} onView={setSeen} />}
+      bar={
+        <button type="button" className="btn btn-with-icon" onClick={fit}>
+          <Icon name="graph" />
+          <span>Ajustar la vista</span>
+        </button>
+      }
+      below={
+        plotted.length > 0 ? (
+          <WsSection title="GeoGebra">
+            <GeoGebraBox commands={planeCommands(plotted.map((c) => ({ inverse: c.inverse, expr: c.expr })))} />
+          </WsSection>
+        ) : undefined
+      }
+    >
+      <WsSection title="Funciones" hint="Toca una fila para escribir en ella; el teclado es de todas.">
         <GraphInputs
           rows={rows}
           vars={['x', 'y']}
@@ -194,21 +205,8 @@ function PlaneMode() {
           }}
           addLabel="Añadir otra función"
         />
-      </Row>
-      <Row rule margin={<><h2>Gráfica</h2><p>Arrastra para mover, rueda o botones para acercar.</p></>}>
-        <Graph
-          curves={plotted}
-          view={fitted ?? DEFAULT_VIEW}
-          regions={region}
-          marks={points.map((p) => ({ x: p.x, y: p.y }))}
-          onView={setSeen}
-        />
-        <button type="button" className="btn btn-with-icon" onClick={fit}>
-          <Icon name="graph" />
-          <span>Ajustar la vista a las funciones</span>
-        </button>
-      </Row>
-      <Row rule margin={<><h2>Puntos</h2><p>Cortes con los ejes y entre curvas dentro de la ventana.</p></>}>
+      </WsSection>
+      <WsSection title="Puntos" hint="Cortes con los ejes y entre curvas dentro de la ventana.">
         {points.length ? (
           <ol className="gp-points">
             {points.map((p, i) => (
@@ -223,8 +221,8 @@ function PlaneMode() {
         ) : (
           <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
         )}
-      </Row>
-      <Row rule margin={<><h2>Área</h2><p>Entre una función y otra, o entre una y el eje X, de un límite a otro.</p></>}>
+      </WsSection>
+      <WsSection title="Área" hint="Entre una función y otra, o entre una y el eje X.">
         <div className="gp-area">
           <label>
             Arriba
@@ -259,20 +257,17 @@ function PlaneMode() {
             Entre los cortes
           </button>
         </div>
-        <p className="calc" role="status">
-          {areaProblem ?? (area === null ? 'Con estas funciones no se pudo calcular el área en ese intervalo.' : (
-            <>
-              Área: <b>{num(area)}</b>
-            </>
-          ))}
-        </p>
-      </Row>
-      {plotted.length > 0 && (
-        <Row rule margin={<h2>GeoGebra</h2>}>
-          <GeoGebraBox commands={planeCommands(plotted.map((c) => ({ inverse: c.inverse, expr: c.expr })))} />
-        </Row>
-      )}
-    </>
+        {areaProblem || area === null ? (
+          <p className="muted" role="status">
+            {areaProblem ?? 'Con estas funciones no se pudo calcular el área en ese intervalo.'}
+          </p>
+        ) : (
+          <p className="res-value" role="status">
+            <span className="muted res-label">Área </span>
+            {num(area)}
+          </p>
+        )}
+      </WsSection>
+    </Workspace>
   )
 }
-

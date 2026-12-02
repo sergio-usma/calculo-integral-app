@@ -5,9 +5,9 @@ import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
-import { Row } from '../components/Sheet'
 import { Stage3D } from '../components/Stage3D'
 import { ViewsPanel } from '../components/ViewsPanel'
+import { StageMessage, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { compileLatex, numberFrom } from '../graph/expressions'
 import { parametricCommands } from '../graph/geogebra'
@@ -124,8 +124,30 @@ export function ParametricMode() {
   const facts = problem ? [] : [`${names[0]} = ${cx.ok ? cx.expr : ''}`, `${names[1]} = ${cy.ok ? cy.expr : ''}`, `${names[2]} = ${cz.ok ? cz.expr : '0'}`, kind === 'curva' ? `t de ${a[0]} a ${a[1]}` : `u de ${a[0]} a ${a[1]}; v de ${b[0]} a ${b[1]}`]
 
   return (
-    <>
-      <Row rule margin={<><h2>Qué dibujar</h2><p>Una curva con un parámetro o una superficie con dos. Los ejemplos ya traen sus rangos.</p></>}>
+    <Workspace
+      stage={
+        problem ? (
+          <StageMessage tone="problem">{problem}</StageMessage>
+        ) : (
+          <Stage3D build={live} fitKey={fitKey} name="parametrica" description={kind === 'curva' ? 'Curva paramétrica en el espacio' : 'Superficie paramétrica en el espacio'} />
+        )
+      }
+      below={
+        !problem ? (
+          <>
+            <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
+              <ViewsPanel build={paper} signature={fitKey + colors} name="parametrica" title={kind === 'curva' ? 'Curva paramétrica' : 'Superficie paramétrica'} facts={facts} />
+            </WsSection>
+            {cx.ok && cy.ok && (
+              <WsSection title="GeoGebra">
+                <GeoGebraBox commands={parametricCommands(kind, cx.expr, cy.expr, cz.ok && zs.trim() ? cz.expr : '', kind === 'curva' ? [a[0], a[1]] : [a[0], a[1], b[0], b[1]])} />
+              </WsSection>
+            )}
+          </>
+        ) : undefined
+      }
+    >
+      <WsSection title="Qué dibujar" hint="Una curva con un parámetro o una superficie con dos. Los ejemplos ya traen sus rangos.">
         <div className="seg" role="group" aria-label="Tipo">
           <button type="button" className={kind === 'curva' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'curva'} onClick={() => setKind('curva')}>
             Curva (parámetro t)
@@ -141,9 +163,9 @@ export function ParametricMode() {
             </button>
           ))}
         </div>
-      </Row>
+      </WsSection>
 
-      <Row rule margin={<><h2>Las fórmulas</h2><p>Cada coordenada en función {letters}.</p></>}>
+      <WsSection title="Fórmulas" hint={`Cada coordenada en función ${letters}.`}>
         <GraphInputs rows={rows} vars={vars} onLatex={edit} />
         <div className="gp-area">
           <label>
@@ -177,34 +199,18 @@ export function ParametricMode() {
             </button>
           </div>
         )}
-      </Row>
+      </WsSection>
 
-      <Row rule margin={<><h2>En 3D</h2><p>Arrastra para girar; dos dedos o Ctrl y rueda para acercar.</p></>}>
-        {problem ? (
-          <p className="gs-problems" role="status">
-            {problem}
-          </p>
-        ) : (
-          <>
-            {mesh?.zRange && (
-              <p className="calc" role="status">
-                z va de <b>{num(mesh.zRange[0])}</b> a <b>{num(mesh.zRange[1])}</b>
-              </p>
-            )}
-            <Stage3D build={live} fitKey={fitKey} name="parametrica" description={kind === 'curva' ? 'Curva paramétrica en el espacio' : 'Superficie paramétrica en el espacio'} />
-          </>
-        )}
-      </Row>
-
-      <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
-        {problem ? <p className="muted">Primero escribe fórmulas que se puedan dibujar.</p> : <ViewsPanel build={paper} signature={fitKey + colors} name="parametrica" title={kind === 'curva' ? 'Curva paramétrica' : 'Superficie paramétrica'} facts={facts} />}
-      </Row>
-
-      {!problem && cx.ok && cy.ok && (
-        <Row rule margin={<h2>GeoGebra</h2>}>
-          <GeoGebraBox commands={parametricCommands(kind, cx.expr, cy.expr, cz.ok && zs.trim() ? cz.expr : '', kind === 'curva' ? [a[0], a[1]] : [a[0], a[1], b[0], b[1]])} />
-        </Row>
+      {!problem && mesh?.zRange && (
+        <WsSection title="Resultado">
+          <dl className="res-dl">
+            <dt>Altura mínima</dt>
+            <dd>{num(mesh.zRange[0])}</dd>
+            <dt>Altura máxima</dt>
+            <dd>{num(mesh.zRange[1])}</dd>
+          </dl>
+        </WsSection>
       )}
-    </>
+    </Workspace>
   )
 }

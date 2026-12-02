@@ -406,13 +406,13 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .key-expr { background: #1f5fa8; border-bottom-color: #123a68; max-width: 100%; overflow-wrap: anywhere; }
 /* Graficar: filas de entrada con un solo teclado, y los resultados como filas de la hoja. */
 .gi-rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
-.gi-line { display: flex; align-items: flex-start; gap: 8px; max-width: 720px; }
+.gi-line { display: flex; align-items: flex-start; gap: 8px; }
 .gi-field { flex: 1; min-width: 0; }
 .gi-field .mathfield { max-width: none; }
-.gi-swatch { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--swatch); background: transparent; color: var(--swatch); cursor: pointer; }
+.gi-swatch { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--swatch); background: transparent; color: var(--swatch); cursor: pointer; }
 .gi-swatch[aria-pressed='true'] { background: var(--swatch); color: #fff; }
 .gi-static { cursor: default; background: var(--swatch); }
-.gi-hint, .gi-error { margin: 2px 0 0 52px; font-size: 0.9rem; }
+.gi-hint, .gi-error { margin: 2px 0 0 44px; font-size: 0.9rem; }
 .gi-error { color: var(--red); font-weight: 600; }
 .gi .keypad { margin-top: 12px; }
 .gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -422,10 +422,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gp-area select, .gp-area input { min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; min-width: 110px; }
 .graficar .graph + .btn { margin-top: 10px; }
 .graficar .seg { margin-bottom: 12px; }
-.graficar .fb-canvas { height: clamp(300px, 56vh, 560px); }
 .gs-problems { margin: 0; padding-left: 1.2em; color: var(--red); font-weight: 600; }
 .gs-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.gs-share { display: flex; margin-top: 4px; }
 .gs-exact { margin: 8px 0 0; display: grid; gap: 6px; justify-items: start; }
 .ggb-commands { margin: 8px 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 0.85rem; white-space: pre; max-width: 100%; }
 .gs-range { display: block; max-width: 420px; margin: 10px 0; }
@@ -442,6 +440,63 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .vp-grid figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
 .vp-grid img { display: block; width: 100%; height: auto; }
 .vp-grid figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--line); font-size: 0.9rem; }
+
+/* Graficar como mesa de trabajo: el dibujo grande y fijo, los controles al lado. Con una sola columna, el dibujo va primero y fijo arriba. */
+.page.graficar { max-width: 1480px; container-type: inline-size; }
+.gh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 4px; min-height: 56px; }
+.gh h1 { margin: 0; font-size: 1.6rem; flex: 1; }
+.gh > .btn-icon { order: 2; }
+.gtabs { order: 3; display: flex; gap: 4px; flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.gtab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+.gtab:hover { border-color: var(--blue); }
+.gtab[aria-selected='true'] { background: var(--mark); border-color: var(--blue); font-weight: 700; }
+.ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ws > *, .ws-view, .s3d { min-width: 0; }
+.ws-stage { position: sticky; top: calc(var(--topbar-h) + 2px); z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 8px; background: var(--bg); }
+.ws-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ws-view { position: relative; height: clamp(200px, 34vh, 300px); min-height: 0; }
+.ws-view > .s3d, .ws-view > .graph, .ws-view > .ws-message, .ws-view > .contour { height: 100%; }
+.s3d { display: flex; flex-direction: column; gap: 6px; }
+.s3d .fb-canvas { flex: 1; height: auto; min-height: 0; }
+.s3d-views { display: flex; gap: 6px; align-items: center; }
+.s3d-scroll { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.s3d-view { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-family: inherit; font-size: 0.9rem; cursor: pointer; }
+.s3d-view:hover { border-color: var(--blue); }
+.graph-fill { display: flex; flex-direction: column; }
+.graph-fill svg { flex: none; }
+.ws-message { display: grid; place-items: center; padding: 24px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
+.ws-message.is-problem { color: var(--red); border-color: var(--red); font-weight: 600; }
+.ws-message p { margin: 0; max-width: 34ch; }
+.ws-panel { display: grid; align-content: start; min-width: 0; }
+.ws-section > .seg { justify-self: start; max-width: 100%; }
+.ws-section > .gs-buttons, .ws-section > .res-actions { justify-self: start; }
+.ws-section { display: grid; gap: 10px; padding: 16px 0 18px; border-top: 1px solid var(--line); min-width: 0; }
+.ws-section:first-child { padding-top: 4px; border-top: 0; }
+.ws-section h2 { margin: 0; font-size: 1.05rem; color: var(--blue); }
+.ws-hint { margin: -4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.ws-control { display: grid; gap: 4px; }
+.ws-control-head { display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; }
+.ws-control-value { font-variant-numeric: tabular-nums; color: var(--blue); }
+.ws-below { margin-top: 24px; border-top: 1px solid var(--line); }
+.ws-below .ws-section:first-child { padding-top: 16px; border-top: 0; }
+.res-value { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--blue); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.res-pi { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.res-dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; }
+.res-dl dt { color: var(--muted); }
+.res-dl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ws-view > .contour { overflow: auto; }
+.ws-section-body { display: grid; gap: 12px; padding: 4px 0 10px; }
+.ws-panel .nb-details > summary { min-height: 40px; padding: 6px 0; }
+.ws-panel .gs-buttons { margin-top: 0; }
+.res-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@container (min-width: 640px) { .ws-view { height: clamp(260px, 40vh, 420px); } }
+@container (min-width: 760px) { .gh h1 { flex: none; } .gtabs { order: 0; flex: 1 1 auto; } .gh > .btn-icon { margin-left: auto; } }
+@container (min-width: 980px) {
+  .ws { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 0 28px; align-items: start; }
+  .ws-stage { height: calc(100dvh - var(--topbar-h) - 84px); max-height: 780px; background: transparent; padding-top: 4px; }
+  .ws-view { flex: 1; height: auto; min-height: 320px; }
+  .ws-panel { padding-left: 24px; border-left: 2px solid var(--margin); }
+}
 
 /* La ruta: unidades del temario como filas del cuaderno. */
 .path-module { margin: 16px 0 0; }
@@ -460,7 +515,10 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .tab { display: inline-flex; align-items: center; gap: 8px; }
 .btn-top { gap: 8px; }
 /* En pantallas angostas los botones de la barra superior son solo icono (con nombre accesible y tooltip). */
-@media (max-width: 899px) { .btn-top .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* En celular, Graficar ya está en la barra inferior: no se repite arriba. */
+@media (max-width: 799px) { .btn-top.btn-top-graph { display: none; } }
+@media (max-width: 999px) { .btn-top:not(.btn-top-graph) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 899px) { .btn-top-graph .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .path-nav { flex-wrap: wrap; }
 
 /* Modo acompañante: una idea plegada bajo el paso que se puede comprobar. */

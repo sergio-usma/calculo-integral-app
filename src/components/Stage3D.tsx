@@ -9,7 +9,7 @@ import { VIEWS, fileName } from '../graph/views'
 import type { ViewId } from '../graph/views'
 import type { Palette } from '../solid/scene'
 import type { Vector2 } from 'three'
-import { Icon } from './Icon'
+import { IconButton } from './Icon'
 
 function useDarkMode() {
   const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
@@ -100,26 +100,22 @@ export function Stage3D({ build, fitKey, name, description, spin = false, handle
 
   if (failed) return <p className="note" role="status">Este navegador no pudo abrir el dibujo en 3D. La gráfica plana y los números funcionan igual.</p>
   return (
-    <>
+    <div className="s3d">
       <div className="fb-canvas" ref={box}>
         <canvas ref={canvas} role="img" aria-label={description} />
       </div>
-      <div className="fb-views" role="group" aria-label="Vistas del dibujo">
-        {VIEWS.map((v) => (
-          <button key={v.id} type="button" className="btn-tiny" onClick={() => stage.current?.setView(v.id)}>
-            {v.name}
-          </button>
-        ))}
-        <button type="button" className="btn-tiny fb-zoom" onClick={() => stage.current?.zoom(1 / 1.25)} aria-label="Acercar">
-          <Icon name="plus" size={14} />
-        </button>
-        <button type="button" className="btn-tiny fb-zoom" onClick={() => stage.current?.zoom(1.25)} aria-label="Alejar">
-          −
-        </button>
-        <button type="button" className="btn-tiny" onClick={download}>
-          <Icon name="download" size={14} /> Descargar esta vista
-        </button>
+      <div className="s3d-views" role="group" aria-label="Vistas del dibujo">
+        <div className="s3d-scroll">
+          {VIEWS.map((v) => (
+            <button key={v.id} type="button" className="s3d-view" onClick={() => stage.current?.setView(v.id)} title={v.name}>
+              {v.name}
+            </button>
+          ))}
+        </div>
+        <IconButton icon="plus" label="Acercar" className="btn" onClick={() => stage.current?.zoom(1 / 1.25)} />
+        <IconButton icon="minus" label="Alejar" className="btn" onClick={() => stage.current?.zoom(1.25)} />
+        <IconButton icon="download" label="Descargar esta vista" className="btn" onClick={download} />
       </div>
-    </>
+    </div>
   )
 }
