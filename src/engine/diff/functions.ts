@@ -74,7 +74,7 @@ function twoPoints(x1: number, y1: number, m: number, dx: number): Draft {
     diff: { kind: 'function', f: l.expr, zeros: [], y0: y1 - m * x1, points: [[x1, y1], [x2, y2]] },
     asks: [
       num('m', 'Pendiente', '¿Cuál es la **pendiente**?', `${m}`, ['Resta las $y$.', 'Resta las $x$.', 'Divide.'], 'Es el cambio de $y$ por unidad de $x$.', 'rectas'),
-      { id: 'recta', label: 'Ecuación: $y=$', prompt: 'Escribe la ecuación de la recta (lo que va después de $y=$).', type: 'expr', answer: l.expr, hints: ['Punto-pendiente.', 'Distribuye.', 'Despeja $y$.'], explain: 'Pasa por los dos puntos.', final: true, lesson: 'rectas' },
+      { id: 'recta', label: 'Ecuación de la recta', prompt: 'Escribe la ecuación de la recta.', type: 'expr', answer: l.expr, hints: ['Punto-pendiente.', 'Distribuye.', 'Despeja $y$.'], explain: 'Pasa por los dos puntos.', final: true, lesson: 'rectas' },
     ],
     plot: { curves: [{ expr: l.expr, label: 'recta', color: 'blue' }], points: [{ x: x1, y: y1, label: 'P' }, { x: x2, y: y2, label: 'Q' }], view: square((x1 + x2) / 2, (y1 + y2) / 2, Math.max(6, Math.abs(y2 - y1), Math.abs(dx) * 1.5)) },
   })
@@ -196,7 +196,7 @@ function build(q: { statement: string; given: string; steps: Step[]; a: number; 
     diff: { kind: 'function', f, zeros: [], y0: a * h * h + k, vertex: [h, k] },
     asks: [
       num('a', 'Coeficiente $a$', '¿Cuánto vale $a$?', `${a}`, ['Usa el dato del punto o la raíz.', 'Reemplaza en la forma canónica.', 'Despeja $a$.'], '$a$ decide la apertura y lo estrecha que es.', 'cuadratica', false),
-      { id: 'f', label: 'Función: $f(x)=$', prompt: 'Escribe la función cuadrática (puedes dejarla en forma canónica).', type: 'expr', answer: f, hints: ['Forma canónica.', 'El signo de $h$ cambia dentro del paréntesis.', 'Comprueba $f(h)=k$.'], explain: 'Se acepta cualquier forma equivalente.', final: true, lesson: 'cuadratica' },
+      { id: 'f', label: 'Función cuadrática', prompt: 'Escribe la función cuadrática (puedes dejarla en forma canónica).', type: 'expr', answer: f, hints: ['Forma canónica.', 'El signo de $h$ cambia dentro del paréntesis.', 'Comprueba $f(h)=k$.'], explain: 'Se acepta cualquier forma equivalente.', final: true, lesson: 'cuadratica' },
     ],
     plot: { curves: [{ expr: f, label: '$y=f(x)$', color: 'blue' }], points: [{ x: h, y: k, label: 'V' }], view: fit(fn(f), h - 5, h + 5) },
   })

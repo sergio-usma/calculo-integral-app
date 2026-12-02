@@ -5,7 +5,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { attemptNote } from '../agent/shown'
 import { bumpCounter } from '../app-storage'
-import { latexToExpr } from '../engine/latex'
+import { answerExpr } from '../engine/latex'
 import { diagnose, finalQuestions, lessonFor } from '../engine/practice'
 import { buildQuiz, texPreview } from '../engine/quiz'
 import type { Question } from '../engine/quiz'
@@ -288,7 +288,7 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
     e.preventDefault()
     if (empty || settled) return
     const wrong = questions.map((x, i) => {
-      const expr = x.kind === 'choice' ? '' : latexToExpr(texts[i])
+      const expr = x.kind === 'choice' ? '' : answerExpr(texts[i])
       return x.check(expr, choice) ? '' : diagnose(x, expr)
     })
     if (wrong.every((m) => !m)) {
@@ -470,6 +470,7 @@ function Answer({ q, label, value, disabled, onChange, onEnter, message }: { q: 
         disabled={disabled}
         variable={q.kind === 'expr' ? (q.v ?? 'x') : null}
         several={q.kind === 'nums'}
+        lead={q.lead}
         invalid={!!message}
         describedBy={`${id}-msg`}
         feedback={

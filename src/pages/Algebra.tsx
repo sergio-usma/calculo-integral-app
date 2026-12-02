@@ -8,7 +8,7 @@ import { UnitRow } from '../components/UnitRow'
 import { getMastery } from '../progress'
 import { nextItem, unitsOf } from '../path'
 import { isReturnPath } from '../engine/practice'
-import { latexToExpr } from '../engine/latex'
+import { answerExpr } from '../engine/latex'
 import { saveLast } from '../progress'
 import { MathField } from '../components/MathField'
 import { NotFound } from './NotFound'
@@ -63,7 +63,7 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
   const done = i >= qs.length
   const q = qs[i]
   const submit = () => {
-    const ok = q.ex.check(latexToExpr(ans))
+    const ok = q.ex.check(answerExpr(ans))
     recordAlg(q.lesson.id, ok)
     setRes([...res, ok])
     setShown(ok)
@@ -125,7 +125,7 @@ function Lesson({ l, volver }: { l: (typeof LESSONS)[number]; volver: string | n
   const [hint, setHint] = useState(false)
   const [streak, setStreak] = useState(0)
   const check = () => {
-    const ok = ex.check(latexToExpr(ans))
+    const ok = ex.check(answerExpr(ans))
     recordAlg(l.id, ok)
     saveLast({ kind: 'algebra', id: l.id })
     setRes(ok)

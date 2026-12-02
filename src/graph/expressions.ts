@@ -1,7 +1,7 @@
 /* Lo que se escribe en el campo de fórmulas (LaTeX) convertido en funciones que se pueden evaluar y dibujar.
    Todo a prueba de fallos: lo que no se entiende devuelve un mensaje, y fuera del dominio una función da NaN. */
 import { compile, parse } from 'mathjs/number'
-import { latexToExpr } from '../engine/latex'
+import { latexToExpr, stripLead } from '../engine/latex'
 
 /** Funciones que se pueden usar. El resto se rechaza. */
 const ALLOWED = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'sqrt', 'cbrt', 'exp', 'log', 'abs', 'floor', 'ceil', 'sign'])
@@ -24,11 +24,8 @@ export interface Failed {
 
 export type Result = Compiled | Failed
 
-/** Quita el «y =», «f(x) =», «z =» de la izquierda. */
-const LEFT = /^\s*(?:[a-zA-Z]\s*\(\s*[a-zA-Z](?:\s*,\s*[a-zA-Z])*\s*\)|[a-zA-Z])\s*=/
-
-/** El lado derecho: la fórmula sin su «y =». */
-export const rhs = (latex: string) => latex.replace(LEFT, '').trim()
+/** El lado derecho: la fórmula sin su «y =», «f(x) =» o «z =». */
+export const rhs = stripLead
 
 /** Cambia una variable por otra en una fórmula en LaTeX, sin tocar comandos como \\exp. */
 export const swapVariable = (latex: string, from: string, to: string) => latex.replace(new RegExp(`(?<![A-Za-z\\\\])${from}(?![A-Za-z])`, 'g'), to)
@@ -41,7 +38,7 @@ export function compileLatex(latex: string, vars: readonly string[]): Result {
   const text = latex.trim()
   if (!text) return { ok: false, error: 'Escribe una fórmula.' }
   if (text.length > MAX_LENGTH) return { ok: false, error: 'La fórmula es demasiado larga.' }
-  const body = text.replace(LEFT, '')
+  const body = stripLead(text)
   if (!body.trim()) return { ok: false, error: 'Falta la fórmula después del signo igual.' }
   const expr = latexToExpr(body)
   if (expr.includes('?')) return { ok: false, error: 'La fórmula está incompleta: falta un número o un paréntesis.' }

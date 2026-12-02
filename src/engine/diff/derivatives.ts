@@ -273,10 +273,10 @@ function tangent(terms: Term[], x0: number, through?: [number, number]): Draft {
   })
   const asks: Ask[] = [
     { id: 'm', label: 'Pendiente de la tangente', prompt: `¿Cuál es la pendiente de la recta tangente en $x=${x0}$?`, type: 'num', answer: `${m}`, hints: ['Deriva la función.', `Evalúa la derivada en $x=${x0}$.`, 'No uses la función original.'], explain: '$m_{T}=f\'(x_{0})$.', lesson: 'signos' },
-    eq('tan', 'Recta tangente: $y=$', `Escribe la **recta tangente** en $x=${x0}$ (lo que va después de $y=$).`, tan.expr, ['Usa $y-y_{0}=m\\left(x-x_{0}\\right)$.', `El punto es $${point(x0, y0)}$.`, 'Despeja $y$.']),
-    eq('nor', 'Recta normal: $y=$', 'Escribe la **recta normal** en el mismo punto (lo que va después de $y=$).', nor.expr, ['Su pendiente es $-\\frac{1}{m_{T}}$.', 'Pasa por el mismo punto.', 'Despeja $y$.']),
+    eq('tan', 'Recta tangente', `Escribe la **recta tangente** en $x=${x0}$.`, tan.expr, ['Usa $y-y_{0}=m\\left(x-x_{0}\\right)$.', `El punto es $${point(x0, y0)}$.`, 'Despeja $y$.']),
+    eq('nor', 'Recta normal', 'Escribe la **recta normal** en el mismo punto.', nor.expr, ['Su pendiente es $-\\frac{1}{m_{T}}$.', 'Pasa por el mismo punto.', 'Despeja $y$.']),
   ]
-  if (par_) asks.push(eq('par', 'Recta paralela: $y=$', `Escribe la recta **paralela** a la tangente que pasa por $Q=${Q}$ (lo que va después de $y=$).`, par_.expr, ['Tiene la misma pendiente que la tangente.', `Pasa por $${Q}$.`, 'Despeja $y$.']))
+  if (par_) asks.push(eq('par', 'Recta paralela', `Escribe la recta **paralela** a la tangente que pasa por $Q=${Q}$.`, par_.expr, ['Tiene la misma pendiente que la tangente.', `Pasa por $${Q}$.`, 'Despeja $y$.']))
   // Misma escala en los dos ejes: así la normal se ve perpendicular.
   const half = Math.max(6, Math.min(14, Math.abs(y0)))
   return draft({

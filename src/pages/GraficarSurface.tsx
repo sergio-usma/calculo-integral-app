@@ -11,6 +11,7 @@ import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { Control, FullscreenTool, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
+import { stripLead } from '../engine/latex'
 import { fn2, numberFrom } from '../graph/expressions'
 import { surfaceCommands } from '../graph/geogebra'
 import { useField } from '../graph/persist'
@@ -30,7 +31,7 @@ const EXAMPLES: [string, string][] = [
 const num = (v: number) => fmtNum(v, 4)
 
 export function SurfaceMode() {
-  const [latex, setLatex] = useField<string>('superficie', 'latex', '\\sin x\\cos y')
+  const [latex, setLatex] = useField<string>('superficie', 'latex', 'z=\\sin x\\cos y')
   const [xa0, setXa] = useField<string>('superficie', 'xa', '-3')
   const [xb0, setXb] = useField<string>('superficie', 'xb', '3')
   const [ya0, setYa] = useField<string>('superficie', 'ya', '-3')
@@ -75,7 +76,7 @@ export function SurfaceMode() {
   useGraphAgent({
     id: 'graficar-superficie',
     title: 'Graficar: superficie z = f(x, y)',
-    statement: `z=${latex.replace(/^\s*z\s*=/, '')}`,
+    statement: `z=${stripLead(latex)}`,
     method: 'Superficie, curvas de nivel y plano de corte',
     lines: [],
     extra: ready ? `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR». ${facts.join('. ')}.${cutOn ? ` Tiene activo un plano de corte en z = ${num(level)}.` : ''}` : 'LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR»; la función todavía no se puede dibujar.',
@@ -153,10 +154,10 @@ export function SurfaceMode() {
       }
     >
       <WsSection title="Función" hint="De x e y. Prueba un ejemplo o escribe la tuya.">
-        <GraphInputs rows={[{ id: 1, latex, color: '#1f5fa8', visible: true, label: 'z = f(x, y)', error: f.ok || !latex.trim() ? undefined : f.error }]} vars={['x', 'y']} onLatex={(_, l) => setLatex(l)} />
+        <GraphInputs rows={[{ id: 1, latex, color: '#1f5fa8', visible: true, label: 'z = f(x, y)', leads: ['z='], error: f.ok || !latex.trim() ? undefined : f.error }]} vars={['x', 'y']} onLatex={(_, l) => setLatex(l)} />
         <div className="gs-buttons" role="group" aria-label="Ejemplos">
           {EXAMPLES.map(([name, tex]) => (
-            <button key={name} type="button" className="btn-tiny" onClick={() => setLatex(tex)}>
+            <button key={name} type="button" className="btn-tiny" onClick={() => setLatex(`z=${tex}`)}>
               {name}
             </button>
           ))}

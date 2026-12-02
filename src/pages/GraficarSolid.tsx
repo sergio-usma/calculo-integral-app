@@ -83,8 +83,8 @@ function viewOf(region: Region | null, axis: { horizontal: boolean; c: number } 
 
 export function SolidMode() {
   const [variable, setVariable] = useField<Variable>('solido', 'variable', 'x')
-  const [top, setTop] = useField<string>('solido', 'top', '\\sqrt{x}')
-  const [bottom, setBottom] = useField<string>('solido', 'bottom', 'x^{2}')
+  const [top, setTop] = useField<string>('solido', 'top', 'f(x)=\\sqrt{x}')
+  const [bottom, setBottom] = useField<string>('solido', 'bottom', 'g(x)=x^{2}')
   const [from, setFrom] = useField<string>('solido', 'from', '0')
   const [to, setTo] = useField<string>('solido', 'to', '1')
   const [axisKind, setAxisKind] = useField<AxisSpec['kind']>('solido', 'axisKind', 'x')
@@ -170,8 +170,8 @@ export function SolidMode() {
   const show = (change: Partial<SolidView['show']>) => set({ pure: false, show: { ...view.show, ...change } })
 
   const rows: InputRow[] = [
-    { id: 1, latex: top, color: '#1f5fa8', visible: true, label: variable === 'x' ? 'Curva de arriba, y = f(x)' : 'Curva de la derecha, x = g(y)', error: ft.ok || !top.trim() ? undefined : ft.error },
-    { id: 2, latex: bottom, color: '#c0392b', visible: true, label: variable === 'x' ? 'Curva de abajo, y = g(x)' : 'Curva de la izquierda, x = h(y)', error: fb.ok ? undefined : fb.error, hint: 'Déjala vacía para usar el eje.' },
+    { id: 1, latex: top, color: '#1f5fa8', visible: true, label: variable === 'x' ? 'Curva de arriba, y = f(x)' : 'Curva de la derecha, x = f(y)', leads: [`f(${variable})=`], error: ft.ok || !top.trim() ? undefined : ft.error },
+    { id: 2, latex: bottom, color: '#c0392b', visible: true, label: variable === 'x' ? 'Curva de abajo, y = g(x)' : 'Curva de la izquierda, x = g(y)', leads: [`g(${variable})=`], error: fb.ok ? undefined : fb.error, hint: 'Déjala vacía para usar el eje.' },
   ]
   const edit = (id: number, latex: string) => (id === 1 ? setTop(latex) : setBottom(latex))
 

@@ -18,6 +18,8 @@ export interface InputRow {
   label: string
   /** Texto breve a la derecha del campo (por ejemplo «x en función de y»). */
   hint?: ReactNode
+  /** Lados izquierdos que ofrece la tecla de nombre («f(x)=», «f(y)=»). El primero es con el que nace la fila vacía. */
+  leads?: string[]
 }
 
 interface Props {
@@ -37,6 +39,8 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
   const handles = useRef(new Map<number, MathFieldHandle>())
   const [active, setActive] = useState<number | null>(null)
   const target = () => handles.current.get(active !== null && handles.current.has(active) ? active : rows[0]?.id)
+  // La tecla de nombre muestra el de la fila donde está el cursor.
+  const current = rows.find((r) => r.id === active) ?? rows[0]
   return (
     <div className="gi">
       <ul className="gi-rows">
@@ -65,6 +69,7 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   onChange={(latex) => onLatex(row.id, latex)}
                   keypad={false}
                   invalid={!!row.error}
+                  lead={row.leads?.[0]}
                   onFocus={() => setActive(row.id)}
                   fieldRef={(h) => {
                     if (h) handles.current.set(row.id, h)
@@ -89,7 +94,7 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
           <span>{addLabel}</span>
         </button>
       )}
-      <Keypad keys={graphKeys(vars)} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
+      <Keypad keys={graphKeys(vars, current?.leads ?? [])} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
     </div>
   )
 }

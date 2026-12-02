@@ -21,6 +21,18 @@ const FUNCTIONS: Record<string, string> = {
 const INVERSE: Record<string, string> = { sin: 'asin', cos: 'acos', tan: 'atan' }
 const CONSTANTS: Record<string, string> = { '\\pi': 'pi', '\\theta': 'theta', '\\exponentialE': 'e', 'θ': 'theta', 'π': 'pi' }
 const OPERATORS: Record<string, string> = { '+': '+', '-': '-', '−': '-', '*': '*', '/': '/', '=': '=', ';': ';', '\\cdot': '*', '\\times': '*', '\\div': '/' }
+/** Un lado izquierdo al principio, tal como lo escribe MathLive: «y=», «F(x)=», «f'(x)=», «x(u,v)=», «\frac{du}{dx}=». */
+const LEAD = /^\s*(?:\\frac\{(?:\\mathrm\{d\}|d)\s*[a-zA-Z]\}\{(?:\\mathrm\{d\}|d)\s*[a-zA-Z]\}|(?:\\mathrm\{[a-zA-Z]\}|[a-zA-Z])\s*(?:'{1,2}|\^\{?\\prime\}?|\^\{\\prime\\prime\})?\s*(?:(?:\\left)?\(\s*[a-zA-Z](?:\s*,\s*[a-zA-Z])*\s*(?:\\right)?\))?)\s*=/
+
+/** El lado izquierdo con su «=» («F(x)=»), o null si la fórmula empieza sin él. */
+export const leadOf = (latex: string): string | null => latex.match(LEAD)?.[0].trim() ?? null
+
+/** La fórmula sin su lado izquierdo: se acepta con «f(x)=» o sin él. */
+export const stripLead = (latex: string) => latex.replace(LEAD, '').trim()
+
+/** Lo escrito en un campo, listo para corregir: sin el lado izquierdo y en la sintaxis del evaluador. */
+export const answerExpr = (latex: string) => latexToExpr(stripLead(latex))
+
 /** Algo falta o no se entiende: el evaluador lo rechaza. */
 const MISSING = '?'
 

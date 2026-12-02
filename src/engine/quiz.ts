@@ -123,7 +123,37 @@ export interface Question {
   /** Lección de Fundamentos que más ayuda. */
   lesson?: string
   chips?: string[]
+  /** Lado izquierdo con el que nace el campo cuando la respuesta es una función o una recta («F(x)=», «y=»). */
+  lead?: string
   check: (answer: string, choice?: number) => boolean
+}
+
+/** El lado izquierdo de cada pregunta que pide una función: así se escribe siempre «f'(x)=», «F(x)=» o «y=». */
+const LEADS: Record<string, string> = {
+  df: "f'(x)=",
+  d: "F'(x)=",
+  F: 'F(x)=',
+  final: 'F(x)=',
+  tan: 'y=',
+  nor: 'y=',
+  par: 'y=',
+  recta: 'y=',
+  model: 'f(x)=',
+  f: 'f(x)=',
+  u: 'u=',
+  du: '\\frac{du}{dx}=',
+  g: 'g(u)=',
+  dv: 'v=',
+  x: 'x=',
+  R: 'R(x)=',
+  r: 'r(x)=',
+}
+
+/** Solo las expresiones que son una función tienen lado izquierdo; «h» es h(x) salvo cuando el integrando va en θ. */
+const withLead = (q: Question): Question => {
+  if (q.kind !== 'expr' || q.lead) return q
+  const lead = q.id === 'h' ? (q.v === 'x' ? 'h(x)=' : undefined) : LEADS[q.id]
+  return lead ? { ...q, lead } : q
 }
 
 const J = (s: string) => s.replace(/\*\*/g, '^')
@@ -215,7 +245,7 @@ function mixed(q: Question, id: string): Question {
   }
 }
 
-export const buildQuiz = (p: Problem): Question[] => ordered(p).map((q) => mixed(q, p.id))
+export const buildQuiz = (p: Problem): Question[] => ordered(p).map((q) => withLead(mixed(q, p.id)))
 
 function ordered(p: Problem): Question[] {
   if (p.asks) return p.asks.map(askQ)

@@ -11,8 +11,12 @@ export interface Key {
   name: string
   /** LaTeX que inserta; #@ es lo anterior, #0 lo seleccionado, #? un hueco. */
   insert?: string
-  command?: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar'
+  /** `lead`: pone `insert` como lado izquierdo de la fila («f(x)=»), en lugar del que tenga. */
+  command?: 'deleteBackward' | 'moveToPreviousChar' | 'moveToNextChar' | 'lead'
 }
+
+/** Columnas de la calculadora. Toda fila va llena: ningún teclado deja huecos. */
+export const COLUMNS = 6
 
 const digit = (d: string): Key => ({ tex: d, name: d, insert: d })
 const BACK: Key = { tex: '\\leftarrow', name: 'Mover el cursor a la izquierda', command: 'moveToPreviousChar' }
@@ -43,13 +47,42 @@ export const FUNCTIONS: Key[] = [
   fn('arctan'),
 ]
 
+/** Con una quinta fila en la calculadora, la columna de funciones crece a 5 filas con estas dos. */
+const MORE_FUNCTIONS: Key[] = [fn('arccos'), fn('cot')]
+
+/** Las funciones de la columna lateral: dos por fila, tantas filas como la calculadora. */
+export const sideFunctions = (rows: number): Key[] => (rows > 4 ? [...FUNCTIONS, ...MORE_FUNCTIONS] : FUNCTIONS)
+
+/** La tecla que escribe el lado izquierdo («f(x)=», «y=», «F(x)=»): crea el hábito de nombrar la función. */
+export const leadKey = (lead: string): Key => ({
+  tex: lead,
+  name: `Empezar con ${lead.replace(/\\frac\{(\w+)\}\{(\w+)\}/, '$1/$2').replace(/\\left|\\right|\\/g, '')}`,
+  insert: lead,
+  command: 'lead',
+})
+
+/** Con qué se completa la última fila, en este orden: teclas útiles que no están en otra parte del teclado. */
+const FILL: Key[] = [
+  { tex: '\\square^{3}', name: 'al cubo', insert: '#@^{3}' },
+  { tex: '\\sqrt[3]{\\square}', name: 'raíz cúbica', insert: '\\sqrt[3]{#0}' },
+  { tex: '\\frac{1}{\\square}', name: 'uno sobre', insert: '\\frac{1}{#0}' },
+  { tex: '\\sqrt[\\square]{\\square}', name: 'raíz enésima', insert: '\\sqrt[#?]{#0}' },
+]
+
+/** Completa la última fila hasta llenar las seis columnas. */
+const full = (keys: Key[]): Key[] => {
+  const out = [...keys]
+  for (let i = 0; out.length % COLUMNS; i++) out.push(FILL[i % FILL.length])
+  return out
+}
+
 /** Desde este ancho, las funciones caben al lado de la calculadora. */
 const SIDE_FROM = 640
 
 const variableKey = (v: string): Key => ({ tex: v === 'theta' ? '\\theta' : v, name: `variable ${v}`, insert: v === 'theta' ? '\\theta' : v })
 
-/** Las teclas según lo que pide la pregunta: variable, solo número o varios valores. */
-export function mathKeys(variable: string | null, several: boolean): Key[] {
+/** Las teclas según lo que pide la pregunta: variable, solo número o varios valores; si la respuesta es una función, su lado izquierdo. */
+export function mathKeys(variable: string | null, several: boolean, lead?: string): Key[] {
   const letter: Key = variable ? variableKey(variable) : { tex: 'e', name: 'número e', insert: 'e' }
   const separator: Key = several ? { tex: ';', name: 'separar valores', insert: ';' } : { tex: '.', name: 'punto decimal', insert: '.' }
   // Seis columnas: se lee como una calculadora.
@@ -58,17 +91,18 @@ export function mathKeys(variable: string | null, several: boolean): Key[] {
     digit('4'), digit('5'), digit('6'), TIMES, OPEN, CLOSE,
     digit('1'), digit('2'), digit('3'), MINUS, SQUARE, ROOT,
     digit('0'), separator, PI, PLUS, BACK, NEXT,
+    ...(lead ? full([leadKey(lead), EQUALS]) : []),
   ]
 }
 
-/** Las teclas de «Graficar»: la misma calculadora, con las variables que pide cada modo, la e y el igual. */
-export function graphKeys(vars: string[]): Key[] {
+/** Las teclas de «Graficar»: la misma calculadora y una fila con los lados izquierdos, las variables de cada modo y el igual. */
+export function graphKeys(vars: string[], leads: string[] = []): Key[] {
   return [
     digit('7'), digit('8'), digit('9'), FRACTION, POWER, ROOT,
     digit('4'), digit('5'), digit('6'), TIMES, OPEN, CLOSE,
     digit('1'), digit('2'), digit('3'), MINUS, SQUARE, PLUS,
     digit('0'), { tex: '.', name: 'punto decimal', insert: '.' }, PI, EULER, BACK, NEXT,
-    ...vars.map(variableKey), EQUALS,
+    ...full([...leads.map(leadKey), ...vars.map(variableKey), EQUALS]),
   ]
 }
 
@@ -134,7 +168,7 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     <button
       type="button"
       key={k.name}
-      className="key-math"
+      className={k.command !== 'lead' ? 'key-math' : `key-math key-lead${k.tex.replace(/\\[a-z]+|[{}]/g, '').length > 6 ? ' key-long' : ''}`}
       aria-label={k.name}
       // No quitar el foco (ni el cursor) del campo al tocar una tecla.
       onPointerDown={(e) => e.preventDefault()}
@@ -144,13 +178,24 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     </button>
   )
 
+  // La columna de funciones tiene tantas filas como la calculadora: las dos quedan llenas y a la misma altura.
+  const rows = Math.ceil(keys.length / COLUMNS)
+  const functions = sideFunctions(rows)
   return (
     <div ref={host}>
-      <div className={wide ? 'keypad keypad-wide' : 'keypad'} role="toolbar" aria-label={label} ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
+      <div
+        className={wide ? 'keypad keypad-wide' : 'keypad'}
+        role="toolbar"
+        aria-label={label}
+        ref={pad}
+        onKeyDown={move}
+        onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}
+        style={{ ['--rows' as string]: rows, ['--fn-cols' as string]: functions.length / 2 }}
+      >
         <div className="keypad-main">{keys.map(button)}</div>
         {wide ? (
           <div className="keypad-side">
-            {FUNCTIONS.map(button)}
+            {functions.map(button)}
             {button(DELETE)}
           </div>
         ) : (
@@ -162,7 +207,7 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
               {button(DELETE)}
             </div>
             <div id={id} className="keypad-functions" hidden={!more}>
-              {FUNCTIONS.map(button)}
+              {functions.map(button)}
             </div>
           </>
         )}

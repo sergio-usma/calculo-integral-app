@@ -6,8 +6,8 @@ import { intersections, roots } from './numeric'
 export type RowKind = 'fun' | 'inv'
 export type View = [number, number, number, number]
 
-/** `x = …` es x en función de y; todo lo demás (y = …, f(x) = …, o solo la fórmula) es y en función de x. */
-export const kindOf = (latex: string): RowKind => (/^\s*x\s*=/.test(latex) ? 'inv' : 'fun')
+/** `x = …` o `g(y) = …` es x en función de y; todo lo demás (y = …, f(x) = …, o solo la fórmula) es y en función de x. */
+export const kindOf = (latex: string): RowKind => (/^\s*(?:x|[a-zA-Z]\s*(?:\\left)?\(\s*y\s*(?:\\right)?\))\s*=/.test(latex) ? 'inv' : 'fun')
 
 export interface Curve {
   id: number

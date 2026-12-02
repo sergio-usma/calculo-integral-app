@@ -11,6 +11,7 @@ import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { StageMessage, Tools, ToolMenu, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
+import { stripLead } from '../engine/latex'
 import { compileLatex, numberFrom } from '../graph/expressions'
 import { parametricCommands } from '../graph/geogebra'
 import { useField } from '../graph/persist'
@@ -43,13 +44,17 @@ const PRESETS: Preset[] = [
 ]
 
 const num = (v: number) => fmtNum(v, 4)
-const rhsOf = (latex: string) => latex.trim()
+const rhsOf = (latex: string) => stripLead(latex)
+/** El lado izquierdo de cada coordenada: «x(t)=» en una curva, «x(u,v)=» en una superficie. */
+const leadOf = (letter: string, kind: Kind) => `${letter}(${kind === 'curva' ? 't' : 'u,v'})=`
+/** Una fórmula del ejemplo con su lado izquierdo (las vacías siguen vacías). */
+const withLead = (letter: string, kind: Kind, latex: string) => (latex ? leadOf(letter, kind) + latex : '')
 
 export function ParametricMode() {
   const [kind, setKind] = useField<Kind>('parametricas', 'kind', 'curva')
-  const [xs, setX] = useField<string>('parametricas', 'x', PRESETS[0].x)
-  const [ys, setY] = useField<string>('parametricas', 'y', PRESETS[0].y)
-  const [zs, setZ] = useField<string>('parametricas', 'z', PRESETS[0].z)
+  const [xs, setX] = useField<string>('parametricas', 'x', withLead('x', 'curva', PRESETS[0].x))
+  const [ys, setY] = useField<string>('parametricas', 'y', withLead('y', 'curva', PRESETS[0].y))
+  const [zs, setZ] = useField<string>('parametricas', 'z', withLead('z', 'curva', PRESETS[0].z))
   const [a0s, setA0] = useField<string>('parametricas', 'a0', PRESETS[0].a[0])
   const [a1s, setA1] = useField<string>('parametricas', 'a1', PRESETS[0].a[1])
   const [b0s, setB0] = useField<string>('parametricas', 'b0', '0')
@@ -103,16 +108,16 @@ export function ParametricMode() {
   const s3 = useRef<Stage3DHandle>(null)
   const names = kind === 'curva' ? ['x(t)', 'y(t)', 'z(t)'] : ['x(u, v)', 'y(u, v)', 'z(u, v)']
   const rows: InputRow[] = [
-    { id: 1, latex: xs, color: '#1f5fa8', visible: true, label: names[0], error: errors.find((e) => e.startsWith('x:'))?.slice(3) },
-    { id: 2, latex: ys, color: '#c0392b', visible: true, label: names[1], error: errors.find((e) => e.startsWith('y:'))?.slice(3) },
-    { id: 3, latex: zs, color: '#2e8b57', visible: true, label: names[2], error: errors.find((e) => e.startsWith('z:'))?.slice(3), hint: 'Déjala vacía para una curva o superficie plana.' },
+    { id: 1, latex: xs, color: '#1f5fa8', visible: true, label: names[0], leads: [leadOf('x', kind)], error: errors.find((e) => e.startsWith('x:'))?.slice(3) },
+    { id: 2, latex: ys, color: '#c0392b', visible: true, label: names[1], leads: [leadOf('y', kind)], error: errors.find((e) => e.startsWith('y:'))?.slice(3) },
+    { id: 3, latex: zs, color: '#2e8b57', visible: true, label: names[2], leads: [leadOf('z', kind)], error: errors.find((e) => e.startsWith('z:'))?.slice(3), hint: 'Déjala vacía para una curva o superficie plana.' },
   ]
   const edit = (id: number, latex: string) => (id === 1 ? setX(latex) : id === 2 ? setY(latex) : setZ(latex))
   const load = (preset: Preset) => {
     setKind(preset.kind)
-    setX(preset.x)
-    setY(preset.y)
-    setZ(preset.z)
+    setX(withLead('x', preset.kind, preset.x))
+    setY(withLead('y', preset.kind, preset.y))
+    setZ(withLead('z', preset.kind, preset.z))
     setA(preset.a)
     setB(preset.b ?? ['0', '2*pi'])
   }

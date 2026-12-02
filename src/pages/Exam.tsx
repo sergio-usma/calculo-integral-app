@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { Graph } from '../components/Graph'
 import { MathField } from '../components/MathField'
 import { Row } from '../components/Sheet'
-import { latexToExpr } from '../engine/latex'
+import { answerExpr } from '../engine/latex'
 import { Md, Tex } from '../components/Tex'
 import { lessonHref, practiceHref } from '../courses'
 import { generate } from '../engine'
@@ -34,7 +34,7 @@ interface Score {
 }
 
 function grade(p: Problem, a: Answer): Score {
-  const expr = latexToExpr(a.text)
+  const expr = answerExpr(a.text)
   const parts: Score['parts'] = []
   if (p.kind === 'integral') {
     parts.push({ name: 'Método identificado', ok: a.method === methodIdx(p), pts: 1 })
@@ -263,7 +263,7 @@ function ExamRun({ initial, onExit }: { initial: ExamState; onExit: () => void }
           </label>
           <div className="field">
             <span>Resultado <Tex>{'F(x)'}</Tex> (sin la constante)</span>
-            <MathField key={cur} label="Resultado F(x)" value={a.text} onChange={(text) => upd(cur, { text })} />
+            <MathField key={cur} label="Resultado F(x)" lead="F(x)=" value={a.text} onChange={(text) => upd(cur, { text })} />
           </div>
         </Row>
       ) : p.kind === 'volume' ? (

@@ -5,9 +5,13 @@ import { DEFAULT_SETTINGS, PROVIDERS, PROXY_MODEL, PROXY_URL } from '../agent/se
 import { REFUSAL } from '../agent/system'
 import type { ProviderId } from '../agent/settings'
 import { Row } from '../components/Sheet'
+import { Tex } from '../components/Tex'
+import { Switch } from '../components/Workspace'
+import { setLeadOn, useLeadPref } from '../prefs'
 
 export function Config() {
   const { settings, setSettings, configured } = useAgent()
+  const leadPref = useLeadPref()
   const [show, setShow] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const [testing, setTesting] = useState(false)
@@ -31,8 +35,19 @@ export function Config() {
   return (
     <div className="page">
       <Row>
-        <h1>Ajustes del agente de IA</h1>
-        <p className="lead">
+        <h1>Ajustes</h1>
+        <p className="lead">Cómo se escriben las funciones en toda la app y, si quieres, la conexión del agente de IA.</p>
+      </Row>
+      <Row rule margin={<h2>Escritura</h2>}>
+        <Switch checked={leadPref} onChange={setLeadOn}>
+          Empezar cada función con su nombre, como <Tex>{'f(x)='}</Tex>
+        </Switch>
+        <p className="muted">
+          Los campos de funciones nacen con su lado izquierdo ya escrito, como en el cuaderno. Escribirlo siempre ayuda a no confundir una función con un número. Puedes borrarlo: la respuesta se acepta igual y solo verás un recordatorio. Apágalo si prefieres empezar con el campo vacío.
+        </p>
+      </Row>
+      <Row rule margin={<h2>Agente de IA</h2>}>
+        <p>
           {PROXY_URL ? 'El agente incluido funciona sin clave y solo responde dudas de Cálculo y de los ejercicios de la app. También puedes usar tu propia clave de API (API key).' : 'Pega tu propia clave de API (API key).'} El agente es <b>opcional</b>: toda la app funciona sin él. Con él puedes pedir explicaciones más profundas de cada línea del procedimiento y del código Python.
         </p>
       </Row>

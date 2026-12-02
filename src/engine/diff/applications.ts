@@ -275,7 +275,7 @@ function implicit(q: Implicit): Draft {
     diff: { kind: 'implicit', F: q.F, x0: q.x0, y0: q.y0, slope: m.n / m.d },
     asks: [
       numAsk('slope', 'Pendiente $y\'$', `¿Cuánto vale $y'$ en $P=${P}$?`, fexpr(m), ['Deriva implícitamente.', 'Despeja $y\'$.', 'Reemplaza $x$ e $y$.'], 'Es la pendiente de la tangente en ese punto.'),
-      { id: 'tan', label: 'Recta tangente: $y=$', prompt: 'Escribe la **recta tangente** en $P$ (lo que va después de $y=$).', type: 'expr', answer: tan.expr, pts: [-1.3, 0.4, 1.7], hints: ['Usa $y-y_{0}=m\\left(x-x_{0}\\right)$.', `El punto es $${P}$.`, 'Despeja $y$.'], explain: 'Misma fórmula punto-pendiente.', final: true, lesson: 'despejar' },
+      { id: 'tan', label: 'Recta tangente', prompt: 'Escribe la **recta tangente** en $P$.', type: 'expr', answer: tan.expr, pts: [-1.3, 0.4, 1.7], hints: ['Usa $y-y_{0}=m\\left(x-x_{0}\\right)$.', `El punto es $${P}$.`, 'Despeja $y$.'], explain: 'Misma fórmula punto-pendiente.', final: true, lesson: 'despejar' },
     ],
     plot: q.plot ? { curves: [...q.plot, { expr: tan.expr, label: 'tangente', color: 'red' }], points: [{ x: q.x0, y: q.y0, label: 'P' }], view: square(0, 0, half * 1.6) } : undefined,
   })

@@ -31,9 +31,14 @@ interface Entry {
 }
 
 const START: Entry[] = [
-  { id: 1, latex: 'x^{2}', color: COLORS[0], visible: true },
-  { id: 2, latex: '\\sqrt{x}', color: COLORS[1], visible: true },
+  { id: 1, latex: 'f(x)=x^{2}', color: COLORS[0], visible: true },
+  { id: 2, latex: 'g(x)=\\sqrt{x}', color: COLORS[1], visible: true },
 ]
+
+/** Nombres de las funciones del plano, en orden: cada fila nueva toma el siguiente libre. */
+const NAMES = ['f', 'g', 'h', 'p', 'q', 'r', 's', 'k', 'm', 'n']
+/** El nombre que ya trae una fila («g» en «g(x)=…»), o null. */
+const nameOf = (latex: string) => latex.match(/^\s*([a-zA-Z])\s*(?:\\left)?\(/)?.[1] ?? null
 
 const num = (v: number) => fmtNum(v, 4)
 
@@ -159,9 +164,14 @@ function PlaneMode() {
     extra: `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR», modo plano. ${points.length ? `Puntos visibles: ${points.slice(0, 8).map((p) => `(${num(p.x)}, ${num(p.y)})`).join('; ')}.` : 'No hay cortes visibles.'}${area !== null ? ` Área calculada: ${num(area)}.` : ''}`,
   })
 
+  // Cada fila tiene su nombre: el que ya trae o el siguiente libre. La tecla ofrece «f(x)=» y «f(y)=» (x en función de y).
+  const taken = new Set(entries.map((e) => nameOf(e.latex)))
+  const free = NAMES.filter((n) => !taken.has(n))
   const rows: InputRow[] = entries.map((e, i) => {
     const c = curves[i]
+    const name = nameOf(e.latex) ?? free.shift() ?? 'f'
     return {
+      leads: [`${name}(x)=`, `${name}(y)=`],
       id: e.id,
       latex: e.latex,
       color: e.color,

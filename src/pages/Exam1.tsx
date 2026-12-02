@@ -6,7 +6,7 @@ import { Row } from '../components/Sheet'
 import { Inline, Md, Tex } from '../components/Tex'
 import { familyInfo, lessonHref, practiceHref } from '../courses'
 import { generate } from '../engine'
-import { latexToExpr } from '../engine/latex'
+import { answerExpr } from '../engine/latex'
 import { finalQuestions } from '../engine/practice'
 import type { Level } from '../engine/types'
 import { DEFAULT_MINUTES, MAX_MINUTES, MIN_MINUTES, clampMinutes } from '../exam-store'
@@ -87,7 +87,7 @@ function Run({ initial, onExit }: { initial: Exam1State; onExit: () => void }) {
   const ss = String(left % 60).padStart(2, '0')
 
   if (submitted) {
-    const marks = items.map((it, i) => it.questions.map((q) => !!answers[key(i, q.id)]?.trim() && q.check(latexToExpr(answers[key(i, q.id)]))))
+    const marks = items.map((it, i) => it.questions.map((q) => !!answers[key(i, q.id)]?.trim() && q.check(answerExpr(answers[key(i, q.id)]))))
     const total = marks.flat().filter(Boolean).length
     const max = marks.flat().length
     const topics = byTopic1(items.map(({ p }, i) => ({ family: p.family, ok: marks[i].filter(Boolean).length, max: marks[i].length })))
@@ -176,6 +176,7 @@ function Run({ initial, onExit }: { initial: Exam1State; onExit: () => void }) {
             label={q.label.replace(/\$/g, '')}
             value={answers[key(cur, q.id)] ?? ''}
             variable={q.kind === 'expr' ? 'x' : null}
+            lead={q.lead}
             several={q.kind === 'nums'}
             onChange={(v) => setAnswers((a) => ({ ...a, [key(cur, q.id)]: v }))}
           />
