@@ -104,6 +104,12 @@ function convert(latex: string): string {
   }
 
   const func = (name: string): Atom => {
+    // Logaritmo en base, como en la Casio: \log_{b}(x) → log(x)/log(b). Sin base, \log sigue siendo el natural.
+    let logBase = ''
+    if (name === 'log' && tokens[i] === '_') {
+      i++
+      logBase = argument()
+    }
     let power = ''
     if (tokens[i] === '^') {
       i++
@@ -122,7 +128,8 @@ function convert(latex: string): string {
       arg = join(atoms)
     }
     const inverse = power === '-1' && INVERSE[name]
-    const call = `${inverse || name}(${arg || MISSING})`
+    // Con base, por cambio de base (sin coma: en las respuestas la coma es decimal).
+    const call = logBase ? `(log(${arg || MISSING})/log(${logBase}))` : `${inverse || name}(${arg || MISSING})`
     return { s: power && !inverse ? `(${call})^(${power})` : call, operand: true }
   }
 

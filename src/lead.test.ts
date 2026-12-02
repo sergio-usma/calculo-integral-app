@@ -1,9 +1,10 @@
 // El lado izquierdo («f(x)=», «y=», «F(x)=») se escribe por defecto, nunca es obligatorio; y ningún teclado deja huecos.
 import { describe, expect, it } from 'vitest'
-import { COLUMNS, cells, graphKeys, mathKeys, sideFunctions } from './components/Keypad'
+import { COLUMNS, graphKeys, mathKeys, sideFunctions } from './components/Keypad'
+import type { Key } from './components/Keypad'
 import { DIFF_FAMILIES_IDS, FAMILIES, LEVELS, generate } from './engine'
 import { answerExpr, latexToExpr, leadOf, stripLead } from './engine/latex'
-import { buildQuiz } from './engine/quiz'
+import { buildQuiz, numberOf } from './engine/quiz'
 import { compileLatex } from './graph/expressions'
 import { compileRow } from './graph/plane'
 
@@ -78,18 +79,41 @@ describe('teclados sin huecos', () => {
     ['curva paramétrica', ['t'], ['x(t)=']],
     ['superficie paramétrica', ['u', 'v'], ['x(u,v)=']],
   ]
-  it.each(graph)('Graficar: %s', (_, vars, leads) => {
-    const keys = graphKeys(vars, leads)
-    expect(cells(keys) % COLUMNS).toBe(0)
+  const answers: [string, Key[]][] = [
+    ['número', mathKeys(null, false)],
+    ['varios valores', mathKeys(null, true)],
+    ['expresión en x', mathKeys('x', false)],
+    ['integrando en θ', mathKeys('theta', false)],
+    ["derivada f'(x)", mathKeys('x', false, "f'(x)=")],
+    ['integrando g(u)', mathKeys('u', false, 'g(u)=')],
+  ]
+  const all: [string, Key[]][] = [...graph.map(([n, vars, leads]): [string, Key[]] => [`Graficar: ${n}`, graphKeys(vars, leads)]), ...answers]
+  const block = (keys: Key[]) => keys.slice(0, 24).map((k, i) => (i === 20 ? '★' : k.name))
+
+  it.each(all)('%s: rejilla llena, agrupada y con |□| y eˣ a la vista', (_, keys) => {
+    expect(keys.length % COLUMNS).toBe(0)
     expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
-    expect(sideFunctions(cells(keys) / COLUMNS).length).toBe(2 * (cells(keys) / COLUMNS))
+    expect(sideFunctions(keys.length / COLUMNS).length).toBe(2 * (keys.length / COLUMNS))
+    // El mismo bloque de calculadora en todos (solo cambia ★, junto al 0 y el punto).
+    expect(block(keys)).toEqual(block(mathKeys(null, false)))
+    const names = keys.map((k) => k.name)
+    expect(names).toContain('valor absoluto')
+    expect(names).toContain('exponencial')
+    // Un solo punto: multiplicar es «×», nunca «·».
+    expect(keys.filter((k) => k.tex === '.' || k.tex === '\\cdot')).toHaveLength(1)
   })
 
-  it('respuestas: número, varios valores, expresión y función', () => {
-    for (const keys of [mathKeys(null, false), mathKeys(null, true), mathKeys('x', false), mathKeys('x', false, "f'(x)="), mathKeys('u', false, 'g(u)=')]) {
-      expect(cells(keys) % COLUMNS).toBe(0)
-      expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
-      expect(sideFunctions(cells(keys) / COLUMNS).length).toBe(2 * (cells(keys) / COLUMNS))
-    }
+  it('la tecla del nombre muestra «g(x)» y escribe «g(x)=»', () => {
+    const lead = graphKeys(['x', 'y'], ['g(x)=', 'g(y)=']).filter((k) => k.command === 'lead')
+    expect(lead.map((k) => k.tex)).toEqual(['g(x)', 'g(y)'])
+    expect(lead.map((k) => k.insert)).toEqual(['g(x)=', 'g(y)='])
+  })
+
+  it('logaritmo en base, como en la Casio', () => {
+    expect(numberOf(latexToExpr('\\log_{2}\\left(8\\right)'))).toBeCloseTo(3)
+    expect(numberOf(latexToExpr('\\log_{10}\\left(1000\\right)'))).toBeCloseTo(3)
+    expect(numberOf(latexToExpr('\\ln\\left(e\\right)'))).toBeCloseTo(1)
+    expect(numberOf(latexToExpr('\\log\\left(e\\right)'))).toBeCloseTo(1)
+    expect(numberOf(latexToExpr('6\\div3\\times2'))).toBeCloseTo(4)
   })
 })
