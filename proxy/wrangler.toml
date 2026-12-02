@@ -11,8 +11,7 @@ preview_urls = false
 
 [vars]
 MODEL = "deepseek-v4.1-flash"
-# Modelo con visión de opencode Go para leer fotos en la Calculadora (ruta /transcribe). Sin él, la ruta avisa que no está activa.
-# VISION_MODEL = ""
+# Las fotos de la Calculadora (ruta /transcribe) las lee MODEL, que recibe imágenes. Para usar otro: VISION_MODEL = "…"
 ALLOWED_ORIGINS = "https://sergio-usma.github.io,http://localhost:5173"
 # Máximo de preguntas al día (se reinicia a medianoche UTC): en total y por dirección IP.
 DAILY_TOTAL = "300"

@@ -17,7 +17,7 @@ export interface Env {
   MODEL: string
   /** Modelo del filtro previo; si falta, se usa MODEL. */
   GUARD_MODEL?: string
-  /** Modelo con visión para leer fotos de la Calculadora (ruta /transcribe); sin él, la ruta responde que no está disponible. */
+  /** Modelo para leer fotos de la Calculadora (ruta /transcribe); si falta, se usa MODEL, que ya recibe imágenes. */
   VISION_MODEL?: string
   /** Orígenes permitidos, separados por comas. */
   ALLOWED_ORIGINS: string
@@ -99,7 +99,6 @@ async function spend(env: Env, ip: string): Promise<{ ok: boolean; why?: string 
  * Las instrucciones son fijas y se ponen aquí; del navegador solo llega la imagen.
  */
 async function transcribe(raw: string, ip: string, env: Env, fail: (status: number, message: string) => Response, cors: Record<string, string>): Promise<Response> {
-  if (!env.VISION_MODEL) return fail(503, 'La lectura de fotos aún no está activada en el agente incluido. Escribe la fórmula con el teclado o usa tu propia clave en Ajustes.')
   if (raw.length > MAX_IMAGE + 100) return fail(413, 'La imagen pesa demasiado; recórtala a la fórmula.')
   let image = ''
   try {
@@ -115,7 +114,7 @@ async function transcribe(raw: string, ip: string, env: Env, fail: (status: numb
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENCODE_API_KEY}`, 'User-Agent': 'calculo-integral-app/1.0', 'x-opencode-session': crypto.randomUUID() },
       body: JSON.stringify({
-        model: env.VISION_MODEL,
+        model: env.VISION_MODEL || env.MODEL,
         stream: false,
         max_tokens: 1500,
         messages: [

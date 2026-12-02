@@ -178,11 +178,11 @@ describe('proxy del agente: leer fotos (/transcribe)', () => {
       o.env ?? makeEnv({ VISION_MODEL: 'modelo-vision' }),
     )
 
-  it('sin VISION_MODEL avisa que no está activa, sin llamar al proveedor', async () => {
-    const f = upstream()
+  it('sin VISION_MODEL lee la foto con el modelo de siempre', async () => {
+    const f = upstream('x^{2}')
     const r = await read({ env: makeEnv() })
-    expect(r.status).toBe(503)
-    expect(f).not.toHaveBeenCalled()
+    expect(r.status).toBe(200)
+    expect(JSON.parse(f.mock.calls[0][1].body as string).model).toBe('modelo-fijo')
   })
 
   it('manda la imagen con instrucciones fijas al modelo con visión y devuelve solo el LaTeX', async () => {
