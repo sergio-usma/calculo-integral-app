@@ -2,12 +2,16 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Vector2 } from 'three'
 import { ContourPlot } from '../components/ContourPlot'
+import { GeoGebraBox } from '../components/GeoGebraBox'
+import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import { Row } from '../components/Sheet'
 import { Stage3D } from '../components/Stage3D'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { fmtNum } from '../engine/util'
 import { fn2, numberFrom } from '../graph/expressions'
+import { surfaceCommands } from '../graph/geogebra'
+import { useField } from '../graph/persist'
 import { surfaceMesh } from '../graph/meshes'
 import { surfaceContent } from '../graph/spaceContent'
 import type { SurfaceLook } from '../graph/spaceContent'
@@ -24,11 +28,16 @@ const EXAMPLES: [string, string][] = [
 const num = (v: number) => fmtNum(v, 4)
 
 export function SurfaceMode() {
-  const [latex, setLatex] = useState('\\sin x\\cos y')
-  const [dom, setDom] = useState({ xa: '-3', xb: '3', ya: '-3', yb: '3' })
-  const [resolution, setResolution] = useState(96)
-  const [colors, setColors] = useState<SurfaceLook['colors']>('altura')
-  const [wire, setWire] = useState(true)
+  const [latex, setLatex] = useField<string>('superficie', 'latex', '\\sin x\\cos y')
+  const [xa0, setXa] = useField<string>('superficie', 'xa', '-3')
+  const [xb0, setXb] = useField<string>('superficie', 'xb', '3')
+  const [ya0, setYa] = useField<string>('superficie', 'ya', '-3')
+  const [yb0, setYb] = useField<string>('superficie', 'yb', '3')
+  const dom = { xa: xa0, xb: xb0, ya: ya0, yb: yb0 }
+  const setDomain = { xa: setXa, xb: setXb, ya: setYa, yb: setYb }
+  const [resolution, setResolution] = useField<number>('superficie', 'resolution', 96)
+  const [colors, setColors] = useField<SurfaceLook['colors']>('superficie', 'colors', 'altura')
+  const [wire, setWire] = useField<boolean>('superficie', 'wire', true)
   const [cutOn, setCutOn] = useState(false)
   const [cut, setCut] = useState(0.5)
 
@@ -59,6 +68,14 @@ export function SurfaceMode() {
   const paper = useCallback((p: Palette) => (ready ? surfaceContent(mesh, { colors, wire, cut: null }, p, new Vector2(1000, 750), f.f, domain) : null), [ready, mesh, colors, wire, f, domain])
   const fitKey = `${latex}|${dom.xa}|${dom.xb}|${dom.ya}|${dom.yb}|${resolution}`
   const facts = ready ? [`z = ${f.expr.replace(/\*/g, '·')}`, `x de ${num(domain.x[0])} a ${num(domain.x[1])}`, `y de ${num(domain.y[0])} a ${num(domain.y[1])}`, `z va de ${num(range![0])} a ${num(range![1])}`] : []
+  useGraphAgent({
+    id: 'graficar-superficie',
+    title: 'Graficar: superficie z = f(x, y)',
+    statement: `z=${latex.replace(/^\s*z\s*=/, '')}`,
+    method: 'Superficie, curvas de nivel y plano de corte',
+    lines: [],
+    extra: ready ? `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR». ${facts.join('. ')}.${cutOn ? ` Tiene activo un plano de corte en z = ${num(level)}.` : ''}` : 'LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR»; la función todavía no se puede dibujar.',
+  })
 
   return (
     <>
@@ -85,7 +102,7 @@ export function SurfaceMode() {
           ).map(([key, text]) => (
             <label key={key}>
               {text}
-              <input value={dom[key]} onChange={(e) => setDom({ ...dom, [key]: e.target.value })} inputMode="decimal" />
+              <input value={dom[key]} onChange={(e) => setDomain[key](e.target.value)} inputMode="decimal" />
             </label>
           ))}
         </div>
@@ -137,6 +154,12 @@ export function SurfaceMode() {
       <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
         {ready ? <ViewsPanel build={paper} signature={fitKey + colors + wire} name="superficie" title={`Superficie z = ${f.expr.replace(/\*/g, '·')}`} facts={facts} /> : <p className="muted">Primero escribe una función que se pueda dibujar.</p>}
       </Row>
+
+      {ready && (
+        <Row rule margin={<h2>GeoGebra</h2>}>
+          <GeoGebraBox commands={surfaceCommands(f.expr)} />
+        </Row>
+      )}
     </>
   )
 }

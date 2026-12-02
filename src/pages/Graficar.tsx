@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { GeoGebraBox } from '../components/GeoGebraBox'
+import { useGraphAgent } from '../components/graph-agent'
 import { Graph } from '../components/Graph'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
@@ -7,7 +10,10 @@ import { Row } from '../components/Sheet'
 import { Tex } from '../components/Tex'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
+import { planeCommands } from '../graph/geogebra'
 import { areaBetween, intersections } from '../graph/numeric'
+import { MODES as MODE_IDS, decodeShare, encodeShare, isMode, seed, snapshot, useField } from '../graph/persist'
+import type { Mode } from '../graph/persist'
 import { ParametricMode } from './GraficarParametric'
 import { SolidMode } from './GraficarSolid'
 import { SurfaceMode } from './GraficarSurface'
@@ -28,7 +34,6 @@ const START: Entry[] = [
 
 const num = (v: number) => fmtNum(v, 4)
 
-type Mode = 'plano' | 'solido' | 'superficie' | 'parametricas'
 const MODES: [Mode, string][] = [
   ['plano', 'Plano'],
   ['solido', 'Sólido de revolución'],
@@ -36,8 +41,40 @@ const MODES: [Mode, string][] = [
   ['parametricas', 'Paramétricas'],
 ]
 
+const parseEntries = (raw: string): Entry[] => {
+  try {
+    const list = JSON.parse(raw)
+    const ok = Array.isArray(list) && list.length > 0 && list.every((e) => e && typeof e.id === 'number' && typeof e.latex === 'string' && typeof e.color === 'string' && typeof e.visible === 'boolean')
+    return ok ? (list as Entry[]) : START
+  } catch {
+    return START
+  }
+}
+
 export function Graficar() {
-  const [mode, setMode] = useState<Mode>('plano')
+  const [params] = useSearchParams()
+  // Un enlace compartido trae el modo y lo escrito: se aplica una sola vez, antes de que los modos lean lo guardado.
+  useState(() => {
+    const wanted = params.get('modo')
+    if (!isMode(wanted)) return null
+    const shared = decodeShare(params.get('d'))
+    if (shared) seed(wanted, shared)
+    seed('graficar', { modo: wanted })
+    return null
+  })
+  const [saved, setMode] = useField<string>('graficar', 'modo', 'plano')
+  const mode: Mode = MODE_IDS.includes(saved as Mode) ? (saved as Mode) : 'plano'
+  const [copied, setCopied] = useState(false)
+  const share = async () => {
+    const link = `${location.origin}${location.pathname}#/graficar?modo=${mode}&d=${encodeShare(snapshot(mode))}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      window.prompt('Copia este enlace:', link)
+    }
+  }
   return (
     <div className="page graficar">
       <Row>
@@ -52,6 +89,10 @@ export function Graficar() {
             </button>
           ))}
         </div>
+        <button type="button" className="btn btn-with-icon gs-share" onClick={() => void share()}>
+          <Icon name="copy" />
+          <span>{copied ? 'Enlace copiado' : 'Copiar un enlace a esta gráfica'}</span>
+        </button>
       </Row>
       {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
     </div>
@@ -59,8 +100,10 @@ export function Graficar() {
 }
 
 function PlaneMode() {
-  const [entries, setEntries] = useState<Entry[]>(START)
-  const nextId = useState({ current: 3 })[0]
+  const [rawEntries, setRawEntries] = useField<string>('plano', 'entries', JSON.stringify(START))
+  const entries = useMemo(() => parseEntries(rawEntries), [rawEntries])
+  const setEntries = (update: Entry[] | ((list: Entry[]) => Entry[])) => setRawEntries(JSON.stringify(typeof update === 'function' ? update(entries) : update))
+  const nextId = useState(() => ({ current: Math.max(2, ...entries.map((e) => e.id)) + 1 }))[0]
   const curves = useMemo(() => entries.map((e) => compileRow(e.id, e.latex, e.color, e.visible)), [entries])
   const [fitted, setFitted] = useState<View>(() => autoView(curves))
   // La ventana que se ve (con el arrastre y el zoom), para calcular los puntos solo de lo visible.
@@ -77,10 +120,10 @@ function PlaneMode() {
 
   // Área entre dos curvas y = f(x), o entre una y el eje X.
   const funs = curves.map((c, i) => ({ c, n: i + 1 })).filter(({ c }) => c.kind === 'fun' && c.result.ok)
-  const [top, setTop] = useState(1)
-  const [bottom, setBottom] = useState(0) // 0 es el eje X
-  const [from, setFrom] = useState('0')
-  const [to, setTo] = useState('1')
+  const [top, setTop] = useField<number>('plano', 'top', 1)
+  const [bottom, setBottom] = useField<number>('plano', 'bottom', 0) // 0 es el eje X
+  const [from, setFrom] = useField<string>('plano', 'from', '0')
+  const [to, setTo] = useField<string>('plano', 'to', '1')
   const fTop = funs.find((q) => q.n === top) ?? funs[0]
   const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom) ?? null)
   const a = numberFrom(from)
@@ -107,6 +150,15 @@ function PlaneMode() {
       setTo(String(Number(cuts[cuts.length - 1].toFixed(6))))
     }
   }
+
+  useGraphAgent({
+    id: 'graficar-plano',
+    title: 'Graficar: plano',
+    statement: plotted.length ? plotted.map((c) => c.label.replace(/^\$|\$$/g, '')).join(',\\quad ') : 'y=f(x)',
+    method: 'Gráfica de funciones en el plano',
+    lines: [],
+    extra: `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR», modo plano. ${points.length ? `Puntos visibles: ${points.slice(0, 8).map((p) => `(${num(p.x)}, ${num(p.y)})`).join('; ')}.` : 'No hay cortes visibles.'}${area !== null ? ` Área calculada: ${num(area)}.` : ''}`,
+  })
 
   const rows: InputRow[] = entries.map((e, i) => {
     const c = curves[i]
@@ -215,6 +267,12 @@ function PlaneMode() {
           ))}
         </p>
       </Row>
+      {plotted.length > 0 && (
+        <Row rule margin={<h2>GeoGebra</h2>}>
+          <GeoGebraBox commands={planeCommands(plotted.map((c) => ({ inverse: c.inverse, expr: c.expr })))} />
+        </Row>
+      )}
     </>
   )
 }
+

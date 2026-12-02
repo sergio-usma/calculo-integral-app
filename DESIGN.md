@@ -239,7 +239,7 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 
 ### Navigation
 - **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, botones "Ajustes" y "Agente" con icono y borde translúcido que se invierten al estar activos. En pantallas de menos de 900px son solo icono, con nombre accesible y tooltip.
-- **Secciones:** cinco: Inicio, Fundamentos, Cálculo I, Cálculo II y Consultar. Los módulos no tienen color propio. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con la activa invertida.
+- **Secciones:** seis: Inicio, Fundamentos, Cálculo I, Cálculo II, Graficar y Consultar. Los módulos no tienen color propio. En computador van arriba, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con icono sobre la etiqueta y la activa invertida.
 - **Subsección:** segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en Inicio: Hoy, Ruta y Plan y progreso; en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
@@ -290,6 +290,14 @@ En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante
 - **Dónde:** en el visor de pasos junto a la explicación de la línea, y en la práctica bajo la barra de acciones. Mientras se intenta solo se ofrece preparar la calculadora: las demás notas traen valores que delatarían el resultado.
 - **Colocación:** `placeCasio` reparte las comprobaciones: preparar al inicio, explorar (cortes, tablas) al principio y verificar al final.
 - **Guía:** las teclas de siempre viven en Consultar (`?tema=casio`).
+
+### Graficar (`/graficar`)
+- **Qué es:** la calculadora de gráficas, abierta a todo público y sin depender del Final Boss. Cuatro modos en un control segmentado: Plano, Sólido de revolución, Superficie z = f(x, y) y Paramétricas. Todo son filas de la hoja: el margen dice qué es cada bloque y a la derecha va el trabajo.
+- **Entradas:** una fila por fórmula (`GraphInputs`), cada una con su campo y una pastilla de color que oculta o muestra la curva. Hay **un solo teclado** (`Keypad`) para todas las filas: escribe en donde está el cursor; trae las variables del modo, la e y el igual. Los límites se escriben como números (`pi/2`, `2*pi`).
+- **Dibujo:** el plano usa `Graph`; el 3D, el escenario general (`src/graph/stage.ts`) con la paleta del cuaderno, de noche también. Los números de los ejes se esconden tras el sólido. El giro y el zoom no cambian la cámara cuando se edita un control: solo una fórmula nueva vuelve a encuadrar.
+- **Imágenes:** siete vistas fijas (cuatro isométricas: noreste, noroeste, sureste y suroeste; frente, planta y lateral), cada una encuadrada con las esquinas de la caja del dibujo, sobre papel blanco y sin conexión; descargables una a una o en una hoja con todas y los datos.
+- **Sólido de revolución:** el eje decide el método (perpendicular a las franjas, arandelas o discos; paralelo, capas); la integral se escribe con las fórmulas de la persona y el volumen se calcula con integración adaptativa. «Valor exacto con SymPy» usa Python en el navegador y necesita internet la primera vez.
+- **Opcional y fuera de línea:** GeoGebra no se carga solo; se ofrecen sus órdenes para copiar y pegar en geogebra.org/3d, con su atribución. Lo escrito se recuerda en el navegador y un enlace lleva la gráfica a otra persona.
 
 ### Regla del centro
 Lo que se **mira** (tablas, gráficas con su leyenda y sus controles, figuras comparadas) va centrado y con ancho máximo (900px). Lo que se **lee** (títulos, texto, procedimiento, formularios) sigue alineado a la izquierda, como en la hoja. La gráfica del examen queda a la izquierda, junto a sus campos.

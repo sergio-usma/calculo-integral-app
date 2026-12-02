@@ -1,6 +1,8 @@
 /* Graficar › Paramétricas: curvas (x(t), y(t), z(t)) y superficies (x(u, v), y(u, v), z(u, v)). */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Vector2 } from 'three'
+import { GeoGebraBox } from '../components/GeoGebraBox'
+import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Row } from '../components/Sheet'
@@ -8,6 +10,8 @@ import { Stage3D } from '../components/Stage3D'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { fmtNum } from '../engine/util'
 import { compileLatex, numberFrom } from '../graph/expressions'
+import { parametricCommands } from '../graph/geogebra'
+import { useField } from '../graph/persist'
 import type { Result } from '../graph/expressions'
 import { curvePoints, parametricSurfaceMesh } from '../graph/meshes'
 import type { Vec } from '../graph/meshes'
@@ -37,15 +41,28 @@ const PRESETS: Preset[] = [
 ]
 
 const num = (v: number) => fmtNum(v, 4)
+const rhsOf = (latex: string) => latex.trim()
 
 export function ParametricMode() {
-  const [kind, setKind] = useState<Kind>('curva')
-  const [xs, setX] = useState(PRESETS[0].x)
-  const [ys, setY] = useState(PRESETS[0].y)
-  const [zs, setZ] = useState(PRESETS[0].z)
-  const [a, setA] = useState<[string, string]>(PRESETS[0].a)
-  const [b, setB] = useState<[string, string]>(['0', '2*pi'])
-  const [colors, setColors] = useState<'altura' | 'uno'>('altura')
+  const [kind, setKind] = useField<Kind>('parametricas', 'kind', 'curva')
+  const [xs, setX] = useField<string>('parametricas', 'x', PRESETS[0].x)
+  const [ys, setY] = useField<string>('parametricas', 'y', PRESETS[0].y)
+  const [zs, setZ] = useField<string>('parametricas', 'z', PRESETS[0].z)
+  const [a0s, setA0] = useField<string>('parametricas', 'a0', PRESETS[0].a[0])
+  const [a1s, setA1] = useField<string>('parametricas', 'a1', PRESETS[0].a[1])
+  const [b0s, setB0] = useField<string>('parametricas', 'b0', '0')
+  const [b1s, setB1] = useField<string>('parametricas', 'b1', '2*pi')
+  const a: [string, string] = [a0s, a1s]
+  const b: [string, string] = [b0s, b1s]
+  const setA = (v: [string, string]) => {
+    setA0(v[0])
+    setA1(v[1])
+  }
+  const setB = (v: [string, string]) => {
+    setB0(v[0])
+    setB1(v[1])
+  }
+  const [colors, setColors] = useField<'altura' | 'uno'>('parametricas', 'colors', 'altura')
 
   const vars = kind === 'curva' ? ['t'] : ['u', 'v']
   const compile = (latex: string, empty: string): Result => compileLatex(latex.trim() ? latex : empty, vars)
@@ -96,6 +113,14 @@ export function ParametricMode() {
     setA(preset.a)
     setB(preset.b ?? ['0', '2*pi'])
   }
+  useGraphAgent({
+    id: 'graficar-parametricas',
+    title: kind === 'curva' ? 'Graficar: curva paramétrica' : 'Graficar: superficie paramétrica',
+    statement: `\\left(${rhsOf(xs)},\\ ${rhsOf(ys)},\\ ${rhsOf(zs) || '0'}\\right)`,
+    method: kind === 'curva' ? 'Curva en el espacio con un parámetro' : 'Superficie con dos parámetros',
+    lines: [],
+    extra: problem ? 'LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR»; las fórmulas todavía no se pueden dibujar.' : `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR». ${kind === 'curva' ? `Curva con t de ${a[0]} a ${a[1]}.` : `Superficie con u de ${a[0]} a ${a[1]} y v de ${b[0]} a ${b[1]}.`}`,
+  })
   const facts = problem ? [] : [`${names[0]} = ${cx.ok ? cx.expr : ''}`, `${names[1]} = ${cy.ok ? cy.expr : ''}`, `${names[2]} = ${cz.ok ? cz.expr : '0'}`, kind === 'curva' ? `t de ${a[0]} a ${a[1]}` : `u de ${a[0]} a ${a[1]}; v de ${b[0]} a ${b[1]}`]
 
   return (
@@ -174,6 +199,12 @@ export function ParametricMode() {
       <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
         {problem ? <p className="muted">Primero escribe fórmulas que se puedan dibujar.</p> : <ViewsPanel build={paper} signature={fitKey + colors} name="parametrica" title={kind === 'curva' ? 'Curva paramétrica' : 'Superficie paramétrica'} facts={facts} />}
       </Row>
+
+      {!problem && cx.ok && cy.ok && (
+        <Row rule margin={<h2>GeoGebra</h2>}>
+          <GeoGebraBox commands={parametricCommands(kind, cx.expr, cy.expr, cz.ok && zs.trim() ? cz.expr : '', kind === 'curva' ? [a[0], a[1]] : [a[0], a[1], b[0], b[1]])} />
+        </Row>
+      )}
     </>
   )
 }

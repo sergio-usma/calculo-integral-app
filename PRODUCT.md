@@ -44,6 +44,7 @@ Funciones actuales:
 - práctica en un solo recorrido: intentar el resultado, pistas graduadas y paso a paso;
 - modo examen: Cálculo II con marcado en la gráfica y rúbrica; Cálculo I con un punto por respuesta;
 - Casio fx-570ES PLUS como modo acompañante: ideas plegadas, paso por paso, y una guía de teclas en Consultar;
+- Graficar: calculadora de gráficas 2D y 3D de cualquier función (curvas y áreas, sólidos de revolución con volumen, superficies z = f(x, y), curvas y superficies paramétricas) con teclado matemático, siete vistas descargables y hoja de vistas;
 - ruta de aprendizaje única, de Fundamentos a integrales, con avance por unidad;
 - Cálculo II completo: antiderivadas, Riemann, integral definida y Teorema Fundamental, técnicas, impropias, áreas, volúmenes, longitud de arco y trabajo;
 - Consultar: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado;

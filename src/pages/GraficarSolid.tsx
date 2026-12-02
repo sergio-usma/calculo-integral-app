@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Vector2 } from 'three'
 import { Graph } from '../components/Graph'
+import { GeoGebraBox } from '../components/GeoGebraBox'
+import { useGraphAgent } from '../components/graph-agent'
+import { runPython } from '../components/pyrun'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon } from '../components/Icon'
@@ -10,7 +13,10 @@ import { Stage3D } from '../components/Stage3D'
 import { Tex } from '../components/Tex'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { fmtNum } from '../engine/util'
+import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
+import { solidCommands } from '../graph/geogebra'
+import { useField } from '../graph/persist'
 import { outline } from '../graph/meshes'
 import { intersections } from '../graph/numeric'
 import type { View } from '../graph/plane'
@@ -73,13 +79,14 @@ function viewOf(region: Region | null, axis: { horizontal: boolean; c: number } 
 }
 
 export function SolidMode() {
-  const [variable, setVariable] = useState<Variable>('x')
-  const [top, setTop] = useState('\\sqrt{x}')
-  const [bottom, setBottom] = useState('x^{2}')
-  const [from, setFrom] = useState('0')
-  const [to, setTo] = useState('1')
-  const [axisKind, setAxisKind] = useState<AxisSpec['kind']>('x')
-  const [k, setK] = useState('0')
+  const [variable, setVariable] = useField<Variable>('solido', 'variable', 'x')
+  const [top, setTop] = useField<string>('solido', 'top', '\\sqrt{x}')
+  const [bottom, setBottom] = useField<string>('solido', 'bottom', 'x^{2}')
+  const [from, setFrom] = useField<string>('solido', 'from', '0')
+  const [to, setTo] = useField<string>('solido', 'to', '1')
+  const [axisKind, setAxisKind] = useField<AxisSpec['kind']>('solido', 'axisKind', 'x')
+  const [k, setK] = useField<string>('solido', 'k', '0')
+  const [exact, setExact] = useState<{ state: 'idle' | 'running' | 'done' | 'error'; text: string; volume?: string; area?: string }>({ state: 'idle', text: '' })
   const [view, setView] = useState<SolidView>(INITIAL_VIEW)
   const [turning, setTurning] = useState(false)
   const frame = useRef(0)
@@ -178,6 +185,37 @@ export function SolidMode() {
     : []
   const signature = `${fitKey}|${view.colors}`
 
+  // El valor exacto con SymPy: es el mismo plan de integral, resuelto en Python. Se borra cuando cambia lo escrito.
+  const exactKey = `${variable}|${top}|${bottom}|${from}|${to}|${axisKind}|${k}`
+  const [exactFor, setExactFor] = useState(exactKey)
+  if (exactFor !== exactKey) {
+    setExactFor(exactKey)
+    setExact({ state: 'idle', text: '' })
+  }
+  const runExact = async () => {
+    if (!ready || !ft.ok || !fb.ok) return
+    const mid = (rev.from + rev.to) / 2
+    const script = exactScript({ variable, top: ft.expr, bottom: fb.expr, topAtMid: ft.f(mid), bottomAtMid: fb.f(mid), rev })
+    if (!script) return setExact({ state: 'error', text: 'Con una región que cruza el eje no se da el valor exacto: divídela en dos partes.' })
+    setExact({ state: 'running', text: 'Preparando Python…' })
+    try {
+      const result = await runPython(script, (text) => setExact((e) => ({ ...e, state: 'running', text })))
+      const parsed = result.err ? null : parseExact(result.out)
+      setExact(parsed ? { state: 'done', text: '', ...parsed } : { state: 'error', text: result.err ?? 'No se pudo calcular el valor exacto.' })
+    } catch (e) {
+      setExact({ state: 'error', text: String((e as Error).message ?? e) })
+    }
+  }
+  const ggbCommands = ready && ft.ok && fb.ok ? solidCommands({ variable, top: ft.expr, bottom: fb.expr, from: String(rev.from), to: String(rev.to), axis: rev.axis }) : []
+  useGraphAgent({
+    id: 'graficar-solido',
+    title: 'Graficar: sólido de revolución',
+    statement: ready ? rev.integralTex || 'V' : 'V',
+    method: ready ? `Giro sobre ${axisText} con ${info!.name.toLowerCase()}` : 'Sólido de revolución',
+    lines: ready && rev.integralTex ? [rev.integralTex] : [],
+    extra: ready ? `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR». ${facts.join('. ')}.` : 'LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR»; todavía no hay un sólido calculable.',
+  })
+
   // La ventana plana: curvas, región y el elemento que se está mirando.
   const curves = useMemo(
     () =>
@@ -269,6 +307,24 @@ export function SolidMode() {
                 <br />
                 Área de la región: <b>{num(rev.area, 6)}</b>
               </p>
+              <div className="gs-exact">
+                <button type="button" className="btn btn-with-icon" onClick={() => void runExact()} disabled={exact.state === 'running'}>
+                  <Icon name="check" />
+                  <span>Valor exacto con SymPy</span>
+                </button>
+                {exact.state === 'running' && <span className="muted">{exact.text}</span>}
+                {exact.state === 'done' && exact.volume && exact.area && (
+                  <div role="status">
+                    <Tex block>{`V=${exact.volume}`}</Tex>
+                    <Tex block>{`A=${exact.area}`}</Tex>
+                  </div>
+                )}
+                {exact.state === 'error' && (
+                  <p className="note warn" role="status">
+                    {exact.text} <span className="muted">(Python necesita internet la primera vez.)</span>
+                  </p>
+                )}
+              </div>
               {rev.notes.map((n) => (
                 <p key={n} className="note tip">
                   {n}
@@ -370,6 +426,12 @@ export function SolidMode() {
       <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
         {ready ? <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} /> : <p className="muted">Primero escribe una región y un eje que se puedan calcular.</p>}
       </Row>
+
+      {ready && (
+        <Row rule margin={<h2>GeoGebra</h2>}>
+          <GeoGebraBox commands={ggbCommands} />
+        </Row>
+      )}
     </>
   )
 }
