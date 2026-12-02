@@ -1,0 +1,179 @@
+/* Graficar › Paramétricas: curvas (x(t), y(t), z(t)) y superficies (x(u, v), y(u, v), z(u, v)). */
+import { useCallback, useMemo, useState } from 'react'
+import { Vector2 } from 'three'
+import { GraphInputs } from '../components/GraphInputs'
+import type { InputRow } from '../components/GraphInputs'
+import { Row } from '../components/Sheet'
+import { Stage3D } from '../components/Stage3D'
+import { ViewsPanel } from '../components/ViewsPanel'
+import { fmtNum } from '../engine/util'
+import { compileLatex, numberFrom } from '../graph/expressions'
+import type { Result } from '../graph/expressions'
+import { curvePoints, parametricSurfaceMesh } from '../graph/meshes'
+import type { Vec } from '../graph/meshes'
+import { curveContent, surfaceContent } from '../graph/spaceContent'
+import type { Palette } from '../solid/scene'
+
+type Kind = 'curva' | 'superficie'
+
+interface Preset {
+  name: string
+  kind: Kind
+  x: string
+  y: string
+  z: string
+  /** Rangos del primer y del segundo parámetro. */
+  a: [string, string]
+  b?: [string, string]
+}
+
+const PRESETS: Preset[] = [
+  { name: 'Hélice', kind: 'curva', x: '\\cos t', y: '\\sin t', z: '\\frac{t}{4}', a: ['0', '4*pi'] },
+  { name: 'Nudo trébol', kind: 'curva', x: '\\sin t+2\\sin\\left(2t\\right)', y: '\\cos t-2\\cos\\left(2t\\right)', z: '-\\sin\\left(3t\\right)', a: ['0', '2*pi'] },
+  { name: 'Lissajous (plana)', kind: 'curva', x: '\\sin\\left(3t\\right)', y: '\\sin\\left(2t\\right)', z: '', a: ['0', '2*pi'] },
+  { name: 'Esfera', kind: 'superficie', x: '\\cos u\\sin v', y: '\\sin u\\sin v', z: '\\cos v', a: ['0', '2*pi'], b: ['0', 'pi'] },
+  { name: 'Toro', kind: 'superficie', x: '\\left(2+\\cos v\\right)\\cos u', y: '\\left(2+\\cos v\\right)\\sin u', z: '\\sin v', a: ['0', '2*pi'], b: ['0', '2*pi'] },
+  { name: 'Cinta de Möbius', kind: 'superficie', x: '\\left(1+\\frac{v}{2}\\cos\\frac{u}{2}\\right)\\cos u', y: '\\left(1+\\frac{v}{2}\\cos\\frac{u}{2}\\right)\\sin u', z: '\\frac{v}{2}\\sin\\frac{u}{2}', a: ['0', '2*pi'], b: ['-1', '1'] },
+]
+
+const num = (v: number) => fmtNum(v, 4)
+
+export function ParametricMode() {
+  const [kind, setKind] = useState<Kind>('curva')
+  const [xs, setX] = useState(PRESETS[0].x)
+  const [ys, setY] = useState(PRESETS[0].y)
+  const [zs, setZ] = useState(PRESETS[0].z)
+  const [a, setA] = useState<[string, string]>(PRESETS[0].a)
+  const [b, setB] = useState<[string, string]>(['0', '2*pi'])
+  const [colors, setColors] = useState<'altura' | 'uno'>('altura')
+
+  const vars = kind === 'curva' ? ['t'] : ['u', 'v']
+  const compile = (latex: string, empty: string): Result => compileLatex(latex.trim() ? latex : empty, vars)
+  const cx = useMemo(() => compile(xs, '0'), [xs, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cy = useMemo(() => compile(ys, '0'), [ys, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  const cz = useMemo(() => compile(zs, '0'), [zs, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  const a0 = numberFrom(a[0])
+  const a1 = numberFrom(a[1])
+  const b0 = numberFrom(b[0])
+  const b1 = numberFrom(b[1])
+
+  const point = useCallback(
+    (p: number, q = 0): Vec => {
+      if (!cx.ok || !cy.ok || !cz.ok) return [NaN, NaN, NaN]
+      const scope: Record<string, number> = kind === 'curva' ? { t: p } : { u: p, v: q }
+      return [cx.at(scope), cy.at(scope), cz.at(scope)]
+    },
+    [cx, cy, cz, kind],
+  )
+
+  const rangeOk = a0 !== null && a1 !== null && a1 > a0 && (kind === 'curva' || (b0 !== null && b1 !== null && b1 > b0))
+  const runs = useMemo(() => (kind === 'curva' && rangeOk ? curvePoints((t) => point(t), [a0!, a1!], 900) : []), [kind, rangeOk, point, a0, a1])
+  const mesh = useMemo(() => (kind === 'superficie' && rangeOk ? parametricSurfaceMesh((u, v) => point(u, v), [a0!, a1!], [b0!, b1!], 96, 96) : null), [kind, rangeOk, point, a0, a1, b0, b1])
+
+  const letters = kind === 'curva' ? 'del parámetro t' : 'de u y v'
+  const errors = [cx, cy, cz].map((c, i) => (!c.ok && [xs, ys, zs][i].trim() ? `${['x', 'y', 'z'][i]}: ${c.error}` : null)).filter(Boolean) as string[]
+  const problem = errors[0] ?? (!rangeOk ? `Escribe los límites ${kind === 'curva' ? 'de t' : 'de u y de v'} como números (por ejemplo 0, 2*pi o pi/2), con el de arriba mayor.` : null) ?? (kind === 'curva' ? (runs.length ? null : 'La curva no tiene valores en ese intervalo.') : mesh && mesh.cells > 0 ? null : 'La superficie no tiene valores en esos intervalos.')
+
+  const live = useCallback(
+    (p: Palette, res: Vector2) => (problem ? null : kind === 'curva' ? curveContent(runs, p, res) : mesh ? surfaceContent(mesh, { colors, wire: true, cut: null }, p, res) : null),
+    [problem, kind, runs, mesh, colors],
+  )
+  const paper = useCallback((p: Palette) => live(p, new Vector2(1000, 750)), [live])
+  const fitKey = `${kind}|${xs}|${ys}|${zs}|${a.join()}|${b.join()}`
+
+  const names = kind === 'curva' ? ['x(t)', 'y(t)', 'z(t)'] : ['x(u, v)', 'y(u, v)', 'z(u, v)']
+  const rows: InputRow[] = [
+    { id: 1, latex: xs, color: '#1f5fa8', visible: true, label: names[0], error: errors.find((e) => e.startsWith('x:'))?.slice(3) },
+    { id: 2, latex: ys, color: '#c0392b', visible: true, label: names[1], error: errors.find((e) => e.startsWith('y:'))?.slice(3) },
+    { id: 3, latex: zs, color: '#2e8b57', visible: true, label: names[2], error: errors.find((e) => e.startsWith('z:'))?.slice(3), hint: 'Déjala vacía para una curva o superficie plana.' },
+  ]
+  const edit = (id: number, latex: string) => (id === 1 ? setX(latex) : id === 2 ? setY(latex) : setZ(latex))
+  const load = (preset: Preset) => {
+    setKind(preset.kind)
+    setX(preset.x)
+    setY(preset.y)
+    setZ(preset.z)
+    setA(preset.a)
+    setB(preset.b ?? ['0', '2*pi'])
+  }
+  const facts = problem ? [] : [`${names[0]} = ${cx.ok ? cx.expr : ''}`, `${names[1]} = ${cy.ok ? cy.expr : ''}`, `${names[2]} = ${cz.ok ? cz.expr : '0'}`, kind === 'curva' ? `t de ${a[0]} a ${a[1]}` : `u de ${a[0]} a ${a[1]}; v de ${b[0]} a ${b[1]}`]
+
+  return (
+    <>
+      <Row rule margin={<><h2>Qué dibujar</h2><p>Una curva con un parámetro o una superficie con dos. Los ejemplos ya traen sus rangos.</p></>}>
+        <div className="seg" role="group" aria-label="Tipo">
+          <button type="button" className={kind === 'curva' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'curva'} onClick={() => setKind('curva')}>
+            Curva (parámetro t)
+          </button>
+          <button type="button" className={kind === 'superficie' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'superficie'} onClick={() => setKind('superficie')}>
+            Superficie (u, v)
+          </button>
+        </div>
+        <div className="gs-buttons" role="group" aria-label="Ejemplos">
+          {PRESETS.filter((p) => p.kind === kind).map((p) => (
+            <button key={p.name} type="button" className="btn-tiny" onClick={() => load(p)}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </Row>
+
+      <Row rule margin={<><h2>Las fórmulas</h2><p>Cada coordenada en función {letters}.</p></>}>
+        <GraphInputs rows={rows} vars={vars} onLatex={edit} />
+        <div className="gp-area">
+          <label>
+            {kind === 'curva' ? 't desde' : 'u desde'}
+            <input value={a[0]} onChange={(e) => setA([e.target.value, a[1]])} />
+          </label>
+          <label>
+            {kind === 'curva' ? 't hasta' : 'u hasta'}
+            <input value={a[1]} onChange={(e) => setA([a[0], e.target.value])} />
+          </label>
+          {kind === 'superficie' && (
+            <>
+              <label>
+                v desde
+                <input value={b[0]} onChange={(e) => setB([e.target.value, b[1]])} />
+              </label>
+              <label>
+                v hasta
+                <input value={b[1]} onChange={(e) => setB([b[0], e.target.value])} />
+              </label>
+            </>
+          )}
+        </div>
+        {kind === 'superficie' && (
+          <div className="seg" role="group" aria-label="Color de la superficie">
+            <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
+              Color por altura
+            </button>
+            <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
+              Un color
+            </button>
+          </div>
+        )}
+      </Row>
+
+      <Row rule margin={<><h2>En 3D</h2><p>Arrastra para girar; dos dedos o Ctrl y rueda para acercar.</p></>}>
+        {problem ? (
+          <p className="gs-problems" role="status">
+            {problem}
+          </p>
+        ) : (
+          <>
+            {mesh?.zRange && (
+              <p className="calc" role="status">
+                z va de <b>{num(mesh.zRange[0])}</b> a <b>{num(mesh.zRange[1])}</b>
+              </p>
+            )}
+            <Stage3D build={live} fitKey={fitKey} name="parametrica" description={kind === 'curva' ? 'Curva paramétrica en el espacio' : 'Superficie paramétrica en el espacio'} />
+          </>
+        )}
+      </Row>
+
+      <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
+        {problem ? <p className="muted">Primero escribe fórmulas que se puedan dibujar.</p> : <ViewsPanel build={paper} signature={fitKey + colors} name="parametrica" title={kind === 'curva' ? 'Curva paramétrica' : 'Superficie paramétrica'} facts={facts} />}
+      </Row>
+    </>
+  )
+}

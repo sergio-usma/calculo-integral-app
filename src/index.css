@@ -425,6 +425,15 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .graficar .fb-canvas { height: clamp(300px, 56vh, 560px); }
 .gs-problems { margin: 0; padding-left: 1.2em; color: var(--red); font-weight: 600; }
 .gs-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gs-range { display: block; max-width: 420px; margin: 10px 0; }
+.gs-cut { margin-top: 12px; }
+.gs-range input[type='range'] { max-width: 100%; }
+.contour { max-width: 560px; }
+.contour svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }
+.contour-cut { stroke: var(--red); }
+.contour-cut-swatch { background: var(--red); }
+.contour-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9rem; }
+.contour-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; }
 .vp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .vp-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .vp-grid figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }

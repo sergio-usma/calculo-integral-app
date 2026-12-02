@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { VOLUME } from './engine/finalboss'
 import { compileLatex, fn1, fn2, numberFrom } from './graph/expressions'
-import { boundsOf, curvePoints, flatFace, parametricSurfaceMesh, revolvePolygon, solidBounds, solidMesh, solidParts, surfaceMesh } from './graph/meshes'
+import { contourSegments, levelsBetween } from './graph/contours'
+import { boundsOf, curvePoints, flatFace, gridLines, parametricSurfaceMesh, revolvePolygon, solidBounds, solidMesh, solidParts, surfaceMesh } from './graph/meshes'
 import { areaBetween, integral, intersections, range, roots } from './graph/numeric'
 import { revolve, riemannVolume } from './graph/revolution'
 import type { Region } from './graph/revolution'
@@ -232,7 +233,47 @@ describe('piezas del sólido', () => {
   })
 })
 
+describe('curvas de nivel', () => {
+  it('el nivel 1 de x² + y² es la circunferencia de radio 1', () => {
+    const segs = contourSegments((x, y) => x * x + y * y, [-2, 2], [-2, 2], 1)
+    expect(segs.length).toBeGreaterThan(60)
+    for (const [x0, y0, x1, y1] of segs) {
+      expect(Math.hypot(x0, y0)).toBeCloseTo(1, 1)
+      expect(Math.hypot(x1, y1)).toBeCloseTo(1, 1)
+    }
+    // Longitud total ≈ 2π
+    const length = segs.reduce((s, [x0, y0, x1, y1]) => s + Math.hypot(x1 - x0, y1 - y0), 0)
+    expect(length).toBeCloseTo(2 * Math.PI, 1)
+  })
+
+  it('un nivel fuera del rango no dibuja nada y lo que no existe se salta', () => {
+    expect(contourSegments((x, y) => x + y, [0, 1], [0, 1], 5)).toEqual([])
+    expect(contourSegments((x) => Math.sqrt(x), [-1, 1], [0, 1], 0.5).every(([x]) => x >= -1e-9)).toBe(true)
+  })
+
+  it('la silla x² − y² en el nivel 0 son dos rectas que se cruzan', () => {
+    const segs = contourSegments((x, y) => x * x - y * y, [-2, 2], [-2, 2], 0.0001)
+    expect(segs.length).toBeGreaterThan(40)
+    for (const [x0, y0] of segs) expect(Math.abs(Math.abs(x0) - Math.abs(y0))).toBeLessThan(0.05)
+  })
+
+  it('niveles redondos entre el mínimo y el máximo', () => {
+    expect(levelsBetween(0, 10, 4)).toEqual([2, 4, 6, 8])
+    expect(levelsBetween(-1, 1, 3)).toEqual([-0.5, 0, 0.5])
+    expect(levelsBetween(3, 3)).toEqual([])
+  })
+})
+
 describe('superficies y curvas', () => {
+  it('las líneas de la rejilla solo unen puntos con valor', () => {
+    const full = surfaceMesh((x, y) => x + y, [0, 1], [0, 1], 8, 8)
+    const lines = gridLines(full, 2)
+    expect(lines.length % 6).toBe(0)
+    expect(lines.length / 6).toBe(2 * 5 * 8)
+    const holes = surfaceMesh((x) => (x > 0.5 ? NaN : x), [0, 1], [0, 1], 8, 8)
+    expect(gridLines(holes, 2).length).toBeLessThan(lines.length)
+  })
+
   it('z = f(x, y): la altura queda arriba y lo que no existe deja hueco', () => {
     const paraboloid = surfaceMesh((x, y) => x * x + y * y, [-2, 2], [-2, 2], 32, 32)
     expect(paraboloid.cells).toBe(32 * 32)

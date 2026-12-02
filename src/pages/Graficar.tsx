@@ -8,7 +8,9 @@ import { Tex } from '../components/Tex'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
 import { areaBetween, intersections } from '../graph/numeric'
+import { ParametricMode } from './GraficarParametric'
 import { SolidMode } from './GraficarSolid'
+import { SurfaceMode } from './GraficarSurface'
 import { COLORS, DEFAULT_VIEW, autoView, compileRow, evaluator, pointsOfInterest, shown } from '../graph/plane'
 import type { View } from '../graph/plane'
 
@@ -26,10 +28,12 @@ const START: Entry[] = [
 
 const num = (v: number) => fmtNum(v, 4)
 
-type Mode = 'plano' | 'solido'
+type Mode = 'plano' | 'solido' | 'superficie' | 'parametricas'
 const MODES: [Mode, string][] = [
   ['plano', 'Plano'],
   ['solido', 'Sólido de revolución'],
+  ['superficie', 'Superficie z = f(x, y)'],
+  ['parametricas', 'Paramétricas'],
 ]
 
 export function Graficar() {
@@ -39,7 +43,7 @@ export function Graficar() {
       <Row>
         <h1>Graficar</h1>
         <p className="lead">
-          Dibuja y calcula lo que escribas. En el plano, funciones <Tex>{'y=f(x)'}</Tex> o <Tex>{'x=g(y)'}</Tex>; en 3D, sólidos de revolución con su volumen y sus vistas.
+          Dibuja y calcula lo que escribas. En el plano, funciones <Tex>{'y=f(x)'}</Tex> o <Tex>{'x=g(y)'}</Tex>; en 3D, sólidos de revolución, superficies y curvas paramétricas, con sus vistas.
         </p>
         <div className="seg" role="group" aria-label="Qué quieres graficar">
           {MODES.map(([id, text]) => (
@@ -49,7 +53,7 @@ export function Graficar() {
           ))}
         </div>
       </Row>
-      {mode === 'plano' ? <PlaneMode /> : <SolidMode />}
+      {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
     </div>
   )
 }

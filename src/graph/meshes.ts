@@ -126,6 +126,9 @@ export interface SurfaceMesh extends Mesh {
   zRange: [number, number] | null
   /** Cuántas casillas de la rejilla tienen valor. */
   cells: number
+  /** Tamaño de la rejilla (casillas por lado) y qué vértices tienen valor, para dibujar sus líneas. */
+  size: [number, number]
+  ok: boolean[]
 }
 
 /** z = f(x, y) sobre un rectángulo. Donde no hay valor (o es enorme) queda un hueco. */
@@ -154,7 +157,7 @@ export function surfaceMesh(f: (x: number, y: number) => number, [x0, x1]: [numb
       cells++
     }
   const valid = zs.filter(Number.isFinite)
-  return { positions, indices, cells, zRange: valid.length ? [Math.min(...valid), Math.max(...valid)] : null }
+  return { positions, indices, cells, zRange: valid.length ? [Math.min(...valid), Math.max(...valid)] : null, size: [nx, ny], ok: zs.map(Number.isFinite) }
 }
 
 /** Superficie paramétrica (x(u,v), y(u,v), z(u,v)). */
@@ -184,7 +187,26 @@ export function parametricSurfaceMesh(
       indices.push(a, c, b, b, c, d)
       cells++
     }
-  return { positions, indices, cells, zRange: zs.length ? [Math.min(...zs), Math.max(...zs)] : null }
+  return { positions, indices, cells, zRange: zs.length ? [Math.min(...zs), Math.max(...zs)] : null, size: [nu, nv], ok }
+}
+
+/** Las líneas de la rejilla (cada `every` casillas) como segmentos, para que la superficie se lea mejor. */
+export function gridLines(mesh: SurfaceMesh, every = 4): number[] {
+  const [nx, ny] = mesh.size
+  const w = nx + 1
+  const out: number[] = []
+  const at = (k: number) => [mesh.positions[k * 3], mesh.positions[k * 3 + 1], mesh.positions[k * 3 + 2]]
+  for (let j = 0; j <= ny; j += every)
+    for (let i = 0; i < nx; i++) {
+      const a = j * w + i
+      if (mesh.ok[a] && mesh.ok[a + 1]) out.push(...at(a), ...at(a + 1))
+    }
+  for (let i = 0; i <= nx; i += every)
+    for (let j = 0; j < ny; j++) {
+      const a = j * w + i
+      if (mesh.ok[a] && mesh.ok[a + w]) out.push(...at(a), ...at(a + w))
+    }
+  return out
 }
 
 /** Una curva (x(t), y(t), z(t)) como lista de puntos; los saltos sin valor la parten en tramos. */
