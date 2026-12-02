@@ -134,8 +134,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
         const box = stuck.getBoundingClientRect()
         if (box.left < from.right && box.right > from.left) top += box.height
       }
-      const tabbar = document.querySelector<HTMLElement>('.tabbar')?.offsetHeight ?? 0
-      const bottom = window.innerHeight - tabbar - (barRef.current?.offsetHeight ?? 0) - 8
+      const bottom = window.innerHeight - (barRef.current?.offsetHeight ?? 0) - 8
       const below = line.nextElementSibling?.classList.contains('dbg-here') ? line.nextElementSibling.getBoundingClientRect().bottom : from.bottom
       if (from.top >= top && below <= bottom) return
       // Si el conjunto no cabe, manda la línea: arriba, con su explicación debajo.

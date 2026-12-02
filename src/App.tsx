@@ -4,6 +4,7 @@ import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-ro
 import { AgentProvider, useAgent } from './agent/AgentContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Icon } from './components/Icon'
+import { NavFab } from './components/NavFab'
 import { legacyTarget, navSections, whereAmI } from './courses'
 import { FINAL_BOSS } from './features'
 import { pageTitle } from './titles'
@@ -68,6 +69,7 @@ function Agent() {
 
 function Shell() {
   const loc = useLocation()
+  const agent = useAgent()
   const { section, matches } = whereAmI(SECTIONS, loc.pathname)
   useEffect(() => {
     window.scrollTo(0, 0) // devuelve una promesa en Edge nuevo: no puede quedar como limpieza del efecto
@@ -75,17 +77,6 @@ function Shell() {
   useEffect(() => {
     document.title = pageTitle(loc.pathname)
   }, [loc.pathname])
-  const nav = (className: string) => (
-    <nav className={className} aria-label="Secciones">
-      {/* Graficar es un botón de la barra superior (junto a Ajustes); en la barra inferior sigue como una sección más. */}
-      {SECTIONS.filter((s) => className === 'tabbar' || s.root !== 'graficar').map((s) => (
-        <Link key={s.label} to={s.to} className={s === section ? 'on' : ''} aria-current={s === section ? 'page' : undefined}>
-          {className === 'tabbar' && <Icon name={s.icon} size={22} />}
-          <span>{s.label}</span>
-        </Link>
-      ))}
-    </nav>
-  )
   return (
     <div className="app">
       <a className="skip" href="#contenido" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus() }}>
@@ -95,16 +86,27 @@ function Shell() {
         <Link className="logo" to="/">
           Cálculo <span>desde cero</span>
         </Link>
-        {nav('mainnav')}
-        <Link className="btn-top btn-top-graph" to="/graficar" aria-current={section?.root === 'graficar' ? 'page' : undefined} aria-label="Graficar" title="Graficar: gráficas y sólidos en 2D y 3D">
+        <nav className="mainnav" aria-label="Secciones">
+          {/* Graficar y la Calculadora son herramientas: van como botones a la derecha. */}
+          {SECTIONS.filter((s) => s.root !== 'graficar').map((s) => (
+            <Link key={s.label} to={s.to} className={s === section ? 'on' : ''} aria-current={s === section ? 'page' : undefined}>
+              <span>{s.label}</span>
+            </Link>
+          ))}
+        </nav>
+        <Link className="btn-top btn-top-tool" to="/graficar" aria-current={section?.root === 'graficar' ? 'page' : undefined} aria-label="Graficar" title="Graficar: gráficas y sólidos en 2D y 3D">
           <Icon name="cube" size={20} />
           <span className="lbl">Graficar</span>
         </Link>
-        <Link className="btn-top" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined} aria-label="Ajustes" title="Ajustes">
-          <Icon name="settings" size={20} />
-          <span className="lbl">Ajustes</span>
+        <Link className="btn-top btn-top-tool" to="/calculadora" aria-current={loc.pathname === '/calculadora' ? 'page' : undefined} aria-label="Calculadora" title="Calculadora: resultados y paso a paso">
+          <Icon name="calculator" size={20} />
+          <span className="lbl">Calculadora</span>
         </Link>
         <AgentButton />
+        {/* Ajustes al extremo derecho, solo el engranaje: ahí se configura el agente. */}
+        <Link className="btn-top btn-top-settings" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined} aria-label="Ajustes" title="Ajustes: el agente y la app">
+          <Icon name="gear" size={22} />
+        </Link>
       </header>
       {section?.items && (
         <nav className="subnav" aria-label={section.label}>
@@ -154,7 +156,7 @@ function Shell() {
           <Agent />
         </Guard>
       </div>
-      {nav('tabbar')}
+      <NavFab sections={SECTIONS} onAgent={() => agent.setOpen(!agent.open)} />
     </div>
   )
 }

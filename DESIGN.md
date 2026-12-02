@@ -155,7 +155,7 @@ La densidad es baja y la acción siguiente es evidente. Esto responde al comprom
 Papel, tinta, margen y resaltador: cada color tiene un oficio de cuaderno. Los valores diurnos son los de la cabecera; cada rol tiene su par `night-*`, que se aplica con `prefers-color-scheme: dark`.
 
 ### Primary
-- **Tinta azul** (`ink-blue`): acciones, enlaces, títulos `h1`, barra superior, barra inferior, número de la línea actual, marcas de dominio y foco de teclado. De noche pasa a un azul claro (`night-ink-blue`) con texto oscuro encima, y las barras usan un azul casi negro (`night-bar`).
+- **Tinta azul** (`ink-blue`): acciones, enlaces, títulos `h1`, barra superior, botón flotante, número de la línea actual, marcas de dominio y foco de teclado. De noche pasa a un azul claro (`night-ink-blue`) con texto oscuro encima, y las barras usan un azul casi negro (`night-bar`).
 
 ### Secondary
 - **Resaltador** (`highlighter`): "estás aquí" o "esto elegiste". Línea actual, subsección activa, selección de texto, línea actual del depurador, opción marcada, mensaje propio en el agente.
@@ -207,10 +207,10 @@ Papel, tinta, margen y resaltador: cada color tiene un oficio de cuaderno. Los v
 La hoja es una pila de filas. Cada fila tiene un margen y un cuerpo.
 
 - **Computador (800px o más):** margen de 280px alineado a la derecha, línea roja continua de 2px de arriba abajo y cuerpo con 32px de sangría. Las explicaciones de línea pasan al margen, alineadas a la izquierda. El inicio se limita a 1040px; las demás pantallas, a 1100px.
-- **Celular (base):** una sola columna, sin línea roja. La nota del margen va encima de su bloque; la explicación de una línea va debajo de ella, con 46px de sangría. Las acciones de la hoja quedan fijas sobre la barra inferior, separadas por un borde superior de 1px `rule-line` (en computador no son fijas ni llevan borde).
+- **Celular (base):** una sola columna, sin línea roja. La nota del margen va encima de su bloque; la explicación de una línea va debajo de ella, con 46px de sangría. Las acciones de la hoja quedan fijas abajo, separadas por un borde superior de 1px `rule-line` (en computador no son fijas ni llevan borde).
 - **Ritmo:** pasos de 4, 8, 12, 16 y 24px; unos 32px entre la hoja principal y lo que va debajo. La cuadrícula del fondo es de 32px, pero el contenido no se ajusta a ella renglón por renglón.
 - **Altura táctil:** líneas de 52px (60px en computador), enlaces sueltos y botones de al menos 44px.
-- **Puntos de quiebre:** 800px es el cambio principal (barra inferior a menú superior). Hay ajustes en 359px, 979px, 1100px y 1500px (panel del agente). El visor de pasos usa su versión angosta hasta 900px de ancho o 500px de alto; por debajo de 500px de alto la barra superior mide 52px.
+- **Puntos de quiebre:** 800px es el cambio principal (botón flotante a menú superior). Hay ajustes en 359px, 979px, 1100px y 1500px (panel del agente). El visor de pasos usa su versión angosta hasta 900px de ancho o 500px de alto; por debajo de 500px de alto la barra superior mide 52px.
 
 ## Elevation & Depth
 
@@ -238,9 +238,9 @@ Controles estándar y reconocibles; la personalidad la ponen el papel y la tinta
 - **Disabled:** opacidad 0.45.
 
 ### Navigation
-- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, tres botones con icono y borde translúcido que se invierten al estar activos: "Graficar" (a la izquierda), "Ajustes" y "Agente". Ajustes y Agente son solo icono por debajo de 1000px; Graficar, por debajo de 900px (con nombre accesible y tooltip) y en celular se oculta, porque ya está en la barra inferior.
-- **Secciones:** seis: Inicio, Fundamentos, Cálculo I, Cálculo II, Graficar y Consultar. Los módulos no tienen color propio. En computador, las cinco primeras (sin Graficar, que es un botón) van arriba como texto, con la activa en negrita y subrayado de 3px. En celular van en una barra inferior de 60px (más el área segura), con icono sobre la etiqueta y la activa invertida.
-- **Subsección:** segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en Inicio: Hoy, Ruta y Plan y progreso; en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
+- **Barra superior** (56px en celular, 68px en computador): tinta azul, nombre de la app a la izquierda, las secciones y, a la derecha, las herramientas como botones con icono y borde translúcido que se invierten al estar activos: "Graficar", "Calculadora" y "Agente". **Ajustes** va solo, al extremo derecho, como un engranaje en un círculo de borde completo: ahí se configura el agente. Las herramientas muestran su nombre desde 1200px (Agente desde 1000px); por debajo, solo el icono, con nombre accesible y tooltip. En celular la barra queda en el nombre de la app y el Agente.
+- **Secciones:** seis: Inicio, Fundamentos, Cálculo I, Cálculo II, Graficar y Consultar. Los módulos no tienen color propio. En computador, las cinco primeras (sin Graficar, que es un botón) van arriba como texto, con la activa en negrita y subrayado de 3px. En celular no hay barras fijas abajo: un **botón flotante** redondo de 56px (abajo a la derecha, sobre el área segura) abre una hoja inferior (`NavFab`, un `dialog` que atrapa el foco y se cierra con Escape, tocando fuera o al navegar) con las herramientas (Graficar, Calculadora, Agente), cada sección con sus subpáginas como chips de 44px y Ajustes al final. El botón se aparta mientras se escribe, y las barras fijas de abajo le dejan 72px a la derecha.
+- **Subsección:** en computador, segunda fila sobre hoja blanca con lo que se hace dentro de la sección (en Inicio: Hoy, Ruta y Plan y progreso; en un módulo: Aprender, Practicar y Examen; en Cálculo II, además Final); la activa lleva resaltador y negrita.
 
 ### Inputs / Fields
 - **Style:** borde de 1px `rule-line`, hoja blanca, 8px de radio y 16px de letra en los campos de formulario.
@@ -258,7 +258,7 @@ Subrayados, en tinta azul, con 3px de separación. Las rutas alternativas se lis
 - **Marcas de dominio:** anillo vacío, medio o lleno en tinta azul, con código y nombre del estado.
 
 ### Práctica (intentar, paso a paso, cerrar)
-Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas graduadas. La respuesta final solo aparece después de las pistas. En computador las pistas van en el margen; en celular, debajo de la respuesta. "Comprobar" (principal) y "Pista N de M" quedan fijos sobre la barra inferior en celular. En computador forman una sola barra con las acciones secundarias («Ir paso a paso», «Ver la solución», «Pista del agente») a la derecha, bajo una única línea. Un fallo dice qué revisar en `correction-red`; un acierto usa el lavado verde y marca el dominio.
+Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas graduadas. La respuesta final solo aparece después de las pistas. En computador las pistas van en el margen; en celular, debajo de la respuesta. "Comprobar" (principal) y "Pista N de M" quedan fijos abajo en celular. En computador forman una sola barra con las acciones secundarias («Ir paso a paso», «Ver la solución», «Pista del agente») a la derecha, bajo una única línea. Un fallo dice qué revisar en `correction-red`; un acierto usa el lavado verde y marca el dominio.
 
 ### Campo de fórmulas y teclado matemático
 - **Campo:** hoja blanca, borde de 2px, radio de 10px, mínimo 56px de alto, matemática a 1.4rem. Al enfocar, borde y contorno en tinta azul; con error, borde rojo y mensaje debajo.
