@@ -1,7 +1,7 @@
 /* La mesa de trabajo de «Graficar»: el dibujo grande y fijo a un lado y los controles al otro. En pantalla angosta es una sola columna
    con el dibujo primero y a la vista. El cambio de una a dos columnas depende del ancho de la página (no de la ventana):
    con el panel del agente abierto pasa a una columna a tiempo. */
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
@@ -127,28 +127,52 @@ export function Tool({ icon, label, caption, pressed, onClick, disabled, badge, 
 }
 
 interface MenuProps extends Omit<ToolProps, 'onClick'> {
-  /** De dónde sale la paleta: de la barra de abajo, del riel o de las acciones de arriba. */
-  from?: 'dock' | 'rail' | 'top'
   title?: string
   children: ReactNode
 }
 
 /** Un botón que abre una paleta con controles (deslizadores, interruptores) dentro del dibujo. Se cierra al tocar fuera o con Escape; solo hay una abierta. */
-export function ToolMenu({ from = 'rail', title, children, ...tool }: MenuProps) {
+export function ToolMenu({ title, children, ...tool }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const [host, setHost] = useState<Element | null>(null)
-  // La paleta se abre justo a la derecha del riel (que puede tener una o dos columnas).
-  const [left, setLeft] = useState(84)
+
+  // La paleta nace del icono: se alinea con él, a la derecha del riel, y no sale nunca del marco del dibujo.
+  // Su vértice (`--pop-oy`) es el centro del icono, así que crece desde ahí.
+  const place = useCallback(() => {
+    const view = wrap.current?.closest('.ws-view')
+    const box = pop.current
+    const button = wrap.current?.querySelector('button')
+    const rail = wrap.current?.closest('.ws-rail')
+    if (!view || !box || !button || !rail) return
+    const v = view.getBoundingClientRect()
+    const b = button.getBoundingClientRect()
+    const left = Math.round(rail.getBoundingClientRect().right - v.left + 10)
+    box.style.setProperty('--pop-left', `${left}px`)
+    const center = b.top + b.height / 2 - v.top
+    const height = box.offsetHeight
+    const top = Math.max(10, Math.min(Math.round(center - 28), v.height - 10 - height))
+    box.style.setProperty('--pop-top', `${top}px`)
+    box.style.setProperty('--pop-oy', `${Math.round(Math.max(14, Math.min(center - top, height - 14)))}px`)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!open || !host || !pop.current) return
+    place()
+    const watch = new ResizeObserver(place)
+    watch.observe(pop.current)
+    window.addEventListener('resize', place)
+    return () => {
+      watch.disconnect()
+      window.removeEventListener('resize', place)
+    }
+  }, [open, host, place])
 
   useEffect(() => {
     if (!open) return
-    const view = wrap.current?.closest('.ws-view') ?? null
-    setHost(view)
-    const rail = wrap.current?.closest('.ws-rail')
-    if (view && rail) setLeft(Math.round(rail.getBoundingClientRect().right - view.getBoundingClientRect().left + 12))
+    setHost(wrap.current?.closest('.ws-view') ?? null)
     const away = (e: PointerEvent) => {
       const el = e.target as Node
       if (!wrap.current?.contains(el) && !pop.current?.contains(el)) setOpen(false)
@@ -172,9 +196,11 @@ export function ToolMenu({ from = 'rail', title, children, ...tool }: MenuProps)
       {open &&
         host &&
         createPortal(
-          <div className={`tool-pop from-${from}`} role="dialog" aria-label={title ?? tool.label} ref={pop} style={{ ['--pop-left' as string]: `${left}px` }}>
-            {title && <h3 className="tool-pop-title">{title}</h3>}
-            {children}
+          <div className="tool-pop" role="dialog" aria-label={title ?? tool.label} ref={pop}>
+            <div className="tool-pop-body">
+              {title && <h3 className="tool-pop-title">{title}</h3>}
+              {children}
+            </div>
           </div>,
           host,
         )}

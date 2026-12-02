@@ -415,7 +415,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi-hint, .gi-error { margin: 2px 0 0 44px; font-size: 0.9rem; }
 .gi-error { color: var(--red); font-weight: 600; }
 .gi .keypad { margin-top: 12px; }
-.gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
 .gp-points li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .gp-area { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .gp-area label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
@@ -514,10 +514,10 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .tool:disabled { opacity: 0.4; cursor: default; }
 .tool-caption { font-size: 0.66rem; line-height: 1; letter-spacing: -0.01em; }
 .tool-badge { position: absolute; top: 3px; right: 3px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-size: 0.72rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
-.tool-pop { position: absolute; z-index: 6; display: grid; gap: 14px; width: min(400px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow-y: auto; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; font-size: 1rem; }
-.tool-pop.from-dock { left: 50%; bottom: calc(var(--tool) + 28px); transform: translateX(-50%); max-height: calc(100% - var(--tool) - 40px); }
-.tool-pop.from-rail { left: var(--pop-left, 84px); top: 10px; width: min(400px, calc(100% - var(--pop-left, 84px) - 10px)); }
-.tool-pop.from-top { right: 10px; top: calc(var(--tool) + 28px); max-height: calc(100% - var(--tool) - 40px); }
+.tool-pop { position: absolute; z-index: 6; left: var(--pop-left, 84px); top: var(--pop-top, 10px); display: flex; flex-direction: column; width: min(400px, calc(100% - var(--pop-left, 84px) - 10px)); max-height: calc(100% - 20px); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; font-size: 1rem; transform-origin: 0 var(--pop-oy, 28px); animation: pop-out 0.16s ease-out; }
+.tool-pop::before { content: ''; position: absolute; left: -7px; top: calc(var(--pop-oy, 28px) - 6px); width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+.tool-pop-body { display: grid; gap: 14px; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; padding: 14px 16px; border-radius: inherit; }
+@keyframes pop-out { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
 .tool-pop-title { margin: 0; font-size: 1.05rem; color: var(--blue); }
 .tool-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
 .tool-switch input { width: 28px; height: 28px; flex: none; accent-color: var(--blue); }
@@ -529,14 +529,14 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .tool-pop .res-dl { font-size: 0.95rem; }
 .view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .view-pick { text-align: center; }
-/* En pantalla angosta las paletas se abren como una hoja desde abajo, sobre toda la pantalla, para no tapar el dibujo. */
+/* En pantalla angosta las herramientas se reducen y el riel se desplaza; la paleta sigue naciendo del icono, dentro del marco. */
 @container (max-width: 639px) {
   .ws-view { --tool: 48px; }
   .tool.tool-sm { width: 36px; height: 36px; }
   .tool-caption { display: none; }
   .tool.has-caption { height: var(--tool); }
   .ws-rail { flex-wrap: nowrap; overflow-y: auto; scrollbar-width: none; }
-  .tool-pop.from-dock, .tool-pop.from-rail, .tool-pop.from-top { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(var(--tabbar-h) + 8px); width: auto; max-height: 46vh; transform: none; border-radius: 16px; z-index: 30; }
+  .tool-pop-body { padding: 12px; gap: 10px; }
 }
 .ws-stage:fullscreen { padding: 12px; background: var(--bg); height: 100dvh; max-height: none; }
 .ws-stage:fullscreen .ws-view { flex: 1; height: auto; }
