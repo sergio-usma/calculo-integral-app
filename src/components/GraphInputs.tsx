@@ -98,7 +98,7 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
           <span>{addLabel}</span>
         </button>
       )}
-      <Keypad nudge={due} keys={graphKeys(vars, current?.leads ?? [])} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
+      <Keypad graph nudge={due} keys={graphKeys(vars, current?.leads ?? [])} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
     </div>
   )
 }

@@ -112,9 +112,38 @@ export function mathKeys(variable: string | null, several: boolean, lead?: strin
   return [...calculator(several ? SEPARATOR : TEN), ...contextRow(lead ? [leadKey(lead)] : [], variable ? [variableKey(variable)] : [])]
 }
 
-/** Las teclas de «Graficar»: la misma calculadora y la fila de nombres («g(x)», «g(y)») y variables de cada modo. */
+// ------------------------------------------------------------------ el teclado de «Graficar»
+
+/** DEL, como en una calculadora: arriba, junto a las flechas. */
+const DEL: Key = { tex: '\\text{DEL}', name: 'Borrar', command: 'deleteBackward', group: 'edit' }
+const LN = fn('ln')
+const LOG_BASE = FUNCTIONS.find((k) => k.name === 'logaritmo en base')!
+
+/** Teclas de la calculadora de «Graficar» (5 filas); después van las de la fila de Funciones. */
+export const GRAPH_MAIN = 30
+/** Junto al botón Funciones (2 celdas) caben 4 teclas: los nombres y las variables del modo. */
+const GRAPH_TAIL = COLUMNS - 2
+
+/** Las funciones plegables de «Graficar»: ln y log□ ya están en la calculadora. */
+export const GRAPH_FUNCTIONS: Key[] = FUNCTIONS.filter((k) => k.name !== 'ln' && k !== LOG_BASE)
+
+/**
+ * Las teclas de «Graficar», en su propio orden de calculadora:
+ * edición arriba (DEL, ← →), números a la izquierda, × − + en una columna, y a la derecha paréntesis, cuadrado y raíz,
+ * ln y log□; la quinta fila con fracción, potencia, π, e, |□| y eˣ. Después, la fila de Funciones con los nombres
+ * («g(x)», «g(y)») y las variables del modo, completada con raíces y potencias.
+ */
 export function graphKeys(vars: string[], leads: string[] = []): Key[] {
-  return [...calculator(TEN), ...contextRow(leads.map(leadKey), vars.map(variableKey))]
+  const tail = [...leads.map(leadKey), ...vars.map(variableKey)]
+  for (let i = 0; tail.length < GRAPH_TAIL || (tail.length - GRAPH_TAIL) % COLUMNS; i++) tail.push(FILL[i % FILL.length])
+  return [
+    digit('7'), digit('8'), digit('9'), DEL, BACK, NEXT,
+    digit('4'), digit('5'), digit('6'), TIMES, OPEN, CLOSE,
+    digit('1'), digit('2'), digit('3'), MINUS, SQUARE, ROOT,
+    digit('0'), DOT, TEN, PLUS, LN, LOG_BASE,
+    FRACTION, POWER, PI, EULER, ABS, EXP,
+    ...tail,
+  ]
 }
 
 interface Props {
@@ -124,9 +153,11 @@ interface Props {
   label?: string
   /** A la fórmula le falta su nombre: la tecla «f(x)=» se marca con el resaltador (sin avisos). */
   nudge?: boolean
+  /** El teclado de «Graficar» (`graphKeys`): siempre su propia distribución, sin columna lateral. */
+  graph?: boolean
 }
 
-export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false }: Props) {
+export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false, graph = false }: Props) {
   const id = useId()
   const [more, setMore] = useState(false)
   // Se mide el propio teclado, no la ventana: con el agente abierto o en una columna angosta hay menos sitio.
@@ -181,7 +212,7 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     <button
       type="button"
       key={k.name}
-      className={k.command !== 'lead' ? `key-math${k.group ? ` key-${k.group}` : ''}${k === DELETE ? ' key-del' : ''}` : `key-math key-lead${k.tex.replace(/\\[a-z]+|[{}]/g, '').length > 6 ? ' key-long' : ''}${nudge ? ' is-due' : ''}`}
+      className={k.command !== 'lead' ? `key-math${k.group ? ` key-${k.group}` : ''}${k === DELETE || k === DEL ? ' key-del' : ''}` : `key-math key-lead${k.tex.replace(/\\[a-z]+|[{}]/g, '').length > 6 ? ' key-long' : ''}${nudge ? ' is-due' : ''}`}
       aria-label={k.command === 'lead' && nudge ? `${k.name} (tu fórmula aún no lo tiene)` : k.name}
       // No quitar el foco (ni el cursor) del campo al tocar una tecla.
       onPointerDown={(e) => e.preventDefault()}
@@ -193,11 +224,17 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
 
   // La columna de funciones tiene tantas filas como la calculadora: las dos quedan llenas y a la misma altura.
   const rows = Math.ceil(keys.length / COLUMNS)
-  const functions = sideFunctions(rows)
+  const functions = graph ? GRAPH_FUNCTIONS : sideFunctions(rows)
+  const sideways = wide && !graph
+  const toggle = (
+    <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} aria-label={more ? 'Ocultar funciones' : 'Funciones'} onClick={() => setMore((m) => !m)}>
+      {more ? 'Ocultar' : 'Funciones'}
+    </button>
+  )
   return (
     <div ref={host}>
       <div
-        className={wide ? 'keypad keypad-wide' : 'keypad'}
+        className={sideways ? 'keypad keypad-wide' : 'keypad'}
         role="toolbar"
         aria-label={label}
         ref={pad}
@@ -205,8 +242,18 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
         onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}
         style={{ ['--rows' as string]: rows, ['--fn-cols' as string]: functions.length / 2 }}
       >
-        <div className="keypad-main">{keys.map(button)}</div>
-        {wide ? (
+        <div className="keypad-main">{(graph ? keys.slice(0, GRAPH_MAIN) : keys).map(button)}</div>
+        {graph ? (
+          <>
+            <div className="keypad-extra">
+              {toggle}
+              {keys.slice(GRAPH_MAIN).map(button)}
+            </div>
+            <div id={id} className="keypad-functions" hidden={!more}>
+              {functions.map(button)}
+            </div>
+          </>
+        ) : sideways ? (
           <div className="keypad-side">
             {functions.map(button)}
             <div className="keypad-edit" role="group" aria-label="Editar">
@@ -218,9 +265,7 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
         ) : (
           <>
             <div className="keypad-extra">
-              <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} aria-label={more ? 'Ocultar funciones' : 'Funciones'} onClick={() => setMore((m) => !m)}>
-                {more ? 'Ocultar' : 'Funciones'}
-              </button>
+              {toggle}
               {button(BACK)}
               {button(NEXT)}
               {button(DELETE)}

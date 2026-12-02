@@ -133,7 +133,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
       <div ref={answer} className="mf-feedback" role="status">
         {feedback}
       </div>
-      {!disabled && keypad && <Keypad keys={vars ? graphKeys(vars, leads ?? (lead ? [lead] : [])) : mathKeys(variable, several, lead)} onPress={press} nudge={forgot} />}
+      {!disabled && keypad && <Keypad keys={vars ? graphKeys(vars, leads ?? (lead ? [lead] : [])) : mathKeys(variable, several, lead)} graph={!!vars} onPress={press} nudge={forgot} />}
     </div>
   )
 }
