@@ -421,6 +421,15 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gp-area label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
 .gp-area select, .gp-area input { min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; min-width: 110px; }
 .graficar .graph + .btn { margin-top: 10px; }
+.graficar .seg { margin-bottom: 12px; }
+.graficar .fb-canvas { height: clamp(300px, 56vh, 560px); }
+.gs-problems { margin: 0; padding-left: 1.2em; color: var(--red); font-weight: 600; }
+.gs-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.vp-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.vp-grid figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.vp-grid img { display: block; width: 100%; height: auto; }
+.vp-grid figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--line); font-size: 0.9rem; }
 
 /* La ruta: unidades del temario como filas del cuaderno. */
 .path-module { margin: 16px 0 0; }

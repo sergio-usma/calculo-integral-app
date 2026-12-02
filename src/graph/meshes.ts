@@ -1,5 +1,6 @@
 /* Mallas para el escenario 3D de «Graficar». Los números vienen en el sistema de las matemáticas (z hacia arriba);
    `toScene` los lleva al del dibujo (y hacia arriba). El sólido de revolución ya se calcula en el plano x–y del dibujo. */
+import { ShapeUtils, Vector2 } from 'three'
 import { caps, merge, sweep } from '../solid/meshes'
 import type { Mesh, Point } from '../solid/meshes'
 import { axisLine } from './revolution'
@@ -51,16 +52,71 @@ export function outline(region: Region): Point[] {
 /** Lleva un punto del plano a un sistema donde el eje de giro es el eje X (horizontal) o el eje Y (vertical). */
 const toAxis = (p: Point, horizontal: boolean, c: number): Point => (horizontal ? [p[0], p[1] - c] : [p[0] - c, p[1]])
 
-/** Superficie completa del sólido (las caras de cada tramo y, si el giro no es completo, las dos tapas). */
-export function solidMesh(region: Region, axisSpec: AxisSpec, angle: number): Mesh {
-  const { horizontal, c } = axisLine(axisSpec)
-  const frame = horizontal ? 'x' : 'y'
-  const shape = outline(region).map((p) => toAxis(p, horizontal, c))
-  const sides = shape.map((p, i) => sweep([p, shape[(i + 1) % shape.length]], frame, angle, 72))
-  const mesh = merge([...sides, caps(shape, frame, angle)])
-  // De vuelta a donde está el eje de verdad.
+/** Pone de vuelta, donde está el eje de verdad, una malla calculada con el eje en el origen. */
+function restore(mesh: Mesh, horizontal: boolean, c: number): Mesh {
   for (let i = 0; i < mesh.positions.length; i += 3) mesh.positions[i + (horizontal ? 1 : 0)] += c
   return mesh
+}
+
+/** Superficie que genera un polígono del plano al girar `angle` radianes alrededor del eje (con tapas si el giro es incompleto). */
+export function revolvePolygon(polygon: Point[], axisSpec: AxisSpec, angle: number, segments = 72): Mesh {
+  const { horizontal, c } = axisLine(axisSpec)
+  const frame = horizontal ? 'x' : 'y'
+  const shape = polygon.map((p) => toAxis(p, horizontal, c))
+  const sides = shape.map((p, i) => sweep([p, shape[(i + 1) % shape.length]], frame, angle, segments))
+  return restore(merge([...sides, caps(shape, frame, angle)]), horizontal, c)
+}
+
+/** Superficie completa del sólido (las caras de cada tramo y, si el giro no es completo, las dos tapas). */
+export function solidMesh(region: Region, axisSpec: AxisSpec, angle: number): Mesh {
+  return revolvePolygon(outline(region), axisSpec, angle)
+}
+
+export type Source = 'arriba' | 'curva' | 'lado' | 'cara'
+
+/** El sólido por piezas, según la frontera que genera cada una: la curva de arriba, la de abajo, los lados y las caras del corte. */
+export function solidParts(region: Region, axisSpec: AxisSpec, angle: number): { source: Source; mesh: Mesh }[] {
+  const { horizontal, c } = axisLine(axisSpec)
+  const frame = horizontal ? 'x' : 'y'
+  const { variable, from, to } = region
+  const ts = Array.from({ length: STEPS + 1 }, (_, i) => from + ((to - from) * i) / STEPS)
+  const pair = (t: number): [number, number] => {
+    const a = region.hi(t)
+    const b = region.lo(t)
+    return [Math.max(a, b), Math.min(a, b)]
+  }
+  const at = (t: number, k: 0 | 1): Point => (variable === 'x' ? [t, pair(t)[k]] : [pair(t)[k], t])
+  const up = ts.map((t) => at(t, 0))
+  const down = ts.map((t) => at(t, 1))
+  const pieces: [Source, Point[]][] = [
+    ['arriba', up],
+    ['curva', down],
+    ['lado', [down[0], up[0]]],
+    ['lado', [down[STEPS], up[STEPS]]],
+  ]
+  const parts = pieces
+    .filter(([, path]) => path.length > 1 && path.some((p, i) => i && Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) > 1e-9))
+    .map(([source, path]) => ({ source, mesh: restore(sweep(path.map((p) => toAxis(p, horizontal, c)), frame, angle, 96), horizontal, c) }))
+  // Las tapas son las caras planas del corte: se separan de las superficies de giro para pintarlas aparte.
+  const cap = restore(caps(outline(region).map((p) => toAxis(p, horizontal, c)), frame, angle), horizontal, c)
+  return cap.indices.length ? [...parts, { source: 'cara', mesh: cap }] : parts
+}
+
+/** Una cara plana (z = 0) con la forma del polígono: la región, en el dibujo. */
+export function flatFace(polygon: Point[]): Mesh {
+  const faces = ShapeUtils.triangulateShape(polygon.map(([x, y]) => new Vector2(x, y)), [])
+  return { positions: polygon.flatMap(([x, y]) => [x, y, 0]), indices: faces.flatMap(([a, b, c]) => [a, b, c]) }
+}
+
+/** La caja del sólido completo (sin construirlo): se mantiene igual mientras el giro avanza. */
+export function solidBounds(region: Region, axisSpec: AxisSpec): Bounds {
+  const { horizontal, c } = axisLine(axisSpec)
+  const pts = outline(region)
+  const along = pts.map((p) => (horizontal ? p[0] : p[1]))
+  const radius = Math.max(...pts.map((p) => Math.abs((horizontal ? p[1] : p[0]) - c)), 1e-6)
+  const lo = Math.min(...along)
+  const hi = Math.max(...along)
+  return horizontal ? { min: [lo, c - radius, -radius], max: [hi, c + radius, radius] } : { min: [c - radius, lo, -radius], max: [c + radius, hi, radius] }
 }
 
 // ------------------------------------------------------------------ superficies

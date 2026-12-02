@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { VOLUME } from './engine/finalboss'
 import { compileLatex, fn1, fn2, numberFrom } from './graph/expressions'
-import { boundsOf, curvePoints, parametricSurfaceMesh, solidMesh, surfaceMesh } from './graph/meshes'
+import { boundsOf, curvePoints, flatFace, parametricSurfaceMesh, revolvePolygon, solidBounds, solidMesh, solidParts, surfaceMesh } from './graph/meshes'
 import { areaBetween, integral, intersections, range, roots } from './graph/numeric'
 import { revolve, riemannVolume } from './graph/revolution'
 import type { Region } from './graph/revolution'
@@ -190,6 +190,45 @@ describe('sólidos de revolución', () => {
       expect(half.min[k]).toBeGreaterThanOrEqual(full.min[k] - 1e-9)
       expect(half.max[k]).toBeLessThanOrEqual(full.max[k] + 1e-9)
     }
+  })
+})
+
+describe('piezas del sólido', () => {
+  const r = region('4', '4-x^{2}', 0, 2)
+
+  it('cada frontera genera su superficie y el giro incompleto añade las caras del corte', () => {
+    const full = solidParts(r, { kind: 'x' }, 2 * Math.PI)
+    expect(new Set(full.map((p) => p.source))).toEqual(new Set(['arriba', 'curva', 'lado']))
+    expect(full.every((p) => p.mesh.indices.length > 0)).toBe(true)
+    const half = solidParts(r, { kind: 'x' }, Math.PI)
+    expect(half.some((p) => p.source === 'cara')).toBe(true)
+  })
+
+  it('un elemento de integración tiene el volumen de su arandela', () => {
+    // Rectángulo de 0,5 a 0,6 en x, entre y = 2 y y = 3, girado sobre el eje X.
+    const ring = revolvePolygon([[0.5, 2], [0.6, 2], [0.6, 3], [0.5, 3]], { kind: 'x' }, 2 * Math.PI)
+    close(meshVolume(ring), Math.PI * (9 - 4) * 0.1, 0.01)
+    // Sobre la recta y = 5 el mismo rectángulo da otra arandela: radios 3 y 2.
+    const shifted = revolvePolygon([[0.5, 2], [0.6, 2], [0.6, 3], [0.5, 3]], { kind: 'h', k: 5 }, 2 * Math.PI)
+    close(meshVolume(shifted), Math.PI * (9 - 4) * 0.1, 0.01)
+  })
+
+  it('la caja del sólido completo no depende del giro y coincide con la malla', () => {
+    for (const axis of [{ kind: 'x' }, { kind: 'y' }, { kind: 'h', k: 6 }, { kind: 'v', k: -2 }] as const) {
+      const box = solidBounds(r, axis)
+      const mesh = boundsOf(solidMesh(r, axis, 2 * Math.PI).positions)!
+      for (let k = 0; k < 3; k++) {
+        expect(mesh.min[k], `${axis.kind} min ${k}`).toBeGreaterThanOrEqual(box.min[k] - 0.05)
+        expect(mesh.max[k], `${axis.kind} max ${k}`).toBeLessThanOrEqual(box.max[k] + 0.05)
+      }
+    }
+    expect(solidBounds(region('\\sqrt{4-x^{2}}', '0', -2, 2), { kind: 'x' })).toEqual({ min: [-2, -2, -2], max: [2, 2, 2] })
+  })
+
+  it('la región plana se triangula', () => {
+    const face = flatFace([[0, 0], [1, 0], [1, 1], [0, 1]])
+    expect(face.indices).toHaveLength(6)
+    expect(face.positions).toHaveLength(12)
   })
 })
 

@@ -8,6 +8,7 @@ import { Tex } from '../components/Tex'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
 import { areaBetween, intersections } from '../graph/numeric'
+import { SolidMode } from './GraficarSolid'
 import { COLORS, DEFAULT_VIEW, autoView, compileRow, evaluator, pointsOfInterest, shown } from '../graph/plane'
 import type { View } from '../graph/plane'
 
@@ -25,7 +26,35 @@ const START: Entry[] = [
 
 const num = (v: number) => fmtNum(v, 4)
 
+type Mode = 'plano' | 'solido'
+const MODES: [Mode, string][] = [
+  ['plano', 'Plano'],
+  ['solido', 'Sólido de revolución'],
+]
+
 export function Graficar() {
+  const [mode, setMode] = useState<Mode>('plano')
+  return (
+    <div className="page graficar">
+      <Row>
+        <h1>Graficar</h1>
+        <p className="lead">
+          Dibuja y calcula lo que escribas. En el plano, funciones <Tex>{'y=f(x)'}</Tex> o <Tex>{'x=g(y)'}</Tex>; en 3D, sólidos de revolución con su volumen y sus vistas.
+        </p>
+        <div className="seg" role="group" aria-label="Qué quieres graficar">
+          {MODES.map(([id, text]) => (
+            <button key={id} type="button" className={mode === id ? 'seg-b on' : 'seg-b'} aria-pressed={mode === id} onClick={() => setMode(id)}>
+              {text}
+            </button>
+          ))}
+        </div>
+      </Row>
+      {mode === 'plano' ? <PlaneMode /> : <SolidMode />}
+    </div>
+  )
+}
+
+function PlaneMode() {
   const [entries, setEntries] = useState<Entry[]>(START)
   const nextId = useState({ current: 3 })[0]
   const curves = useMemo(() => entries.map((e) => compileRow(e.id, e.latex, e.color, e.visible)), [entries])
@@ -95,11 +124,7 @@ export function Graficar() {
   }
 
   return (
-    <div className="page graficar">
-      <Row>
-        <h1>Graficar</h1>
-        <p className="lead">Escribe una o varias funciones y mira su gráfica. Cada fila admite <Tex>{'y=f(x)'}</Tex> o <Tex>{'x=g(y)'}</Tex>; con el teclado o con el del dispositivo.</p>
-      </Row>
+    <>
       <Row rule margin={<><h2>Funciones</h2><p>Toca una fila para escribir en ella; el teclado de abajo es de todas.</p></>}>
         <GraphInputs
           rows={rows}
@@ -186,6 +211,6 @@ export function Graficar() {
           ))}
         </p>
       </Row>
-    </div>
+    </>
   )
 }

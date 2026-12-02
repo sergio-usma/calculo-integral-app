@@ -27,6 +27,12 @@ export type Result = Compiled | Failed
 /** Quita el «y =», «f(x) =», «z =» de la izquierda. */
 const LEFT = /^\s*(?:[a-zA-Z]\s*\(\s*[a-zA-Z](?:\s*,\s*[a-zA-Z])*\s*\)|[a-zA-Z])\s*=/
 
+/** El lado derecho: la fórmula sin su «y =». */
+export const rhs = (latex: string) => latex.replace(LEFT, '').trim()
+
+/** Cambia una variable por otra en una fórmula en LaTeX, sin tocar comandos como \\exp. */
+export const swapVariable = (latex: string, from: string, to: string) => latex.replace(new RegExp(`(?<![A-Za-z\\\\])${from}(?![A-Za-z])`, 'g'), to)
+
 /** Más allá de esto no es una fórmula de este curso. */
 const MAX_LENGTH = 400
 

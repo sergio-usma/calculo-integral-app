@@ -1,6 +1,6 @@
 // Las vistas de «Graficar»: direcciones, encuadre, marcas y hoja, todo lo que no necesita WebGL.
 import { describe, expect, it } from 'vitest'
-import { ISO_VIEWS, VIEWS, fileName, frame, niceStep, sheetLayout, ticks, viewDirection, withOrigin } from './graph/views'
+import { ISO_VIEWS, VIEWS, fileName, fitDistance, frame, niceStep, sheetLayout, ticks, viewDirection, withOrigin } from './graph/views'
 
 const unit = (v: number[]) => Math.hypot(...v)
 
@@ -43,6 +43,17 @@ describe('encuadre y marcas', () => {
     expect(wide.distance).toBeGreaterThan(wide.radius)
     // Una caja diminuta no rompe el encuadre.
     expect(frame({ min: [1, 1, 1], max: [1, 1, 1] }, 30, 1).distance).toBeGreaterThan(0)
+  })
+
+  it('cada vista se encuadra con las esquinas de la caja', () => {
+    const cube = { min: [-1, -1, -1] as [number, number, number], max: [1, 1, 1] as [number, number, number] }
+    // De frente, con 30° de campo: la cara cercana está a 1 y su borde a 1/tan(15°).
+    expect(fitDistance(cube, [0, 0, 1], 30, 1, 1)).toBeCloseTo(1 + 1 / Math.tan(Math.PI / 12), 6)
+    expect(fitDistance(cube, [0, 0, 1], 30, 0.5, 1)).toBeGreaterThan(fitDistance(cube, [0, 0, 1], 30, 1, 1))
+    // Un disco plano visto de canto cabe más cerca que visto de frente.
+    const disc = { min: [0, -4, -4] as [number, number, number], max: [2, 4, 4] as [number, number, number] }
+    expect(fitDistance(disc, [1, 0, 0], 30, 1.33, 1)).toBeLessThan(fitDistance(disc, [0, 0, 1], 30, 1.33, 1) * 1.01)
+    for (const id of ISO_VIEWS.concat(['frente', 'planta', 'lateral'])) expect(fitDistance(disc, viewDirection(id), 30, 1.33)).toBeGreaterThan(4)
   })
 
   it('los ejes llegan al origen', () => {

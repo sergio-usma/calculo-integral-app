@@ -11,10 +11,13 @@ type Rect = { x0: number; x1: number; y0: number; y1: number }
 export interface GraphProps {
   /** `inverse`: la curva es x = g(y) y `expr` está escrita en y. */
   curves: { expr: string; color: string; label?: string; dashed?: boolean; inverse?: boolean }[]
-  regions?: (Region & { fill?: string })[]
+  /** `along: 'y'`: la región se describe con x entre dos curvas de y (franjas horizontales). */
+  regions?: (Region & { fill?: string; along?: 'y' })[]
   points?: { x: number; y: number; label: string }[]
   view: View
   vline?: number
+  /** Recta horizontal y = hline (por ejemplo el eje de giro). */
+  hline?: number
   rects?: Rect[]
   highlightRect?: Rect | null
   height?: number
@@ -50,7 +53,7 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, rects = [], highlightRect, height = 440, onPick, marks = [], onView }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
@@ -67,7 +70,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
   const sx = (x: number) => ((x - x0) / (x1 - x0)) * W
   const sy = (y: number) => H - ((y - y0) / (y1 - y0)) * H
   const fns = useMemo(() => curves.map((c) => mk(c.expr, c.inverse ? 'y' : 'x')), [curves])
-  const regFns = useMemo(() => regions.map((r) => ({ top: mk(r.top), bottom: mk(r.bottom) })), [regions])
+  const regFns = useMemo(() => regions.map((r) => ({ top: mk(r.top, r.along ?? 'x'), bottom: mk(r.bottom, r.along ?? 'x') })), [regions])
 
   const path = (f: (x: number) => number) => {
     const N = 500
@@ -126,12 +129,17 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
     const up: string[] = []
     const dn: string[] = []
     for (let k = 0; k <= N; k++) {
-      const x = r.a + ((r.b - r.a) * k) / N
-      const t = top(x)
-      const b = bottom(x)
+      const s = r.a + ((r.b - r.a) * k) / N
+      const t = top(s)
+      const b = bottom(s)
       if (!Number.isFinite(t) || !Number.isFinite(b)) continue
-      up.push(`${sx(x).toFixed(1)},${sy(t).toFixed(1)}`)
-      dn.push(`${sx(x).toFixed(1)},${sy(b).toFixed(1)}`)
+      if (r.along === 'y') {
+        up.push(`${sx(t).toFixed(1)},${sy(s).toFixed(1)}`)
+        dn.push(`${sx(b).toFixed(1)},${sy(s).toFixed(1)}`)
+      } else {
+        up.push(`${sx(s).toFixed(1)},${sy(t).toFixed(1)}`)
+        dn.push(`${sx(s).toFixed(1)},${sy(b).toFixed(1)}`)
+      }
     }
     if (!up.length) return ''
     return `M${up.join('L')}L${dn.reverse().join('L')}Z`
@@ -214,6 +222,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, rects = 
           <rect x={sx(highlightRect.x0)} y={sy(Math.max(highlightRect.y0, highlightRect.y1))} width={Math.max(2, sx(highlightRect.x1) - sx(highlightRect.x0))} height={Math.abs(sy(highlightRect.y0) - sy(highlightRect.y1))} className="g-hl" />
         )}
         {vline !== undefined && <line x1={sx(vline)} x2={sx(vline)} y1={0} y2={H} className="g-vline" />}
+        {hline !== undefined && <line x1={0} x2={W} y1={sy(hline)} y2={sy(hline)} className="g-vline" />}
         {fns.map((f, i) => (
           <path key={i} d={curves[i].inverse ? pathInverse(f) : path(f)} fill="none" style={{ stroke: paint(curves[i].color) }} strokeWidth={2.4} strokeDasharray={curves[i].dashed ? '6 5' : undefined} />
         ))}

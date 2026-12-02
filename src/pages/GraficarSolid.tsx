@@ -1,0 +1,375 @@
+/* Graficar › Sólido de revolución: una región entre dos curvas cualesquiera, girada sobre el eje que se elija. */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Vector2 } from 'three'
+import { Graph } from '../components/Graph'
+import { GraphInputs } from '../components/GraphInputs'
+import type { InputRow } from '../components/GraphInputs'
+import { Icon } from '../components/Icon'
+import { Row } from '../components/Sheet'
+import { Stage3D } from '../components/Stage3D'
+import { Tex } from '../components/Tex'
+import { ViewsPanel } from '../components/ViewsPanel'
+import { fmtNum } from '../engine/util'
+import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
+import { outline } from '../graph/meshes'
+import { intersections } from '../graph/numeric'
+import type { View } from '../graph/plane'
+import { revolve, riemannVolume } from '../graph/revolution'
+import type { AxisSpec, MethodName, Region, Variable } from '../graph/revolution'
+import { INITIAL_VIEW, revolutionContent } from '../graph/revolutionContent'
+import type { Colors, SolidView } from '../graph/revolutionContent'
+import type { Palette } from '../solid/scene'
+
+const METHOD: Record<MethodName, { name: string; element: string; many: string }> = {
+  discos: { name: 'Discos', element: 'un disco', many: 'discos' },
+  arandelas: { name: 'Arandelas', element: 'una arandela', many: 'arandelas' },
+  capas: { name: 'Capas cilíndricas', element: 'una capa', many: 'capas' },
+}
+
+const COLORS: [Colors, string][] = [
+  ['partes', 'Por superficie'],
+  ['fondo', 'Por distancia al eje'],
+  ['uno', 'Un color'],
+]
+
+const AXES: [AxisSpec['kind'], string][] = [
+  ['x', 'Eje X'],
+  ['y', 'Eje Y'],
+  ['h', 'Recta y = k'],
+  ['v', 'Recta x = k'],
+]
+
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const num = (v: number, d = 4) => fmtNum(v, d)
+
+/** Una ventana del plano que muestra la región y el eje, con la forma del dibujo. */
+function viewOf(region: Region | null, axis: { horizontal: boolean; c: number } | null): View {
+  if (!region) return [-1, 3, -1.3, 1.3]
+  const pts = outline(region)
+  let [x0, x1, y0, y1] = [Math.min(...pts.map((p) => p[0]), 0), Math.max(...pts.map((p) => p[0]), 0), Math.min(...pts.map((p) => p[1]), 0), Math.max(...pts.map((p) => p[1]), 0)]
+  if (axis) {
+    if (axis.horizontal) {
+      y0 = Math.min(y0, axis.c)
+      y1 = Math.max(y1, axis.c)
+    } else {
+      x0 = Math.min(x0, axis.c)
+      x1 = Math.max(x1, axis.c)
+    }
+  }
+  const padX = Math.max((x1 - x0) * 0.12, 0.3)
+  const padY = Math.max((y1 - y0) * 0.12, 0.3)
+  x0 -= padX
+  x1 += padX
+  y0 -= padY
+  y1 += padY
+  const aspect = 760 / 440
+  const cx = (x0 + x1) / 2
+  const cy = (y0 + y1) / 2
+  let w = x1 - x0
+  let h = y1 - y0
+  if (w / h < aspect) w = h * aspect
+  else h = w / aspect
+  return [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2]
+}
+
+export function SolidMode() {
+  const [variable, setVariable] = useState<Variable>('x')
+  const [top, setTop] = useState('\\sqrt{x}')
+  const [bottom, setBottom] = useState('x^{2}')
+  const [from, setFrom] = useState('0')
+  const [to, setTo] = useState('1')
+  const [axisKind, setAxisKind] = useState<AxisSpec['kind']>('x')
+  const [k, setK] = useState('0')
+  const [view, setView] = useState<SolidView>(INITIAL_VIEW)
+  const [turning, setTurning] = useState(false)
+  const frame = useRef(0)
+
+  const ft = useMemo(() => fn1(top, variable), [top, variable])
+  const fb = useMemo(() => fn1(bottom.trim() ? bottom : '0', variable), [bottom, variable])
+  const a = numberFrom(from)
+  const b = numberFrom(to)
+  const kValue = numberFrom(k)
+  const axis = useMemo<AxisSpec | null>(() => (axisKind === 'x' || axisKind === 'y' ? { kind: axisKind } : kValue === null ? null : { kind: axisKind, k: kValue }), [axisKind, kValue])
+
+  const region = useMemo<Region | null>(() => {
+    if (!ft.ok || !fb.ok || a === null || b === null) return null
+    return { variable, from: a, to: b, hi: ft.f, lo: fb.f, hiTex: rhs(top), loTex: rhs(bottom.trim() ? bottom : '0') }
+  }, [ft, fb, a, b, variable, top, bottom])
+  const rev = useMemo(() => (region && axis ? revolve(region, axis) : null), [region, axis])
+
+  const problems = [
+    !ft.ok && top.trim() ? `Curva de arriba: ${ft.error}` : !top.trim() ? 'Escribe la curva de arriba.' : null,
+    !fb.ok ? `Curva de abajo: ${fb.error}` : null,
+    a === null || b === null ? 'Escribe los dos límites como números (por ejemplo 0, 2 o pi/2).' : null,
+    (axisKind === 'h' || axisKind === 'v') && kValue === null ? 'Escribe el valor de k de la recta de giro.' : null,
+    rev?.error ?? null,
+  ].filter(Boolean) as string[]
+
+  const swap = (v: Variable) => {
+    if (v === variable) return
+    setTop(swapVariable(top, variable, v))
+    setBottom(swapVariable(bottom, variable, v))
+    setVariable(v)
+    // Un eje que ahora haría franjas del otro tipo sigue siendo válido: solo cambia el método.
+  }
+  const between = () => {
+    if (!ft.ok || !fb.ok) return
+    const cuts = intersections(ft.f, fb.f, -12, 12)
+    if (cuts.length >= 2) {
+      setFrom(String(Number(cuts[0].toFixed(6))))
+      setTo(String(Number(cuts[cuts.length - 1].toFixed(6))))
+    }
+  }
+
+  const geometry = useMemo(() => {
+    if (!axis) return null
+    const horizontal = axis.kind === 'x' || axis.kind === 'h'
+    return { horizontal, c: axis.kind === 'h' || axis.kind === 'v' ? axis.k : 0 }
+  }, [axis])
+  const planeView = useMemo(() => viewOf(region, geometry), [region, geometry])
+  const ready = !!region && !!rev && !rev.error && !!axis
+  const info = ready ? METHOD[rev.method] : null
+
+  // Lo que se dibuja en 3D: cambia de identidad solo cuando cambia algo de verdad.
+  const live = useCallback((p: Palette, res: Vector2) => (ready ? revolutionContent(region, axis, rev, view, p, res) : null), [ready, region, axis, rev, view])
+  const paper = useCallback((p: Palette) => (ready ? revolutionContent(region, axis, rev, { ...view, pure: false, show: { region: false, solid: true, slices: false, element: false }, angle: 360 }, p, new Vector2(1000, 750)) : null), [ready, region, axis, rev, view])
+  const fitKey = `${variable}|${top}|${bottom}|${from}|${to}|${axisKind}|${k}`
+
+  // Giro animado, como en el laboratorio del Final Boss.
+  const stop = () => cancelAnimationFrame(frame.current)
+  useEffect(() => stop, [])
+  const trace = () => {
+    stop()
+    if (calm()) return setView((v) => ({ ...v, angle: 360 }))
+    const started = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - started) / 1600)
+      setView((v) => ({ ...v, angle: Math.round(360 * (1 - (1 - t) ** 3)) }))
+      if (t < 1) frame.current = requestAnimationFrame(tick)
+    }
+    setView((v) => ({ ...v, angle: 0, pure: false }))
+    frame.current = requestAnimationFrame(tick)
+  }
+  const set = (change: Partial<SolidView>) => {
+    stop()
+    setView((v) => ({ ...v, ...change }))
+  }
+  const show = (change: Partial<SolidView['show']>) => set({ pure: false, show: { ...view.show, ...change } })
+
+  const rows: InputRow[] = [
+    { id: 1, latex: top, color: '#1f5fa8', visible: true, label: variable === 'x' ? 'Curva de arriba, y = f(x)' : 'Curva de la derecha, x = g(y)', error: ft.ok || !top.trim() ? undefined : ft.error },
+    { id: 2, latex: bottom, color: '#c0392b', visible: true, label: variable === 'x' ? 'Curva de abajo, y = g(x)' : 'Curva de la izquierda, x = h(y)', error: fb.ok ? undefined : fb.error, hint: 'Déjala vacía para usar el eje.' },
+  ]
+  const edit = (id: number, latex: string) => (id === 1 ? setTop(latex) : setBottom(latex))
+
+  const sum = ready ? riemannVolume(rev, view.n) : NaN
+  const pi = ready ? rev.volume / Math.PI : NaN
+  const axisText = axisKind === 'x' ? 'el eje X' : axisKind === 'y' ? 'el eje Y' : axisKind === 'h' ? `la recta y = ${k}` : `la recta x = ${k}`
+  const plain = (latex: string, f: typeof ft) => (f.ok ? f.expr.replace(/\*/g, '·') : rhs(latex))
+  const facts = ready
+    ? [
+        `Región: entre ${variable === 'x' ? 'y' : 'x'} = ${plain(top, ft)} y ${variable === 'x' ? 'y' : 'x'} = ${plain(bottom.trim() ? bottom : '0', fb)}`,
+        `${variable} de ${num(rev.from)} a ${num(rev.to)}`,
+        `Giro sobre ${axisText}`,
+        `Método: ${info!.name}`,
+        `Volumen: ${num(rev.volume, 6)}  (= ${num(pi, 6)} π)`,
+        `Área de la región: ${num(rev.area, 6)}`,
+      ]
+    : []
+  const signature = `${fitKey}|${view.colors}`
+
+  // La ventana plana: curvas, región y el elemento que se está mirando.
+  const curves = useMemo(
+    () =>
+      ft.ok && fb.ok
+        ? [
+            { expr: ft.expr, color: '#1f5fa8', inverse: variable === 'y' },
+            { expr: fb.expr, color: '#c0392b', inverse: variable === 'y' },
+          ]
+        : [],
+    [ft, fb, variable],
+  )
+  const regions = useMemo(
+    () => (ready && ft.ok && fb.ok ? [{ a: rev.from, b: rev.to, top: ft.expr, bottom: fb.expr, color: '#f5b7b1', along: variable === 'y' ? ('y' as const) : undefined }] : []),
+    [ready, rev, ft, fb, variable],
+  )
+  const element = useMemo(() => {
+    if (!ready || !view.show.element) return null
+    const dt = (rev.to - rev.from) / 24
+    const t0 = rev.from + (rev.to - rev.from - dt) * view.pos
+    return rev.strip(t0, t0 + dt)
+  }, [ready, rev, view.show.element, view.pos])
+  const strips = useMemo(() => {
+    if (!ready || !view.show.slices) return []
+    const w = (rev.to - rev.from) / view.n
+    return Array.from({ length: view.n }, (_, i) => rev.strip(rev.from + w * i, rev.from + w * (i + 1)))
+  }, [ready, rev, view.show.slices, view.n])
+
+  return (
+    <>
+      <Row rule margin={<><h2>La región</h2><p>Entre dos curvas. Con el teclado de abajo o con el del dispositivo.</p></>}>
+        <div className="seg" role="group" aria-label="Cómo se describe la región">
+          <button type="button" className={variable === 'x' ? 'seg-b on' : 'seg-b'} aria-pressed={variable === 'x'} onClick={() => swap('x')}>
+            Curvas y = f(x)
+          </button>
+          <button type="button" className={variable === 'y' ? 'seg-b on' : 'seg-b'} aria-pressed={variable === 'y'} onClick={() => swap('y')}>
+            Curvas x = g(y)
+          </button>
+        </div>
+        <GraphInputs rows={rows} vars={[variable]} onLatex={edit} />
+        <div className="gp-area">
+          <label>
+            {variable} desde
+            <input value={from} onChange={(e) => setFrom(e.target.value)} inputMode="decimal" />
+          </label>
+          <label>
+            {variable} hasta
+            <input value={to} onChange={(e) => setTo(e.target.value)} inputMode="decimal" />
+          </label>
+          <button type="button" className="btn" onClick={between}>
+            Entre los cortes
+          </button>
+        </div>
+      </Row>
+
+      <Row rule margin={<><h2>El eje de giro</h2><p>El eje decide el método: perpendicular a las franjas da discos o arandelas; paralelo, capas.</p></>}>
+        <div className="seg" role="group" aria-label="Eje de giro">
+          {AXES.map(([kind, text]) => (
+            <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} onClick={() => setAxisKind(kind)}>
+              {text}
+            </button>
+          ))}
+        </div>
+        {(axisKind === 'h' || axisKind === 'v') && (
+          <div className="gp-area">
+            <label>
+              k =
+              <input value={k} onChange={(e) => setK(e.target.value)} inputMode="decimal" />
+            </label>
+          </div>
+        )}
+      </Row>
+
+      <Row rule margin={<><h2>Resultado</h2><p>Se calcula con la integral que se muestra.</p></>}>
+        {problems.length ? (
+          <ul className="gs-problems" role="status">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        ) : (
+          ready && (
+            <>
+              <p>
+                Método: <b>{info!.name}</b>
+              </p>
+              {rev.integralTex && <Tex block>{rev.integralTex}</Tex>}
+              <p className="calc" role="status">
+                Volumen: <b>{num(rev.volume, 6)}</b> <span className="muted">(= {num(pi, 6)} π)</span>
+                <br />
+                Área de la región: <b>{num(rev.area, 6)}</b>
+              </p>
+              {rev.notes.map((n) => (
+                <p key={n} className="note tip">
+                  {n}
+                </p>
+              ))}
+            </>
+          )
+        )}
+      </Row>
+
+      <Row rule margin={<><h2>Región plana</h2><p>La recta de giro va marcada en verde.</p></>}>
+        <Graph
+          curves={curves}
+          regions={regions}
+          view={planeView}
+          rects={strips}
+          highlightRect={element}
+          vline={geometry && !geometry.horizontal ? geometry.c : undefined}
+          hline={geometry?.horizontal ? geometry.c : undefined}
+        />
+      </Row>
+
+      <Row rule margin={<><h2>Sólido en 3D</h2><p>Arrastra para girarlo; dos dedos o Ctrl y rueda para acercar.</p></>}>
+        {ready ? (
+          <div className="gs-stage">
+            <Stage3D build={live} fitKey={fitKey} name="solido-de-revolucion" description={`Sólido de revolución sobre ${axisText}, ${view.angle} grados`} spin={turning} />
+            <details className="fb-controls" open>
+              <summary>Mover y colorear el sólido</summary>
+              <div className="controls">
+                <p className="fb-label">Colores</p>
+                <div className="seg" role="group" aria-label="Colores del sólido">
+                  {COLORS.map(([mode, text]) => (
+                    <button key={mode} type="button" className={view.colors === mode ? 'seg-b on' : 'seg-b'} aria-pressed={view.colors === mode} onClick={() => set({ colors: mode })}>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Ángulo girado: <b>{view.angle}°</b>
+                  <input type="range" min={0} max={360} step={5} value={view.angle} onChange={(e) => set({ angle: Number(e.target.value), pure: false })} />
+                </label>
+                <label>
+                  Cantidad de {info!.many}: <b>{view.n}</b>
+                  <input type="range" min={1} max={80} value={view.n} onChange={(e) => set({ n: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+                </label>
+                <label>
+                  Separar las {info!.many}
+                  <input type="range" min={0} max={1} step={0.02} value={view.gap} onChange={(e) => set({ gap: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+                </label>
+                <label>
+                  Posición del elemento
+                  <input type="range" min={0} max={1} step={0.01} value={view.pos} onChange={(e) => set({ pos: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
+                </label>
+                <label>
+                  Sacar el elemento del sólido
+                  <input type="range" min={0} max={1} step={0.02} value={view.pull} onChange={(e) => set({ pull: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
+                </label>
+                <p className="calc">
+                  Suma de {view.n} {view.n === 1 ? info!.element : info!.many}: <b>{num(sum, 5)}</b>
+                  <br />
+                  Volumen exacto: <b>{num(rev.volume, 5)}</b>
+                  <br />
+                  Diferencia: <b>{num(Math.abs(sum - rev.volume), 5)}</b>
+                </p>
+                <div className="fb-toggles">
+                  {(
+                    [
+                      ['solid', 'Sólido'],
+                      ['slices', 'Rebanadas'],
+                      ['element', 'Un elemento'],
+                      ['region', 'Región'],
+                    ] as const
+                  ).map(([key, text]) => (
+                    <label key={key} className="check">
+                      <input type="checkbox" checked={view.show[key]} onChange={(e) => show({ [key]: e.target.checked })} /> {text}
+                    </label>
+                  ))}
+                </div>
+                <div className="gs-buttons">
+                  <button type="button" className={view.pure ? 'btn btn-primary' : 'btn'} aria-pressed={view.pure} onClick={() => set({ pure: !view.pure, angle: 360, show: { ...view.show, solid: true } })}>
+                    Solo el sólido
+                  </button>
+                  <button type="button" className={turning ? 'btn btn-primary' : 'btn'} aria-pressed={turning} onClick={() => setTurning(!turning)}>
+                    {turning ? 'Detener el giro' : 'Girar sin parar'}
+                  </button>
+                  <button type="button" className="btn btn-with-icon" onClick={trace}>
+                    <Icon name="again" />
+                    <span>Trazar el giro desde cero</span>
+                  </button>
+                </div>
+              </div>
+            </details>
+          </div>
+        ) : (
+          <p className="muted">Cuando la región y el eje estén bien escritos, el sólido aparece aquí.</p>
+        )}
+      </Row>
+
+      <Row rule margin={<><h2>Imágenes</h2><p>Siete vistas, cada una descargable, y una hoja con todas.</p></>}>
+        {ready ? <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} /> : <p className="muted">Primero escribe una región y un eje que se puedan calcular.</p>}
+      </Row>
+    </>
+  )
+}

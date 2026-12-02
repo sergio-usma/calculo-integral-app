@@ -8,7 +8,7 @@ import { PAPER, free, label, line } from '../solid/scene'
 import type { Palette } from '../solid/scene'
 import { boundsOf } from './meshes'
 import type { Bounds, Vec } from './meshes'
-import { fileName, frame, nameOf, sheetLayout, ticks, viewDirection, withOrigin } from './views'
+import { fileName, fitDistance, frame, nameOf, sheetLayout, ticks, viewDirection, withOrigin } from './views'
 import type { ViewId } from './views'
 
 const FOV = 30
@@ -29,6 +29,8 @@ export interface Content {
   /** Caja que contiene lo dibujado; con ella la cámara encuadra. */
   bounds: Bounds | null
   axes: AxisNames
+  /** Sin ejes ni suelo: la pieza sola, en vitrina. */
+  bare?: boolean
 }
 
 /** Los tres ejes con sus marcas y rótulos, y un suelo cuadriculado discreto debajo. */
@@ -58,7 +60,10 @@ export function axesGroup(bounds: Bounds, p: Palette, { names, flip }: AxisNames
       const at: Vec = [0, 0, 0]
       at[k] = t
       at[side] = sign * span * 0.045
-      g.add(label(String(Number((flip[k] ? -t : t).toFixed(6))), at, p.ink, p.bg, span * 0.06))
+      const tick = label(String(Number((flip[k] ? -t : t).toFixed(6))), at, p.ink, p.bg, span * 0.06)
+      // Los números quedan detrás del sólido (no encima), como en un dibujo en papel.
+      tick.material.depthTest = true
+      g.add(tick)
     }
   }
   if (floor) {
@@ -81,6 +86,8 @@ export function axesGroup(bounds: Bounds, p: Palette, { names, flip }: AxisNames
 }
 
 export interface GraphStage {
+  /** Cambia los colores de fondo (modo nocturno). */
+  setPalette: (palette: Palette) => void
   setContent: (content: Content | null, refit?: boolean) => void
   setView: (view: ViewId) => void
   resize: (width: number, height: number) => void
@@ -136,7 +143,8 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
     const f = frame(withOrigin(box), FOV, aspect)
     target.set(...f.target)
     radius = f.radius
-    distance = f.distance
+    // Cada vista se encuadra con las esquinas de la caja, no con la esfera que la envuelve.
+    distance = fitDistance(withOrigin(box), [direction.x, direction.y, direction.z], FOV, aspect, 1.12)
     camera.near = Math.max(0.01, radius / 200)
     camera.far = distance + radius * 20
     camera.updateProjectionMatrix()
@@ -163,6 +171,11 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
 
   return {
     resolution,
+    setPalette(next) {
+      palette = next
+      renderer.setClearColor(new Color(next.bg))
+      render()
+    },
     setContent(content, fit = true) {
       if (group) {
         scene.remove(group)
@@ -173,7 +186,7 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
       if (content) {
         group = new Group()
         group.add(content.group)
-        if (box) group.add(axesGroup(box, palette, content.axes, interactive))
+        if (box && !content.bare) group.add(axesGroup(box, palette, content.axes, interactive))
         scene.add(group)
         lines(group)
       }
@@ -182,6 +195,7 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
     },
     setView(view) {
       direction.set(...viewDirection(view)).normalize()
+      refit()
       look()
     },
     resize(width, height) {
