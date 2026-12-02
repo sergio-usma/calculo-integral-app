@@ -3,10 +3,8 @@ import type { ReactNode, Ref } from 'react'
 import { MathfieldElement } from 'mathlive'
 import { leadOf, stripLead } from '../engine/latex'
 import { useLeadPref } from '../prefs'
-import { Icon } from './Icon'
 import { Keypad, graphKeys, mathKeys } from './Keypad'
 import type { Key } from './Keypad'
-import { Tex } from './Tex'
 
 // Las fuentes son las de KaTeX, que ya van dentro de la app; sin sonidos ni descargas.
 MathfieldElement.fontsDirectory = null
@@ -124,7 +122,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     mf.focus()
   }
 
-  // Se acepta sin él, pero se recuerda: así se fija el hábito sin bloquear a nadie.
+  // Se acepta sin él; la tecla del nombre queda marcada con el resaltador, sin interrumpir con un aviso.
   const forgot = !!lead && leadPref && !!value.trim() && !leadOf(value)
 
   useImperativeHandle(fieldRef, () => ({ press, focus: () => field.current?.focus() }))
@@ -132,18 +130,10 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   return (
     <div ref={root} className={`mathfield${invalid ? ' invalid' : ''}`}>
       <div ref={host} />
-      {forgot && (
-        <p className="mf-lead-hint">
-          <Icon name="pencil" size={16} />
-          <span>
-            Recuerda empezar con <Tex>{lead!}</Tex>
-          </span>
-        </p>
-      )}
       <div ref={answer} className="mf-feedback" role="status">
         {feedback}
       </div>
-      {!disabled && keypad && <Keypad keys={vars ? graphKeys(vars, leads ?? (lead ? [lead] : [])) : mathKeys(variable, several, lead)} onPress={press} />}
+      {!disabled && keypad && <Keypad keys={vars ? graphKeys(vars, leads ?? (lead ? [lead] : [])) : mathKeys(variable, several, lead)} onPress={press} nudge={forgot} />}
     </div>
   )
 }

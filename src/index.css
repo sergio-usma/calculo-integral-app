@@ -258,8 +258,6 @@ main > .page.home { max-width: 1040px; }
 .mathfield.invalid math-field { border-color: var(--red); }
 .mathfield math-field[read-only] { background: var(--bg); }
 .mathfield math-field::part(menu-toggle), .mathfield math-field::part(virtual-keyboard-toggle) { display: none; }
-.mf-lead-hint { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
-.mf-lead-hint svg { flex: none; color: var(--blue); }
 .mf-feedback { scroll-margin: calc(var(--topbar-h) + 90px) 0 calc(var(--tabbar-h) + 90px); }
 .keypad { margin: 8px 0; display: grid; gap: 6px; }
 .keypad-main, .keypad-functions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -277,6 +275,8 @@ main > .page.home { max-width: 1040px; }
 /* La tecla del lado izquierdo («f(x)=») va en tinta azul: no es una tecla más de la calculadora, es el hábito de nombrar la función. */
 .key-math.key-lead { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 55%, var(--line)); overflow: hidden; }
 .key-math.key-lead .katex { font-size: 0.98rem; }
+/* A la fórmula le falta su nombre: la tecla queda subrayada con el resaltador del cuaderno. Sin texto ni movimiento. */
+.key-math.key-lead.is-due .katex { background: linear-gradient(transparent 55%, var(--mark) 55%, var(--mark) 92%, transparent 92%); padding: 0 3px; border-radius: 2px; }
 /* Un nombre largo («x(u,v)=») cabe en la tecla también en el celular. */
 .key-math.key-long .katex { font-size: 0.8rem; }
 .solve-answer-label { font-weight: 700; margin: 10px 0 6px; }

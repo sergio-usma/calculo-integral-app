@@ -111,9 +111,11 @@ interface Props {
   onPress: (key: Key) => void
   /** Nombre del teclado para lectores de pantalla. */
   label?: string
+  /** A la fórmula le falta su nombre: la tecla «f(x)=» se marca con el resaltador (sin avisos). */
+  nudge?: boolean
 }
 
-export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas' }: Props) {
+export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false }: Props) {
   const id = useId()
   const [more, setMore] = useState(false)
   // Se mide el propio teclado, no la ventana: con el agente abierto o en una columna angosta hay menos sitio.
@@ -168,8 +170,8 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     <button
       type="button"
       key={k.name}
-      className={k.command !== 'lead' ? 'key-math' : `key-math key-lead${k.tex.replace(/\\[a-z]+|[{}]/g, '').length > 6 ? ' key-long' : ''}`}
-      aria-label={k.name}
+      className={k.command !== 'lead' ? 'key-math' : `key-math key-lead${k.tex.replace(/\\[a-z]+|[{}]/g, '').length > 6 ? ' key-long' : ''}${nudge ? ' is-due' : ''}`}
+      aria-label={k.command === 'lead' && nudge ? `${k.name} (tu fórmula aún no lo tiene)` : k.name}
       // No quitar el foco (ni el cursor) del campo al tocar una tecla.
       onPointerDown={(e) => e.preventDefault()}
       onClick={() => onPress(k)}

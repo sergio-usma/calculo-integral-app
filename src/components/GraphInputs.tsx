@@ -3,6 +3,8 @@ import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Icon, IconButton } from './Icon'
 import { Keypad, graphKeys } from './Keypad'
+import { leadOf } from '../engine/latex'
+import { useLeadPref } from '../prefs'
 import { MathField } from './MathField'
 import type { MathFieldHandle } from './MathField'
 
@@ -41,6 +43,8 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
   const target = () => handles.current.get(active !== null && handles.current.has(active) ? active : rows[0]?.id)
   // La tecla de nombre muestra el de la fila donde está el cursor.
   const current = rows.find((r) => r.id === active) ?? rows[0]
+  const leadPref = useLeadPref()
+  const due = leadPref && !!current?.leads?.length && !!current.latex.trim() && !leadOf(current.latex)
   return (
     <div className="gi">
       <ul className="gi-rows">
@@ -94,7 +98,7 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
           <span>{addLabel}</span>
         </button>
       )}
-      <Keypad keys={graphKeys(vars, current?.leads ?? [])} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
+      <Keypad nudge={due} keys={graphKeys(vars, current?.leads ?? [])} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
     </div>
   )
 }
