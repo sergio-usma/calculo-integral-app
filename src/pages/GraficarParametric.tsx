@@ -7,7 +7,7 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Stage3D } from '../components/Stage3D'
 import type { Stage3DHandle } from '../components/Stage3D'
-import { ViewTools3D } from '../components/StageKit'
+import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { StageMessage, Tools, ToolMenu, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
@@ -129,6 +129,7 @@ export function ParametricMode() {
   const tools = !problem ? (
     <Tools
       top={<ViewTools3D stage={s3} name="parametrica" />}
+      corner={<ZoomCorner3D stage={s3} />}
       dock={
         kind === 'superficie' ? (
           <ToolMenu icon="palette" label="Aspecto" caption="Aspecto" title="Aspecto">
@@ -172,10 +173,10 @@ export function ParametricMode() {
     >
       <WsSection title="Qué dibujar" hint="Una curva con un parámetro o una superficie con dos. Los ejemplos ya traen sus rangos.">
         <div className="seg" role="group" aria-label="Tipo">
-          <button type="button" className={kind === 'curva' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'curva'} onClick={() => setKind('curva')}>
+          <button type="button" className={kind === 'curva' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'curva'} onClick={() => load(PRESETS.find((p) => p.kind === 'curva')!)}>
             Curva (parámetro t)
           </button>
-          <button type="button" className={kind === 'superficie' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'superficie'} onClick={() => setKind('superficie')}>
+          <button type="button" className={kind === 'superficie' ? 'seg-b on' : 'seg-b'} aria-pressed={kind === 'superficie'} onClick={() => load(PRESETS.find((p) => p.kind === 'superficie')!)}>
             Superficie (u, v)
           </button>
         </div>

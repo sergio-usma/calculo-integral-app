@@ -11,7 +11,7 @@ import type { InputRow } from '../components/GraphInputs'
 import { Icon } from '../components/Icon'
 import { Stage3D } from '../components/Stage3D'
 import type { Stage3DHandle } from '../components/Stage3D'
-import { ViewTools2D, ViewTools3D } from '../components/StageKit'
+import { ViewTools3D, ZoomCorner2D, ZoomCorner3D } from '../components/StageKit'
 import { Tex } from '../components/Tex'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { Control, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
@@ -258,7 +258,8 @@ export function SolidMode() {
           <Tool icon="shape" label="Región plana" pressed={tab === 'plano'} onClick={() => setTab('plano')} />
         </>
       }
-      top={tab === '3d' ? <ViewTools3D stage={s3} name="solido-de-revolucion" /> : <ViewTools2D graph={gr} />}
+      top={tab === '3d' ? <ViewTools3D stage={s3} name="solido-de-revolucion" /> : undefined}
+      corner={tab === '3d' ? <ZoomCorner3D stage={s3} /> : <ZoomCorner2D graph={gr} />}
       dock={
         tab === '3d' ? (
           <>

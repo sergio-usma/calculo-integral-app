@@ -4,7 +4,7 @@ import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { Graph } from '../components/Graph'
 import type { GraphHandle } from '../components/Graph'
-import { ViewTools2D } from '../components/StageKit'
+import { ZoomCorner2D } from '../components/StageKit'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
@@ -180,7 +180,7 @@ function PlaneMode() {
 
   const tools = (
     <Tools
-      top={<ViewTools2D graph={gr} onFit={fit} />}
+      corner={<ZoomCorner2D graph={gr} onFit={fit} />}
       dock={
         <>
           <ToolMenu icon="pin" label="Puntos de corte" caption="Puntos" badge={points.length || undefined} title="Puntos" >

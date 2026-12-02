@@ -74,13 +74,14 @@ export function StageMessage({ children, tone = 'plain' }: { children: ReactNode
 // ------------------------------------------------------------------ herramientas dentro del dibujo
 
 /** Las tres zonas de herramientas sobre el dibujo: riel a la izquierda, acciones de vista arriba a la derecha y barra de capas abajo. */
-export function Tools({ rail, top, dock }: { rail?: ReactNode; top?: ReactNode; dock?: ReactNode }) {
+export function Tools({ rail, top, dock, corner }: { rail?: ReactNode; top?: ReactNode; dock?: ReactNode; corner?: ReactNode }) {
   // Un solo riel vertical: así las herramientas no tapan lo que se dibuja ni los demás controles de la gráfica.
   // Si no cabe a lo alto, sigue en una segunda columna. Los grupos van separados por un filete.
   const groups = [rail, top, dock].filter(Boolean)
-  if (!groups.length) return null
+  if (!groups.length && !corner) return null
   return (
     <div className="ws-tools">
+      {groups.length > 0 && (
       <div className="ws-rail" role="toolbar" aria-label="Herramientas del dibujo" aria-orientation="vertical">
         {groups.map((group, i) => (
           <Fragment key={i}>
@@ -89,6 +90,12 @@ export function Tools({ rail, top, dock }: { rail?: ReactNode; top?: ReactNode; 
           </Fragment>
         ))}
       </div>
+      )}
+      {corner && (
+        <div className="ws-corner" role="toolbar" aria-label="Acercar, alejar y pantalla completa">
+          {corner}
+        </div>
+      )}
     </div>
   )
 }
@@ -104,13 +111,15 @@ interface ToolProps {
   disabled?: boolean
   /** Un número o marca pequeña en la esquina (por ejemplo, cuántos puntos hay). */
   badge?: ReactNode
+  /** `sm`: botón pequeño (40 px) para la esquina del dibujo, que no estorba a la gráfica. */
+  size?: 'sm'
 }
 
 /** Un botón de icono de 56 px: se acierta con el dedo o con el lápiz de un tablero digital. */
-export function Tool({ icon, label, caption, pressed, onClick, disabled, badge }: ToolProps) {
+export function Tool({ icon, label, caption, pressed, onClick, disabled, badge, size }: ToolProps) {
   return (
-    <button type="button" className={`tool${caption ? ' has-caption' : ''}`} aria-label={label} title={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
-      <Icon name={icon} size={26} />
+    <button type="button" className={`tool${caption ? ' has-caption' : ''}${size === 'sm' ? ' tool-sm' : ''}`} aria-label={label} title={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+      <Icon name={icon} size={size === 'sm' ? 20 : 26} />
       {caption && <span className="tool-caption">{caption}</span>}
       {badge !== undefined && <span className="tool-badge">{badge}</span>}
     </button>
@@ -184,7 +193,7 @@ export function Switch({ checked, onChange, children }: { checked: boolean; onCh
 }
 
 /** Pone el dibujo a pantalla completa (útil en un tablero digital); si el navegador no lo permite, no se muestra. */
-export function FullscreenTool() {
+export function FullscreenTool({ size }: { size?: 'sm' }) {
   const [on, setOn] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
   useEffect(() => {
@@ -201,7 +210,7 @@ export function FullscreenTool() {
   }
   return (
     <span ref={wrap}>
-      <Tool icon={on ? 'shrink' : 'expand'} label={on ? 'Salir de pantalla completa' : 'Pantalla completa'} pressed={on} onClick={toggle} />
+      <Tool icon={on ? 'shrink' : 'expand'} label={on ? 'Salir de pantalla completa' : 'Pantalla completa'} pressed={on} onClick={toggle} size={size} />
     </span>
   )
 }

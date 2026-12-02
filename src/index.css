@@ -480,7 +480,9 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .res-dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; }
 .res-dl dt { color: var(--muted); }
 .res-dl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ws-view > .contour { overflow: auto; }
+.ws-view > .contour { max-width: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ws-view > .contour svg { flex: 1; min-height: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: var(--panel); }
+.ws-view > .contour .contour-legend { flex: none; margin: 0; padding-right: 150px; }
 .ws-section-body { display: grid; gap: 12px; padding: 4px 0 10px; }
 .ws-panel .nb-details > summary { min-height: 40px; padding: 6px 0; }
 .ws-panel .gs-buttons { margin-top: 0; }
@@ -500,6 +502,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .ws-tools > * { pointer-events: auto; }
 .ws-rail { position: absolute; display: flex; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 .ws-rail { left: 10px; top: 10px; flex-direction: column; flex-wrap: wrap; align-content: flex-start; max-height: calc(100% - 20px); }
+.ws-corner { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.tool.tool-sm { width: 40px; height: 40px; border-radius: 9px; }
 .tool-divider { flex: none; width: var(--tool); height: 1px; margin: 2px 0; background: var(--line); }
 .tool-menu { display: inline-flex; }
 .tool { position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: var(--tool); height: var(--tool); padding: 0; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -527,6 +531,10 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .view-pick { text-align: center; }
 /* En pantalla angosta las paletas se abren como una hoja desde abajo, sobre toda la pantalla, para no tapar el dibujo. */
 @container (max-width: 639px) {
+  .ws-view { --tool: 48px; }
+  .tool.tool-sm { width: 36px; height: 36px; }
+  .tool-caption { display: none; }
+  .tool.has-caption { height: var(--tool); }
   .ws-rail { flex-wrap: nowrap; overflow-y: auto; scrollbar-width: none; }
   .tool-pop.from-dock, .tool-pop.from-rail, .tool-pop.from-top { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(var(--tabbar-h) + 8px); width: auto; max-height: 46vh; transform: none; border-radius: 16px; z-index: 30; }
 }

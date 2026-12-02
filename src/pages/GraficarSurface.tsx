@@ -7,7 +7,7 @@ import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import { Stage3D } from '../components/Stage3D'
 import type { Stage3DHandle } from '../components/Stage3D'
-import { ViewTools3D } from '../components/StageKit'
+import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { Control, FullscreenTool, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
@@ -89,7 +89,8 @@ export function SurfaceMode() {
           <Tool icon="grid" label="Curvas de nivel" pressed={tab === 'niveles'} onClick={() => setTab('niveles')} />
         </>
       }
-      top={tab === '3d' ? <ViewTools3D stage={s3} name="superficie" /> : <FullscreenTool />}
+      top={tab === '3d' ? <ViewTools3D stage={s3} name="superficie" /> : undefined}
+      corner={tab === '3d' ? <ZoomCorner3D stage={s3} /> : <FullscreenTool size="sm" />}
       dock={
         <>
           {tab === '3d' && (
