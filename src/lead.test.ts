@@ -1,6 +1,6 @@
 // El lado izquierdo («f(x)=», «y=», «F(x)=») se escribe por defecto, nunca es obligatorio; y ningún teclado deja huecos.
 import { describe, expect, it } from 'vitest'
-import { COLUMNS, GRAPH_FUNCTIONS, GRAPH_MAIN, graphKeys, mathKeys, sideFunctions } from './components/Keypad'
+import { COLUMNS, FOLDED_FUNCTIONS, MAIN_KEYS, foldedKeys, graphKeys, mathKeys, smartKeys } from './components/Keypad'
 import type { Key } from './components/Keypad'
 import { DIFF_FAMILIES_IDS, FAMILIES, LEVELS, generate } from './engine'
 import { answerExpr, latexToExpr, leadOf, stripLead } from './engine/latex'
@@ -70,65 +70,71 @@ describe('lado izquierdo', () => {
   })
 })
 
-describe('teclados sin huecos', () => {
-  const graph: [string, string[], string[]][] = [
-    ['plano', ['x', 'y'], ['f(x)=', 'f(y)=']],
-    ['sólido', ['x'], ['f(x)=']],
-    ['sólido en y', ['y'], ['g(y)=']],
-    ['superficie', ['x', 'y'], ['z=']],
-    ['curva paramétrica', ['t'], ['x(t)=']],
-    ['superficie paramétrica', ['u', 'v'], ['x(u,v)=']],
-  ]
-  const answers: [string, Key[]][] = [
+describe('un solo teclado, sin huecos', () => {
+  const rows = (keys: Key[]) => Array.from({ length: Math.ceil(keys.length / COLUMNS) }, (_, r) => keys.slice(r * COLUMNS, r * COLUMNS + COLUMNS).map((k) => k.tex))
+  const all: [string, Key[]][] = [
+    ['plano', graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])],
+    ['sólido', graphKeys(['x'], ['f(x)='])],
+    ['sólido en y', graphKeys(['y'], ['g(y)='])],
+    ['superficie', graphKeys(['x', 'y'], ['z='])],
+    ['curva paramétrica', graphKeys(['t'], ['x(t)='])],
+    ['superficie paramétrica', graphKeys(['u', 'v'], ['x(u,v)='])],
     ['número', mathKeys(null, false)],
     ['varios valores', mathKeys(null, true)],
     ['expresión en x', mathKeys('x', false)],
     ['integrando en θ', mathKeys('theta', false)],
     ["derivada f'(x)", mathKeys('x', false, "f'(x)=")],
-    ['integrando g(u)', mathKeys('u', false, 'g(u)=')],
+    ['examen F(x)', mathKeys('x', false, 'F(x)=')],
   ]
-  const block = (keys: Key[]) => keys.slice(0, 24).map((k, i) => (i === 20 ? '★' : k.name))
 
-  it.each(graph)('Graficar: %s, con su propia distribución de calculadora', (_, vars, leads) => {
-    const keys = graphKeys(vars, leads)
-    // 5 filas de calculadora y, junto a Funciones (2 celdas), 4 teclas más: la última fila también va llena.
-    expect(keys.length - GRAPH_MAIN).toBe(4)
+  it.each(all)('%s: la misma calculadora de Graficar, con la fila de Funciones llena', (_, keys) => {
+    expect(keys.length - MAIN_KEYS).toBe(4)
     expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
     const names = keys.map((k) => k.name)
     for (const n of ['Borrar', 'Mover el cursor a la izquierda', 'Mover el cursor a la derecha', 'abrir paréntesis', 'cerrar paréntesis', 'ln', 'logaritmo en base', 'pi', 'número e', 'valor absoluto', 'exponencial', 'fracción'])
       expect(names, n).toContain(n)
-    // Sin ÷ (la fracción divide) y un solo punto.
+    // Sin ÷ (la fracción divide) y un solo punto: multiplicar es «×», nunca «·».
     expect(keys.some((k) => k.tex === '\\div')).toBe(false)
     expect(keys.filter((k) => k.tex === '.' || k.tex === '\\cdot')).toHaveLength(1)
-    // ln y log□ están en la calculadora: no se repiten en Funciones, que llena 4 columnas de 2.
-    expect(GRAPH_FUNCTIONS.map((k) => k.name)).not.toContain('ln')
-    expect(GRAPH_FUNCTIONS.length).toBe(8)
+    // Lo fijo no se mueve: solo cambian los huecos (nombres, variables y ★).
+    const fixed = (ks: Key[]) => rows(ks.slice(0, MAIN_KEYS)).map((r, i) => (i === 0 ? r.slice(0, 4) : i === 3 ? [r[0], r[1], r[3], r[4], r[5]] : i === 4 ? [r[0], r[1], r[4], r[5]] : r))
+    expect(fixed(keys)).toEqual(fixed(graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])))
+  })
+
+  it('ln y log□ están en la calculadora: no se repiten en Funciones, que llena 4 columnas de 2', () => {
+    expect(FOLDED_FUNCTIONS.map((k) => k.name)).not.toContain('ln')
+    expect(FOLDED_FUNCTIONS.length).toBe(8)
   })
 
   it('Graficar · plano: las teclas donde se pidieron', () => {
-    const rows = (keys: Key[]) => Array.from({ length: Math.ceil(keys.length / COLUMNS) }, (_, r) => keys.slice(r * 6, r * 6 + 6).map((k) => k.tex))
     const keys = graphKeys(['x', 'y'], ['g(x)=', 'g(y)='])
-    expect(rows(keys.slice(0, GRAPH_MAIN))).toEqual([
+    expect(rows(keys.slice(0, MAIN_KEYS))).toEqual([
       ['7', '8', '9', '\\text{DEL}', 'g(x)', 'g(y)'],
       ['4', '5', '6', '\\times', '\\ln', '\\log_{\\square}'],
       ['1', '2', '3', '-', '\\frac{\\square}{\\square}', '\\square^{\\square}'],
       ['0', '.', '\\times10^{\\square}', '+', '\\square^{2}', '\\sqrt{\\square}'],
       ['\\pi', 'e', 'x', 'y', '|\\square|', 'e^{\\square}'],
     ])
-    expect(keys.slice(GRAPH_MAIN).map((k) => k.tex)).toEqual(['(', ')', '\\leftarrow', '\\rightarrow'])
+    expect(keys.slice(MAIN_KEYS).map((k) => k.tex)).toEqual(['(', ')', '\\leftarrow', '\\rightarrow'])
   })
 
-  it.each(answers)('respuesta · %s: rejilla llena, agrupada y con |□| y eˣ a la vista', (_, keys) => {
-    expect(keys.length % COLUMNS).toBe(0)
-    expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
-    expect(sideFunctions(keys.length / COLUMNS).length).toBe(2 * (keys.length / COLUMNS))
-    // El mismo bloque de calculadora en todos (solo cambia ★, junto al 0 y el punto).
-    expect(block(keys)).toEqual(block(mathKeys(null, false)))
-    const names = keys.map((k) => k.name)
-    expect(names).toContain('valor absoluto')
-    expect(names).toContain('exponencial')
-    // Un solo punto: multiplicar es «×», nunca «·».
-    expect(keys.filter((k) => k.tex === '.' || k.tex === '\\cdot')).toHaveLength(1)
+  it('los huecos se adaptan: «F(x)» arriba en el examen, «;» con varios valores, θ junto a π', () => {
+    expect(mathKeys('x', false, 'F(x)=')[4].tex).toBe('F(x)')
+    expect(mathKeys(null, true)[20].tex).toBe(';')
+    expect(mathKeys('theta', false)[26].tex).toBe('\\theta')
+  })
+
+  it('las teclas de la operación llenan los huecos de arriba y el resto va a Funciones', () => {
+    const extras: Key[] = [
+      { tex: '\\int', name: 'integral', insert: '\\int #0\\,dx' },
+      { tex: '\\frac{d}{dx}', name: 'derivada', insert: '\\frac{d}{dx}\\left(#0\\right)' },
+      { tex: '\\lim', name: 'límite', insert: '\\lim_{x\\to #?}' },
+    ]
+    const keys = smartKeys({ vars: ['x'], extras })
+    expect(keys.slice(4, 6).map((k) => k.name)).toEqual(['integral', 'derivada'])
+    expect(keys.length - MAIN_KEYS).toBe(4)
+    expect(foldedKeys(keys, extras).map((k) => k.name)).toContain('límite')
+    expect(foldedKeys(keys, extras).map((k) => k.name)).not.toContain('integral')
   })
 
   it('la tecla del nombre muestra «g(x)» y escribe «g(x)=»', () => {

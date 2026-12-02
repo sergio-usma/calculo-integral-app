@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from 'react'
 import { MathfieldElement } from 'mathlive'
 import { leadOf, stripLead } from '../engine/latex'
 import { useLeadPref } from '../prefs'
-import { Keypad, graphKeys, mathKeys } from './Keypad'
+import { Keypad, smartKeys } from './Keypad'
 import type { Key } from './Keypad'
 
 // Las fuentes son las de KaTeX, que ya van dentro de la app; sin sonidos ni descargas.
@@ -133,7 +133,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
       <div ref={answer} className="mf-feedback" role="status">
         {feedback}
       </div>
-      {!disabled && keypad && <Keypad keys={vars ? graphKeys(vars, leads ?? (lead ? [lead] : [])) : mathKeys(variable, several, lead)} graph={!!vars} onPress={press} nudge={forgot} />}
+      {!disabled && keypad && <Keypad keys={smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several })} onPress={press} nudge={forgot} />}
     </div>
   )
 }
