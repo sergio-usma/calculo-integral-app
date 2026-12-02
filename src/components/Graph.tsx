@@ -2,6 +2,7 @@ import { compile } from 'mathjs/number'
 import { Inline } from './Tex'
 import { paint } from './paint'
 import { speak } from '../speak'
+import { FullscreenTool, Tool } from './Workspace'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import type { Region } from '../engine/types'
@@ -30,7 +31,7 @@ export interface GraphProps {
   fill?: boolean
   /** Con `fill`: la proporción (ancho / alto) del dibujo, para encuadrar con la misma escala en los dos ejes. */
   onAspect?: (aspect: number) => void
-  /** Sin los botones y la pista de abajo: las herramientas están en el dibujo. */
+  /** Sin la esquina de iconos: las herramientas las pone la mesa de trabajo (`Workspace`). */
   bare?: boolean
   /** Para acercar y restablecer desde fuera. */
   handle?: Ref<GraphHandle>
@@ -254,6 +255,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
 
   return (
     <div className={fill ? 'graph graph-fill' : 'graph'} ref={outer}>
+      <div className="plot-frame">
       <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={(e) => { touches.current.delete(e.pointerId); pinch.current = null; drag.current = null }} style={{ touchAction: 'none' }} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
         {xt.map((t) => (
@@ -305,6 +307,16 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
           </g>
         ))}
       </svg>
+        {!bare && (
+          // La misma esquina de iconos que en «Graficar»: ningún botón con texto sobre una gráfica.
+          <div className="ws-corner plot-corner" role="toolbar" aria-label="Restablecer, acercar, alejar y pantalla completa">
+            <Tool size="sm" icon="again" label="Restablecer la vista" onClick={() => setV(view)} />
+            <Tool size="sm" icon="minus" label="Alejar" onClick={() => zoomBy(1.4)} />
+            <Tool size="sm" icon="plus" label="Acercar" onClick={() => zoomBy(1 / 1.4)} />
+            <FullscreenTool size="sm" />
+          </div>
+        )}
+      </div>
       <div className="graph-legend" ref={legend}>
         {curves
           .filter((c) => c.label)
@@ -313,16 +325,6 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
               <i style={{ background: paint(c.color ?? '') }} /> <Inline>{c.label ?? ''}</Inline>
             </span>
           ))}
-        {!bare && (
-          <>
-            <button className="btn-tiny" onClick={() => zoomBy(1 / 1.4)} >Acercar</button>
-            <button className="btn-tiny" onClick={() => zoomBy(1.4)} >Alejar</button>
-            <button className="btn-tiny" onClick={() => setV(view)}>
-              Restablecer vista
-            </button>
-            <span className="muted">Arrastra para mover<span className="wheel-hint"> · rueda para acercar</span></span>
-          </>
-        )}
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createStage } from '../solid/scene'
 import type { Palette, SolidConfig, Stage3D, ViewName } from '../solid/scene'
+import { FullscreenTool, Tool } from './Workspace'
 
 /** Los colores del 3D salen de las variables CSS, para que de noche cambie con el resto. */
 function readPalette(): Palette {
@@ -44,6 +45,7 @@ export function Solid3D({ config, name, description, tools = true, spin = false 
   const canvas = useRef<HTMLCanvasElement>(null)
   const stage = useRef<Stage3D | null>(null)
   const [failed, setFailed] = useState(false)
+  const [views, setViews] = useState(false)
   const [visible, setVisible] = useState(true)
   const dark = useDarkMode()
 
@@ -94,28 +96,29 @@ export function Solid3D({ config, name, description, tools = true, spin = false 
 
   if (failed) return <p className="note" role="status">Este navegador no pudo abrir el dibujo en 3D. El dibujo plano y el procedimiento funcionan igual.</p>
   return (
-    <>
-      <div className="fb-canvas" ref={box}>
-        <canvas ref={canvas} role="img" aria-label={description} />
-      </div>
+    <div className="fb-canvas" ref={box} onKeyDown={(e) => e.key === 'Escape' && setViews(false)}>
+      <canvas ref={canvas} role="img" aria-label={description} />
       {tools && (
-        <div className="fb-views">
-          {VIEWS.map(([view, text]) => (
-            <button key={view} className="btn-tiny" onClick={() => stage.current?.setView(config.axis, view)}>
-              {text}
-            </button>
-          ))}
-          <button className="btn-tiny fb-zoom" onClick={() => stage.current?.zoom(1 / 1.25)}>
-            Acercar
-          </button>
-          <button className="btn-tiny fb-zoom" onClick={() => stage.current?.zoom(1.25)}>
-            Alejar
-          </button>
-          <button className="btn-tiny" onClick={download}>
-            Descargar imagen
-          </button>
+        // La esquina de iconos de «Graficar»: vistas, alejar, acercar, imagen y pantalla completa.
+        <div className="ws-corner plot-corner" role="toolbar" aria-label="Vistas, acercar, alejar, imagen y pantalla completa">
+          <span className="plot-menu">
+            <Tool size="sm" icon="camera" label="Vistas del sólido" pressed={views} onClick={() => setViews((v) => !v)} />
+            {views && (
+              <span className="plot-pop" role="group" aria-label="Vistas del sólido">
+                {VIEWS.map(([view, text]) => (
+                  <button key={view} type="button" className="btn view-pick" onClick={() => { stage.current?.setView(config.axis, view); setViews(false) }}>
+                    {text}
+                  </button>
+                ))}
+              </span>
+            )}
+          </span>
+          <Tool size="sm" icon="minus" label="Alejar" onClick={() => stage.current?.zoom(1.25)} />
+          <Tool size="sm" icon="plus" label="Acercar" onClick={() => stage.current?.zoom(1 / 1.25)} />
+          <Tool size="sm" icon="download" label="Descargar la imagen" onClick={download} />
+          <FullscreenTool size="sm" />
         </div>
       )}
-    </>
+    </div>
   )
 }

@@ -231,7 +231,8 @@ export function FullscreenTool({ size }: { size?: 'sm' }) {
   }, [])
   if (typeof document === 'undefined' || !document.fullscreenEnabled) return null
   const toggle = () => {
-    const stage = wrap.current?.closest('.ws-stage')
+    // La mesa de trabajo entera o, en una gráfica incrustada, la propia gráfica.
+    const stage = wrap.current?.closest('.ws-stage, .graph, .fb-canvas')
     // El navegador puede negarlo (sin un toque real): no es un error de la app.
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     else void stage?.requestFullscreen().catch(() => {})

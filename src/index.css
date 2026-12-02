@@ -398,7 +398,14 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .g-rect { fill: color-mix(in srgb, var(--blue) 28%, transparent); stroke: var(--blue); stroke-width: 0.8; }
 .g-hl { fill: color-mix(in srgb, var(--blue) 65%, transparent); stroke: var(--ink); stroke-width: 1.2; }
 .g-vline { stroke: var(--ok-line); stroke-width: 2; stroke-dasharray: 7 5; }
-@media (pointer: coarse) { .wheel-hint { display: none; } }
+/* Las gráficas incrustadas usan el estándar de «Graficar»: la esquina de iconos sobre el dibujo y la leyenda abajo a la izquierda. */
+.plot-frame { position: relative; }
+.plot-corner { right: 8px; bottom: 8px; z-index: 2; }
+.graph:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 16px; background: var(--bg); border: 0; border-radius: 0; max-width: none; }
+.graph:fullscreen svg { max-height: calc(100dvh - 90px); }
+.fb-canvas:fullscreen { height: 100dvh; border: 0; border-radius: 0; }
+.plot-menu { position: relative; display: inline-flex; }
+.plot-pop { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; gap: 6px; min-width: 170px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14); }
 .graph-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 6px 4px 2px; font-size: 0.88rem; }
 .graph-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; }
 .controls label { display: block; margin: 8px 0; font-size: 0.95rem; }
@@ -473,7 +480,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .s3d { display: flex; flex-direction: column; gap: 6px; }
 .s3d .fb-canvas { flex: 1; height: auto; min-height: 0; }
 .graph-fill { display: flex; flex-direction: column; }
-.graph-fill svg { flex: none; }
+.graph-fill .plot-frame { flex: none; }
 .ws-message { display: grid; place-items: center; padding: 24px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
 .ws-message.is-problem { color: var(--red); border-color: var(--red); font-weight: 600; }
 .ws-message p { margin: 0; max-width: 34ch; }
@@ -884,8 +891,6 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .fb-flat { display: flex; justify-content: center; padding: 4px; }
 .fb-flat .fg { height: 100%; width: auto; max-width: 100%; }
 .fb-views { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.fb-view .fb-views { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 0; }
-.fb-view .fb-views .btn-tiny { flex: none; padding: 2px 10px; }
 .fb-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.85rem; }
 .fb-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .fb-dot { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--ink); }
@@ -901,8 +906,7 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .fb-steps .debugger .dbg-line .code { white-space: nowrap; }
 
 /* En celular, la leyenda y las vistas aparecen al abrir los controles: así queda sitio para leer. */
-@media (max-width: 999px) { .fb-lab:not(:has(.fb-controls[open])) .fb-view :is(.fb-views, .fb-legend) { display: none; } }
-@media (max-width: 799px) and (pointer: coarse) { .fb-zoom { display: none; } }
+@media (max-width: 999px) { .fb-lab:not(:has(.fb-controls[open])) .fb-view .fb-legend { display: none; } }
 
 .fb-attempt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .fb-attempt-figure .fg { max-width: 300px; margin: 0 auto; }
@@ -921,7 +925,6 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
   .fb-side { display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--topbar-h) + 8px); max-height: calc(100vh - var(--topbar-h) - 16px); overflow-y: auto; }
   .fb-view { position: static; border-bottom: 0; padding-top: 0; }
   .fb-canvas, .fb-flat { height: clamp(280px, calc(100vh - var(--topbar-h) - 200px), 560px); }
-  .fb-view .fb-views { flex-wrap: wrap; }
   .fb-region { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); column-gap: 28px; align-items: start; }
   .fb-region .fb-steps { grid-column: 1; grid-row: 1; }
   .fb-region-figure { grid-column: 2; grid-row: 1; top: calc(var(--topbar-h) + 8px); border-bottom: 0; }
@@ -1001,7 +1004,7 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .graph, .panel.controls, .panel.value-table, .panel.stage-bar { max-width: 900px; margin-inline: auto; }
 /* En el examen la gráfica va con sus campos, que están a la izquierda. */
 .nb-body > .graph { margin-inline: 0; }
-.graph-legend { justify-content: center; }
+.graph-legend { justify-content: flex-start; }
 .legend-tex, .stage-bar .stage-row { justify-content: center; }
 .page .table-scroll table, .page .value-table table { width: fit-content; margin-inline: auto; }
 .secant, .diff-graph > .md, .panel.value-table { text-align: center; }

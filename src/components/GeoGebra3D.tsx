@@ -2,6 +2,7 @@
    que necesita internet. GeoGebra es gratis para uso no comercial y pide atribución (geogebra.org/license).
    Vive en un marco propio: los estilos de la app le descuadraban la interfaz y reaparecía el panel de funciones. */
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from './Icon'
 import type { Axis } from '../engine/finalboss'
 import { captures } from '../solid/captures'
 
@@ -286,7 +287,7 @@ export function GeoGebra3D() {
             <button className={`btn ${turning ? 'btn-primary' : ''}`} aria-pressed={turning} onClick={() => { api.current?.evalCommand(`SetSpinSpeed(${turning ? 0 : 1})`); setTurning(!turning) }}>
               {turning ? 'Detener el giro' : 'Girar sin parar'}
             </button>
-            <button className="btn" onClick={download}>Descargar imagen</button>
+            <button className="btn btn-icon" onClick={download} aria-label="Descargar la imagen" title="Descargar la imagen"><Icon name="download" /></button>
             <button className="btn" onClick={keep}>Usar en el informe</button>
           </div>
           <p className="muted" role="status">{saved}</p>

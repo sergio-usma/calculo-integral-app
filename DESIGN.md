@@ -278,6 +278,10 @@ Un solo recorrido sobre la hoja: enunciado, instrucción, respuesta y pistas gra
 ### Secante que se vuelve tangente (Cálculo I)
 En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante en rojo y, al pedirla, la tangente punteada en verde. Un control deslizante acerca $Q$ a $P$ y debajo se leen $h$ y la pendiente. Nada se anima solo. Las gráficas de Cálculo I se limitan a 760px de ancho.
 
+### Gráficas en toda la app
+- **El estándar es el de «Graficar»:** cualquier gráfica (ejercicios resueltos, examen, Final Boss, Calculadora) lleva sobre el dibujo la misma esquina de iconos abajo a la derecha (restablecer, alejar, acercar y pantalla completa; en el 3D también vistas e imagen) y la leyenda abajo a la izquierda. Ningún botón con texto sobre una gráfica: lo que necesita palabras (las vistas del sólido) va en una paleta que nace del icono.
+- **Por qué:** una sola manera de mover, acercar y ampliar en toda la app; los iconos no compiten con lo que se dibuja.
+
 ### Iconos
 - **Origen:** SVG propios en `src/components/Icon.tsx`, un solo trazo (1.75, redondeado, `currentColor`), autoalojados: funcionan sin conexión y heredan el tema.
 - **Uso:** las acciones principales y las de la barra de práctica llevan icono y texto (`Lbl` dentro de un botón `btn-with-icon`). Solo icono, con `aria-label` y `title`, donde el espacio manda (Ajustes y Agente en pantalla angosta). Nunca un icono solo para una acción nueva o poco repetida.
