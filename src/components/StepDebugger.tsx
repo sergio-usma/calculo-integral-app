@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CasioKeys, Step } from '../engine/types'
 import { CasioNotes } from './CasioNote'
@@ -42,7 +43,7 @@ function fitLines(root: HTMLElement) {
 const FLOAT_FROM = 780
 
 /** `stacked` usa siempre una columna: cuando comparte la pantalla con otra cosa (el 3D). */
-export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0, stacked = false, casio }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number; stacked?: boolean; /** Ideas para la calculadora, por paso. */ casio?: Record<number, CasioKeys[]> }) {
+export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt = 0, stacked = false, casio, trail }: { steps: Step[]; onSelectLine?: (n: number, flat: Flat[]) => void; onAsk?: (n: number) => void; onProgress?: (line: number) => void; startAt?: number; stacked?: boolean; /** Ideas para la calculadora, por paso. */ casio?: Record<number, CasioKeys[]>; /** La ruta (ejercicio anterior, variantes, siguiente), en la misma barra; `compact` para la versión angosta. */ trail?: (compact: boolean) => ReactNode }) {
   const flat = useMemo<Flat[]>(() => {
     const out: Flat[] = []
     steps.forEach((s, si) => s.lines.forEach((tex, li) => out.push({ n: out.length + 1, step: si, tex, first: li === 0, note: s.notes?.[li] })))
@@ -217,6 +218,10 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
   const restart = <button className="btn btn-with-icon" onClick={() => setCur(0)} disabled={cur === 0}><Lbl icon="restart">Reiniciar</Lbl></button>
   const jumpStep = <button className="btn btn-with-icon" onClick={nextStep} disabled={cur === total} title="↓ / F11"><Lbl icon="skip">Siguiente paso</Lbl></button>
   const resume = <button className="btn btn-with-icon" onClick={run} disabled={cur === total} title="F5"><Lbl icon="play">Continuar</Lbl></button>
+  // En la barra, las acciones secundarias van solo con icono (nombre accesible y tooltip): así cabe la ruta en la misma línea.
+  const iconButton = (icon: 'restart' | 'skip' | 'play', label: string, onClick: () => void, disabled: boolean, keys: string) => (
+    <button className="btn btn-icon" onClick={onClick} disabled={disabled} aria-label={label} title={`${label} (${keys})`}><Icon name={icon} /></button>
+  )
   const options = (
     <>
       <label className="check">
@@ -323,13 +328,16 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
           <div className="dbg-more-body">{variables}</div>
         </details>
       )}
-      <div className="dbg-actions" ref={barRef} role="group" aria-label="Avance del procedimiento">
-        {!compact && restart}
-        <button className="btn btn-with-icon dbg-prev" onClick={prev} disabled={cur === 0} title="←"><Lbl icon="prev">Atrás</Lbl></button>
-        <button className="btn btn-primary btn-with-icon dbg-next" onClick={next} disabled={cur === total} title="→ / F10 / Espacio"><span>Siguiente línea</span><Icon name="next" /></button>
-        {!compact && jumpStep}
-        {!compact && resume}
-        <span className="muted dbg-count" aria-label={`Línea ${cur} de ${total}`}>{compact ? '' : 'Línea '}{cur}/{total}</span>
+      <div className={`dbg-actions${trail ? ' has-trail' : ''}`} ref={barRef}>
+        <div className="dbg-run" role="group" aria-label="Avance del procedimiento">
+          {!compact && iconButton('restart', 'Reiniciar', () => setCur(0), cur === 0, 'desde la línea 0')}
+          <button className={`btn dbg-prev ${compact && trail ? 'btn-icon' : 'btn-with-icon'}`} onClick={prev} disabled={cur === 0} title="Atrás (←)" aria-label="Atrás">{compact && trail ? <Icon name="prev" /> : <Lbl icon="prev">Atrás</Lbl>}</button>
+          <button className="btn btn-primary btn-with-icon dbg-next" onClick={next} disabled={cur === total} title="→ / F10 / Espacio"><span>Siguiente línea</span><Icon name="next" /></button>
+          {!compact && iconButton('skip', 'Siguiente paso', nextStep, cur === total, '↓ / F11')}
+          {!compact && iconButton('play', 'Continuar hasta un punto de parada', run, cur === total, 'F5')}
+          <span className="muted dbg-count" aria-label={`Línea ${cur} de ${total}`}>{compact ? '' : 'Línea '}{cur}/{total}</span>
+        </div>
+        {trail?.(compact)}
       </div>
     </div>
   )

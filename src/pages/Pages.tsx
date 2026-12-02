@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getAlg } from '../app-storage'
-import { Icon } from '../components/Icon'
 import { ProblemView } from '../components/ProblemView'
 import { UnitRow } from '../components/UnitRow'
 import { followingItem, itemHref, itemTitle, nextItem, precedingItem, unitOf, unitsOf } from '../path'
@@ -75,25 +74,7 @@ function SolvedExercise({ f }: { f: number }) {
           {!attempting && ` · ${FAMILY_TITLE[f]}`}
         </h1>
       </Row>
-      <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} />
-      <nav className="row path-nav" aria-label="Ruta">
-        {prev && (
-          <Link className="btn btn-with-icon" to={itemHref(prev)} title={itemTitle(prev)}>
-            <Icon name="prev" />
-            <span>Anterior</span>
-          </Link>
-        )}
-        <Link className="btn btn-with-icon" to={practiceHref(f, 'G1')}>
-          <Icon name="again" />
-          <span>Practicar variantes</span>
-        </Link>
-        {next && (
-          <Link className="btn btn-primary btn-with-icon" to={itemHref(next)} title={itemTitle(next)}>
-            <span>Siguiente</span>
-            <Icon name="next" />
-          </Link>
-        )}
-      </nav>
+      <ProblemView key={p.id} p={p} label={TALLER_LABEL[f]} trail={{ prev: prev ? { to: itemHref(prev), title: itemTitle(prev) } : undefined, next: next ? { to: itemHref(next), title: itemTitle(next) } : undefined, practice: practiceHref(f, 'G1') }} />
     </div>
   )
 }

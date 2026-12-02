@@ -349,10 +349,27 @@ main > .page.home { max-width: 1040px; }
 .dbg-actions { position: sticky; bottom: var(--tabbar-h); z-index: 6; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; margin-top: 10px; background: var(--bg); border-top: 1px solid var(--line); }
 .dbg-actions .btn { min-height: 44px; }
 .dbg-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+/* Una sola barra para avanzar: el procedimiento a la izquierda y, tras un filete, la ruta (anterior, variantes, siguiente). */
+.dbg-run { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.dbg-trail { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-left: 12px; border-left: 1px solid var(--line); }
+.dbg-actions > .dbg-trail:only-child { margin-left: auto; padding-left: 0; border-left: 0; }
+.dbg-trail .btn, .bar-menu-pop .btn { min-height: 44px; text-decoration: none; }
+.bar-menu { position: relative; flex: none; }
+.bar-menu > summary { list-style: none; }
+.bar-menu > summary::-webkit-details-marker { display: none; }
+.bar-menu[open] > summary { background: var(--mark); border-color: var(--blue); }
+.bar-menu-pop { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; gap: 6px; width: max-content; max-width: calc(100vw - 24px); padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.16); }
+.debugger .bar-menu-pop .btn, .bar-menu-pop .btn { justify-content: flex-start; text-align: left; }
+/* En el celular el menú usa todo el ancho, sobre la barra (y libre del botón flotante). */
+@media (max-width: 899px), (max-height: 500px) { .bar-menu-pop { position: fixed; left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); width: auto; max-width: none; } }
+/* Solo la ruta (otras pestañas), en una línea: anterior y siguiente con su icono; las variantes, con su nombre. */
+@media (max-width: 799px) { .trail-only .dbg-trail { flex-wrap: nowrap; } .trail-only .dbg-trail > a:not(.trail-practice) > span { display: none; } .trail-only .dbg-trail > a:not(.trail-practice) { min-width: 44px; justify-content: center; padding-inline: 10px; } }
+.path-nav { display: flex; margin-top: 18px; }
 .dbg-options { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 10px; }
 /* Pantalla angosta o baja: una sola columna, con la explicación bajo la línea. */
 .debugger.compact .dbg-body { display: block; }
-.debugger.compact .dbg-actions { flex-wrap: nowrap; }
+.debugger.compact .dbg-actions, .debugger.compact .dbg-run { flex-wrap: nowrap; }
+.debugger.compact .dbg-actions { gap: 8px; align-items: center; }
 .debugger.compact .dbg-actions .btn { justify-content: center; text-align: center; }
 .debugger.compact .dbg-prev { flex: 1 1 0; }
 .debugger.compact .dbg-next { flex: 2 1 0; }
@@ -595,7 +612,6 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 @media (max-width: 799px) { .topbar .btn-top-tool, .topbar .btn-top-settings { display: none; } }
 @media (max-width: 999px) { .btn-top:not(.btn-top-tool) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 1199px) { .btn-top-tool .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-.path-nav { flex-wrap: wrap; }
 
 /* Modo acompañante: una idea plegada bajo el paso que se puede comprobar. */
 .casio-notes { display: grid; gap: 8px; margin: 10px 0; }
@@ -1058,7 +1074,7 @@ body:has(math-field:focus, input:focus, textarea:focus) .nav-fab { display: none
 @media (min-width: 800px) { .nav-fab, .nav-sheet { display: none; } }
 /* Las barras que se pegan abajo dejan sitio al botón. */
 @media (max-width: 799px) { .dbg-actions, .sheet-actions, .solve-actions, .solve-bar { padding-right: 72px; } }
-.nav-sheet { margin: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+.nav-sheet { margin: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; padding: 0; border: 0; border-radius: 12px 12px 0 0; background: var(--bg); color: var(--ink); }
 .nav-sheet::backdrop { background: rgb(0 0 0 / 0.45); }
 .nav-sheet-body { display: grid; gap: 14px; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
 .nav-sheet-head { display: flex; align-items: center; justify-content: space-between; }

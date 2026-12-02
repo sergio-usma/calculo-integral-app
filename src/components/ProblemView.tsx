@@ -10,6 +10,8 @@ import { CompanionToggle } from './CasioNote'
 import { Icon, Lbl } from './Icon'
 import type { IconName } from './Icon'
 import { casioByStep } from '../engine/casioPlacement'
+import { PathTrail } from './PathTrail'
+import type { Trail } from './PathTrail'
 import { PythonView } from './PythonView'
 import { Row } from './Sheet'
 import { parseLine } from '../params'
@@ -21,7 +23,7 @@ import { AreaViz, IntegralViz, VolumeViz } from './Viz'
 const TABS = ['steps', 'graph', 'py', 'result'] as const
 type Tab = (typeof TABS)[number]
 
-export function ProblemView({ p, label }: { p: Problem; label?: string }) {
+export function ProblemView({ p, label, trail }: { p: Problem; label?: string; /** La ruta del ejercicio: va en la barra del visor. */ trail?: Trail }) {
   const [sp, setSp] = useSearchParams()
   const attempting = sp.get('intento') === '1'
   const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t === sp.get('tab')) ?? 'steps')
@@ -75,7 +77,11 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           {p.kind === 'diff' && <Md>{p.task!}</Md>}
       </Row>
       {attempting ? (
-        <Solve p={p} onSolution={() => setAttempt(false)} />
+        <>
+          <Solve p={p} onSolution={() => setAttempt(false)} />
+          {/* Mientras se intenta, la barra de abajo es la de «Comprobar»: la ruta va al final, sin fijarse. */}
+          {trail && <div className="path-nav"><PathTrail {...trail} compact={false} /></div>}
+        </>
       ) : (
         <>
       <Row>
@@ -114,7 +120,7 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
         ))}
         <CompanionToggle />
       </nav>
-      {tab === 'steps' && <StepDebugger casio={casioAt} onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' })} />}
+      {tab === 'steps' && <StepDebugger trail={trail && ((compact) => <PathTrail {...trail} compact={compact} />)} casio={casioAt} onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' })} />}
       {tab === 'graph' && graphable && (p.plot ? <DiffViz key={p.id} plot={p.plot} /> : p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
       {tab === 'py' && <PythonView p={p} />}
       {tab === 'result' && (
@@ -156,6 +162,8 @@ export function ProblemView({ p, label }: { p: Problem; label?: string }) {
           )}
         </div>
       )}
+      {/* En las otras pestañas, la misma barra fija, solo con la ruta. */}
+      {tab !== 'steps' && trail && <div className="dbg-actions has-trail trail-only"><PathTrail {...trail} compact={false} /></div>}
         </>
       )}
     </section>
