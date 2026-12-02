@@ -109,13 +109,13 @@ describe('teclados sin huecos', () => {
     const rows = (keys: Key[]) => Array.from({ length: Math.ceil(keys.length / COLUMNS) }, (_, r) => keys.slice(r * 6, r * 6 + 6).map((k) => k.tex))
     const keys = graphKeys(['x', 'y'], ['g(x)=', 'g(y)='])
     expect(rows(keys.slice(0, GRAPH_MAIN))).toEqual([
-      ['7', '8', '9', '\\text{DEL}', '\\leftarrow', '\\rightarrow'],
-      ['4', '5', '6', '\\times', '(', ')'],
+      ['7', '8', '9', '\\text{DEL}', 'g(x)', 'g(y)'],
+      ['4', '5', '6', '\\times', '\\ln', '\\log_{\\square}'],
       ['1', '2', '3', '-', '\\frac{\\square}{\\square}', '\\square^{\\square}'],
       ['0', '.', '\\times10^{\\square}', '+', '\\square^{2}', '\\sqrt{\\square}'],
-      ['\\pi', 'e', '\\ln', '\\log_{\\square}', '|\\square|', 'e^{\\square}'],
+      ['\\pi', 'e', 'x', 'y', '|\\square|', 'e^{\\square}'],
     ])
-    expect(keys.slice(GRAPH_MAIN).map((k) => k.tex)).toEqual(['x', 'y', 'g(x)', 'g(y)'])
+    expect(keys.slice(GRAPH_MAIN).map((k) => k.tex)).toEqual(['(', ')', '\\leftarrow', '\\rightarrow'])
   })
 
   it.each(answers)('respuesta · %s: rejilla llena, agrupada y con |□| y eˣ a la vista', (_, keys) => {

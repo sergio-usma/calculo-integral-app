@@ -121,27 +121,34 @@ const LOG_BASE = FUNCTIONS.find((k) => k.name === 'logaritmo en base')!
 
 /** Teclas de la calculadora de «Graficar» (5 filas); después van las de la fila de Funciones. */
 export const GRAPH_MAIN = 30
-/** Junto al botón Funciones (2 celdas) caben 4 teclas: los nombres y las variables del modo. */
-const GRAPH_TAIL = COLUMNS - 2
 
 /** Las funciones plegables de «Graficar»: ln y log□ ya están en la calculadora. */
 export const GRAPH_FUNCTIONS: Key[] = FUNCTIONS.filter((k) => k.name !== 'ln' && k !== LOG_BASE)
 
+/** Dos celdas para un grupo (nombres o variables); si el modo trae uno solo, la otra se llena con `fill`. */
+const two = (keys: Key[], fill: Key[]): [Key[], Key[]] => {
+  const cells = [...keys.slice(0, 2), ...fill].slice(0, 2)
+  return [cells, keys.slice(2)]
+}
+
 /**
  * Las teclas de «Graficar», en su propio orden de calculadora:
- * edición arriba (DEL, ← →), números a la izquierda, × − + en una columna, y a la derecha paréntesis, fracción y potencia,
- * cuadrado y raíz; la quinta fila con π, e, ln y log□ bajo los números y las operaciones, y |□| y eˣ. Después, la fila de Funciones con las variables del modo
- * y los nombres («g(x)», «g(y)»), completada con raíces y potencias.
+ * arriba DEL y los nombres de la fila activa («f(x)», «f(y)»); números a la izquierda, × − + en una columna;
+ * a la derecha ln y log□, fracción y potencia, cuadrado y raíz; la quinta fila con π, e, las variables del modo, |□| y eˣ.
+ * Después, la fila de Funciones con los paréntesis y las flechas.
  */
 export function graphKeys(vars: string[], leads: string[] = []): Key[] {
-  const tail = [...vars.map(variableKey), ...leads.map(leadKey)]
-  for (let i = 0; tail.length < GRAPH_TAIL || (tail.length - GRAPH_TAIL) % COLUMNS; i++) tail.push(FILL[i % FILL.length])
+  const [names, moreNames] = two(leads.map(leadKey), FILL.slice(0, 2))
+  const [letters, moreLetters] = two(vars.map(variableKey), FILL.slice(2))
+  // Lo que no cabe (más de dos nombres o variables) sigue en filas completas tras la de Funciones.
+  const tail = [OPEN, CLOSE, BACK, NEXT, ...moreNames, ...moreLetters]
+  for (let i = 0; (tail.length - (COLUMNS - 2)) % COLUMNS; i++) tail.push(FILL[i % FILL.length])
   return [
-    digit('7'), digit('8'), digit('9'), DEL, BACK, NEXT,
-    digit('4'), digit('5'), digit('6'), TIMES, OPEN, CLOSE,
+    digit('7'), digit('8'), digit('9'), DEL, ...names,
+    digit('4'), digit('5'), digit('6'), TIMES, LN, LOG_BASE,
     digit('1'), digit('2'), digit('3'), MINUS, FRACTION, POWER,
     digit('0'), DOT, TEN, PLUS, SQUARE, ROOT,
-    PI, EULER, LN, LOG_BASE, ABS, EXP,
+    PI, EULER, ...letters, ABS, EXP,
     ...tail,
   ]
 }
