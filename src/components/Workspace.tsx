@@ -1,7 +1,7 @@
 /* La mesa de trabajo de «Graficar»: el dibujo grande y fijo a un lado y los controles al otro. En pantalla angosta es una sola columna
    con el dibujo primero y a la vista. El cambio de una a dos columnas depende del ancho de la página (no de la ventana):
    con el panel del agente abierto pasa a una columna a tiempo. */
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
@@ -75,23 +75,20 @@ export function StageMessage({ children, tone = 'plain' }: { children: ReactNode
 
 /** Las tres zonas de herramientas sobre el dibujo: riel a la izquierda, acciones de vista arriba a la derecha y barra de capas abajo. */
 export function Tools({ rail, top, dock }: { rail?: ReactNode; top?: ReactNode; dock?: ReactNode }) {
+  // Un solo riel vertical: así las herramientas no tapan lo que se dibuja ni los demás controles de la gráfica.
+  // Si no cabe a lo alto, sigue en una segunda columna. Los grupos van separados por un filete.
+  const groups = [rail, top, dock].filter(Boolean)
+  if (!groups.length) return null
   return (
     <div className="ws-tools">
-      {rail && (
-        <div className="ws-rail" role="toolbar" aria-label="Qué dibujo ver" aria-orientation="vertical">
-          {rail}
-        </div>
-      )}
-      {top && (
-        <div className="ws-top" role="toolbar" aria-label="Vista del dibujo">
-          {top}
-        </div>
-      )}
-      {dock && (
-        <div className="ws-dock" role="toolbar" aria-label="Capas y movimiento">
-          {dock}
-        </div>
-      )}
+      <div className="ws-rail" role="toolbar" aria-label="Herramientas del dibujo" aria-orientation="vertical">
+        {groups.map((group, i) => (
+          <Fragment key={i}>
+            {i > 0 && <span className="tool-divider" role="separator" />}
+            {group}
+          </Fragment>
+        ))}
+      </div>
     </div>
   )
 }
@@ -128,16 +125,21 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
 }
 
 /** Un botón que abre una paleta con controles (deslizadores, interruptores) dentro del dibujo. Se cierra al tocar fuera o con Escape; solo hay una abierta. */
-export function ToolMenu({ from = 'dock', title, children, ...tool }: MenuProps) {
+export function ToolMenu({ from = 'rail', title, children, ...tool }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const [host, setHost] = useState<Element | null>(null)
+  // La paleta se abre justo a la derecha del riel (que puede tener una o dos columnas).
+  const [left, setLeft] = useState(84)
 
   useEffect(() => {
     if (!open) return
-    setHost(wrap.current?.closest('.ws-view') ?? null)
+    const view = wrap.current?.closest('.ws-view') ?? null
+    setHost(view)
+    const rail = wrap.current?.closest('.ws-rail')
+    if (view && rail) setLeft(Math.round(rail.getBoundingClientRect().right - view.getBoundingClientRect().left + 12))
     const away = (e: PointerEvent) => {
       const el = e.target as Node
       if (!wrap.current?.contains(el) && !pop.current?.contains(el)) setOpen(false)
@@ -161,7 +163,7 @@ export function ToolMenu({ from = 'dock', title, children, ...tool }: MenuProps)
       {open &&
         host &&
         createPortal(
-          <div className={`tool-pop from-${from}`} role="dialog" aria-label={title ?? tool.label} ref={pop}>
+          <div className={`tool-pop from-${from}`} role="dialog" aria-label={title ?? tool.label} ref={pop} style={{ ['--pop-left' as string]: `${left}px` }}>
             {title && <h3 className="tool-pop-title">{title}</h3>}
             {children}
           </div>,
