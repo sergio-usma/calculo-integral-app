@@ -1,13 +1,15 @@
 /* Graficar › Paramétricas: curvas (x(t), y(t), z(t)) y superficies (x(u, v), y(u, v), z(u, v)). */
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { Vector2 } from 'three'
 import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Stage3D } from '../components/Stage3D'
+import type { Stage3DHandle } from '../components/Stage3D'
+import { ViewTools3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { StageMessage, Workspace, WsSection } from '../components/Workspace'
+import { StageMessage, Tools, ToolMenu, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { compileLatex, numberFrom } from '../graph/expressions'
 import { parametricCommands } from '../graph/geogebra'
@@ -98,6 +100,7 @@ export function ParametricMode() {
   const paper = useCallback((p: Palette) => live(p, new Vector2(1000, 750)), [live])
   const fitKey = `${kind}|${xs}|${ys}|${zs}|${a.join()}|${b.join()}`
 
+  const s3 = useRef<Stage3DHandle>(null)
   const names = kind === 'curva' ? ['x(t)', 'y(t)', 'z(t)'] : ['x(u, v)', 'y(u, v)', 'z(u, v)']
   const rows: InputRow[] = [
     { id: 1, latex: xs, color: '#1f5fa8', visible: true, label: names[0], error: errors.find((e) => e.startsWith('x:'))?.slice(3) },
@@ -123,13 +126,33 @@ export function ParametricMode() {
   })
   const facts = problem ? [] : [`${names[0]} = ${cx.ok ? cx.expr : ''}`, `${names[1]} = ${cy.ok ? cy.expr : ''}`, `${names[2]} = ${cz.ok ? cz.expr : '0'}`, kind === 'curva' ? `t de ${a[0]} a ${a[1]}` : `u de ${a[0]} a ${a[1]}; v de ${b[0]} a ${b[1]}`]
 
+  const tools = !problem ? (
+    <Tools
+      top={<ViewTools3D stage={s3} name="parametrica" />}
+      dock={
+        kind === 'superficie' ? (
+          <ToolMenu icon="palette" label="Aspecto" caption="Aspecto" title="Aspecto">
+            <div className="seg" role="group" aria-label="Color de la superficie">
+              <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
+                Color por altura
+              </button>
+              <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
+                Un color
+              </button>
+            </div>
+          </ToolMenu>
+        ) : undefined
+      }
+    />
+  ) : undefined
   return (
     <Workspace
+      tools={tools}
       stage={
         problem ? (
           <StageMessage tone="problem">{problem}</StageMessage>
         ) : (
-          <Stage3D build={live} fitKey={fitKey} name="parametrica" description={kind === 'curva' ? 'Curva paramétrica en el espacio' : 'Superficie paramétrica en el espacio'} />
+          <Stage3D handle={s3} build={live} fitKey={fitKey} description={kind === 'curva' ? 'Curva paramétrica en el espacio' : 'Superficie paramétrica en el espacio'} />
         )
       }
       below={
@@ -189,16 +212,6 @@ export function ParametricMode() {
             </>
           )}
         </div>
-        {kind === 'superficie' && (
-          <div className="seg" role="group" aria-label="Color de la superficie">
-            <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
-              Color por altura
-            </button>
-            <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
-              Un color
-            </button>
-          </div>
-        )}
       </WsSection>
 
       {!problem && mesh?.zRange && (

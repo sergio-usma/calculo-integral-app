@@ -5,11 +5,9 @@ import { useImperativeHandle } from 'react'
 import { createGraphStage } from '../graph/stage'
 import type { Content, GraphStage } from '../graph/stage'
 import { readPalette } from '../graph/palette'
-import { VIEWS, fileName } from '../graph/views'
 import type { ViewId } from '../graph/views'
 import type { Palette } from '../solid/scene'
 import type { Vector2 } from 'three'
-import { IconButton } from './Icon'
 
 function useDarkMode() {
   const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
@@ -24,6 +22,9 @@ function useDarkMode() {
 
 export interface Stage3DHandle {
   setView: (view: ViewId) => void
+  zoom: (factor: number) => void
+  /** La imagen actual (PNG en data URL). */
+  png: () => string | null
 }
 
 interface Props {
@@ -31,13 +32,12 @@ interface Props {
   build: (palette: Palette, resolution: Vector2) => Content | null
   /** Cuando cambia, la cámara vuelve a encuadrar (una función nueva); mientras no, conserva la vista que se eligió. */
   fitKey: string
-  name: string
   description: string
   spin?: boolean
   handle?: Ref<Stage3DHandle>
 }
 
-export function Stage3D({ build, fitKey, name, description, spin = false, handle }: Props) {
+export function Stage3D({ build, fitKey, description, spin = false, handle }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const stage = useRef<GraphStage | null>(null)
@@ -87,34 +87,13 @@ export function Stage3D({ build, fitKey, name, description, spin = false, handle
     stage.current?.spin(spin && visible)
   }, [spin, visible])
 
-  useImperativeHandle(handle, () => ({ setView: (view) => stage.current?.setView(view) }))
-
-  const download = () => {
-    const png = stage.current?.toPNG()
-    if (!png) return
-    const a = document.createElement('a')
-    a.href = png
-    a.download = fileName(name, 'iso-se')
-    a.click()
-  }
+  useImperativeHandle(handle, () => ({ setView: (view) => stage.current?.setView(view), zoom: (f) => stage.current?.zoom(f), png: () => stage.current?.toPNG() ?? null }))
 
   if (failed) return <p className="note" role="status">Este navegador no pudo abrir el dibujo en 3D. La gráfica plana y los números funcionan igual.</p>
   return (
     <div className="s3d">
       <div className="fb-canvas" ref={box}>
         <canvas ref={canvas} role="img" aria-label={description} />
-      </div>
-      <div className="s3d-views" role="group" aria-label="Vistas del dibujo">
-        <div className="s3d-scroll">
-          {VIEWS.map((v) => (
-            <button key={v.id} type="button" className="s3d-view" onClick={() => stage.current?.setView(v.id)} title={v.name}>
-              {v.name}
-            </button>
-          ))}
-        </div>
-        <IconButton icon="plus" label="Acercar" className="btn" onClick={() => stage.current?.zoom(1 / 1.25)} />
-        <IconButton icon="minus" label="Alejar" className="btn" onClick={() => stage.current?.zoom(1.25)} />
-        <IconButton icon="download" label="Descargar esta vista" className="btn" onClick={download} />
       </div>
     </div>
   )

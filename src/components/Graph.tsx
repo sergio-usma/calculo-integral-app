@@ -2,7 +2,8 @@ import { compile } from 'mathjs/number'
 import { Inline } from './Tex'
 import { paint } from './paint'
 import { speak } from '../speak'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import type { Ref } from 'react'
 import type { Region } from '../engine/types'
 
 type View = [number, number, number, number]
@@ -27,6 +28,15 @@ export interface GraphProps {
   onView?: (view: View) => void
   /** Llena el alto de su contenedor (la mesa de trabajo) en vez de usar `height`. */
   fill?: boolean
+  /** Sin los botones y la pista de abajo: las herramientas están en el dibujo. */
+  bare?: boolean
+  /** Para acercar y restablecer desde fuera. */
+  handle?: Ref<GraphHandle>
+}
+
+export interface GraphHandle {
+  zoom: (factor: number) => void
+  reset: () => void
 }
 
 const W = 760
@@ -55,7 +65,7 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView, fill = false }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView, fill = false, bare = false, handle }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
@@ -183,11 +193,33 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
     const cy = (y0 + y1) / 2
     setV([cx - (cx - x0) * k, cx + (x1 - cx) * k, cy - (cy - y0) * k, cy + (y1 - cy) * k])
   }
+  useImperativeHandle(handle, () => ({ zoom: (k) => zoomBy(k), reset: () => setV(view) }))
+  // Dos dedos (o dos lápices) acercan y alejan alrededor del punto medio.
+  const touches = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ dist: number; v: View } | null>(null)
   const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (touches.current.size === 2) {
+      const [p, q] = [...touches.current.values()]
+      pinch.current = { dist: Math.hypot(p.x - q.x, p.y - q.y) || 1, v }
+      drag.current = null
+      return
+    }
     drag.current = { x: e.clientX, y: e.clientY, v, moved: false }
   }
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch.current && touches.current.size >= 2) {
+      const [p, q] = [...touches.current.values()]
+      const rect = e.currentTarget.getBoundingClientRect()
+      const [a0, a1, b0, b1] = pinch.current.v
+      const k = pinch.current.dist / (Math.hypot(p.x - q.x, p.y - q.y) || 1)
+      const mx = a0 + (((p.x + q.x) / 2 - rect.left) / rect.width) * (a1 - a0)
+      const my = b1 - (((p.y + q.y) / 2 - rect.top) / rect.height) * (b1 - b0)
+      setV([mx - (mx - a0) * k, mx + (a1 - mx) * k, my - (my - b0) * k, my + (b1 - my) * k])
+      return
+    }
     const d = drag.current
     if (!d) return
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true
@@ -199,6 +231,12 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
   }
 
   const onUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    touches.current.delete(e.pointerId)
+    if (pinch.current) {
+      if (touches.current.size < 2) pinch.current = null
+      drag.current = null
+      return
+    }
     const d = drag.current
     drag.current = null
     if (d && !d.moved && onPick) {
@@ -209,7 +247,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
 
   return (
     <div className={fill ? 'graph graph-fill' : 'graph'} ref={outer}>
-      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={(e) => { touches.current.delete(e.pointerId); pinch.current = null; drag.current = null }} style={{ touchAction: 'none' }} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
         {xt.map((t) => (
           <g key={`x${t}`}>
@@ -268,12 +306,16 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
               <i style={{ background: paint(c.color ?? '') }} /> <Inline>{c.label ?? ''}</Inline>
             </span>
           ))}
-        <button className="btn-tiny" onClick={() => zoomBy(1 / 1.4)} >Acercar</button>
-        <button className="btn-tiny" onClick={() => zoomBy(1.4)} >Alejar</button>
-        <button className="btn-tiny" onClick={() => setV(view)}>
-          Restablecer vista
-        </button>
-        <span className="muted">Arrastra para mover<span className="wheel-hint"> · rueda para acercar</span></span>
+        {!bare && (
+          <>
+            <button className="btn-tiny" onClick={() => zoomBy(1 / 1.4)} >Acercar</button>
+            <button className="btn-tiny" onClick={() => zoomBy(1.4)} >Alejar</button>
+            <button className="btn-tiny" onClick={() => setV(view)}>
+              Restablecer vista
+            </button>
+            <span className="muted">Arrastra para mover<span className="wheel-hint"> · rueda para acercar</span></span>
+          </>
+        )}
       </div>
     </div>
   )

@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { Graph } from '../components/Graph'
+import type { GraphHandle } from '../components/Graph'
+import { ViewTools2D } from '../components/StageKit'
 import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
 import type { IconName } from '../components/Icon'
-import { Workspace, WsSection } from '../components/Workspace'
+import { ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
@@ -96,6 +98,7 @@ export function Graficar() {
 }
 
 function PlaneMode() {
+  const gr = useRef<GraphHandle>(null)
   const [rawEntries, setRawEntries] = useField<string>('plano', 'entries', JSON.stringify(START))
   const entries = useMemo(() => parseEntries(rawEntries), [rawEntries])
   const setEntries = (update: Entry[] | ((list: Entry[]) => Entry[])) => setRawEntries(JSON.stringify(typeof update === 'function' ? update(entries) : update))
@@ -175,15 +178,82 @@ function PlaneMode() {
     setSeen(v)
   }
 
+  const tools = (
+    <Tools
+      top={<ViewTools2D graph={gr} onFit={fit} />}
+      dock={
+        <>
+          <ToolMenu icon="pin" label="Puntos de corte" caption="Puntos" badge={points.length || undefined} title="Puntos" >
+            {points.length ? (
+              <ol className="gp-points">
+                {points.map((p, i) => (
+                  <li key={i}>
+                    <Tex>{`P_{${i + 1}}=\\left(${num(p.x)},\\ ${num(p.y)}\\right)`}</Tex>
+                    <span className="muted">
+                      {p.kind === 'corte' ? `Corte de las funciones ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de la función ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de la función ${p.of.join(' y ')} con el eje X`}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
+            )}
+          </ToolMenu>
+          <ToolMenu icon="integral" label="Área entre curvas" caption="Área" pressed={region.length > 0} title="Área">
+            <div className="gp-area">
+              <label>
+                Arriba
+                <select value={fTop?.n ?? ''} onChange={(e) => setTop(Number(e.target.value))}>
+                  {funs.map(({ n }) => (
+                    <option key={n} value={n}>
+                      Función {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Abajo
+                <select value={fBottom?.n ?? 0} onChange={(e) => setBottom(Number(e.target.value))}>
+                  <option value={0}>El eje X</option>
+                  {funs.map(({ n }) => (
+                    <option key={n} value={n}>
+                      Función {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Desde x =
+                <input value={from} onChange={(e) => setFrom(e.target.value)} inputMode="decimal" />
+              </label>
+              <label>
+                Hasta x =
+                <input value={to} onChange={(e) => setTo(e.target.value)} inputMode="decimal" />
+              </label>
+            </div>
+            <button type="button" className="btn" onClick={between}>
+              Entre los cortes
+            </button>
+            {areaProblem || area === null ? (
+              <p className="muted" role="status">
+                {areaProblem ?? 'Con estas funciones no se pudo calcular el área en ese intervalo.'}
+              </p>
+            ) : (
+              <p className="res-value" role="status">
+                <span className="muted res-label">Área </span>
+                {num(area)}
+              </p>
+            )}
+          </ToolMenu>
+        </>
+      }
+    />
+  )
+
   return (
     <Workspace
-      stage={<Graph fill curves={plotted} view={fitted ?? DEFAULT_VIEW} regions={region} marks={points.map((p) => ({ x: p.x, y: p.y }))} onView={setSeen} />}
-      bar={
-        <button type="button" className="btn btn-with-icon" onClick={fit}>
-          <Icon name="graph" />
-          <span>Ajustar la vista</span>
-        </button>
-      }
+      tools={tools}
+      stage={<Graph fill bare handle={gr} curves={plotted} view={fitted ?? DEFAULT_VIEW} regions={region} marks={points.map((p) => ({ x: p.x, y: p.y }))} onView={setSeen} />}
       below={
         plotted.length > 0 ? (
           <WsSection title="GeoGebra">
@@ -205,68 +275,6 @@ function PlaneMode() {
           }}
           addLabel="Añadir otra función"
         />
-      </WsSection>
-      <WsSection title="Puntos" hint="Cortes con los ejes y entre curvas dentro de la ventana.">
-        {points.length ? (
-          <ol className="gp-points">
-            {points.map((p, i) => (
-              <li key={i}>
-                <Tex>{`P_{${i + 1}}=\\left(${num(p.x)},\\ ${num(p.y)}\\right)`}</Tex>
-                <span className="muted">
-                  {p.kind === 'corte' ? `Corte de las funciones ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de la función ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de la función ${p.of.join(' y ')} con el eje X`}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
-        )}
-      </WsSection>
-      <WsSection title="Área" hint="Entre una función y otra, o entre una y el eje X.">
-        <div className="gp-area">
-          <label>
-            Arriba
-            <select value={fTop?.n ?? ''} onChange={(e) => setTop(Number(e.target.value))}>
-              {funs.map(({ n }) => (
-                <option key={n} value={n}>
-                  Función {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Abajo
-            <select value={fBottom?.n ?? 0} onChange={(e) => setBottom(Number(e.target.value))}>
-              <option value={0}>El eje X</option>
-              {funs.map(({ n }) => (
-                <option key={n} value={n}>
-                  Función {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Desde x =
-            <input value={from} onChange={(e) => setFrom(e.target.value)} inputMode="decimal" />
-          </label>
-          <label>
-            Hasta x =
-            <input value={to} onChange={(e) => setTo(e.target.value)} inputMode="decimal" />
-          </label>
-          <button type="button" className="btn" onClick={between}>
-            Entre los cortes
-          </button>
-        </div>
-        {areaProblem || area === null ? (
-          <p className="muted" role="status">
-            {areaProblem ?? 'Con estas funciones no se pudo calcular el área en ese intervalo.'}
-          </p>
-        ) : (
-          <p className="res-value" role="status">
-            <span className="muted res-label">Área </span>
-            {num(area)}
-          </p>
-        )}
       </WsSection>
     </Workspace>
   )

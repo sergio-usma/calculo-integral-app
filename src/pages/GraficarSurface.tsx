@@ -1,13 +1,15 @@
 /* Graficar › Superficie: z = f(x, y) en 3D, con curvas de nivel y un plano de corte. */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Vector2 } from 'three'
 import { ContourPlot } from '../components/ContourPlot'
 import { GeoGebraBox } from '../components/GeoGebraBox'
 import { useGraphAgent } from '../components/graph-agent'
 import { GraphInputs } from '../components/GraphInputs'
 import { Stage3D } from '../components/Stage3D'
+import type { Stage3DHandle } from '../components/Stage3D'
+import { ViewTools3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { Control, StageMessage, Workspace, WsSection } from '../components/Workspace'
+import { Control, FullscreenTool, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { fn2, numberFrom } from '../graph/expressions'
 import { surfaceCommands } from '../graph/geogebra'
@@ -39,6 +41,7 @@ export function SurfaceMode() {
   const [colors, setColors] = useField<SurfaceLook['colors']>('superficie', 'colors', 'altura')
   const [wire, setWire] = useField<boolean>('superficie', 'wire', true)
   const [tab, setTab] = useState<'3d' | 'niveles'>('3d')
+  const s3 = useRef<Stage3DHandle>(null)
   const [cutOn, setCutOn] = useState(false)
   const [cut, setCut] = useState(0.5)
 
@@ -78,23 +81,59 @@ export function SurfaceMode() {
     extra: ready ? `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR». ${facts.join('. ')}.${cutOn ? ` Tiene activo un plano de corte en z = ${num(level)}.` : ''}` : 'LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR»; la función todavía no se puede dibujar.',
   })
 
+  const tools = ready ? (
+    <Tools
+      rail={
+        <>
+          <Tool icon="cube" label="Superficie en 3D" pressed={tab === '3d'} onClick={() => setTab('3d')} />
+          <Tool icon="grid" label="Curvas de nivel" pressed={tab === 'niveles'} onClick={() => setTab('niveles')} />
+        </>
+      }
+      top={tab === '3d' ? <ViewTools3D stage={s3} name="superficie" /> : <FullscreenTool />}
+      dock={
+        <>
+          {tab === '3d' && (
+            <>
+              <ToolMenu icon="palette" label="Aspecto" caption="Aspecto" title="Aspecto">
+                <div className="seg" role="group" aria-label="Color de la superficie">
+                  <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
+                    Color por altura
+                  </button>
+                  <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
+                    Un color
+                  </button>
+                </div>
+                <Switch checked={wire} onChange={setWire}>
+                  Líneas de la rejilla
+                </Switch>
+              </ToolMenu>
+              <ToolMenu icon="settings" label="Calidad del dibujo" caption="Calidad" title="Calidad">
+                <Control label="Resolución" value={`${resolution} × ${resolution}`}>
+                  <input type="range" min={24} max={160} step={8} value={resolution} onChange={(e) => setResolution(Number(e.target.value))} />
+                </Control>
+              </ToolMenu>
+            </>
+          )}
+          <ToolMenu icon="layers" label="Plano de corte" caption="Corte" pressed={cutOn} title="Plano de corte">
+            <Switch checked={cutOn} onChange={setCutOn}>
+              Mostrar el plano de corte
+            </Switch>
+            <Control label="Altura del plano z =" value={num(level)}>
+              <input type="range" min={range![0]} max={range![1]} step={(range![1] - range![0]) / 200 || 0.01} value={level} onChange={(e) => { setCutOn(true); setCut(Number(e.target.value)) }} />
+            </Control>
+          </ToolMenu>
+        </>
+      }
+    />
+  ) : undefined
   return (
     <Workspace
-      bar={
-        <div className="seg" role="group" aria-label="Qué dibujo ver">
-          <button type="button" className={tab === '3d' ? 'seg-b on' : 'seg-b'} aria-pressed={tab === '3d'} onClick={() => setTab('3d')}>
-            Superficie en 3D
-          </button>
-          <button type="button" className={tab === 'niveles' ? 'seg-b on' : 'seg-b'} aria-pressed={tab === 'niveles'} onClick={() => setTab('niveles')}>
-            Curvas de nivel
-          </button>
-        </div>
-      }
+      tools={tools}
       stage={
         !ready ? (
           <StageMessage tone="problem">{problem}</StageMessage>
         ) : tab === '3d' ? (
-          <Stage3D build={live} fitKey={fitKey} name="superficie" description={`Superficie z igual a ${f.ok ? f.expr : ''}`} />
+          <Stage3D handle={s3} build={live} fitKey={fitKey} description={`Superficie z igual a ${f.ok ? f.expr : ''}`} />
         ) : (
           <ContourPlot f={f.f} x={domain.x} y={domain.y} zRange={range!} cut={cutOn ? level : null} />
         )
@@ -123,7 +162,7 @@ export function SurfaceMode() {
         </div>
       </WsSection>
 
-      <WsSection title="Dominio y aspecto">
+      <WsSection title="Dominio">
         <div className="gp-area">
           {(
             [
@@ -139,40 +178,22 @@ export function SurfaceMode() {
             </label>
           ))}
         </div>
-        <Control label="Resolución" value={`${resolution} × ${resolution}`}>
-          <input type="range" min={24} max={160} step={8} value={resolution} onChange={(e) => setResolution(Number(e.target.value))} />
-        </Control>
-        <div className="seg" role="group" aria-label="Color de la superficie">
-          <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
-            Color por altura
-          </button>
-          <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
-            Un color
-          </button>
-        </div>
-        <label className="check">
-          <input type="checkbox" checked={wire} onChange={(e) => setWire(e.target.checked)} /> Líneas de la rejilla
-        </label>
       </WsSection>
 
-      <WsSection title="Resultado y plano de corte">
+      <WsSection title="Resultado">
         {ready ? (
-          <>
-            <dl className="res-dl">
-              <dt>Altura mínima</dt>
-              <dd>{num(range![0])}</dd>
-              <dt>Altura máxima</dt>
-              <dd>{num(range![1])}</dd>
-            </dl>
-            <label className="check gs-cut">
-              <input type="checkbox" checked={cutOn} onChange={(e) => setCutOn(e.target.checked)} /> Plano de corte
-            </label>
+          <dl className="res-dl">
+            <dt>Altura mínima</dt>
+            <dd>{num(range![0])}</dd>
+            <dt>Altura máxima</dt>
+            <dd>{num(range![1])}</dd>
             {cutOn && (
-              <Control label="Altura del plano z =" value={num(level)}>
-                <input type="range" min={range![0]} max={range![1]} step={(range![1] - range![0]) / 200 || 0.01} value={level} onChange={(e) => setCut(Number(e.target.value))} />
-              </Control>
+              <>
+                <dt>Plano de corte</dt>
+                <dd>z = {num(level)}</dd>
+              </>
             )}
-          </>
+          </dl>
         ) : (
           <p className="gs-problems" role="status">
             {problem}
