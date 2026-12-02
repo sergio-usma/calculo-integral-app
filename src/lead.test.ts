@@ -111,9 +111,9 @@ describe('teclados sin huecos', () => {
     expect(rows(keys.slice(0, GRAPH_MAIN))).toEqual([
       ['7', '8', '9', '\\text{DEL}', '\\leftarrow', '\\rightarrow'],
       ['4', '5', '6', '\\times', '(', ')'],
-      ['1', '2', '3', '-', '\\square^{2}', '\\sqrt{\\square}'],
-      ['0', '.', '\\times10^{\\square}', '+', '\\ln', '\\log_{\\square}'],
-      ['\\frac{\\square}{\\square}', '\\square^{\\square}', '\\pi', 'e', '|\\square|', 'e^{\\square}'],
+      ['1', '2', '3', '-', '\\frac{\\square}{\\square}', '\\square^{\\square}'],
+      ['0', '.', '\\times10^{\\square}', '+', '\\square^{2}', '\\sqrt{\\square}'],
+      ['\\pi', 'e', '\\ln', '\\log_{\\square}', '|\\square|', 'e^{\\square}'],
     ])
     expect(keys.slice(GRAPH_MAIN).map((k) => k.tex)).toEqual(['g(x)', 'g(y)', 'x', 'y'])
   })
