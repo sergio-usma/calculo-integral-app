@@ -31,6 +31,7 @@ const TallerItem = page(() => import('./pages/Pages'), 'TallerItem')
 const Study = page(() => import('./pages/Study'), 'Study')
 const Ruta = page(() => import('./pages/Ruta'), 'Ruta')
 const Graficar = page(() => import('./pages/Graficar'), 'Graficar')
+const Calculadora = page(() => import('./pages/Calculadora'), 'Calculadora')
 
 const SECTIONS = navSections(FINAL_BOSS)
 
@@ -125,6 +126,7 @@ function Shell() {
               <Route path="/" element={<Home />} />
               <Route path="/ruta" element={<Ruta />} />
               <Route path="/graficar" element={<Graficar />} />
+              <Route path="/calculadora" element={<Calculadora />} />
               <Route path="/plan" element={<Study />} />
               <Route path="/config" element={<Config />} />
               <Route path="/fundamentos" element={<AlgebraHome />} />

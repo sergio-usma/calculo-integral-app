@@ -312,6 +312,17 @@ En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante
 - **Sólido de revolución:** el eje decide el método (perpendicular a las franjas, arandelas o discos; paralelo, capas); la integral se escribe con las fórmulas de la persona y el volumen se calcula con integración adaptativa. «Valor exacto con SymPy» usa Python en el navegador y necesita internet la primera vez.
 - **Propia y fuera de línea:** Graficar no depende de GeoGebra ni de otro servicio: todo se dibuja en la app. Lo escrito se recuerda en el navegador y un enlace lleva la gráfica a otra persona.
 
+### Calculadora (`/calculadora`)
+- **Una hoja, no un tablero:** filas de la hoja con su título en el margen: Operación, Escribe, Ejemplos (o lo último calculado) y, al resolver, Interpretado como, Resultado, Gráfica, Paso a paso, Comprobación y Python. Nada de tarjetas.
+- **Operación:** chips con icono agrupados por asignatura (Álgebra, Cálculo diferencial, Cálculo integral, Álgebra lineal, Cálculo vectorial); el activo, relleno de tinta azul. «Automático» reconoce la operación desde lo escrito (`\int`, `\frac{d}{dx}`, `\lim`, matrices, `
+abla`, «=»). En celular los chips bajan de línea: nunca se esconden en un desplazamiento lateral.
+- **Escribir:** el teclado único (`smartKeys`) con las teclas de la operación arriba a la derecha y en Funciones (∫, d/dx, lim, matriz 2×2 y 3×3, det, ∇, ∞, «=», coma). Los datos de cada operación (límites de integración, punto, orden, variables) van en casillas de texto que aceptan «pi/2» y «oo». Las matrices eligen la acción en un `seg`.
+- **Fotos:** «Foto» (cámara trasera), «Imagen» y pegar con Ctrl+V. La imagen se reduce a 1280 px en JPEG y la lee el agente (su propia clave, o la ruta `/transcribe` del agente incluido con `VISION_MODEL`). Lo leído queda **en el campo para revisarlo**: nunca se resuelve sin confirmar.
+- **Motor:** SymPy en el navegador (`src/calc/calc.py`, vía Pyodide), que empieza a descargarse al abrir la página. Cada resultado trae una comprobación por otro camino (diferencias centradas, cuadratura, derivar la antiderivada, multiplicar `A x`), marcada en verde o, si no coincide, en rojo con la invitación a revisarlo con el agente.
+- **Paso a paso:** el visor de siempre; el agente conoce la operación y cada línea, con preguntas rápidas propias (método, ejemplo parecido, errores comunes, otro camino).
+- **Gráfica:** el estándar de Graficar, con la región sombreada en las definidas y un enlace «Abrir en Graficar» con las mismas curvas.
+- **Dirección compartible:** `?q=<LaTeX>&op=<operación>&p=<datos>`; las últimas 12 operaciones quedan en `ci.calc.history`.
+
 ### Regla del centro
 Lo que se **mira** (tablas, gráficas con su leyenda y sus controles, figuras comparadas) va centrado y con ancho máximo (900px). Lo que se **lee** (títulos, texto, procedimiento, formularios) sigue alineado a la izquierda, como en la hoja. La gráfica del examen queda a la izquierda, junto a sus campos.
 

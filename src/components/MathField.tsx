@@ -41,12 +41,14 @@ interface Props {
   lead?: string
   /** Los lados izquierdos que ofrece el teclado de «Graficar» (por defecto, `lead`). */
   leads?: string[]
+  /** Teclas propias de la operación (∫, d/dx, lim, matriz…): arriba si hay hueco y el resto en Funciones. */
+  extras?: Key[]
 }
 
 /** Solo el lado izquierdo, sin fórmula, cuenta como campo vacío (no como respuesta). */
 const emit = (onChange: (latex: string) => void, latex: string) => onChange(stripLead(latex) ? latex : '')
 
-export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback, keypad = true, vars, fieldRef, onFocus, lead, leads }: Props) {
+export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback, keypad = true, vars, fieldRef, onFocus, lead, leads, extras }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const field = useRef<MathfieldElement | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -133,7 +135,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
       <div ref={answer} className="mf-feedback" role="status">
         {feedback}
       </div>
-      {!disabled && keypad && <Keypad keys={smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several })} onPress={press} nudge={forgot} />}
+      {!disabled && keypad && <Keypad keys={smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several, extras })} extras={extras} onPress={press} nudge={forgot} />}
     </div>
   )
 }

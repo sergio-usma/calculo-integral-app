@@ -1,8 +1,64 @@
 import type { Settings } from './settings'
+import { TRANSCRIBE } from './system'
+
+export { TRANSCRIBE }
+
+/** Texto o, para leer una foto, texto e imagen (formato compatible con OpenAI). */
+export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
-  content: string
+  content: string | ContentPart[]
+}
+
+
+/** Los mensajes para leer una imagen (data URL). */
+export function transcribeMessages(image: string): ChatMessage[] {
+  return [
+    { role: 'system', content: TRANSCRIBE },
+    { role: 'user', content: [{ type: 'text', text: 'Transcribe a LaTeX lo que está escrito.' }, { type: 'image_url', image_url: { url: image } }] },
+  ]
+}
+
+/** Lo que devuelve el modelo, limpio: sin $, sin bloques de código y sin «\[ \]». */
+export function cleanLatex(said: string): string | null {
+  const s = said
+    .replace(/<think>[\s\S]*?<\/think>/g, '')
+    .replace(/```(?:latex|tex)?/gi, '')
+    .replace(/^\s*\$\$?|\$\$?\s*$/g, '')
+    .replace(/^\s*\\\[|\\\]\s*$/g, '')
+    .trim()
+  return !s || /^no\.?$/i.test(s) ? null : s
+}
+
+/** Lee una foto o imagen y devuelve el LaTeX de lo escrito. Con el agente incluido usa su ruta propia (modelo con visión). */
+export async function transcribe(settings: Settings, image: string, signal?: AbortSignal): Promise<string> {
+  const proxy = settings.provider === 'proxy'
+  const base = settings.baseUrl.replace(/\/+$/, '')
+  let res: Response
+  try {
+    res = await fetch(proxy ? `${base}/transcribe` : `${base}/chat/completions`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json', ...(proxy ? {} : { Authorization: `Bearer ${settings.apiKey.trim()}` }) },
+      body: JSON.stringify(proxy ? { image } : { model: settings.model.trim(), messages: transcribeMessages(image), stream: false }),
+    })
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e
+    throw new Error('No se pudo conectar para leer la imagen. Revisa tu conexión.')
+  }
+  const body = await res.text()
+  if (!res.ok) throw new Error((proxy && proxyMessage(body)) || friendlyError(res.status, body))
+  let said = ''
+  try {
+    const j = JSON.parse(body)
+    said = j.latex ?? j.choices?.[0]?.message?.content ?? ''
+  } catch {
+    said = ''
+  }
+  const latex = cleanLatex(String(said))
+  if (!latex) throw new Error('No encontré una fórmula en la imagen. Prueba con una foto más cerca y con buena luz, o recórtala a la fórmula.')
+  return latex
 }
 
 /** Extrae eventos "data: ..." completos de un buffer SSE; devuelve lo que sobra para el siguiente trozo. */

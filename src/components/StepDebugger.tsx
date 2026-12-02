@@ -331,7 +331,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
       <div className={`dbg-actions${trail ? ' has-trail' : ''}`} ref={barRef}>
         <div className="dbg-run" role="group" aria-label="Avance del procedimiento">
           {!compact && iconButton('restart', 'Reiniciar', () => setCur(0), cur === 0, 'desde la línea 0')}
-          <button className={`btn dbg-prev ${compact && trail ? 'btn-icon' : 'btn-with-icon'}`} onClick={prev} disabled={cur === 0} title="Atrás (←)" aria-label="Atrás">{compact && trail ? <Icon name="prev" /> : <Lbl icon="prev">Atrás</Lbl>}</button>
+          <button className={`btn dbg-prev ${(compact && trail) || narrow ? 'btn-icon' : 'btn-with-icon'}`} onClick={prev} disabled={cur === 0} title="Atrás (←)" aria-label="Atrás">{(compact && trail) || narrow ? <Icon name="prev" /> : <Lbl icon="prev">Atrás</Lbl>}</button>
           <button className="btn btn-primary btn-with-icon dbg-next" onClick={next} disabled={cur === total} title="→ / F10 / Espacio"><span>Siguiente línea</span><Icon name="next" /></button>
           {!compact && iconButton('skip', 'Siguiente paso', nextStep, cur === total, '↓ / F11')}
           {!compact && iconButton('play', 'Continuar hasta un punto de parada', run, cur === total, 'F5')}

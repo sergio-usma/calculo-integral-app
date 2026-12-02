@@ -28,3 +28,4 @@ py-scripts.json
 # Secretos y caché del Worker
 .dev.vars
 .wrangler
+__pycache__/
