@@ -1,6 +1,6 @@
 // El lado izquierdo («f(x)=», «y=», «F(x)=») se escribe por defecto, nunca es obligatorio; y ningún teclado deja huecos.
 import { describe, expect, it } from 'vitest'
-import { COLUMNS, graphKeys, mathKeys, sideFunctions } from './components/Keypad'
+import { COLUMNS, cells, graphKeys, mathKeys, sideFunctions } from './components/Keypad'
 import { DIFF_FAMILIES_IDS, FAMILIES, LEVELS, generate } from './engine'
 import { answerExpr, latexToExpr, leadOf, stripLead } from './engine/latex'
 import { buildQuiz } from './engine/quiz'
@@ -80,16 +80,16 @@ describe('teclados sin huecos', () => {
   ]
   it.each(graph)('Graficar: %s', (_, vars, leads) => {
     const keys = graphKeys(vars, leads)
-    expect(keys.length % COLUMNS).toBe(0)
+    expect(cells(keys) % COLUMNS).toBe(0)
     expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
-    expect(sideFunctions(keys.length / COLUMNS).length).toBe(2 * (keys.length / COLUMNS))
+    expect(sideFunctions(cells(keys) / COLUMNS).length).toBe(2 * (cells(keys) / COLUMNS))
   })
 
   it('respuestas: número, varios valores, expresión y función', () => {
     for (const keys of [mathKeys(null, false), mathKeys(null, true), mathKeys('x', false), mathKeys('x', false, "f'(x)="), mathKeys('u', false, 'g(u)=')]) {
-      expect(keys.length % COLUMNS).toBe(0)
+      expect(cells(keys) % COLUMNS).toBe(0)
       expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
-      expect(sideFunctions(keys.length / COLUMNS).length).toBe(2 * (keys.length / COLUMNS))
+      expect(sideFunctions(cells(keys) / COLUMNS).length).toBe(2 * (cells(keys) / COLUMNS))
     }
   })
 })
