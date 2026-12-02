@@ -456,6 +456,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .ws-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ws-view { position: relative; height: clamp(260px, 42vh, 360px); min-height: 0; }
 .ws-view > .s3d, .ws-view > .graph, .ws-view > .ws-message, .ws-view > .contour { height: 100%; }
+/* El dibujo llena el marco de las herramientas: sin el tope de 900 px ni el centrado que tiene fuera de la mesa de trabajo. */
+.ws-view > .graph, .ws-view > .s3d, .ws-view > .ws-message { max-width: none; margin: 0; }
 .s3d { display: flex; flex-direction: column; gap: 6px; }
 .s3d .fb-canvas { flex: 1; height: auto; min-height: 0; }
 .graph-fill { display: flex; flex-direction: column; }
