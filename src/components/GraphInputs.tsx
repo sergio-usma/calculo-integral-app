@@ -1,5 +1,4 @@
 /* Una fila de entrada por función o parámetro. El teclado es el único de la app: aparece bajo la fila donde está el cursor. */
-import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Icon, IconButton } from './Icon'
 import { MathField } from './MathField'
@@ -33,35 +32,12 @@ interface Props {
   keep?: number
 }
 
-/**
- * En una columna el dibujo va fijo arriba: si tapa la fila que se acaba de tocar, la página baja lo justo
- * para que la fila (y el teclado de debajo) queden a la vista, bajo el dibujo.
- */
-function clearOfStage(row: HTMLElement | null | undefined) {
-  const stage = row?.closest('.ws')?.querySelector('.ws-stage')
-  if (!row || !stage) return
-  const r = row.getBoundingClientRect()
-  const s = stage.getBoundingClientRect()
-  const covers = s.left < r.right && s.right > r.left && s.bottom > r.top - 8
-  if (!covers) return
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollBy({ top: r.top - s.bottom - 8, behavior: calm ? 'auto' : 'smooth' })
-}
-
 export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, addLabel = 'Añadir otra', keep = 0 }: Props) {
-  const items = useRef(new Map<number, HTMLLIElement>())
   return (
     <div className="gi">
       <ul className="gi-rows">
         {rows.map((row) => (
-          <li
-            key={row.id}
-            className="gi-row"
-            ref={(el) => {
-              if (el) items.current.set(row.id, el)
-              else items.current.delete(row.id)
-            }}
-          >
+          <li key={row.id} className="gi-row">
             <div className="gi-line">
               {onToggle ? (
                 <button
@@ -87,7 +63,6 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   vars={vars}
                   lead={row.leads?.[0]}
                   leads={row.leads ?? []}
-                  onFocus={() => requestAnimationFrame(() => clearOfStage(items.current.get(row.id)))}
                 />
               </div>
               {onRemove && rows.length > keep && <IconButton icon="trash" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />}

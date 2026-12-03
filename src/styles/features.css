@@ -216,7 +216,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gtab[aria-selected='true'] { background: var(--mark); border-color: var(--blue); font-weight: 700; }
 .ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .ws > *, .ws-view, .s3d { min-width: 0; }
-.ws-stage { position: sticky; top: calc(var(--topbar-h) + 2px); z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 8px; background: var(--bg); }
+/* En una columna el dibujo va primero y se va con el desplazamiento: fijo arriba taparía las funciones y el teclado propio. */
+.ws-stage { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 8px; background: var(--bg); }
 .ws-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ws-view { position: relative; height: clamp(260px, 42vh, 360px); min-height: 0; }
 .ws-view > .s3d, .ws-view > .graph, .ws-view > .ws-message, .ws-view > .contour { height: 100%; }
@@ -258,7 +259,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 @container (min-width: 760px) { .gh h1 { flex: none; } .gtabs { order: 0; flex: 1 1 auto; } .gh > .btn-icon { margin-left: auto; } }
 @container (min-width: 980px) {
   .ws { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 0 28px; align-items: start; }
-  .ws-stage { height: calc(100dvh - var(--topbar-h) - 84px); max-height: 780px; background: transparent; padding-top: 4px; }
+  .ws-stage { position: sticky; top: calc(var(--topbar-h) + 2px); z-index: 5; height: calc(100dvh - var(--topbar-h) - 84px); max-height: 780px; background: transparent; padding-top: 4px; }
   .ws-view { flex: 1; height: auto; min-height: 320px; }
   .ws-panel { padding-left: 24px; border-left: 2px solid var(--border); }
 }
@@ -305,11 +306,12 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
   .ws-rail { flex-wrap: wrap; }
   .tool-pop-body { padding: 12px; gap: 10px; }
 }
-/* Plano: con dos columnas, el dibujo mide lo que el panel (sin pasar del alto de la pantalla). Las funciones plegadas
-   reservan su sitio, así que abrirlas no cambia la altura y el dibujo no salta. */
+/* Plano: con dos columnas, el dibujo es lo principal: mide al menos el 70 % del alto de la pantalla aunque el panel sea corto,
+   (los 12 px son el relleno del escenario, para que el 70 % sea del dibujo mismo), y si el panel es más alto crece con él (sin pasar del alto de la pantalla). Las funciones plegadas reservan su sitio,
+   así que abrirlas no cambia la altura y el dibujo no salta. */
 @container (min-width: 980px) {
   .ws-match { align-items: stretch; }
-  .ws-match > .ws-stage { align-self: stretch; height: auto; min-height: 420px; max-height: min(780px, calc(100dvh - var(--topbar-h) - 84px)); }
+  .ws-match > .ws-stage { align-self: stretch; height: auto; min-height: max(420px, calc(70dvh + 12px)); max-height: max(calc(70dvh + 12px), min(780px, calc(100dvh - var(--topbar-h) - 84px))); }
 }
 /* Los números de los ejes y las etiquetas son parte del dibujo: no se seleccionan como texto al arrastrar. */
 .graph svg, .ws-view .contour svg, .s3d { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

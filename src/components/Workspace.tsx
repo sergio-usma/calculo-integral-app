@@ -1,5 +1,5 @@
 /* La mesa de trabajo de «Graficar»: el dibujo grande y fijo a un lado y los controles al otro. En pantalla angosta es una sola columna
-   con el dibujo primero y a la vista. El cambio de una a dos columnas depende del ancho de la página (no de la ventana):
+   con el dibujo primero; no queda fijo arriba, para que las funciones y el teclado propio tengan la pantalla. El cambio de una a dos columnas depende del ancho de la página (no de la ventana):
    con el panel del agente abierto pasa a una columna a tiempo. */
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
