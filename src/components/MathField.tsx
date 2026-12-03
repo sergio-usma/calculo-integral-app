@@ -70,7 +70,12 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     field.current = mf
     // El teclado es el de abajo, no el flotante de la librería.
     mf.mathVirtualKeyboardPolicy = 'manual'
-    mf.addEventListener('input', () => emit(handlers.current.onChange, mf.getValue('latex')))
+    // Enter no edita: MathLive avisa un `input` «insertLineBreak» después de comprobar, y tratarlo como cambio
+    // borraba al instante el veredicto recién mostrado.
+    mf.addEventListener('input', (e) => {
+      if ((e as InputEvent).inputType === 'insertLineBreak') return
+      emit(handlers.current.onChange, mf.getValue('latex'))
+    })
     mf.addEventListener('focusin', () => {
       handlers.current.onFocus?.()
       handlers.current.open()
@@ -87,6 +92,9 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     // Estas opciones solo existen una vez montado el campo.
     mf.smartFence = true
     mf.menuItems = []
+    // Escape solo cierra el teclado de la app. En MathLive, además, pasaba el campo al modo LaTeX crudo, y el Enter
+    // siguiente confirmaba ese comando oculto en vez de comprobar la respuesta.
+    mf.keybindings = mf.keybindings.filter((k) => !(k.key === '[Escape]' && k.ifMode !== 'latex'))
     mf.inlineShortcuts = { ...mf.inlineShortcuts, sen: '\\sin', raiz: '\\sqrt{#?}' }
     return () => {
       mf.remove()

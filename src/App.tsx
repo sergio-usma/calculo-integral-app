@@ -8,6 +8,7 @@ import { FabRadial } from './components/shell/FabRadial'
 import { MenuSheet } from './components/shell/MenuSheet'
 import { ThemeToggle } from './components/shell/ThemeToggle'
 import { ToTop } from './components/shell/ToTop'
+import { useFocusInView } from './components/shell/useFocusInView'
 import { KeypadDock } from './components/keypad/KeypadDock'
 import { KeypadProvider } from './components/keypad/KeypadProvider'
 import { legacyTarget, moduleOf, navSections, whereAmI } from './courses'
@@ -82,6 +83,7 @@ function Shell() {
   const agent = useAgent()
   const { section, matches } = whereAmI(SECTIONS, loc.pathname)
   const mod = moduleOf(loc.pathname)
+  useFocusInView()
   useEffect(() => {
     window.scrollTo(0, 0) // devuelve una promesa en Edge nuevo: no puede quedar como limpieza del efecto
   }, [loc.pathname])

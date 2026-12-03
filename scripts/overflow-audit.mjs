@@ -4,14 +4,14 @@
 //   3. un contenedor que oculta lo que le sobra (overflow hidden/clip con contenido más grande);
 //   4. un glifo de matemática recortado por su contenedor, aunque sea 1 px (arriba o abajo);
 //   5. un elemento que se sale por la derecha de la pantalla.
-// Uso: npm run audit:overflow -- [--widths=320,390,768,1440] [--themes] [--keypad] [--only=/ruta,/consultar] [--limit=N]
+// Uso: npm run audit:overflow -- [--widths=320,390,768,852,960,1280,1440] [--themes] [--keypad] [--only=/ruta,/consultar] [--limit=N]
 // Necesita el servidor de desarrollo (APP_URL, por defecto http://localhost:5179/) y Chrome instalado.
 import { chromium } from 'playwright-core'
 
 const arg = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? dflt
 const has = (name) => process.argv.includes(`--${name}`)
 const base = process.env.APP_URL ?? 'http://localhost:5179/'
-const widths = arg('widths', '320,390,768,1024,1440').split(',').map(Number)
+const widths = arg('widths', '320,390,768,852,960,1024,1280,1440').split(',').map(Number)
 // El tema lo elige la persona (localStorage «ci.theme»), no el sistema: claro por defecto; --themes recorre los dos.
 const schemes = has('themes') || has('dark') ? ['light', 'dark'] : ['light']
 const limit = Number(arg('limit', '0'))

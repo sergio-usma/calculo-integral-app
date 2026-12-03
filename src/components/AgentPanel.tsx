@@ -76,6 +76,26 @@ export function AgentPanel() {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     end.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
   }, [a.messages])
+  // Teclado: al abrirse, el foco entra al panel (al cuadro de texto, o al panel si aún no hay agente configurado);
+  // Escape con el foco dentro lo cierra y devuelve el foco al botón de la barra que lo abrió.
+  const box = useRef<HTMLElement>(null)
+  const { open, setOpen } = a
+  useEffect(() => {
+    if (!open) return
+    const panel = box.current
+    const opener = document.activeElement instanceof HTMLElement && !panel?.contains(document.activeElement) ? document.activeElement : null
+    // En pantalla táctil, al panel: enfocar el cuadro de texto abriría el teclado del sistema sin que se pidiera.
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    ;((touch ? null : panel?.querySelector<HTMLElement>('.agent-input textarea')) ?? panel)?.focus({ preventScroll: true })
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !panel?.contains(document.activeElement)) return
+      e.preventDefault()
+      setOpen(false)
+      ;(opener?.isConnected ? opener : document.querySelector<HTMLElement>('.btn-top[aria-label="Agente de IA"]'))?.focus()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [open, setOpen])
   if (!a.open) return null
   const submit = () => {
     const t = text.trim()
@@ -84,7 +104,7 @@ export function AgentPanel() {
     void a.send(t)
   }
   return (
-    <aside className={`agent${a.wide ? ' wide' : ''}`} aria-label="Agente de IA">
+    <aside className={`agent${a.wide ? ' wide' : ''}`} aria-label="Agente de IA" ref={box} tabIndex={-1}>
       <div className="agent-head">
         <div className="agent-title">
           <b>Agente tutor</b>
