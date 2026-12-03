@@ -277,8 +277,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .tool:active:not(:disabled) { background: var(--mark); }
 .tool[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
 .tool:disabled { opacity: 0.4; cursor: default; }
-.tool-caption { font-size: 0.66rem; line-height: 1; letter-spacing: -0.01em; }
-.tool-badge { position: absolute; top: 3px; right: 3px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-size: 0.72rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.tool-caption { font-size: 0.75rem; line-height: 1; letter-spacing: -0.01em; }
+.tool-badge { position: absolute; top: 3px; right: 3px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-size: 0.75rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
 .tool-pop { position: absolute; z-index: 6; left: var(--pop-left, 84px); top: var(--pop-top, 10px); display: flex; flex-direction: column; width: min(400px, calc(100% - var(--pop-left, 84px) - 10px)); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; font-size: 1rem; transform-origin: 0 var(--pop-oy, 28px); animation: pop-out 0.16s ease-out; }
 .tool-pop::before { content: ''; position: absolute; left: -7px; top: calc(var(--pop-oy, 28px) - 6px); width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
 .tool-pop-body { display: grid; gap: 14px; min-height: 0; overflow-wrap: anywhere; padding: 14px 16px; border-radius: inherit; }

@@ -20,6 +20,8 @@ interface Item {
 export function FabRadial({ onAgent }: { onAgent: () => void }) {
   const [open, setOpen] = useState(false)
   const [tucked, setTucked] = useState(false)
+  // Quieta sobre un botón de la página, se arrima al borde (como la bolita del teléfono) y no tapa nada.
+  const [peek, setPeek] = useState(false)
   const ball = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const loc = useLocation()
@@ -40,6 +42,41 @@ export function FabRadial({ onAgent }: { onAgent: () => void }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  // Al detenerse la página (o cambiar), mira si la bolita quedó encima de algo que se toca.
+  useEffect(() => {
+    let timer = 0
+    const check = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        const host = ball.current?.parentElement
+        if (!host || getComputedStyle(host).display === 'none') return setPeek(false)
+        const cs = getComputedStyle(host)
+        const right = window.innerWidth - parseFloat(cs.right)
+        const bottom = window.innerHeight - parseFloat(cs.bottom)
+        const size = ball.current!.offsetWidth
+        const box = { l: right - size - 4, r: right + 4, t: bottom - size - 4, b: bottom + 4 }
+        const hit = [...document.querySelectorAll<HTMLElement>('main :is(a[href], button, input, select, textarea, math-field, summary, [role="button"], [tabindex="0"])')].some((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.left < box.r && r.right > box.l && r.top < box.b && r.bottom > box.t
+        })
+        setPeek(hit)
+      }, 180)
+    }
+    check()
+    // Las páginas llegan en diferido: también cuando el contenido cambia de tamaño.
+    const ro = new ResizeObserver(check)
+    const main = document.querySelector('main')
+    if (main) ro.observe(main)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      ro.disconnect()
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [loc.pathname])
 
   const close = (focusBall = true) => {
     setOpen(false)
@@ -73,7 +110,7 @@ export function FabRadial({ onAgent }: { onAgent: () => void }) {
   }
 
   return (
-    <div className={`fab-radial${open ? ' open' : ''}${tucked && !open ? ' tucked' : ''}`}>
+    <div className={`fab-radial${open ? ' open' : ''}${tucked && !open ? ' tucked' : ''}${peek && !open && !tucked ? ' peek' : ''}`}>
       {open && <div className="fab-veil" onClick={() => close(false)} aria-hidden="true" />}
       <div ref={menu} id="fab-menu" role="menu" aria-label="Herramientas" className="fab-items" hidden={!open} onKeyDown={onKey}>
         {items.map((it, i) => (
@@ -103,7 +140,10 @@ export function FabRadial({ onAgent }: { onAgent: () => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="fab-menu"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setPeek(false)
+          setOpen(!open)
+        }}
       >
         <Icon name={open ? 'close' : 'tools'} size={24} />
       </button>

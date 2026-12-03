@@ -89,7 +89,7 @@ function inspect(except) {
     )
       out.push(['oculto', `${name(el)} (${el.scrollWidth}×${el.scrollHeight} en ${el.clientWidth}×${el.clientHeight})`])
     const r = el.getBoundingClientRect()
-    if (r.right > vw + 1 && cs.position !== 'fixed' && !el.closest('[aria-hidden="true"], .visually-hidden')) out.push(['fuera', `${name(el)} llega a ${Math.round(r.right)} px de ${vw}`])
+    if (r.right > vw + 1 && cs.position !== 'fixed' && !el.closest('[aria-hidden="true"], .visually-hidden, .fab-radial.peek')) out.push(['fuera', `${name(el)} llega a ${Math.round(r.right)} px de ${vw}`])
   }
   // Glifos de matemática recortados por el primer contenedor que recorta.
   for (const k of document.querySelectorAll('.katex-html')) {

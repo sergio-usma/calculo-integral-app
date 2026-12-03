@@ -87,10 +87,10 @@
 [data-module='calculo-2'] { --mod-solid: var(--mod-c2-solid); --mod-text: var(--mod-c2-text); --mod-tint: var(--mod-c2-tint); --mod-on: var(--mod-c2-on); }
 [data-module='consultar'] { --mod-solid: var(--mod-con-solid); --mod-text: var(--mod-con-text); --mod-tint: var(--mod-con-tint); --mod-on: var(--mod-con-on); }
 
-@media (min-width: 800px) {
+@media (min-width: 960px) {
   :root { --topbar-h: 64px; }
 }
-@media (min-width: 800px) and (max-height: 500px) { :root { --topbar-h: 52px; } }
+@media (min-width: 960px) and (max-height: 500px) { :root { --topbar-h: 52px; } }
 
 /* ------------------------------------------------------------------------------------------------
    Legado: nombres de la identidad anterior que aún usan pantallas y el 3D. No usar en código nuevo. */

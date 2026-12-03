@@ -36,6 +36,10 @@ button, .btn, .chip { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--mod-solid); outline-offset: 2px; border-radius: 4px; }
 input, textarea, math-field { caret-color: var(--mod-solid); accent-color: var(--mod-solid); }
 input[type='checkbox'], input[type='radio'], input[type='range'], progress { accent-color: var(--mod-solid); }
+/* Casillas de 20 px (las nativas miden 13): se ven y se aciertan; la etiqueta entera sigue siendo el blanco. */
+input:is([type='checkbox'], [type='radio']) { width: 20px; height: 20px; flex: none; }
+/* Ningún campo de texto baja de 16 px: en el iPhone, uno menor hace zoom al tocarlo. */
+html :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea) { font-size: max(16px, 1em); }
 /* Solo los paneles de alto completo se desplazan por dentro: ahí la barra es fina y del tema. */
 * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 

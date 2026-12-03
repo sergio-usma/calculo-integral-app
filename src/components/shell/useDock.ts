@@ -10,6 +10,13 @@ export function measureDock(): number {
   let h = 0
   for (const el of document.querySelectorAll<HTMLElement>(DOCK_SELECTOR)) {
     const r = el.getBoundingClientRect()
+    // El teclado de lado (celular en horizontal) no tapa por abajo: deja la columna izquierda libre.
+    if (el.matches('.keypad-dock') && r.width < window.innerWidth * 0.6) continue
+    // La hoja del teclado sube con una animación: se cuenta su alto final, no el de este fotograma.
+    if (el.matches('.keypad-dock.is-sheet')) {
+      h = Math.max(h, el.offsetHeight)
+      continue
+    }
     // Solo cuenta si está de verdad tocando el borde inferior.
     if (r.height > 0 && r.bottom >= vh - 2 && r.top < vh) h = Math.max(h, vh - r.top)
   }

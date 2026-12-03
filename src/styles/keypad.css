@@ -24,7 +24,8 @@
 .mathfield math-field::part(content) { padding-block: max(1%, 0.2em); overflow: visible; }
 /* La línea de estado de la pantalla: la corrección o el aviso. Vacía, no ocupa sitio. */
 .mf-feedback { min-width: 0; padding: 0 16px; scroll-margin: calc(var(--topbar-h) + 90px) 0 calc(var(--dock-h) + 90px); }
-.mf-feedback:not(:empty) { padding: 8px 16px 12px; border-top: 2px dashed var(--border); }
+/* Un aviso vacío por dentro (el mensaje de error sin texto) tampoco dibuja la raya. */
+.mf-feedback:not(:empty):not(:has(> :only-child:empty)) { padding: 8px 16px 12px; border-top: 2px dashed var(--border); }
 @media (max-width: 479px) { .mathfield math-field { font-size: 30px; min-height: 84px; } .mf-screen { grid-template-rows: minmax(96px, auto) auto; } }
 
 /* ------------------------------------------------------------------ teclas */
@@ -70,5 +71,30 @@ html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
 .keypad-dock-head { display: flex; align-items: center; justify-content: flex-end; position: relative; min-height: 44px; margin-bottom: 4px; }
 .keypad-dock-grip { position: absolute; left: 50%; top: 4px; width: 44px; height: 5px; margin-left: -22px; border-radius: 999px; background: var(--border); }
 .keypad-done { min-height: 40px; padding: 4px 18px; }
+/* Celular en horizontal: seis filas de teclas no caben bajo el campo (393 px de alto). El teclado se
+   pone de lado, a la derecha y a toda altura, como una calculadora; la hoja se corre a la izquierda. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .keypad-dock.is-sheet {
+    top: 0; left: auto; width: min(50vw, 460px);
+    display: flex; flex-direction: column;
+    padding: 6px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 10px;
+    border-top: 0; border-left: 2px solid var(--outline);
+    border-radius: var(--radius-l) 0 0 var(--radius-l);
+    animation-name: kp-side;
+  }
+  .keypad-dock.is-sheet .keypad-dock-head { min-height: 40px; margin-bottom: 2px; }
+  .keypad-dock.is-sheet .keypad { flex: 1; min-height: 0; grid-template-rows: 5fr 1fr; gap: 5px; }
+  .keypad-dock.is-sheet .keypad:has(.keypad-functions:not([hidden])) { grid-template-rows: 5fr 1fr 2fr; }
+  .keypad-dock.is-sheet :is(.keypad-main, .keypad-extra, .keypad-functions) { gap: 5px; }
+  .keypad-dock.is-sheet .keypad-main { grid-auto-rows: 1fr; }
+  .keypad-dock.is-sheet .key-math { min-height: 0; }
+  body:has(.keypad-dock.is-sheet) main { padding-right: calc(min(50vw, 460px) + 16px); }
+  /* En la mitad que queda no cabe la columna del margen: el porqué pasa encima del trabajo, como en el celular. */
+  body:has(.keypad-dock.is-sheet) .solve-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  body:has(.keypad-dock.is-sheet) .solve-margin { order: 0; width: auto; padding: 0; }
+  body:has(.keypad-dock.is-sheet) .solve-body { padding: 0; }
+  body:has(.keypad-dock.is-sheet) .nb-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+@keyframes kp-side { from { translate: 100% 0; } to { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .keypad-dock.is-sheet, .keypad-dock.is-inline { animation: kp-fade 0.12s linear; } }
 @keyframes kp-fade { from { opacity: 0; } to { opacity: 1; } }

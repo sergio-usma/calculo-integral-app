@@ -1,11 +1,12 @@
 /* Donde se dibuja el único teclado. En el celular sube desde abajo como el del teléfono, con un botón
    «Listo»; su alto se publica como --dock-h para que nada quede tapado. En el computador se abre en el
    hueco que cada campo deja justo debajo de sí. */
-import { Suspense, lazy, useEffect, useRef, useSyncExternalStore } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 // En diferido: el teclado (y KaTeX con él) solo hace falta cuando un campo lo pide; no entra al arranque.
 const Keypad = lazy(() => import('../Keypad').then((m) => ({ default: m.Keypad })))
 import { useKeypad } from './KeypadProvider'
+import { measureDock } from '../shell/useDock'
 
 const PHONE = '(max-width: 799px), (pointer: coarse) and (max-width: 1023px)'
 function usePhone() {
@@ -26,6 +27,13 @@ export function KeypadDock() {
   const dock = useRef<HTMLDivElement>(null)
   const active = kp?.active ?? null
 
+  // Las teclas se traen en un rato libre tras el arranque: así el primer toque ya abre el teclado entero
+  // (y el campo se acomoda una sola vez), sin cargarlo en el arranque.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500))
+    idle(() => void import('../Keypad'))
+  }, [])
+
   // Escape cierra y devuelve el foco al campo.
   useEffect(() => {
     if (!active) return
@@ -38,12 +46,49 @@ export function KeypadDock() {
     return () => window.removeEventListener('keydown', esc)
   }, [active, kp])
 
-  // En el celular, el campo activo queda justo encima del teclado.
-  useEffect(() => {
-    if (!active || !phone) return
-    const t = window.setTimeout(() => active.field.scrollIntoView({ block: 'nearest', behavior: 'auto' }), 220)
-    return () => window.clearTimeout(t)
-  }, [active, phone])
+  // El campo activo queda a la vista: en el celular, justo encima de la hoja (o junto al teclado de lado);
+  // en el computador, el teclado que se abre bajo el campo entra entero si cabe.
+  const owner = active?.owner
+  useLayoutEffect(() => {
+    if (!active || !dock.current) return
+    const field = active.field
+    let frame = 0
+    // Las teclas llegan en diferido la primera vez: se vuelve a encajar cuando el teclado cambia de tamaño.
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(fit)
+    })
+    ro.observe(dock.current)
+    function fit() {
+      const d = dock.current
+      if (!d) return
+      const vh = window.innerHeight
+      const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
+      const gap = 16
+      const f = field.getBoundingClientRect()
+      let by = 0
+      if (phone) {
+        // Alto final de la hoja (la animación aún la está subiendo); se publica ya para que la página tenga sitio.
+        const side = d.offsetWidth < window.innerWidth * 0.6
+        const h = side ? 0 : d.offsetHeight
+        document.documentElement.style.setProperty('--dock-h', `${h}px`)
+        // Lo que esté pegado abajo (la barra de Comprobar junto al teclado de lado) también cuenta.
+        const floor = vh - Math.max(h, measureDock()) - gap
+        if (f.bottom > floor) by = f.bottom - floor
+        if (f.top - by < top + gap) by = f.top - top - gap
+      } else {
+        const k = d.getBoundingClientRect()
+        if (k.bottom > vh - gap) by = Math.min(k.bottom - vh + gap, f.top - top - gap)
+        if (f.top < top + gap) by = f.top - top - gap
+      }
+      if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: 'auto' })
+    }
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner, phone])
 
   if (!kp || !active) return null
 
