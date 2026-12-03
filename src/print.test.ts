@@ -33,11 +33,10 @@ describe('tipografía del papel', () => {
         expect(value, sel).toMatch(/\+\s*[\d.]+pt/)
         continue
       }
-      // Un tamaño relativo solo vale si agranda, salvo la matemática del procedimiento: 0.9091em (10 pt sobre 11 pt).
+      // Un tamaño relativo solo vale si no achica (la matemática hereda su caja con 1em).
       const em = value.match(/^([\d.]+)em$/)
       if (em) {
-        if (/^html body \.pd :is/.test(sel)) expect(Number(em[1]) * 11, sel).toBeCloseTo(10, 2)
-        else expect(Number(em[1]), `${sel}: ${value}`).toBeGreaterThanOrEqual(1)
+        expect(Number(em[1]), `${sel}: ${value}`).toBeGreaterThanOrEqual(1)
         continue
       }
       const pt = value.match(/([\d.]+)pt/)
@@ -184,22 +183,26 @@ describe('proyecto final de Cálculo I', () => {
 })
 
 describe('matemática del papel', () => {
-  it('10 pt el procedimiento, 14,4 pt el enunciado, 12 pt el resultado y 5,8 pt solo como mínimo de subíndices', async () => {
+  it('13 pt el procedimiento y el resultado, 15,6 pt el enunciado, 7,6 pt el mínimo de subíndices', async () => {
     const { MATH_PT } = await import('./print/schema')
-    expect(MATH_PT.line).toBe(10)
-    expect(MATH_PT.statement).toBe(14.4)
-    expect(MATH_PT.answer).toBe(12)
-    // Los subíndices bajan en la misma proporción que la matemática (antes 7 pt sobre 12 pt).
+    expect(MATH_PT.line).toBe(13)
+    expect(MATH_PT.answer).toBe(MATH_PT.line)
+    expect(MATH_PT.statement).toBeCloseTo(MATH_PT.line * 1.2, 5)
+    // Los subíndices guardan la proporción de siempre: 7 pt sobre 12 pt.
     expect(MATH_PT.scriptMin).toBeCloseTo((7 * MATH_PT.line) / 12, 1)
-    expect(css).toMatch(/\.pd \{ --math-min: 5\.8pt; \}/)
-    // Las reglas del papel empiezan con «html body .pd» para ganar a las de la pantalla.
-    const em = (where: string) => {
-      const at = css.indexOf(`html body .pd ${where}:is(`)
-      return Number(/font-size: ([\d.]+)em/.exec(css.slice(at))?.[1]) * 11
-    }
-    expect(em('')).toBeCloseTo(MATH_PT.line, 2)
-    expect(em('.pd-answer ')).toBeCloseTo(MATH_PT.answer, 2)
-    expect(em('.pd-statement ')).toBeCloseTo(MATH_PT.statement, 1)
+    expect(MATH_PT.fitMin).toBeGreaterThanOrEqual(10)
+    expect(css).toMatch(/\.pd \{ --math-min: 7\.6pt; \}/)
+    // El tamaño va en la caja de la fórmula; KaTeX lo hereda (1em) y gana a la pantalla con «html body .pd».
+    expect(css).toMatch(/\.pd \.pd-math \{ font-size: 13pt; \}/)
+    expect(css).toMatch(/\.pd \.pd-math\.pd-statement \{ font-size: 15\.6pt;/)
+    expect(css).toMatch(/html body \.pd :is\(\.katex, \.math-piece > \.katex, \.katex-display > \.katex\) \{ font-size: 1em; \}/)
+  })
+
+  it('la fórmula del procedimiento no se parte ni tiene márgenes a los lados (solo fit.ts la deja partir)', () => {
+    const rule = /\.pd \.pd-math :is\(\.math-line, \.tex-block, \.math-wrap\) \{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toMatch(/padding-inline: 0/)
+    expect(rule).toMatch(/white-space: nowrap/)
+    expect(css).toMatch(/\.pd \.pd-math\.pd-math-wrap[^{]*\{ white-space: normal/)
   })
 
   it('validateDoc conserva el enunciado (statement) para imprimirlo más grande', () => {

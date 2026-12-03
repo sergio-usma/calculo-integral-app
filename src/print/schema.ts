@@ -139,10 +139,11 @@ export const TYPE_PT = {
   title: 21,
 } as const
 
-/** La matemática del papel: el procedimiento a 10 pt, el enunciado (el problema) a 14,4 pt y el
-    resultado a 12 pt. Subíndices y exponentes con un mínimo de 5,8 pt, en la misma proporción que
-    tenían (7 pt sobre 12 pt). Al encoger una fórmula que no cabe, nunca baja de 8,5 pt. */
-export const MATH_PT = { line: 10, statement: 14.4, answer: 12, scriptMin: 5.8, fitMin: 8.5 } as const
+/** La matemática del papel, fija sea cual sea la letra del texto: el procedimiento y el resultado a 13 pt,
+    el enunciado (el problema) 1,2 veces más grande, 15,6 pt. Subíndices y exponentes con un mínimo de
+    7,6 pt, la proporción de 7 pt sobre 12 pt. Una fórmula que no cabe en su renglón se reduce hasta
+    10 pt antes de partirse. La matemática dentro del texto va al tamaño del texto (11 o 12 pt). */
+export const MATH_PT = { line: 13, statement: 15.6, answer: 13, scriptMin: 7.6, fitMin: 10 } as const
 
 /** Área de texto de cada papel, en milímetros (papel menos márgenes). */
 export const PAPER = {

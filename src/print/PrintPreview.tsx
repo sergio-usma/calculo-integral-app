@@ -92,7 +92,7 @@ export function PrintPreview({ printable, onClose }: { printable: Printable; onC
     const root = sheet.current
     void document.fonts.ready.then(() => {
       if (!alive) return
-      const report = fitDocument(root, o.size)
+      const report = fitDocument(root)
       const pageMm = PAPER[o.paper].height - MARGIN_MM.top - MARGIN_MM.bottom
       setFit({ report, pages: Math.max(1, Math.ceil(root.scrollHeight / (pageMm * MM))) })
     })
