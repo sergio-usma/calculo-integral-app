@@ -119,10 +119,15 @@ interface ToolProps {
 
 /** Un botón de icono de 56 px: se acierta con el dedo o con el lápiz de un tablero digital. */
 export function Tool({ icon, label, caption, pressed, onClick, disabled, badge, size }: ToolProps) {
+  // La marca (cuántos hay) es parte del nombre, y lo que se ve va primero: «Puntos 2 — Puntos de corte».
+  const count = typeof badge === 'number' || typeof badge === 'string' ? String(badge) : ''
+  const named = count ? `${caption ? `${caption} ` : ''}${count} — ${label}` : label
   return (
-    <button type="button" className={`tool${caption ? ' has-caption' : ''}${size === 'sm' ? ' tool-sm' : ''}`} aria-label={label} title={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+    <button type="button" className={`tool${caption ? ' has-caption' : ''}${size === 'sm' ? ' tool-sm' : ''}`} aria-label={named} title={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
       <Icon name={icon} size={size === 'sm' ? 20 : 26} />
       {caption && <span className="tool-caption">{caption}</span>}
+      {/* Un espacio real entre el rótulo y la marca: el texto se lee «Puntos 2», no «Puntos2». */}
+      {caption && badge !== undefined && ' '}
       {badge !== undefined && <span className="tool-badge">{badge}</span>}
     </button>
   )
