@@ -8,8 +8,9 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
 import type { IconName } from '../components/Icon'
-import { ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { Switch, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
+import { paint } from '../components/paint'
 import { fmtNum } from '../engine/util'
 import { numberFrom } from '../graph/expressions'
 import { areaBetween, intersections } from '../graph/numeric'
@@ -18,7 +19,7 @@ import type { Mode } from '../graph/persist'
 import { ParametricMode } from './GraficarParametric'
 import { SolidMode } from './GraficarSolid'
 import { SurfaceMode } from './GraficarSurface'
-import { COLORS, DEFAULT_VIEW, autoView, compileRow, evaluator, pointsOfInterest, shown } from '../graph/plane'
+import { COLORS, DEFAULT_VIEW, autoView, compileRow, cutPairs, evaluator, limitFor, limitText, pointsOfInterest, shown, stepped } from '../graph/plane'
 import type { View } from '../graph/plane'
 
 interface Entry {
@@ -126,6 +127,7 @@ function PlaneMode() {
   const [bottom, setBottom] = useField<number>('plano', 'bottom', 0) // 0 es el eje X
   const [from, setFrom] = useField<string>('plano', 'from', '0')
   const [to, setTo] = useField<string>('plano', 'to', '1')
+  const [showArea, setShowArea] = useField<boolean>('plano', 'show', true)
   const fTop = funs.find((q) => q.n === top) ?? funs[0]
   const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom) ?? null)
   const a = numberFrom(from)
@@ -139,18 +141,38 @@ function PlaneMode() {
     return Number.isFinite(value) ? value : null
   }, [areaProblem, fTop, fBottom, a, b])
   const region = useMemo(() => {
-    if (areaProblem || area === null || !fTop || !fTop.c.result.ok || a === null || b === null) return []
-    return [{ a, b, top: fTop.c.result.expr, bottom: fBottom && fBottom.c.result.ok ? fBottom.c.result.expr : '0', color: '#f5b7b1' }]
-  }, [areaProblem, area, fTop, fBottom, a, b])
+    if (!showArea || areaProblem || area === null || !fTop || !fTop.c.result.ok || a === null || b === null) return []
+    return [{ a, b, top: fTop.c.result.expr, bottom: fBottom && fBottom.c.result.ok ? fBottom.c.result.expr : '0', color: '#f5b7b1', label: `A = ${num(area)}` }]
+  }, [showArea, areaProblem, area, fTop, fBottom, a, b])
 
-  const between = () => {
-    if (!fTop) return
+  // Los cortes de las dos curvas del área en lo que se ve: el asa se pega a ellos y cada tramo se puede elegir.
+  const cuts = useMemo(() => {
+    if (!fTop) return []
     const g = fBottom ? evaluator(fBottom.c)! : () => 0
-    const cuts = intersections(evaluator(fTop.c)!, g, seen[0], seen[1])
-    if (cuts.length >= 2) {
-      setFrom(String(Number(cuts[0].toFixed(6))))
-      setTo(String(Number(cuts[cuts.length - 1].toFixed(6))))
-    }
+    return intersections(evaluator(fTop.c)!, g, seen[0], seen[1])
+  }, [fTop, fBottom, seen])
+  const pairs = cutPairs(cuts)
+  const setLimits = (p: number, q: number) => {
+    setFrom(limitText(Math.min(p, q)))
+    setTo(limitText(Math.max(p, q)))
+    setShowArea(true)
+  }
+  // Mover un límite con el asa, el toque o los botones: si pasa al otro, se intercambian (a queda siempre a la izquierda).
+  const moveLimit = (which: 'a' | 'b', x: number) => {
+    const other = which === 'a' ? b : a
+    if (other === null) (which === 'a' ? setFrom : setTo)(limitText(x))
+    else setLimits(x, other)
+  }
+  // El paso de − / +: la décima parte del ancho que se ve, redondeada (1, 2 o 5 por una potencia de 10).
+  const step = useMemo(() => {
+    const raw = (seen[1] - seen[0]) / 20
+    const p = Math.pow(10, Math.floor(Math.log10(raw)))
+    const m = raw / p
+    return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p
+  }, [seen])
+  const label = (n: number) => {
+    const c = curves[n - 1]
+    return c ? shown(c.latex, c.kind) : `Función ${n}`
   }
 
   useGraphAgent({
@@ -208,6 +230,16 @@ function PlaneMode() {
                     <span className="muted">
                       {p.kind === 'corte' ? `Corte de las funciones ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de la función ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de la función ${p.of.join(' y ')} con el eje X`}
                     </span>
+                    {fTop && (
+                      <span className="gp-use">
+                        <button type="button" className="btn btn-sm" onClick={() => moveLimit('a', p.x)}>
+                          Usar como <i>a</i>
+                        </button>
+                        <button type="button" className="btn btn-sm" onClick={() => moveLimit('b', p.x)}>
+                          Usar como <i>b</i>
+                        </button>
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -216,40 +248,76 @@ function PlaneMode() {
             )}
           </ToolMenu>
           <ToolMenu icon="integral" label="Área entre curvas" caption="Área" pressed={region.length > 0} title="Área">
-            <div className="gp-area">
-              <label>
-                Arriba
-                <select value={fTop?.n ?? ''} onChange={(e) => setTop(Number(e.target.value))}>
-                  {funs.map(({ n }) => (
-                    <option key={n} value={n}>
-                      Función {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Abajo
-                <select value={fBottom?.n ?? 0} onChange={(e) => setBottom(Number(e.target.value))}>
-                  <option value={0}>El eje X</option>
-                  {funs.map(({ n }) => (
-                    <option key={n} value={n}>
-                      Función {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Desde x =
-                <input value={from} onChange={(e) => setFrom(e.target.value)} inputMode="decimal" />
-              </label>
-              <label>
-                Hasta x =
-                <input value={to} onChange={(e) => setTo(e.target.value)} inputMode="decimal" />
-              </label>
+            <Switch checked={showArea} onChange={setShowArea}>
+              Mostrar el área
+            </Switch>
+            <fieldset className="gp-curves">
+              <legend>Arriba</legend>
+              {funs.map(({ n, c }) => (
+                <button key={n} type="button" className="gp-curve" aria-pressed={fTop?.n === n} onClick={() => setTop(n)}>
+                  <i style={{ background: paint(c.color) }} aria-hidden="true" />
+                  <Tex>{label(n)}</Tex>
+                </button>
+              ))}
+            </fieldset>
+            <fieldset className="gp-curves">
+              <legend>Abajo</legend>
+              <button type="button" className="gp-curve" aria-pressed={!fBottom} onClick={() => setBottom(0)}>
+                <i className="gp-axis" aria-hidden="true" />
+                El eje X
+              </button>
+              {funs
+                .filter(({ n }) => n !== fTop?.n)
+                .map(({ n, c }) => (
+                  <button key={n} type="button" className="gp-curve" aria-pressed={fBottom?.n === n} onClick={() => setBottom(n)}>
+                    <i style={{ background: paint(c.color) }} aria-hidden="true" />
+                    <Tex>{label(n)}</Tex>
+                  </button>
+                ))}
+            </fieldset>
+            {fTop && fBottom && (
+              <button
+                type="button"
+                className="btn btn-with-icon"
+                onClick={() => {
+                  setTop(fBottom.n)
+                  setBottom(fTop.n)
+                }}
+              >
+                <Icon name="again" />
+                <span>Intercambiar arriba y abajo</span>
+              </button>
+            )}
+            <div className="gp-limits">
+              {(['a', 'b'] as const).map((which) => {
+                const value = which === 'a' ? a : b
+                const text = which === 'a' ? from : to
+                const set = which === 'a' ? setFrom : setTo
+                return (
+                  <div key={which} className="gp-limit">
+                    <label htmlFor={`gp-${which}`}>{which === 'a' ? 'Desde' : 'Hasta'} x =</label>
+                    <div className="gp-stepper">
+                      <IconButton icon="minus" label={`Bajar ${which} en ${num(step)}`} onClick={() => value !== null && moveLimit(which, stepped(value, step, -1))} />
+                      <input id={`gp-${which}`} value={text} onChange={(e) => set(e.target.value)} inputMode="decimal" />
+                      <IconButton icon="plus" label={`Subir ${which} en ${num(step)}`} onClick={() => value !== null && moveLimit(which, stepped(value, step, 1))} />
+                    </div>
+                  </div>
+                )
+              })}
             </div>
-            <button type="button" className="btn" onClick={between}>
-              Entre los cortes
-            </button>
+            <p className="ws-hint">Arrastra las asas <i>a</i> y <i>b</i> del dibujo o toca un punto marcado.</p>
+            {pairs.length ? (
+              <div className="gp-pairs" role="group" aria-label="Entre dos cortes">
+                <span className="muted">Entre los cortes:</span>
+                {pairs.map(([p, q]) => (
+                  <button key={`${p}-${q}`} type="button" className="btn btn-sm" aria-pressed={a !== null && b !== null && Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6} onClick={() => setLimits(p, q)}>
+                    {num(p)} a {num(q)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">Estas dos curvas no se cortan dos veces en lo que se ve: mueve o aleja la vista.</p>
+            )}
             {areaProblem || area === null ? (
               <p className="muted" role="status">
                 {areaProblem ?? 'Con estas funciones no se pudo calcular el área en ese intervalo.'}
@@ -270,7 +338,21 @@ function PlaneMode() {
     <Workspace
       match
       tools={tools}
-      stage={<Graph fill bare handle={gr} curves={plotted} view={fitted ?? DEFAULT_VIEW} regions={region} marks={points.map((p) => ({ x: p.x, y: p.y }))} onView={setSeen} onAspect={onAspect} />}
+      stage={
+        <Graph
+          fill
+          bare
+          handle={gr}
+          curves={plotted}
+          view={fitted ?? DEFAULT_VIEW}
+          regions={region}
+          marks={points.map((p) => ({ x: p.x, y: p.y }))}
+          onMark={fTop ? (i) => moveLimit(limitFor(points[i].x, a, b), points[i].x) : undefined}
+          limits={region.length && a !== null && b !== null ? { a, b, snap: [...cuts, ...points.map((p) => p.x), 0], onMove: moveLimit } : undefined}
+          onView={setSeen}
+          onAspect={onAspect}
+        />
+      }
     >
       <WsSection title="Funciones" hint="Toca una fila para escribir en ella; el teclado es de todas.">
         <GraphInputs

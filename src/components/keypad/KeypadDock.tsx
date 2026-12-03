@@ -62,10 +62,12 @@ export function KeypadDock() {
     function fit() {
       const d = dock.current
       if (!d) return
-      const vh = window.innerHeight
+      // En Safari del iPhone la parte visible no es la ventana entera: se mide lo que de verdad se ve.
+      const vh = window.visualViewport?.height ?? window.innerHeight
       const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0
       const gap = 16
-      const f = field.getBoundingClientRect()
+      // La fila entera (con su nota «Déjala vacía…») queda a la vista, no solo el campo.
+      const f = (field.closest('.gi-row') ?? field).getBoundingClientRect()
       let by = 0
       if (phone) {
         // Alto final de la hoja (la animación aún la está subiendo); se publica ya para que la página tenga sitio.
@@ -89,6 +91,24 @@ export function KeypadDock() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [owner, phone])
+
+  // Safari del iPhone: con la barra recogida o el teclado del teléfono a medias, la ventana visible no
+  // termina donde termina la página. La hoja se apoya en el borde de lo que se ve (--vv-bottom).
+  const open = !!active && phone
+  useEffect(() => {
+    const vv = window.visualViewport
+    const root = document.documentElement.style
+    if (!open || !vv) return
+    const sync = () => root.setProperty('--vv-bottom', `${Math.max(0, Math.round(window.innerHeight - vv.offsetTop - vv.height))}px`)
+    sync()
+    vv.addEventListener('resize', sync)
+    vv.addEventListener('scroll', sync)
+    return () => {
+      vv.removeEventListener('resize', sync)
+      vv.removeEventListener('scroll', sync)
+      root.removeProperty('--vv-bottom')
+    }
+  }, [open])
 
   if (!kp || !active) return null
 

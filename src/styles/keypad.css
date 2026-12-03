@@ -31,8 +31,10 @@
 /* ------------------------------------------------------------------ teclas */
 .keypad { display: grid; gap: 6px; }
 .keypad-main, .keypad-extra { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-/* Funciones plegadas: cada columna es una pareja (la función arriba, su inversa abajo). */
-.keypad-functions { display: grid; grid-template-columns: repeat(var(--fn-cols, 4), minmax(0, 1fr)); grid-template-rows: repeat(2, auto); grid-auto-flow: column; gap: 6px; }
+/* Funciones plegadas: cada columna es una pareja (la función arriba, su inversa abajo). Ninguna tecla baja
+   de 66 px de ancho, lo que pide «arcsin» a 18 px: si no caben todas, las parejas siguen en otro renglón. */
+.keypad-functions { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+.keypad-pair { display: grid; grid-template-rows: repeat(2, minmax(48px, auto)); gap: 6px; min-width: 0; }
 .keypad-functions[hidden] { display: none; }
 .keypad-extra > .key-wide { grid-column: span 2; }
 .key-math {
@@ -60,13 +62,16 @@ html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
 .keypad-dock.is-inline { max-width: 620px; margin-top: 10px; padding: 10px; background: var(--surface-2); border: 2px solid var(--outline); border-radius: var(--radius-l); animation: kp-drop 0.16s ease-out; }
 @keyframes kp-drop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
 .keypad-dock.is-sheet {
-  position: fixed; z-index: 55; left: 0; right: 0; bottom: 0;
-  padding: 6px max(10px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
+  position: fixed; z-index: 55; left: 0; right: 0; bottom: var(--vv-bottom, 0px);
+  padding: 6px max(10px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   background: var(--surface-2); border-top: 2px solid var(--outline);
   border-radius: var(--radius-l) var(--radius-l) 0 0;
   box-shadow: var(--shadow-2);
   animation: kp-up 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* Safari en el iPhone: con la barra recogida, lo que queda bajo la hoja es del mismo color del teclado,
+   nunca una franja blanca de la página. */
+.keypad-dock.is-sheet::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100vh; background: var(--surface-2); pointer-events: none; }
 @keyframes kp-up { from { translate: 0 100%; } to { translate: 0 0; } }
 .keypad-dock-head { display: flex; align-items: center; justify-content: flex-end; position: relative; min-height: 44px; margin-bottom: 4px; }
 .keypad-dock-grip { position: absolute; left: 50%; top: 4px; width: 44px; height: 5px; margin-left: -22px; border-radius: 999px; background: var(--border); }
@@ -82,10 +87,13 @@ html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
     border-radius: var(--radius-l) 0 0 var(--radius-l);
     animation-name: kp-side;
   }
+  .keypad-dock.is-sheet::after { display: none; }
   .keypad-dock.is-sheet .keypad-dock-head { min-height: 40px; margin-bottom: 2px; }
   .keypad-dock.is-sheet .keypad { flex: 1; min-height: 0; grid-template-rows: 5fr 1fr; gap: 5px; }
   .keypad-dock.is-sheet .keypad:has(.keypad-functions:not([hidden])) { grid-template-rows: 5fr 1fr 2fr; }
   .keypad-dock.is-sheet :is(.keypad-main, .keypad-extra, .keypad-functions) { gap: 5px; }
+  .keypad-dock.is-sheet .keypad-functions { grid-auto-rows: 1fr; }
+  .keypad-dock.is-sheet .keypad-pair { grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .keypad-dock.is-sheet .keypad-main { grid-auto-rows: 1fr; }
   .keypad-dock.is-sheet .key-math { min-height: 0; }
   body:has(.keypad-dock.is-sheet) main { padding-right: calc(min(50vw, 460px) + 16px); }

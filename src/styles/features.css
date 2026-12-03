@@ -137,9 +137,17 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .g-bg { fill: var(--code-bg); }
 .g-grid { stroke: var(--line); stroke-width: 1; opacity: 0.7; }
 .g-axis { stroke: var(--ink); stroke-width: 1.5; }
-.g-tick { fill: var(--muted); font-size: 11px; }
+.g-tick { fill: var(--muted); font-size: 11px; paint-order: stroke; stroke: var(--code-bg); stroke-width: 3px; stroke-linejoin: round; }
+/* Los límites del área: una raya discontinua y un asa redonda con su letra, que se arrastra con el dedo. */
+.g-hit { fill: transparent; stroke: none; }
+.g-limit { cursor: ew-resize; touch-action: none; }
+.g-limit-line { stroke: var(--warn-line); stroke-width: 2; stroke-dasharray: 6 5; }
+.g-limit-knob { fill: var(--panel); stroke: var(--warn-line); stroke-width: 2.5; }
+.g-limit-text { fill: var(--ink); font-size: 14px; font-weight: 800; font-style: italic; pointer-events: none; }
+.g-mark-hit { cursor: pointer; }
+.g-area-label { font-size: 13px; }
 .g-label { fill: var(--ink); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--code-bg); stroke-width: 3px; }
-@container (max-width: 520px) { .g-tick { font-size: 23px; } .g-label { font-size: 25px; stroke-width: 6px; } }
+@container (max-width: 520px) { .g-tick { font-size: 23px; stroke-width: 6px; } .g-label { font-size: 25px; stroke-width: 6px; } .g-limit-text { font-size: 28px; } .g-area-label { font-size: 26px; } }
 .g-pt { fill: var(--ink); stroke: var(--panel); stroke-width: 1.5; }
 .g-rect { fill: color-mix(in srgb, var(--blue) 28%, transparent); stroke: var(--blue); stroke-width: 0.8; }
 .g-hl { fill: color-mix(in srgb, var(--blue) 65%, transparent); stroke: var(--ink); stroke-width: 1.2; }
@@ -167,17 +175,39 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .key-expr { background: #1f5fa8; border-bottom-color: #123a68; max-width: 100%; overflow-wrap: anywhere; }
 /* Graficar: filas de entrada con un solo teclado, y los resultados como filas de la hoja. */
 .gi-rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
-.gi-line { display: flex; align-items: flex-start; gap: 8px; }
+.gi-line { display: flex; align-items: center; gap: 8px; }
 .gi-field { flex: 1; min-width: 0; }
 .gi-field .mathfield { max-width: none; }
 .gi-swatch { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--swatch); background: transparent; color: var(--swatch); cursor: pointer; }
 .gi-swatch[aria-pressed='true'] { background: var(--swatch); color: #fff; }
 .gi-static { cursor: default; background: var(--swatch); }
-.gi-hint, .gi-error { margin: 2px 0 0 44px; font-size: 0.9rem; }
+.gi-hint, .gi-error { margin: 4px 0 0 48px; font-size: 0.9rem; }
+/* Una fórmula de un renglón: la pantalla de la fila no necesita el alto de la calculadora. Una fracción la agranda. */
+.gi-field .mf-screen { grid-template-rows: minmax(72px, auto) auto; }
+.gi-field .mathfield math-field { min-height: 60px; }
+.gi-row { scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
 .gi-error { color: var(--red); font-weight: 600; }
 .gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
 .gp-points li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .gp-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
+/* El área del plano: las curvas como botones con su color y su fórmula, los límites con − / + y los tramos entre cortes. */
+.gp-curves { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.gp-curves legend { width: 100%; padding: 0 0 4px; font-weight: 700; }
+.gp-curve { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+.gp-curve[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); font-weight: 700; }
+.gp-curve > i { flex: none; width: 16px; height: 4px; border-radius: 2px; }
+.gp-curve > .gp-axis { background: var(--ink); height: 2px; }
+.gp-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px 12px; }
+.gp-limit { display: grid; gap: 4px; min-width: 0; }
+.gp-limit label { font-weight: 600; }
+.gp-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; align-items: center; }
+.gp-stepper .btn-icon { min-width: 44px; padding: 0; }
+.gp-stepper .btn-icon svg { flex: none; }
+.gp-stepper input { min-width: 0; min-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.gp-pairs, .gp-use { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gp-use { margin-top: 6px; }
+.btn.btn-sm { min-height: 44px; padding: 4px 12px; font-size: 0.95rem; }
+.btn.btn-sm[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); }
 .gp-area label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.9rem; color: var(--muted); }
 .gp-area select, .gp-area input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; }
 .gp-area select:focus-visible, .gp-area input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
@@ -269,10 +299,16 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .ws-tools { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .ws-tools > * { pointer-events: auto; }
 .ws-rail { position: absolute; display: flex; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-.ws-rail { left: 10px; top: 10px; flex-direction: column; flex-wrap: wrap; align-content: flex-start; max-height: calc(100% - 20px); }
+/* Columnas que crecen de verdad: en modo vertical la fila de flex se envuelve en columnas y la caja del riel
+   se ensancha con ellas (con flex-direction: column la segunda columna se salía del fondo del riel). */
+.ws-rail { left: 10px; top: 10px; writing-mode: vertical-lr; flex-direction: row; flex-wrap: wrap; align-content: flex-start; max-height: calc(100% - 20px); }
+.ws-rail > * { writing-mode: horizontal-tb; }
 .ws-corner { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .tool.tool-sm { width: 40px; height: 40px; border-radius: 9px; }
 .tool-divider { flex: none; width: var(--tool); height: 1px; margin: 2px 0; background: var(--line); }
+.ws-tray:empty { display: none; }
+.tool-pop.is-tray { position: static; width: auto; transform-origin: 50% 0; }
+.tool-pop.is-tray::before { left: 28px; top: -7px; border-left: 1px solid var(--line); border-bottom: 0; border-top: 1px solid var(--line); }
 .tool-menu { display: inline-flex; }
 .tool { position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: var(--tool); height: var(--tool); padding: 0; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tool.has-caption { height: 58px; }

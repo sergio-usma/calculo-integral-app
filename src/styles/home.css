@@ -103,11 +103,12 @@ button.deck-tab:focus-visible { outline: 3px solid var(--text); outline-offset: 
 /* ------------------------------------------------------------------ secciones de abajo */
 .home-section { margin-top: 56px; }
 .home-section > h2 { margin-top: 0; color: var(--text); }
-.mod-grid { display: grid; gap: 28px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); padding-top: 34px; }
+/* Cada pestaña sobresale --mod-tab sobre su tarjeta: el renglón siguiente deja ese alto más un respiro. */
+.mod-grid { --mod-tab: 36px; display: grid; gap: calc(var(--mod-tab) + 16px) 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); padding-top: var(--mod-tab); }
 
 .mod-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .mod-card-tab {
-  position: absolute; top: -34px; left: 16px; height: 36px;
+  position: absolute; top: calc(2px - var(--mod-tab)); left: 16px; height: var(--mod-tab);
   display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
   border: 2px solid var(--outline); border-bottom: 0; border-radius: var(--radius-m) var(--radius-m) 0 0;
   background: var(--mod-solid); color: var(--mod-on);

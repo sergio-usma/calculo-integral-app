@@ -1,6 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useRef } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { MathfieldElement } from 'mathlive'
+import { nestIntegral } from '../calc/ops'
 import { leadOf, stripLead } from '../engine/latex'
 import { useLeadPref } from '../prefs'
 import { Keypad, smartKeys } from './Keypad'
@@ -137,7 +138,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
       mf.setValue(k.insert! + stripLead(mf.getValue('latex')), { silenceNotifications: true })
       mf.executeCommand('moveToMathfieldEnd')
     } else if (k.command) mf.executeCommand(k.command)
-    else mf.insert(k.insert!, { focus: true, feedback: false })
+    else mf.insert(nestIntegral(mf.getValue(0, mf.position, 'latex'), k.insert!), { focus: true, feedback: false })
     emit(handlers.current.onChange, mf.getValue('latex'))
     mf.focus()
   }

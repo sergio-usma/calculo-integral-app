@@ -91,3 +91,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 /* Piezas de primer nivel de un MathBlock: cada una entera en su renglón; por dentro solo si sola no cabe. */
 .math-piece { display: inline-block; max-width: 100%; vertical-align: baseline; text-indent: 0; }
 .math-piece.is-wide { margin-inline-end: 1em; }
+
+/* La barra de arriba (y el teclado abajo) no tapan lo que se enfoca o a lo que se salta. */
+html { scroll-padding-top: calc(var(--topbar-h) + 12px); scroll-padding-bottom: calc(var(--dock-h) + 12px); }
+:is(h1, h2, h3, [id]) { scroll-margin-top: calc(var(--topbar-h) + 12px); }

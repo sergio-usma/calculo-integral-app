@@ -10,7 +10,7 @@
   position: sticky; top: 0; z-index: 40;
   min-height: var(--topbar-h);
   display: flex; align-items: center; gap: 8px;
-  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-left));
+  padding: 0 max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   background: var(--bar-bg); color: var(--bar-fg);
 }
 .topbar :focus-visible { outline-color: var(--bar-fg); outline-offset: -3px; }
@@ -55,7 +55,7 @@
 /* ------------------------------------------------------------------ franja del módulo */
 .subnav {
   display: flex; flex-wrap: wrap; gap: 6px;
-  padding: 8px max(12px, env(safe-area-inset-left));
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   background: var(--mod-tint);
   border-bottom: 2px solid var(--outline);
 }
@@ -68,13 +68,13 @@
 .subnav a.on { background: var(--card); color: var(--text); border-color: var(--outline); }
 /* En el celular, las cuatro pestañas en una sola fila: «Final» no baja sola a un segundo renglón. */
 @media (max-width: 479px) {
-  .subnav { gap: 2px; padding-inline: max(8px, env(safe-area-inset-left)); }
+  .subnav { gap: 2px; padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
   .subnav a { padding: 0 10px; }
 }
 
 /* ------------------------------------------------------------------ contenido */
 .shell { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-main { flex: 1; min-width: 0; padding: 20px max(16px, env(safe-area-inset-left)) calc(72px + var(--dock-h)); }
+main { flex: 1; min-width: 0; padding: 20px max(16px, env(safe-area-inset-right)) calc(72px + var(--dock-h)) max(16px, env(safe-area-inset-left)); }
 main:focus { outline: none; }
 .page { max-width: 1120px; margin: 0 auto; }
 .loading { color: var(--text-muted); }
@@ -167,9 +167,9 @@ main:focus { outline: none; }
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 .fab-radial.tucked { transform: translateY(calc(100% + 32px)); opacity: 0; pointer-events: none; }
-/* Arrimada: solo asoma una pestaña de 14 px dentro del margen de la hoja; tocarla la trae y la abre. */
-.fab-radial.peek { transform: translateX(calc(100% + max(16px, env(safe-area-inset-right)) - 14px)); }
-.fab-radial.peek .fab-ball { box-shadow: none; }
+/* Arrimada: una pestaña de 24 × 56 px pegada al borde derecho, con un ‹; tocarla la trae y la abre. */
+.fab-radial.peek { transform: translateX(max(16px, env(safe-area-inset-right))); }
+.fab-radial.peek .fab-ball { width: 24px; margin-left: 32px; border-width: 2px; border-right: 0; border-color: var(--outline); border-radius: 12px 0 0 12px; box-shadow: none; }
 .fab-ball {
   position: relative; z-index: 2;
   display: grid; place-items: center; width: 56px; height: 56px; padding: 0;

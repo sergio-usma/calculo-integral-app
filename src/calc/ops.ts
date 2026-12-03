@@ -196,6 +196,21 @@ export interface Detected {
   /** El LaTeX que queda (el integrando, la función…). */
   body: string
   params: Partial<Params>
+  /** Lo escrito no se puede calcular tal cual (por ejemplo, una integral triple). */
+  error?: string
+}
+
+/** Las integrales abiertas antes del cursor: cada ∫ (∬ cuenta dos) menos los diferenciales ya escritos. */
+const openIntegrals = (before: string) =>
+  (before.match(/\\iint(?![a-zA-Z])/g)?.length ?? 0) * 2 +
+  (before.match(/\\int(?![a-zA-Z])/g)?.length ?? 0) -
+  (before.match(/(?:\\mathrm\{d\}|\\differentialD|(?<![a-zA-Z\\])d)\s*(?:\\theta|[a-zA-Z])(?![a-zA-Z])/g)?.length ?? 0)
+
+/** Una ∫ dentro de otra lleva el diferencial siguiente (dx, luego dy, luego dz), no otra vez dx. */
+export function nestIntegral(before: string, insert: string): string {
+  if (!/^\\int/.test(insert) || !/\\,dx$/.test(insert)) return insert
+  const open = Math.max(0, openIntegrals(before))
+  return open ? insert.replace(/dx$/, open === 1 ? 'dy' : 'dz') : insert
 }
 
 /** Reconoce la operación escrita completa en el campo («\int_0^1 x\,dx», «\lim_{x\to0}…», una matriz, una ecuación). */
@@ -238,6 +253,7 @@ export function detect(raw: string): Detected {
     // Sin diferencial escrito, se supone x (y la de afuera, y).
     while (vars.length < limits.length) vars.unshift(vars.length ? 'y' : 'x')
     // Los diferenciales van en el orden escrito: el primero (junto al integrando) es el de la integral de adentro, la última ∫.
+    if (limits.length > 2) return { op: 'double', body, params: {}, error: 'La calculadora resuelve integrales simples y dobles; una triple aún no.' }
     if (limits.length >= 2) {
       const [o, n] = [limits[0], limits[limits.length - 1]]
       return { op: 'double', body, params: { var: vars[0], a: n.a && paramOf(n.a), b: n.b && paramOf(n.b), var2: vars[vars.length - 1], a2: o.a && paramOf(o.a), b2: o.b && paramOf(o.b) } }
@@ -278,7 +294,8 @@ const num = (s: string) => {
 /** La petición para el motor, o un mensaje que dice qué falta. */
 export function buildRequest(id: OpId, raw: string, given: Params): CalcRequest | { error: string } {
   if (!stripLead(raw).trim()) return { error: 'Escribe algo en el campo.' }
-  const found = id === 'auto' ? detect(raw) : { op: id, body: stripLead(raw).trim(), params: {} as Partial<Params> }
+  const found: Detected = id === 'auto' ? detect(raw) : { op: id, body: stripLead(raw).trim(), params: {} as Partial<Params> }
+  if (found.error) return { error: found.error }
   // Lo escrito en las casillas manda sobre lo detectado; lo detectado, sobre lo vacío.
   const p: Params = { ...DEFAULT_PARAMS, ...found.params }
   if (id !== 'auto') for (const k of Object.keys(given) as (keyof Params)[]) if (given[k]) (p as unknown as Record<string, string>)[k] = given[k]

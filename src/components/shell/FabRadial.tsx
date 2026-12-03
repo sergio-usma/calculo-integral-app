@@ -145,7 +145,8 @@ export function FabRadial({ onAgent }: { onAgent: () => void }) {
           setOpen(!open)
         }}
       >
-        <Icon name={open ? 'close' : 'tools'} size={24} />
+        {/* Arrimada al borde es una pestaña con un ‹ (no una bolita cortada); tocarla la trae y la abre. */}
+        <Icon name={open ? 'close' : peek && !tucked ? 'prev' : 'tools'} size={peek && !open && !tucked ? 18 : 24} />
       </button>
     </div>
   )

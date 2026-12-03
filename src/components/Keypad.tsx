@@ -211,7 +211,7 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
 
   const functions = foldedKeys(keys, extras)
   return (
-    <div className="keypad" role="toolbar" aria-label={label} ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)} style={{ ['--fn-cols' as string]: Math.ceil(functions.length / 2) }}>
+    <div className="keypad" role="toolbar" aria-label={label} ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
       <div className="keypad-main">{keys.slice(0, MAIN_KEYS).map(button)}</div>
       <div className="keypad-extra">
         <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} aria-label={more ? 'Ocultar funciones' : 'Funciones'} onClick={() => setMore((m) => !m)}>
@@ -220,7 +220,12 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
         {keys.slice(MAIN_KEYS).map(button)}
       </div>
       <div id={id} className="keypad-functions" hidden={!more}>
-        {functions.map(button)}
+        {/* De a parejas (la función arriba, su inversa abajo); las parejas que no caben bajan de renglón. */}
+        {Array.from({ length: Math.ceil(functions.length / 2) }, (_, i) => (
+          <div key={functions[2 * i].name} className="keypad-pair">
+            {functions.slice(2 * i, 2 * i + 2).map(button)}
+          </div>
+        ))}
       </div>
     </div>
   )

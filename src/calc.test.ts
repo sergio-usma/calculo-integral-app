@@ -1,6 +1,6 @@
 // La Calculadora: cómo se reconoce la operación escrita y cómo se arma la petición al motor (sin Python).
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PARAMS, OPS, OP_KEYS, buildRequest, cleanParam, detect, group, matrixOf, splitTop } from './calc/ops'
+import { DEFAULT_PARAMS, OPS, OP_KEYS, buildRequest, cleanParam, detect, group, matrixOf, nestIntegral, splitTop } from './calc/ops'
 import { fitSize } from './calc/image'
 import { transcribeMessages } from './agent/client'
 
@@ -19,6 +19,18 @@ describe('reconocer la operación', () => {
     expect(d.op).toBe('double')
     expect(d.params).toMatchObject({ var: 'y', a: '0', b: 'x', var2: 'x', a2: '0', b2: '1' })
     expect(d.body.trim()).toBe('xy')
+  })
+
+  it('una ∫ dentro de otra lleva dy y luego dz; la triple se avisa, no se pierde una', () => {
+    const INT = '\\int #0\\,dx'
+    expect(nestIntegral('', INT)).toBe(INT)
+    expect(nestIntegral('\\int ', INT)).toBe('\\int #0\\,dy')
+    expect(nestIntegral('\\int x\\,e^{x}', INT)).toBe('\\int #0\\,dy')
+    expect(nestIntegral('\\int \\int ', INT)).toBe('\\int #0\\,dz')
+    expect(nestIntegral('\\int x\\,dx+', INT)).toBe(INT)
+    expect(nestIntegral('\\int ', 'x')).toBe('x')
+    expect(detect('\\int\\int\\int x\\,dz\\,dy\\,dx').error).toMatch(/triple/)
+    expect(buildRequest('auto', '\\int\\int\\int x\\,dz\\,dy\\,dx', DEFAULT_PARAMS)).toHaveProperty('error')
   })
 
   it('derivadas, de orden n y parciales', () => {

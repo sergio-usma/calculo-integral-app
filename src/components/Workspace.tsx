@@ -32,6 +32,8 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
             {stage}
             {tools}
           </div>
+          {/* En pantalla angosta (o si no cabe en el marco) la paleta abierta va aquí, bajo el dibujo, a todo el ancho. */}
+          <div className="ws-tray" />
         </div>
         <div className="ws-panel">{children}</div>
       </div>
@@ -145,6 +147,7 @@ export function ToolMenu({ title, children, ...tool }: MenuProps) {
   const wrap = useRef<HTMLSpanElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const [host, setHost] = useState<Element | null>(null)
+  const [tray, setTray] = useState(false)
 
   // La paleta nace del icono: se alinea con él, a la derecha del riel, y no sale nunca del marco del dibujo.
   // Su vértice (`--pop-oy`) es el centro del icono, así que crece desde ahí.
@@ -153,13 +156,18 @@ export function ToolMenu({ title, children, ...tool }: MenuProps) {
     const box = pop.current
     const button = wrap.current?.querySelector('button')
     const rail = wrap.current?.closest('.ws-rail')
-    if (!view || !box || !button || !rail) return
+    if (!view || !box || !button || !rail || box.classList.contains('is-tray')) return
     const v = view.getBoundingClientRect()
     const b = button.getBoundingClientRect()
     const left = Math.round(rail.getBoundingClientRect().right - v.left + 10)
     box.style.setProperty('--pop-left', `${left}px`)
     const center = b.top + b.height / 2 - v.top
     const height = box.offsetHeight
+    // Más alta que el marco: no se corta ni se desplaza por dentro; pasa bajo el dibujo.
+    if (height > v.height - 20) {
+      setTray(true)
+      return
+    }
     const top = Math.max(10, Math.min(Math.round(center - 28), v.height - 10 - height))
     box.style.setProperty('--pop-top', `${top}px`)
     box.style.setProperty('--pop-oy', `${Math.round(Math.max(14, Math.min(center - top, height - 14)))}px`)
@@ -179,7 +187,11 @@ export function ToolMenu({ title, children, ...tool }: MenuProps) {
 
   useEffect(() => {
     if (!open) return
-    setHost(wrap.current?.closest('.ws-view') ?? null)
+    // En el celular la paleta no tapa el dibujo que controla: se abre debajo, a todo el ancho.
+    const view = wrap.current?.closest('.ws-view')
+    const narrow = !!view && view.clientWidth < 640
+    setTray(narrow)
+    setHost(view ?? null)
     const away = (e: PointerEvent) => {
       const el = e.target as Node
       if (!wrap.current?.contains(el) && !pop.current?.contains(el)) setOpen(false)
@@ -203,13 +215,13 @@ export function ToolMenu({ title, children, ...tool }: MenuProps) {
       {open &&
         host &&
         createPortal(
-          <div className="tool-pop" role="dialog" aria-label={title ?? tool.label} ref={pop}>
+          <div className={`tool-pop${tray ? ' is-tray' : ''}`} role="dialog" aria-label={title ?? tool.label} ref={pop}>
             <div className="tool-pop-body">
               {title && <h3 className="tool-pop-title">{title}</h3>}
               {children}
             </div>
           </div>,
-          host,
+          (tray && host.closest('.ws-stage')?.querySelector('.ws-tray')) || host,
         )}
     </span>
   )

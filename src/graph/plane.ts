@@ -140,3 +140,45 @@ export const COLORS = ['#1f5fa8', '#c0392b', '#2e8b57', '#8e44ad', '#c77700', '#
 
 /** Texto de una fórmula tal como se muestra en la leyenda (con «y =» si no lo trae). */
 export const shown = (latex: string, kind: RowKind) => (/=/.test(latex) ? latex : `${kind === 'inv' ? 'x' : 'y'}=${latex}`)
+
+// ------------------------------------------------------------------ límites del área, a mano
+
+/** El candidato (un corte, el eje) más cercano a x si está a menos de `tol`; si no, x tal cual. */
+export function snapTo(x: number, candidates: number[], tol: number): number {
+  let best = x
+  let gap = tol
+  for (const c of candidates) {
+    const d = Math.abs(c - x)
+    if (d <= gap) {
+      gap = d
+      best = c
+    }
+  }
+  return best
+}
+
+/** Los tramos entre cortes consecutivos: cada uno es una región que se puede elegir. */
+export const cutPairs = (cuts: number[]): [number, number][] => {
+  const s = [...cuts].sort((p, q) => p - q)
+  return s.slice(1).map((b, i) => [s[i], b])
+}
+
+/** Un paso de los botones − / +: el múltiplo siguiente del paso, sin restos de coma flotante. */
+export function stepped(v: number, step: number, dir: 1 | -1): number {
+  const n = Math.round(v / step)
+  const on = Math.abs(n * step - v) < step * 1e-6
+  const k = on ? n + dir : dir > 0 ? Math.ceil(v / step) : Math.floor(v / step)
+  return Number((k * step).toPrecision(12))
+}
+
+/** Qué límite mueve un toque en x: a la izquierda de a, a; a la derecha de b, b; dentro, el más cercano. */
+export function limitFor(x: number, a: number | null, b: number | null): 'a' | 'b' {
+  if (a === null) return 'a'
+  if (b === null) return 'b'
+  if (x <= a) return 'a'
+  if (x >= b) return 'b'
+  return x - a <= b - x ? 'a' : 'b'
+}
+
+/** Un número corto para un límite escrito (hasta 6 decimales, sin ceros de sobra). */
+export const limitText = (x: number) => String(Number(x.toFixed(6)))

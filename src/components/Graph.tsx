@@ -6,6 +6,7 @@ import { FullscreenTool, Tool } from './Workspace'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import type { Region } from '../engine/types'
+import { snapTo } from '../graph/plane'
 
 type View = [number, number, number, number]
 type Rect = { x0: number; x1: number; y0: number; y1: number }
@@ -14,7 +15,7 @@ export interface GraphProps {
   /** `inverse`: la curva es x = g(y) y `expr` está escrita en y. */
   curves: { expr: string; color: string; label?: string; dashed?: boolean; inverse?: boolean }[]
   /** `along: 'y'`: la región se describe con x entre dos curvas de y (franjas horizontales). */
-  regions?: (Region & { fill?: string; along?: 'y' })[]
+  regions?: (Region & { fill?: string; along?: 'y'; label?: string })[]
   points?: { x: number; y: number; label: string }[]
   view: View
   vline?: number
@@ -25,6 +26,10 @@ export interface GraphProps {
   height?: number
   onPick?: (x: number, y: number) => void
   marks?: { x: number; y: number }[]
+  /** Tocar una marca (con el dedo: el blanco mide 44 px). */
+  onMark?: (i: number) => void
+  /** Los límites a y b del área, con un asa que se arrastra; `snap`: los x a los que el asa se pega. */
+  limits?: { a: number; b: number; snap?: number[]; onMove: (which: 'a' | 'b', x: number) => void }
   /** Avisa (sin prisa) de la ventana que se ve después de mover o acercar. */
   onView?: (view: View) => void
   /** Llena el alto de su contenedor (la mesa de trabajo) en vez de usar `height`. */
@@ -68,7 +73,7 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onView, fill = false, onAspect, bare = false, handle }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onMark, limits, onView, fill = false, onAspect, bare = false, handle }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
@@ -102,6 +107,16 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
     return () => watch.disconnect()
   }, [fill])
   const H = fill ? fillH : height
+  // Unidades del dibujo por píxel de pantalla: los blancos táctiles y los textos se miden en píxeles reales.
+  const svgEl = useRef<SVGSVGElement>(null)
+  const [unit, setUnit] = useState(1)
+  useEffect(() => {
+    const el = svgEl.current
+    if (!el) return
+    const watch = new ResizeObserver(() => el.clientWidth > 0 && setUnit(W / el.clientWidth))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   const sx = (x: number) => ((x - x0) / (x1 - x0)) * W
   const sy = (y: number) => H - ((y - y0) / (y1 - y0)) * H
   const fns = useMemo(() => curves.map((c) => mk(c.expr, c.inverse ? 'y' : 'x')), [curves])
@@ -238,6 +253,32 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
     setV([d.v[0] - dx, d.v[1] - dx, d.v[2] + dy, d.v[3] + dy])
   }
 
+  // El asa de un límite: se arrastra sin mover la vista y se pega a los cortes cercanos (12 px).
+  const held = useRef<'a' | 'b' | null>(null)
+  const xAt = (e: React.PointerEvent<Element>) => {
+    const rect = svgEl.current!.getBoundingClientRect()
+    return x0 + ((e.clientX - rect.left) / rect.width) * (x1 - x0)
+  }
+  const grab = (which: 'a' | 'b') => (e: React.PointerEvent<SVGGElement>) => {
+    e.stopPropagation()
+    held.current = which
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* sin captura, el asa sigue mientras el dedo pase sobre ella */
+    }
+  }
+  const slide = (e: React.PointerEvent<SVGGElement>) => {
+    if (!held.current || !limits) return
+    e.stopPropagation()
+    const tol = ((12 * unit) / W) * (x1 - x0)
+    limits.onMove(held.current, snapTo(xAt(e), limits.snap ?? [], tol))
+  }
+  const drop = (e: React.PointerEvent<SVGGElement>) => {
+    e.stopPropagation()
+    held.current = null
+  }
+
   const onUp = (e: React.PointerEvent<SVGSVGElement>) => {
     touches.current.delete(e.pointerId)
     if (pinch.current) {
@@ -256,22 +297,27 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
   return (
     <div className={fill ? 'graph graph-fill' : 'graph'} ref={outer}>
       <div className="plot-frame">
-      <svg viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={(e) => { touches.current.delete(e.pointerId); pinch.current = null; drag.current = null }} style={{ touchAction: 'none' }} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
+      <svg ref={svgEl} viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={(e) => { touches.current.delete(e.pointerId); pinch.current = null; drag.current = null }} style={{ touchAction: 'none' }} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
+        {/* Los números del borde se cortarían a medias: no se escriben (la rejilla sí). El 0 va una sola vez. */}
         {xt.map((t) => (
           <g key={`x${t}`}>
             <line x1={sx(t)} x2={sx(t)} y1={0} y2={H} className="g-grid" />
-            <text x={sx(t)} y={Math.min(axisY + 14, H - 3)} className="g-tick" textAnchor="middle">
-              {fmtTick(t)}
-            </text>
+            {sx(t) > 16 * unit && sx(t) < W - 16 * unit && (
+              <text x={sx(t)} y={Math.min(axisY + 16 * unit, H - 4 * unit)} className="g-tick" textAnchor="middle">
+                {fmtTick(t)}
+              </text>
+            )}
           </g>
         ))}
         {yt.map((t) => (
           <g key={`y${t}`}>
             <line x1={0} x2={W} y1={sy(t)} y2={sy(t)} className="g-grid" />
-            <text x={Math.min(axisX + 4, W - 28)} y={sy(t) - 3} className="g-tick">
-              {fmtTick(t)}
-            </text>
+            {sy(t) > 14 * unit && sy(t) < H - 6 * unit && !(Math.abs(t) < 1e-9 && xt.some((s) => Math.abs(s) < 1e-9)) && (
+              <text x={Math.min(axisX + 4 * unit, W - 40 * unit)} y={sy(t) - 3 * unit} className="g-tick">
+                {fmtTick(t)}
+              </text>
+            )}
           </g>
         ))}
         <line x1={0} x2={W} y1={axisY} y2={axisY} className="g-axis" />
@@ -290,10 +336,45 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
         {fns.map((f, i) => (
           <path key={i} d={curves[i].inverse ? pathInverse(f) : path(f)} fill="none" style={{ stroke: paint(curves[i].color) }} strokeWidth={2.4} strokeDasharray={curves[i].dashed ? '6 5' : undefined} />
         ))}
+        {regions.map(
+          (r, i) =>
+            r.label &&
+            r.along !== 'y' &&
+            // Solo si la región es lo bastante ancha para su rótulo; si no, el área se lee en el menú.
+            sx(r.b) - sx(r.a) > 96 * unit && (
+              <text key={`rl${i}`} x={sx((r.a + r.b) / 2)} y={sy((regFns[i].top((r.a + r.b) / 2) + regFns[i].bottom((r.a + r.b) / 2)) / 2) + 5 * unit} className="g-label g-area-label" textAnchor="middle">
+                {r.label}
+              </text>
+            ),
+        )}
+        {limits &&
+          (['a', 'b'] as const).map((which) => {
+            const x = sx(limits[which])
+            if (x < -1 || x > W + 1) return null
+            const r = 14 * unit
+            // Las asas van abajo del dibujo, lejos de los números del eje y de las marcas.
+            const hy = H - 24 * unit
+            return (
+              <g key={which} className="g-limit" onPointerDown={grab(which)} onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop} role="presentation">
+                <line x1={x} x2={x} y1={0} y2={H} className="g-limit-line" />
+                <rect x={x - 22 * unit} y={hy - 22 * unit} width={44 * unit} height={44 * unit} className="g-hit" />
+                <circle cx={x} cy={hy} r={r} className="g-limit-knob" />
+                <text x={x} y={hy + 5 * unit} textAnchor="middle" className="g-limit-text">
+                  {which}
+                </text>
+              </g>
+            )
+          })}
         {marks.map((m, i) => (
-          <g key={`m${i}`}>
-            <circle cx={sx(m.x)} cy={sy(m.y)} r={7} className="g-mark" />
-            <text x={sx(m.x) + 10} y={sy(m.y) + 4} className="g-label">
+          <g
+            key={`m${i}`}
+            className={onMark ? 'g-mark-hit' : undefined}
+            onPointerDown={onMark ? (e) => e.stopPropagation() : undefined}
+            onClick={onMark ? () => onMark(i) : undefined}
+          >
+            {onMark && <circle cx={sx(m.x)} cy={sy(m.y)} r={22 * unit} className="g-hit" />}
+            <circle cx={sx(m.x)} cy={sy(m.y)} r={7 * Math.max(1, unit * 0.8)} className="g-mark" />
+            <text x={sx(m.x) + 10 * unit} y={sy(m.y) + 4 * unit} className="g-label">
               {i + 1}
             </text>
           </g>
