@@ -59,7 +59,7 @@ function SolvedExercise({ f }: { f: number }) {
   const unit = unitOf(item)
   const [prev, next] = [precedingItem(item), followingItem(item)]
   const place = unit ? unit.items.findIndex((i) => i.kind === 'family' && i.id === f) + 1 : 0
-  usePrintable(useMemo<Printable>(() => ({ what: 'este ejercicio', options: ['solutions', 'notes', 'workspace', 'casio'], build: (o) => problemDoc(p, o, `${itemName(f)} · ${FAMILY_TITLE[f]}`) }), [p, f]))
+  usePrintable(useMemo<Printable>(() => ({ what: 'este ejercicio', options: ['theory', 'solutions', 'notes', 'workspace', 'casio'], build: (o) => problemDoc(p, o, `${itemName(f)} · ${FAMILY_TITLE[f]}`) }), [p, f]))
   return (
     <div className="page">
       <Row>
@@ -106,7 +106,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
   // Mientras se practica, el PDF sale como taller (sin la solución); con la solución a la vista, resuelto.
   usePrintable(
     useMemo<Printable>(
-      () => ({ what: 'este ejercicio', options: ['solutions', 'notes', 'workspace', 'casio'], defaults: { solutions: solution }, build: (o) => problemDoc(p, o, `${familyInfo(f).name} · ${FAMILY_TITLE[f]}`) }),
+      () => ({ what: 'este ejercicio', options: ['theory', 'solutions', 'notes', 'workspace', 'casio'], defaults: { solutions: solution }, build: (o) => problemDoc(p, o, `${familyInfo(f).name} · ${FAMILY_TITLE[f]}`) }),
       [p, f, solution],
     ),
   )

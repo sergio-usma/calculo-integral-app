@@ -8,6 +8,7 @@
 import katex from 'katex'
 import type { ReactNode } from 'react'
 import type { PlotSpec } from './plot'
+import type { ModuleId } from '../courses'
 
 /** Qué es el documento. Va en el encabezado de cada página. */
 export type DocKind = 'ejercicio' | 'leccion' | 'calculo' | 'agente' | 'proyecto' | 'guia' | 'formulario'
@@ -71,6 +72,14 @@ export type Block =
   | { t: 'list'; items: string[]; ordered?: boolean }
   /** Teclas de la Casio. */
   | { t: 'keys'; title: string; keys: string[]; expect?: string }
+  /** Apertura de una lección del libro: libro, capítulo, número de lección, título y objetivos. */
+  | { t: 'opener'; book: string; chapter: number; chapterTitle: string; lesson: string; title: string; goals: string[] }
+  /** Párrafo de teoría: justificado, como en un libro. */
+  | { t: 'prose'; md: string }
+  /** Recuadros en dos columnas (pistas y trucos de una lección). */
+  | { t: 'boxes'; items: Extract<Block, { t: 'note' }>[] }
+  /** Línea de fuentes al pie de una lección. */
+  | { t: 'sources'; items: { label: string; url: string }[] }
   /** Un ejercicio dentro de una guía: número, enunciado y su enlace a la app. */
   | { t: 'exercise'; n: number; title: string; statement: string; task?: string; href: string; blocks: Block[] }
 
@@ -81,6 +90,8 @@ export interface PrintDoc {
   meta: string[]
   /** Dirección dentro de la app (`/calculo-2/resueltos/4`) para el QR. Sin ella, no hay QR. */
   href?: string
+  /** Módulo al que pertenece: da el color del documento (verde azulado, magenta o índigo). */
+  module?: ModuleId
   /** Pide nombre, curso y fecha en la cabecera (guías, talleres, proyectos). */
   student?: boolean
   blocks: Block[]
@@ -101,15 +112,17 @@ export interface PrintOptions {
   workspace: boolean
   /** Las teclas de la Casio para comprobar. */
   casio: boolean
+  /** La lección del tema (teoría, fórmulas, recuadros) antes del ejercicio. */
+  theory: boolean
   /** Datos del estudiante: solo se imprimen, no se guardan. */
   name: string
   course: string
 }
 
-export const DEFAULT_OPTIONS: PrintOptions = { paper: 'carta', size: 11, solutions: true, notes: true, workspace: false, casio: false, name: '', course: '' }
+export const DEFAULT_OPTIONS: PrintOptions = { paper: 'carta', size: 11, solutions: true, notes: true, workspace: false, casio: false, theory: true, name: '', course: '' }
 
 /** Qué opciones ofrece un documento en la vista previa. */
-export type OptionKey = 'solutions' | 'notes' | 'workspace' | 'casio'
+export type OptionKey = 'solutions' | 'notes' | 'workspace' | 'casio' | 'theory'
 
 // ---------------------------------------------------------------- tipografía del papel
 
@@ -126,9 +139,10 @@ export const TYPE_PT = {
   title: 21,
 } as const
 
-/** La matemática del papel: el procedimiento a 12 pt, el enunciado 1,2 veces más grande y, solo para
-    subíndices y exponentes, un mínimo de 7 pt (la única letra bajo 10 pt, y a propósito). */
-export const MATH_PT = { line: 12, statement: 14.4, scriptMin: 7 } as const
+/** La matemática del papel: el procedimiento a 10 pt, el enunciado (el problema) a 14,4 pt y el
+    resultado a 12 pt. Subíndices y exponentes con un mínimo de 5,8 pt, en la misma proporción que
+    tenían (7 pt sobre 12 pt). Al encoger una fórmula que no cabe, nunca baja de 8,5 pt. */
+export const MATH_PT = { line: 10, statement: 14.4, answer: 12, scriptMin: 5.8, fitMin: 8.5 } as const
 
 /** Área de texto de cada papel, en milímetros (papel menos márgenes). */
 export const PAPER = {
@@ -204,8 +218,30 @@ function fixBlocks(blocks: Block[], path: string, issues: Issue[]): Block[] {
         out.push(b)
         return
       case 'math':
-        if (clean(b.tex)) out.push({ t: 'math', tex: safeTex(b.tex, at, issues) })
+        // Se conserva `statement`: el enunciado se imprime más grande que el procedimiento.
+        if (clean(b.tex)) out.push({ t: 'math', tex: safeTex(b.tex, at, issues), ...(b.statement ? { statement: true } : {}) })
         return
+      case 'opener': {
+        const goals = b.goals.filter((g) => clean(g))
+        goals.forEach((g, k) => checkMd(g, `${at}/goal[${k}]`, issues))
+        if (clean(b.title)) out.push({ ...b, goals })
+        return
+      }
+      case 'prose':
+        if (!clean(b.md)) return
+        checkMd(b.md, at, issues)
+        out.push(b)
+        return
+      case 'boxes': {
+        const items = fixBlocks(b.items, at, issues) as Extract<Block, { t: 'note' }>[]
+        if (items.length) out.push({ t: 'boxes', items })
+        return
+      }
+      case 'sources': {
+        const items = b.items.filter((x) => clean(x.label))
+        if (items.length) out.push({ t: 'sources', items })
+        return
+      }
       case 'steps': {
         const steps = b.steps
           .map((s, k) => {

@@ -48,7 +48,7 @@ export function Guia() {
       problems.length
         ? {
             what: 'la guía',
-            options: ['solutions', 'notes', 'workspace'],
+            options: ['theory', 'solutions', 'notes', 'workspace'],
             defaults: { solutions: false, workspace: true },
             build: (o) => guideDoc(problems, o, name, [MODULE_NAME[module], `${problems.length} ejercicios`, LEVEL_LABEL[level]]),
           }

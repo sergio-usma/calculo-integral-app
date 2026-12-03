@@ -185,7 +185,7 @@ async function buildDoc(o: PrintOptions): Promise<PrintDoc> {
       : [{ t: 'text', md: 'Compara los dos volúmenes: cuánto difieren, cuál es mayor y por qué. Comprueba los dos con el teorema de Pappus.' }, ...work(18)],
   })
   blocks.push({ t: 'section', title: '5. Conclusiones', blocks: o.solutions ? [{ t: 'list', ordered: true, items: CONCLUSIONS }] : work(12) })
-  return { kind: 'proyecto', title: 'Volumen de sólidos de revolución', meta: ['Cálculo II', 'Final Boss'], href: BASE, student: true, blocks, file: 'proyecto-final-calculo-2' }
+  return { kind: 'proyecto', title: 'Volumen de sólidos de revolución', module: 'calculo-2', meta: ['Cálculo II', 'Final Boss'], href: BASE, student: true, blocks, file: 'proyecto-final-calculo-2' }
 }
 
 export const CAPSTONE_2: Capstone = {

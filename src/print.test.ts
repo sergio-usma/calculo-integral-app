@@ -33,10 +33,11 @@ describe('tipografía del papel', () => {
         expect(value, sel).toMatch(/\+\s*[\d.]+pt/)
         continue
       }
-      // Un tamaño relativo solo vale si agranda (las fórmulas van a 1.0909em: 12 pt sobre 11 pt; el enunciado, a 14,4 pt).
+      // Un tamaño relativo solo vale si agranda, salvo la matemática del procedimiento: 0.9091em (10 pt sobre 11 pt).
       const em = value.match(/^([\d.]+)em$/)
       if (em) {
-        expect(Number(em[1]), `${sel}: ${value}`).toBeGreaterThanOrEqual(1)
+        if (/^html body \.pd :is/.test(sel)) expect(Number(em[1]) * 11, sel).toBeCloseTo(10, 2)
+        else expect(Number(em[1]), `${sel}: ${value}`).toBeGreaterThanOrEqual(1)
         continue
       }
       const pt = value.match(/([\d.]+)pt/)
@@ -183,13 +184,28 @@ describe('proyecto final de Cálculo I', () => {
 })
 
 describe('matemática del papel', () => {
-  it('12 pt el procedimiento, 14,4 pt el enunciado (1,2×) y 7 pt solo como mínimo de subíndices', async () => {
+  it('10 pt el procedimiento, 14,4 pt el enunciado, 12 pt el resultado y 5,8 pt solo como mínimo de subíndices', async () => {
     const { MATH_PT } = await import('./print/schema')
-    expect(MATH_PT.line).toBe(12)
-    expect(MATH_PT.statement).toBeCloseTo(MATH_PT.line * 1.2, 5)
-    expect(MATH_PT.scriptMin).toBe(7)
-    expect(css).toMatch(/\.pd \{ --math-min: 7pt; \}/)
-    expect(Number(/\.pd \.katex \{ font-size: ([\d.]+)em/.exec(css)?.[1]) * 11).toBeCloseTo(12, 2)
+    expect(MATH_PT.line).toBe(10)
+    expect(MATH_PT.statement).toBe(14.4)
+    expect(MATH_PT.answer).toBe(12)
+    // Los subíndices bajan en la misma proporción que la matemática (antes 7 pt sobre 12 pt).
+    expect(MATH_PT.scriptMin).toBeCloseTo((7 * MATH_PT.line) / 12, 1)
+    expect(css).toMatch(/\.pd \{ --math-min: 5\.8pt; \}/)
+    // Las reglas del papel empiezan con «html body .pd» para ganar a las de la pantalla.
+    const em = (where: string) => {
+      const at = css.indexOf(`html body .pd ${where}:is(`)
+      return Number(/font-size: ([\d.]+)em/.exec(css.slice(at))?.[1]) * 11
+    }
+    expect(em('')).toBeCloseTo(MATH_PT.line, 2)
+    expect(em('.pd-answer ')).toBeCloseTo(MATH_PT.answer, 2)
+    expect(em('.pd-statement ')).toBeCloseTo(MATH_PT.statement, 1)
+  })
+
+  it('validateDoc conserva el enunciado (statement) para imprimirlo más grande', () => {
+    const { doc } = validateDoc({ kind: 'ejercicio', title: 'T', meta: [], file: 'T', blocks: [{ t: 'math', tex: 'x^2', statement: true }, { t: 'math', tex: 'y' }] })
+    expect(doc.blocks[0]).toEqual({ t: 'math', tex: 'x^2', statement: true })
+    expect(doc.blocks[1]).toEqual({ t: 'math', tex: 'y' })
   })
   it('el número de línea va en un anillo vacío que no se copia con la fórmula', () => {
     const rule = /\.pd-num \{([^}]*)\}/.exec(css)?.[1] ?? ''

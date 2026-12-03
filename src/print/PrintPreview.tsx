@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../components/Icon'
+import { MODULE_NAME } from './builders'
 import { fitDocument } from './fit'
 import type { FitReport } from './fit'
 import type { Printable } from './PrintContext'
@@ -16,7 +17,11 @@ const OPTION_LABEL: Record<OptionKey, [string, string]> = {
   notes: ['El porqué de cada línea', 'La explicación de cada línea, en la columna del margen.'],
   workspace: ['Espacio para resolver', 'Cuadrícula en blanco después de cada enunciado.'],
   casio: ['Teclas de la Casio', 'Cómo comprobar el resultado con la fx-570ES PLUS.'],
+  theory: ['Teoría del tema', 'Antes del ejercicio, la lección como en un libro: idea, fórmulas, pistas, trucos y errores comunes.'],
 }
+
+/** El color del módulo en el encabezado de página (el papel siempre es claro). */
+const MODULE_INK = { precalculo: '#0b5f58', 'calculo-1': '#a3154f', 'calculo-2': '#3730a3' } as const
 
 const MM = 96 / 25.4
 
@@ -26,7 +31,7 @@ const cssString = (s: string) => `"${s.replace(/[\\"]/g, '\\$&').replace(/\n/g, 
 function pageRule(doc: PrintDoc, o: PrintOptions) {
   const run = `font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: #4a5260;`
   return `@page { size: ${PAPER[o.paper].size}; margin: ${MARGIN_MM.top}mm ${MARGIN_MM.side}mm ${MARGIN_MM.bottom}mm;
-  @top-left { content: ${cssString('Cálculo desde cero')}; ${run} }
+  @top-left { content: ${cssString(doc.module ? `Cálculo desde cero · ${MODULE_NAME[doc.module]}` : 'Cálculo desde cero')}; ${run}${doc.module ? ` color: ${MODULE_INK[doc.module]};` : ''} }
   @top-right { content: ${cssString(`${KIND_NAME[doc.kind]} · ${doc.title}`.slice(0, 90))}; ${run} }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); ${run} }
 }`
@@ -44,7 +49,7 @@ export function PrintPreview({ printable, onClose }: { printable: Printable; onC
   const stage = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   // Lo que cambia el contenido (no el papel ni la letra) vuelve a construir el documento.
-  const contentKey = `${o.solutions}|${o.notes}|${o.workspace}|${o.casio}`
+  const contentKey = `${o.solutions}|${o.notes}|${o.workspace}|${o.casio}|${o.theory}`
 
   useEffect(() => {
     let alive = true

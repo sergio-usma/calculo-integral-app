@@ -1,5 +1,6 @@
 /* De lo que muestra cada pantalla a un documento del esquema. Aquí no hay estilos: solo contenido. */
 import type { CalcResult } from '../calc/ops'
+import { bookPlace, lessonFor, sourceOf } from '../content/book'
 import { familyInfo, practiceHref, solvedHref } from '../courses'
 import { unitTitle } from '../engine/algebra'
 import type { Lesson } from '../engine/algebra'
@@ -54,13 +55,32 @@ export function solutionBlocks(p: Problem, o: PrintOptions): Block[] {
   return blocks
 }
 
+/** La lección del tema, como la página de un libro: apertura, idea, fórmulas, ruta, recuadros y fuentes.
+    Vacía si la familia no tiene lección. */
+export function topicBlocks(family: number): Block[] {
+  const l = lessonFor(family)
+  const place = bookPlace(family)
+  if (!l || !place) return []
+  const blocks: Block[] = [
+    { t: 'opener', ...place, title: l.title, goals: l.goals },
+    ...l.idea.map((md): Block => ({ t: 'prose', md })),
+  ]
+  if (l.keys.length) blocks.push({ t: 'heading', text: 'Fórmulas clave' }, { t: 'lines', lines: l.keys.map((k) => k.tex), notes: l.keys.map((k) => k.say) })
+  if (l.route.length) blocks.push({ t: 'heading', text: 'La ruta' }, { t: 'list', ordered: true, items: l.route })
+  if (l.boxes.length) blocks.push({ t: 'boxes', items: l.boxes.map((b) => ({ t: 'note', tone: b.tone, label: b.label, md: b.md })) })
+  blocks.push({ t: 'sources', items: l.sources.map((id) => sourceOf(id)) })
+  return blocks
+}
+
 /** Un ejercicio solo: resuelto o, sin la solución, como taller para resolver en la hoja. */
 export function problemDoc(p: Problem, o: PrintOptions, title: string): PrintDoc {
   const info = familyInfo(p.family)
   const [, level, seed] = p.id.split('-')
   const task = taskOf(p)
+  const theory = o.theory ? topicBlocks(p.family) : []
   const blocks: Block[] = [
-    { t: 'section', title: 'Enunciado', blocks: [{ t: 'math', tex: statementOf(p), statement: true }, ...(task ? [{ t: 'text', md: task } as Block] : [])] },
+    ...theory,
+    { t: 'section', title: theory.length ? 'Ejemplo: el enunciado' : 'Enunciado', blocks: [{ t: 'math', tex: statementOf(p), statement: true }, ...(task ? [{ t: 'text', md: task } as Block] : [])] },
   ]
   if (o.workspace || !o.solutions) blocks.push({ t: 'workspace', lines: o.solutions ? 12 : 22 })
   if (o.solutions) blocks.push({ t: 'section', title: 'Solución paso a paso', blocks: solutionBlocks(p, o) })
@@ -68,6 +88,7 @@ export function problemDoc(p: Problem, o: PrintOptions, title: string): PrintDoc
   return {
     kind: 'ejercicio',
     title,
+    module: info.module,
     meta: [MODULE_NAME[info.module], level === 'T' ? info.topic : `${levelLabel(p.family, level as Level)}, variante ${seed}`],
     href: problemHref(p),
     student: !o.solutions,
@@ -80,15 +101,24 @@ export function problemDoc(p: Problem, o: PrintOptions, title: string): PrintDoc
 
 /** Guía o taller: varios ejercicios, cada uno con su QR; las soluciones, si se piden, al final. */
 export function guideDoc(problems: Problem[], o: PrintOptions, title: string, meta: string[]): PrintDoc {
-  const exercises: Block[] = problems.map((p, i) => ({
-    t: 'exercise',
-    n: i + 1,
-    title: p.title,
-    statement: statementOf(p),
-    task: taskOf(p),
-    href: problemHref(p),
-    blocks: o.workspace ? [{ t: 'workspace', lines: 16 }] : [],
-  }))
+  // Con la teoría, cada tema nuevo abre con su lección antes de su primer ejercicio; no se repite.
+  const seen = new Set<number>()
+  const exercises: Block[] = problems.flatMap((p, i): Block[] => {
+    const lesson = o.theory && !seen.has(p.family) ? topicBlocks(p.family) : []
+    seen.add(p.family)
+    return [
+      ...lesson,
+      {
+        t: 'exercise',
+        n: i + 1,
+        title: p.title,
+        statement: statementOf(p),
+        task: taskOf(p),
+        href: problemHref(p),
+        blocks: o.workspace ? [{ t: 'workspace', lines: 16 }] : [],
+      },
+    ]
+  })
   const blocks: Block[] = [
     { t: 'text', md: 'Resuelve cada ejercicio en la hoja, sin mirar la solución. Si te atascas, escanea su código: la app lo abre paso a paso, con pistas y con el agente.' },
     ...exercises,
@@ -102,7 +132,8 @@ export function guideDoc(problems: Problem[], o: PrintOptions, title: string, me
     })
     problems.forEach((p, i) => blocks.push({ t: 'section', title: `Solución del ejercicio ${i + 1}`, page: i === 0, blocks: solutionBlocks(p, o) }))
   }
-  return { kind: 'guia', title, meta, student: true, blocks, file: title }
+  const module = problems.length ? familyInfo(problems[0].family).module : undefined
+  return { kind: 'guia', title, meta, module, student: true, blocks, file: title }
 }
 
 // ---------------------------------------------------------------- lección
@@ -128,7 +159,7 @@ export function lessonDoc(l: Lesson, o: PrintOptions, href: string): PrintDoc {
     },
   ]
   if (o.solutions) blocks.push({ t: 'section', title: 'Respuestas de la práctica', blocks: [{ t: 'list', ordered: true, items: practice.map((x) => x.explain) }] })
-  return { kind: 'leccion', title: l.title, meta: [`Pre-cálculo: ${unitTitle(l.unit)}`], href, blocks, file: `leccion-${l.id}` }
+  return { kind: 'leccion', title: l.title, module: 'precalculo', meta: [`Pre-cálculo: ${unitTitle(l.unit)}`], href, blocks, file: `leccion-${l.id}` }
 }
 
 // ---------------------------------------------------------------- calculadora

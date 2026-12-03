@@ -48,7 +48,10 @@
 .pd {
   --pd-ink: #1b1b1b;
   --pd-muted: #4a5260;
-  --pd-blue: #1f3a93;
+  /* El color del módulo (el de la app, en su tema claro: el papel siempre es blanco). */
+  --pd-accent: #334155;
+  --pd-accent-text: #334155;
+  --pd-accent-tint: #e1e6ee;
   --pd-red: #d9534f;
   --pd-rule: #b9c4d0;
   --pd-mark: #fff1b8;
@@ -56,7 +59,7 @@
   /* La rejilla: 12 columnas; el riel son las columnas 1–4 (lo escribe la vista previa según el papel). */
   --pd-margin: var(--pd-rail, 57mm);
   /* El papel siempre es claro: las figuras de la app toman estos colores aunque la pantalla esté en modo nocturno. */
-  --ink: #1b1b1b; --muted: #4a5260; --panel: #fff; --bg: #fff; --line: #c9d1db; --blue: #1f3a93; --on-blue: #fff; --red: #a8322e; --mark: #fff1b8;
+  --ink: #1b1b1b; --muted: #4a5260; --panel: #fff; --bg: #fff; --line: #c9d1db; --blue: var(--pd-accent-text); --on-blue: #fff; --red: #a8322e; --mark: #fff1b8;
   --fb-curva: #2f6bd8; --fb-arriba: #d6453d; --fb-lado: #1f9d8b; --fb-cara: #f0b43c; --fb-uno: #4f78d1; --fb-solid: #5b7fd6; --fb-element: #f08a00; --fb-radius: #7a1f7a;
   font-family: 'CMU Serif', 'Latin Modern Roman', Cambria, Georgia, serif;
   font-size: var(--pd-size, 11pt);
@@ -69,14 +72,21 @@
 }
 .pd p { margin: 0 0 2.2mm; orphans: 3; widows: 3; }
 .pd .md p:last-child { margin-bottom: 0; }
-.pd :is(h1, h2, h3, h4) { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--pd-blue); text-wrap: balance; break-after: avoid; }
+.pd[data-module='precalculo'] { --pd-accent: #0f766e; --pd-accent-text: #0b5f58; --pd-accent-tint: #d5f0ea; }
+.pd[data-module='calculo-1'] { --pd-accent: #be185d; --pd-accent-text: #a3154f; --pd-accent-tint: #fbe3ee; }
+.pd[data-module='calculo-2'] { --pd-accent: #3730a3; --pd-accent-text: #3730a3; --pd-accent-tint: #e4e3f8; }
+.pd :is(h1, h2, h3, h4) { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--pd-accent-text); text-wrap: balance; break-after: avoid; }
 .pd h2 { font-size: 15pt; line-height: 1.25; margin: 8mm 0 3mm; padding-bottom: 1.2mm; border-bottom: 0.6pt solid var(--pd-rule); }
 .pd .pd-h3, .pd h3 { font-size: 12.5pt; line-height: 1.3; margin: 5.5mm 0 2mm; }
-/* Matemática a 12 pt sobre texto de 11 pt; el enunciado a 14,4 pt; subíndices nunca bajo 7 pt (math-floor). */
-.pd { --math-min: 7pt; }
-.pd .katex { font-size: 1.0909em; }
+/* Matemática del procedimiento a 10 pt sobre texto de 11 pt; el enunciado a 14,4 pt; el resultado a 12 pt;
+   subíndices nunca bajo 5,8 pt (math-floor), la misma proporción que 7 pt sobre 12 pt.
+   Los selectores empiezan con «html body» y nombran los contenedores de KaTeX: así ganan a las reglas de
+   la pantalla (base.css, «html .math-line > .math-piece > .katex»), que antes imprimían la matemática a 26 px. */
+.pd { --math-min: 5.8pt; }
+html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-size: 0.9091em; }
+html body .pd .pd-answer :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-size: 1.0909em; }
 .pd .pd-statement { text-align: center; padding-block: max(1%, 1mm); }
-.pd .pd-statement .katex-display > .katex, .pd .pd-statement .katex { font-size: 1.3091em; text-align: center; }
+html body .pd .pd-statement :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-size: 1.3091em; text-align: center; }
 /* En pantalla las fórmulas largas se desplazan en su caja; en el papel no hay desplazamiento: nada puede quedar escondido. */
 .pd :is(.tex-block, .tex-inline, .katex-display, .katex, .md) { overflow: visible; }
 .pd .tex-block { display: block; padding: 0; max-width: none; }
@@ -86,7 +96,7 @@
 .pd ::selection { background: var(--pd-mark); }
 
 /* Cabecera */
-.pd-head { display: flex; gap: 8mm; align-items: flex-start; justify-content: space-between; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1.2pt solid var(--pd-blue); break-inside: avoid; }
+.pd-head { display: flex; gap: 8mm; align-items: flex-start; justify-content: space-between; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1.2pt solid var(--pd-accent); break-inside: avoid; }
 .pd-head-main { min-width: 0; flex: 1; }
 .pd-head h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 2mm; letter-spacing: -0.01em; }
 .pd-meta { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); margin: 0; }
@@ -117,10 +127,13 @@
 .pd-rail .pd-callout { margin: 0; }
 .pd-keep { break-inside: avoid; }
 .pd-step-head { display: flex; align-items: baseline; gap: 2.6mm; margin: 0 0 1.4mm; }
-.pd-step-n { flex: none; display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--pd-blue); color: #fff; font: 700 10pt/1 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; align-self: center; }
+.pd-step-n { flex: none; display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--pd-accent); color: #fff; font: 700 10pt/1 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; align-self: center; }
 .pd-step-head h4 { margin: 0; font-size: calc(var(--pd-size, 11pt) + 0.5pt); line-height: 1.3; }
 .pd-why { max-width: 150mm; margin: 0 0 1.8mm; }
 .pd-line { display: grid; grid-template-columns: 8mm minmax(0, 1fr); column-gap: 3mm; align-items: center; break-inside: avoid; }
+/* Con la matemática a 10 pt, las fracciones de dos renglones seguidos se tocaban: un respiro entre líneas. */
+.pd-line + .pd-line { margin-top: 1.2mm; }
+.pd-line .pd-math { padding-block: max(1%, 0.2em); }
 .pd-steps-notes .pd-line { grid-template-columns: var(--pd-margin) 8mm minmax(0, 1fr); }
 .pd-note { align-self: stretch; font-size: 10pt; line-height: 1.32; color: var(--pd-muted); padding: 1.4mm 3.5mm 1.4mm 0; border-right: 0.8pt solid var(--pd-red); hyphens: auto; }
 .pd-note strong { color: var(--pd-ink); }
@@ -196,7 +209,7 @@
 .pd-table-wrap { margin: 3mm 0; break-inside: avoid; }
 .pd-table { border-collapse: collapse; width: auto; max-width: 100%; }
 .pd-table :is(th, td) { border: 0.6pt solid #9aa5b4; padding: 1.4mm 2.6mm; text-align: left; vertical-align: middle; }
-.pd-table thead th { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); }
+.pd-table thead th { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-accent-text); }
 .pd-table tbody th { font-weight: 700; }
 .pd-table tr { break-inside: avoid; }
 .pd-table-tight .pd-table { font-size: 10pt; width: 100%; }
@@ -207,17 +220,37 @@
 
 /* Teclas de la Casio */
 .pd-keys { margin: 3mm 0; padding: 2.2mm 3.5mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; break-inside: avoid; }
-.pd-keys-title { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); margin: 0 0 1.4mm; }
+.pd-keys-title { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-accent-text); margin: 0 0 1.4mm; }
 .pd-keys-row { display: flex; flex-wrap: wrap; gap: 1.2mm; margin: 0; }
 .pd-keys kbd { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; padding: 0.4mm 1.8mm; border: 0.6pt solid #6b7686; border-radius: 1mm; background: #f4f6f9; }
 .pd-keys-expect { font-size: 10pt; margin: 1.4mm 0 0; }
+
+/* Lección del tema: apertura de libro, teoría justificada y fuentes. */
+.pd-opener { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); margin: 2mm 0 5mm; border-top: 2.4pt solid var(--pd-accent); background: var(--pd-accent-tint); break-inside: avoid; }
+.pd-opener-tag { padding: 3mm 4mm; background: var(--pd-accent); color: #fff; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; }
+.pd-opener-book { margin: 0 0 1mm; font-size: 10pt; letter-spacing: 0.06em; text-transform: uppercase; }
+.pd-opener-chapter { margin: 0; font-size: 10pt; line-height: 1.3; }
+.pd-opener-n { display: block; margin: 1mm 0 0; font-size: 26pt; font-weight: 700; line-height: 1; }
+.pd-opener-body { padding: 3mm 4mm 3.4mm 0; min-width: 0; }
+.pd .pd-opener-body h2 { margin: 0 0 2mm; padding: 0; border: 0; font-size: 17pt; color: var(--pd-accent-text); }
+.pd-opener-goals { margin: 0; padding: 0; list-style: none; font-size: 10pt; }
+.pd-opener-goals li { position: relative; margin: 0 0 1mm; padding-left: 5mm; }
+.pd-opener-goals li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 2.4mm; height: 2.4mm; border-radius: 50%; border: 0.8pt solid var(--pd-accent); }
+.pd-opener-goals-title { margin: 0 0 1.2mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-accent-text); text-transform: uppercase; letter-spacing: 0.04em; }
+.pd-prose { margin: 0 0 3mm; text-align: justify; text-justify: inter-word; hyphens: auto; }
+.pd-prose strong { color: var(--pd-accent-text); }
+.pd-theory-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; margin: 3mm 0; }
+.pd-theory-boxes .pd-callout { margin: 0; text-align: justify; hyphens: auto; }
+.pd-sources { margin: 3mm 0 0; padding-top: 1.6mm; border-top: 0.6pt solid var(--pd-rule); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.3; color: var(--pd-muted); break-inside: avoid; }
+.pd-sources b { color: var(--pd-ink); }
+.pd-example { break-before: auto; }
 
 /* Guías: cada ejercicio con su número y su QR. */
 .pd-exercise { margin: 6mm 0 0; }
 .pd-exercise + .pd-exercise { padding-top: 5mm; border-top: 0.6pt solid var(--pd-rule); }
 .pd-exercise-head { display: grid; grid-template-columns: minmax(0, 1fr) 24mm; gap: 5mm; align-items: start; }
 .pd-exercise-head h3 { margin: 0 0 1.4mm; display: flex; align-items: baseline; gap: 2.4mm; }
-.pd-exercise-n { flex: none; display: inline-grid; place-items: center; min-width: 7mm; height: 7mm; padding: 0 1.4mm; border-radius: 3.5mm; background: var(--pd-blue); color: #fff; font-size: 10pt; align-self: center; }
+.pd-exercise-n { flex: none; display: inline-grid; place-items: center; min-width: 7mm; height: 7mm; padding: 0 1.4mm; border-radius: 3.5mm; background: var(--pd-accent); color: #fff; font-size: 10pt; align-self: center; }
 .pd-exercise-qr { text-align: center; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.2; color: var(--pd-muted); }
 .pd-exercise-qr .pd-qr-code { width: 20mm; height: 20mm; display: block; margin: 0 auto 1mm; }
 

@@ -1,7 +1,7 @@
 /* Ajuste al ancho del papel, después de pintar. La vista previa tiene exactamente el ancho de texto
    de la hoja, así que lo que cabe aquí cabe impreso. Para cada fórmula que se sale, en este orden:
      1. si tiene nota al margen, la línea pasa a ocupar todo el ancho y la nota va debajo;
-     2. se reduce la letra de la fórmula, nunca por debajo de 10 pt;
+     2. se reduce la letra de la fórmula, nunca por debajo de 8,5 pt (`MATH_PT.fitMin`);
      3. se deja que KaTeX la parta en los signos de relación y de operación (=, +, −);
      4. si aun así no cabe (una tabla ancha), se escala para que no quede cortada, y se avisa en la consola.
    Las tablas que se salen pasan a letra de 10 pt con celdas que pueden partirse. */
@@ -9,14 +9,14 @@ import katex from 'katex'
 import { MATH_PT, TYPE_PT } from './schema'
 
 const PT = 96 / 72
-/** KaTeX dibuja la matemática a 12 pt sobre texto de 11 pt. */
+/** KaTeX dibuja la matemática del procedimiento a 10 pt sobre texto de 11 pt. */
 const KATEX_SCALE = MATH_PT.line / TYPE_PT.body
 
 const over = (el: HTMLElement) => el.scrollWidth > el.clientWidth + 1
 
 function shrink(el: HTMLElement, bodyPt: number): boolean {
-  // Letra de la fórmula en puntos, de la normal hasta 10 pt efectivos.
-  const minPt = TYPE_PT.min / KATEX_SCALE
+  // Letra de la fórmula en puntos, de la normal hasta `fitMin` efectivos.
+  const minPt = MATH_PT.fitMin / KATEX_SCALE
   for (let pt = bodyPt - 0.5; pt >= minPt - 1e-6; pt -= 0.5) {
     el.style.fontSize = `${pt.toFixed(2)}pt`
     if (!over(el)) return true

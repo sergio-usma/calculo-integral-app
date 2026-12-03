@@ -90,7 +90,7 @@ function MdInline({ text }: { text: string }) {
 const TONE_ICON: Record<Tone, IconName> = { tip: 'hint', idea: 'bulb', remember: 'book', warn: 'alert', ok: 'check', casio: 'calculator' }
 
 /** Un recuadro: rótulo fijo con su icono (se distingue también en blanco y negro) y, si lo hay, un título. */
-function Note({ tone, label, md, wide = false }: { tone: Tone; label?: string; md: string; wide?: boolean }) {
+function Note({ tone, label, md, wide = false, steps = true }: { tone: Tone; label?: string; md: string; wide?: boolean; steps?: boolean }) {
   return (
     <aside className={`pd-callout pd-${tone}${wide ? ' pd-wide' : ''}`}>
       <p className="pd-callout-label">
@@ -98,7 +98,7 @@ function Note({ tone, label, md, wide = false }: { tone: Tone; label?: string; m
         <b>{TONE_LABEL[tone]}</b>
         {label && label !== TONE_LABEL[tone] && <span>· {label}</span>}
       </p>
-      <Md steps>{md}</Md>
+      <Md steps={steps}>{md}</Md>
     </aside>
   )
 }
@@ -219,6 +219,53 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
           {b.expect && <p className="pd-keys-expect">Debe mostrar: <MdInline text={b.expect} /></p>}
         </div>
       )
+    case 'opener':
+      return (
+        <header className="pd-opener">
+          <div className="pd-opener-tag">
+            <p className="pd-opener-book">{b.book}</p>
+            <p className="pd-opener-chapter">Capítulo {b.chapter} · {b.chapterTitle}</p>
+            <span className="pd-opener-n" aria-label={`Lección ${b.lesson}`}>{b.lesson}</span>
+          </div>
+          <div className="pd-opener-body">
+            <h2><MdInline text={b.title} /></h2>
+            {b.goals.length > 0 && (
+              <>
+                <p className="pd-opener-goals-title">Al terminar podrás</p>
+                <ul className="pd-opener-goals">
+                  {b.goals.map((g, i) => <li key={i}><Md>{g}</Md></li>)}
+                </ul>
+              </>
+            )}
+          </div>
+        </header>
+      )
+    case 'prose':
+      return (
+        <div className="pd-prose">
+          <Md>{b.md}</Md>
+        </div>
+      )
+    case 'boxes':
+      return (
+        <div className="pd-theory-boxes">
+          {b.items.map((n, i) => <Note key={i} tone={n.tone} label={n.label} md={n.md} steps={false} />)}
+        </div>
+      )
+    case 'sources':
+      return (
+        <p className="pd-sources">
+          <b>Fuentes: </b>
+          {b.items.map((x, i) => (
+            <Fragment key={i}>
+              {i > 0 && '; '}
+              {x.label}
+              {x.url && <> ({x.url.replace(/^https?:\/\//, '')})</>}
+            </Fragment>
+          ))}
+          .
+        </p>
+      )
     case 'exercise':
       return (
         <article className="pd-exercise">
@@ -256,7 +303,7 @@ const today = () => new Date().toLocaleDateString('es-CO', { day: 'numeric', mon
 export function PrintDocView({ doc, o }: { doc: PrintDoc; o: PrintOptions }) {
   const student = doc.student || !!o.name.trim() || !!o.course.trim()
   return (
-    <article className="pd" lang="es">
+    <article className="pd" lang="es" data-module={doc.module}>
       <header className="pd-head">
         <div className="pd-head-main">
           <h1>{doc.title}</h1>

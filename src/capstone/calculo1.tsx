@@ -94,7 +94,7 @@ function buildDoc(o: PrintOptions): PrintDoc {
     part('4. Juntar todo', true, [{ t: 'table', head: ['', 'Resultado'], math: true, rows: SUMMARY_ROWS.map((r) => [r.label, r.tex]) }, { t: 'steps', steps: toPrintSteps(SUMMARY_STEPS) }, fig('todo', 'La gráfica completa.')], [{ t: 'text', md: 'Traza la gráfica con todo lo anterior y explica qué aporta cada herramienta.' }, ...work(20)]),
     part('5. Conclusiones', false, [{ t: 'list', ordered: true, items: CONCLUSIONS_1 }], work(12)),
   ]
-  return { kind: 'proyecto', title: 'Estudio completo de una función', meta: ['Cálculo I', 'Final Boss'], href: BASE, student: true, blocks, file: 'proyecto-final-calculo-1' }
+  return { kind: 'proyecto', title: 'Estudio completo de una función', module: 'calculo-1', meta: ['Cálculo I', 'Final Boss'], href: BASE, student: true, blocks, file: 'proyecto-final-calculo-1' }
 }
 
 export const CAPSTONE_1: Capstone = {
