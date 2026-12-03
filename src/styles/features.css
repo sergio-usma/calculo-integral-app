@@ -54,6 +54,8 @@
   .solve-bar .solve-actions, .solve form .solve-bar .solve-actions { position: static; border-top: 0; padding: 0; background: transparent; }
   .solve-bar .solve-more { padding: 0; }
 }
+/* Mientras el campo de la respuesta se asoma por abajo, la barra no se le pone encima (ver Solve.tsx). */
+.solve form.bar-free .solve-actions, .solve form.bar-free .solve-bar { position: static; }
 @media (min-width: 800px) {
   .solve-row { flex-direction: row; align-items: flex-start; gap: 0; }
   .solve-margin { order: -1; flex: none; width: 260px; align-self: stretch; padding: 12px var(--space-5) 0 0; }

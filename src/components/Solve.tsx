@@ -282,6 +282,36 @@ function Round({ p, questions, hints, progress, lessons, reveal, nextLabel, init
   }, [settled])
 
   const form = useRef<HTMLFormElement>(null)
+  // La barra de Comprobar va pegada abajo solo si deja ver el campo de la respuesta: si el campo quedaría
+  // debajo de ella, la barra vuelve a su sitio, justo bajo el campo.
+  useEffect(() => {
+    const f = form.current
+    if (!f) return
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const field = [...f.querySelectorAll<HTMLElement>('.mathfield')].pop()
+        // En el celular la barra única es `display: contents` y la que se pega es la de acciones.
+        const bar = [...f.querySelectorAll<HTMLElement>('.solve-bar, .solve-actions')].find((el) => el.offsetHeight > 0)
+        if (!field || !bar) return
+        const below = field.getBoundingClientRect().bottom + bar.offsetHeight > window.innerHeight
+        const visible = field.getBoundingClientRect().top < window.innerHeight
+        f.classList.toggle('bar-free', below && visible)
+      })
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(f)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
   const check = (e: FormEvent) => {
     e.preventDefault()
     if (empty || settled) return
