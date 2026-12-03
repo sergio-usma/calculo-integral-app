@@ -1,5 +1,5 @@
 /* Normas de composición de las fórmulas del papel, sin DOM: dónde se parte una cadena de igualdades
-   y qué línea es el resultado parcial de un paso. Las usa fit.ts (al ajustar al ancho) y PrintDocView. */
+   al ajustar una fórmula al ancho (fit.ts). */
 
 export interface Chain {
   /** Lo que va antes de la primera relación. */
@@ -55,16 +55,4 @@ export function splitChain(tex: string): Chain | null {
   const rows = use.map((c, i) => ({ rel: c.rel, rhs: tex.slice(c.end, i + 1 < use.length ? use[i + 1].at : tex.length).trim() }))
   if (!lhs || rows.some((r) => !r.rhs)) return null
   return { lhs, rows }
-}
-
-/** Una variable sola: A, u, du, x_v, C_1, k', \theta. */
-const VARIABLE = /^\s*(?:d?[A-Za-z]|[A-Za-z]_\{?[A-Za-z0-9]+\}?|[A-Za-z]'|\\(?:alpha|beta|theta|lambda|mu))\s*$/
-
-/** ¿La línea dice qué vale algo («A = −3/2», «u = ln x», «A = …,\quad B = …», «x_v = −b/2a = 3»)? Es el
-    resultado parcial de su paso. Una fórmula general con ± («x = (−b ± √Δ)/2a») no lo es. */
-export function isPartialResult(tex: string): boolean {
-  const first = tex.split(/\\q?quad(?![a-zA-Z])/)[0].replace(/,\s*$/, '')
-  const { cuts } = topLevel(first)
-  if (!cuts.length || cuts.some((c) => c.rel !== '=') || /\\(?:pm|mp)(?![a-zA-Z])/.test(tex)) return false
-  return VARIABLE.test(first.slice(0, cuts[0].at)) && first.slice(cuts[cuts.length - 1].end).trim().length > 0
 }

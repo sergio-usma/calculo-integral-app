@@ -247,8 +247,6 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-chain-stacked { grid-template-columns: 2em auto; }
 .pd-chain-stacked > .pd-chain-head { grid-column: 1 / -1; }
 .pd .pd-math-chain { white-space: nowrap; }
-/* Resultado parcial del paso («A = −3/2», «u = ln x»): subrayado del color del módulo bajo la fórmula. */
-.pd-partial .pd-math:not(.pd-math-chain) > * { display: inline-block; padding-bottom: 0.5mm; border-bottom: 1.2pt solid var(--pd-accent); }
 
 /* Lección del tema: apertura de libro, teoría justificada y fuentes. */
 .pd-opener { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); margin: 2mm 0 5mm; border-top: 2.4pt solid var(--pd-accent); background: var(--pd-accent-tint); break-inside: avoid; }

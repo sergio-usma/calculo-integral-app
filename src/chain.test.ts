@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
-import { isPartialResult, splitChain } from './print/chain'
+import { splitChain } from './print/chain'
 
 const VERIFY_6 = '\\frac{d}{dx}\\left[\\frac{3}{2}\\ln|1-x|-\\frac{5}{2}\\ln|1+x|\\right]=\\frac{3}{2}\\cdot\\frac{-1}{1-x}-\\frac{5}{2}\\cdot\\frac{1}{1+x}=\\frac{-3(1+x)-5(1-x)}{2(1-x)(1+x)}=\\frac{2x-8}{2(1-x^{2})}=\\frac{x-4}{1-x^{2}}'
 
@@ -35,15 +35,6 @@ describe('cadenas de igualdades', () => {
   })
 })
 
-describe('resultado parcial de un paso', () => {
-  it.each(['A=-\\frac{3}{2}', 'u=\\ln x', 'du=\\frac{1}{x}\\,dx', 'x_v=-\\frac{b}{2a}', 'A=-\\frac{3}{2},\\quad B=-\\frac{5}{2}', "k'=3", 'x_v=-\\frac{b}{2a}=3', 'y_v=f(3)=-4'])('sí: %s', (tex) => {
-    expect(isPartialResult(tex)).toBe(true)
-  })
-  it.each(['x-4=A(1+x)+B(1-x)', '\\int\\ln x\\,dx', '1-x^2=(1-x)(1+x)', 'x=1:\\ 1-4=A(2)\\Rightarrow A=-2', 'x\\ln x-\\int 1\\,dx', 'x=\\frac{-b\\pm\\sqrt{\\Delta}}{2a}'])('no: %s', (tex) => {
-    expect(isPartialResult(tex)).toBe(false)
-  })
-})
-
 describe('normas de composición en el documento', async () => {
   const { readFileSync } = await import('node:fs')
   const { generate } = await import('./engine')
@@ -59,6 +50,6 @@ describe('normas de composición en el documento', async () => {
   })
 
   it('las reglas de estilo existen', () => {
-    for (const sel of ['.pd-example {', '.pd-example-label {', '.pd-chain {', '.pd-chain-final {', '.pd-chain-stacked {', '.pd-partial .pd-math']) expect(css).toContain(sel)
+    for (const sel of ['.pd-example {', '.pd-example-label {', '.pd-chain {', '.pd-chain-final {', '.pd-chain-stacked {']) expect(css).toContain(sel)
   })
 })
