@@ -83,11 +83,11 @@ export type PyMeta =
 /** El dato matemático de un ejercicio de Cálculo I. De aquí salen la Casio, el Python, la gráfica
     y las comprobaciones independientes de las pruebas. Las expresiones son mathjs en `x`. */
 export type DiffMeta =
-  /** Fundamentos: datos comprobables de una función (cortes, vértice, asíntotas, puntos). */
+  /** Pre-cálculo: datos comprobables de una función (cortes, vértice, asíntotas, puntos). */
   | { kind: 'function'; f: string; zeros: number[]; y0: number | null; vertex?: [number, number]; vertical?: number; horizontal?: number; points?: [number, number][] }
-  /** Fundamentos: circunferencia de centro (h, k) y radio r. */
+  /** Pre-cálculo: circunferencia de centro (h, k) y radio r. */
   | { kind: 'circle'; h: number; k: number; r: number }
-  /** Fundamentos: producto cartesiano. */
+  /** Pre-cálculo: producto cartesiano. */
   | { kind: 'sets'; A: number[]; B: number[]; count: number }
   /** Límite cuando x tiende a `at` (o a infinito). `value` es el resultado. */
   | { kind: 'limit'; f: string; at: number | 'inf'; value: number; lhopital?: boolean }
@@ -135,7 +135,7 @@ export interface Ask {
   final?: boolean
   /** Puntos donde comparar expresiones. */
   pts?: number[]
-  /** Lección de Fundamentos que más ayuda. */
+  /** Lección de Pre-cálculo que más ayuda. */
   lesson?: string
 }
 

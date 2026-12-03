@@ -8,7 +8,7 @@ import { PATH, MODULE_NAME, itemHref, itemTitle, nextItem } from '../path'
 import { getMastery } from '../progress'
 import type { ModuleId } from '../courses'
 
-const MODULES: ModuleId[] = ['fundamentos', 'calculo-1', 'calculo-2']
+const MODULES: ModuleId[] = ['precalculo', 'calculo-1', 'calculo-2']
 
 /** Todo el temario en orden, con el avance de cada unidad y lo siguiente por hacer. */
 export function Ruta() {
@@ -19,7 +19,7 @@ export function Ruta() {
     <div className="page">
       <Row>
         <h1>Tu ruta</h1>
-        <p className="lead">De los fundamentos a las integrales, en el orden en que se estudia. Una unidad se completa cuando intentas todos sus ejercicios.</p>
+        <p className="lead">Del pre-cálculo a las integrales, en el orden en que se estudia. Una unidad se completa cuando intentas todos sus ejercicios.</p>
         {next ? (
           <Link className="btn btn-primary btn-big btn-with-icon" to={itemHref(next.item)}>
             <Icon name="next" />

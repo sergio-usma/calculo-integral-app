@@ -1,4 +1,4 @@
-/* Lo que se consulta de Fundamentos y de Cálculo I, y lo que completa las tablas. */
+/* Lo que se consulta de Pre-cálculo y de Cálculo I, y lo que completa las tablas. */
 import type { Entry, Section } from './cheatsheet'
 
 type Extra = Pick<Entry, 'chk' | 'plot' | 'see'>
@@ -11,13 +11,13 @@ const see = (to: string, label: string) => ({ see: { to, label } })
 
 export const CONCEPTS: Section = {
   id: 'conceptos',
-  module: 'fundamentos',
+  module: 'precalculo',
   title: 'Conceptos clave',
   intro: 'Las palabras que aparecen en todos los enunciados, en una frase cada una.',
   entries: [
-    e('c-funcion', 'Función', 'f:A\\to B,\\quad x\\mapsto f(x)', 'Una regla que a cada entrada le da **una sola** salida.', ['f(x)=x^{2}:\\ f(-2)=4,\\ f(2)=4'], 'Dos entradas pueden dar lo mismo; una entrada no puede dar dos cosas.', see('/fundamentos/leccion/funciones', 'Lección de funciones')),
+    e('c-funcion', 'Función', 'f:A\\to B,\\quad x\\mapsto f(x)', 'Una regla que a cada entrada le da **una sola** salida.', ['f(x)=x^{2}:\\ f(-2)=4,\\ f(2)=4'], 'Dos entradas pueden dar lo mismo; una entrada no puede dar dos cosas.', see('/precalculo/leccion/funciones', 'Lección de funciones')),
     e('c-dominio', 'Dominio y rango', '\\text{Dom}f=\\{x\\},\\quad\\text{Ran}f=\\{f(x)\\}', 'Dominio: lo que **puede entrar**. Rango: lo que **puede salir**.', ['f(x)=\\sqrt{x}:\\ \\text{Dom}=[0,\\infty),\\ \\text{Ran}=[0,\\infty)'], 'Dominio se lee en el eje $X$; rango, en el eje $Y$.'),
-    e('c-pendiente', 'Pendiente', 'm=\\frac{\\Delta y}{\\Delta x}=\\tan\\theta', 'Cuánto cambia $y$ por cada unidad que avanza $x$.', ['m=\\frac{7-3}{4-2}=2'], 'Positiva sube, negativa baja, cero es horizontal.', see('/fundamentos/leccion/rectas', 'Lección de la recta')),
+    e('c-pendiente', 'Pendiente', 'm=\\frac{\\Delta y}{\\Delta x}=\\tan\\theta', 'Cuánto cambia $y$ por cada unidad que avanza $x$.', ['m=\\frac{7-3}{4-2}=2'], 'Positiva sube, negativa baja, cero es horizontal.', see('/precalculo/leccion/rectas', 'Lección de la recta')),
     e('c-limite', 'Límite', '\\lim_{x\\to a}f(x)=L', 'El valor al que **se acerca** la función cuando $x$ se acerca a $a$, exista o no en $a$.', ['\\lim_{x\\to 2}\\frac{x^{2}-4}{x-2}=4'], 'El límite pregunta hacia dónde vas, no dónde estás.', see('/calculo-1/resueltos/101', 'Ejercicio resuelto de límites')),
     e('c-derivada', 'Derivada', "f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}", 'La razón de cambio instantánea; en la gráfica, la pendiente de la recta tangente.', ["f(x)=x^{2}\\Rightarrow f'(x)=2x"], 'Secante que se vuelve tangente.', see('/calculo-1/resueltos/105?tab=graph', 'Ver la secante moverse')),
     e('c-antiderivada', 'Antiderivada', "F'(x)=f(x)\\Rightarrow\\int f(x)\\,dx=F(x)+C", 'Integrar es preguntar qué función se derivó. La constante $C$ recuerda que hay infinitas.', ['\\int 2x\\,dx=x^{2}+C'], 'Derivar es de ida; integrar es de vuelta.'),
@@ -27,7 +27,7 @@ export const CONCEPTS: Section = {
 
 export const GEOMETRY: Section = {
   id: 'geo',
-  module: 'fundamentos',
+  module: 'precalculo',
   title: 'Geometría que se usa en los problemas',
   intro: 'Optimización y razones relacionadas empiezan casi siempre con una de estas fórmulas.',
   entries: [
@@ -43,7 +43,7 @@ const graph = (expr: string, view: [number, number, number, number]): Extra => (
 
 export const CATALOG: Section = {
   id: 'cat',
-  module: 'fundamentos',
+  module: 'precalculo',
   title: 'Catálogo de funciones',
   intro: 'La forma de cada familia. Abre una para ver su gráfica.',
   entries: [

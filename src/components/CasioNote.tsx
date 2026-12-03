@@ -1,4 +1,3 @@
-import { useCompanion } from '../companion'
 import type { CasioKeys } from '../engine/types'
 import { Icon } from './Icon'
 import { KeyChips } from './KeyChips'
@@ -25,26 +24,15 @@ export function CasioNote({ c, showValues = true }: { c: CasioKeys; showValues?:
   )
 }
 
-/** Las ideas de un paso, si el modo acompañante está activo. */
+/** Las ideas de un paso para comprobar con la Casio fx-570ES PLUS. Van siempre, plegadas: quien tiene
+    la calculadora las abre y quien no, sigue de largo. */
 export function CasioNotes({ items, showValues }: { items?: CasioKeys[]; showValues?: boolean }) {
-  const [on] = useCompanion()
-  if (!on || !items?.length) return null
+  if (!items?.length) return null
   return (
     <div className="casio-notes" aria-label="Comprobar con la calculadora">
       {items.map((c) => (
         <CasioNote key={c.title} c={c} showValues={showValues} />
       ))}
     </div>
-  )
-}
-
-/** Interruptor del modo acompañante: apagado por defecto. */
-export function CompanionToggle() {
-  const [on, set] = useCompanion()
-  return (
-    <button type="button" className="btn btn-icon btn-companion" aria-pressed={on} onClick={() => set(!on)} title={on ? 'Dejar de mostrar las ideas para la calculadora' : 'Mostrar ideas para comprobar con tu Casio'}>
-      <Icon name="calculator" />
-      <span className="btn-icon-label">Casio</span>
-    </button>
   )
 }

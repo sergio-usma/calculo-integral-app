@@ -6,7 +6,7 @@ import { Icon } from './Icon'
 import type { Axis } from '../engine/finalboss'
 import { captures } from '../solid/captures'
 
-interface GgbApi {
+export interface GgbApi {
   evalCommand: (command: string) => boolean
   setValue: (name: string, value: number) => void
   setVisible: (name: string, visible: boolean) => void
@@ -22,17 +22,20 @@ interface GgbApi {
   setXML: (xml: string) => void
 }
 
-type GgbWindow = Window & {
+export type GgbWindow = Window & {
   GGBApplet?: new (params: Record<string, unknown>, html5: boolean) => { inject: (id: string) => void }
 }
 
 const PAGE = '<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body style="margin:0;overflow:hidden"><div id="g"></div><script src="https://www.geogebra.org/apps/deployggb.js"></' + 'script></body></html>'
 
+/** Alto del marco según su ancho: un 10 % más que la proporción 0.72 de antes, que dejaba la figura cortada abajo. */
+export const ggbHeight = (width: number) => Math.round(1.1 * Math.max(340, Math.min(620, Math.round(width * 0.72))))
+
 /** Un marco nuevo con GeoGebra cargado; falla si no hay red. */
-function frameWithGeoGebra(host: HTMLElement, height: number): Promise<HTMLIFrameElement> {
+export function frameWithGeoGebra(host: HTMLElement, height: number, title = 'GeoGebra 3D'): Promise<HTMLIFrameElement> {
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe')
-    frame.title = 'GeoGebra 3D'
+    frame.title = title
     frame.style.cssText = 'display:block;width:100%;border:0;height:' + height + 'px'
     frame.onload = () => {
       if ((frame.contentWindow as GgbWindow | null)?.GGBApplet) return resolve(frame)
@@ -192,7 +195,7 @@ export function GeoGebra3D() {
     setElement(true)
     setTurning(false)
     const host = box.current!
-    const size = () => ({ width: Math.max(280, host.clientWidth), height: Math.max(340, Math.min(620, Math.round(host.clientWidth * 0.72))) })
+    const size = () => ({ width: Math.max(280, host.clientWidth), height: ggbHeight(host.clientWidth) })
     let frame: HTMLIFrameElement
     try {
       frame = await frameWithGeoGebra(host, size().height)
@@ -250,7 +253,7 @@ export function GeoGebra3D() {
     const png = picture()
     if (!png) return
     captures[axis] = png
-    setSaved('Imagen añadida al informe.')
+    setSaved('Imagen añadida al PDF del proyecto.')
   }
   const visible = (names: string[], on: boolean) => names.forEach((n) => api.current?.setVisible(n, on))
 
@@ -288,7 +291,7 @@ export function GeoGebra3D() {
               {turning ? 'Detener el giro' : 'Girar sin parar'}
             </button>
             <button className="btn btn-icon" onClick={download} aria-label="Descargar la imagen" title="Descargar la imagen"><Icon name="download" /></button>
-            <button className="btn" onClick={keep}>Usar en el informe</button>
+            <button className="btn" onClick={keep}>Usar en el PDF</button>
           </div>
           <p className="muted" role="status">{saved}</p>
           <p className="muted">Arrastra dentro de GeoGebra para rotar. El tirador del borde abre el panel de fórmulas.</p>

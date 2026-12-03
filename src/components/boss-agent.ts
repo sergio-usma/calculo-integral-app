@@ -28,14 +28,18 @@ interface Boss {
   /** Lo que se está viendo o las reglas del momento. */
   extra: string
   quick?: [string, string][]
+  /** Enunciado del proyecto: por defecto, el del Final Boss de Cálculo II. */
+  statement?: string
+  /** El enunciado en una fórmula corta, para la cabecera del agente. */
+  statementTex?: string
 }
 
-export function useBossContext({ id, title, method, lines, extra, quick = BOSS_QUICK }: Boss) {
+export function useBossContext({ id, title, method, lines, extra, quick = BOSS_QUICK, statement = STATEMENT, statementTex = REGION_TEX }: Boss) {
   const { setProblem, selectRef } = useAgent()
   useEffect(() => {
-    setProblem({ id, title, statement: REGION_TEX, method, mathLines: lines, pyLines: [], extra: `ENUNCIADO COMPLETO: ${STATEMENT}\n${extra}`, quick })
+    setProblem({ id, title, statement: statementTex, method, mathLines: lines, pyLines: [], extra: `ENUNCIADO COMPLETO: ${statement}\n${extra}`, quick })
     return () => setProblem(null)
-  }, [id, title, method, lines, extra, quick, setProblem])
+  }, [id, title, method, lines, extra, quick, statement, statementTex, setProblem])
   useEffect(() => selectRef(null), [id, selectRef])
 }
 

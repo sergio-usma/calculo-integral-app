@@ -7,7 +7,7 @@ import type { Question } from './quiz'
 import type { Problem } from './types'
 
 /** Solo rutas internas de ejercicios, para el enlace "Volver a tu ejercicio". */
-export const isReturnPath = (path: string) => /^\/(practica|taller|(calculo-[12]|fundamentos)\/(practica|resueltos))([/?]|$)/.test(path)
+export const isReturnPath = (path: string) => /^\/(practica|taller|(calculo-[12]|precalculo)\/(practica|resueltos))([/?]|$)/.test(path)
 
 /** Preguntas que piden el resultado del ejercicio (área y volumen pueden ir juntos). */
 export function finalQuestions(p: Problem): Question[] {

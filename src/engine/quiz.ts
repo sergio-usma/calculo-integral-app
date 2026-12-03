@@ -120,7 +120,7 @@ export interface Question {
   explain: string
   /** Forma parte del resultado que se pide al intentar. */
   final?: boolean
-  /** Lección de Fundamentos que más ayuda. */
+  /** Lección de Pre-cálculo que más ayuda. */
   lesson?: string
   chips?: string[]
   /** Lado izquierdo con el que nace el campo cuando la respuesta es una función o una recta («F(x)=», «y=»). */

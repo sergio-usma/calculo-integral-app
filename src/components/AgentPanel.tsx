@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import type { Msg } from '../agent/AgentContext'
 import { userView } from '../agent/shown'
+import { agentDoc } from '../print/builders'
+import { usePrint } from '../print/PrintContext'
 import { ErrorBoundary } from './ErrorBoundary'
+import { Icon } from './Icon'
 import { Md, Tex } from './Tex'
 
 const QUICK: [string, string][] = [
@@ -55,8 +58,17 @@ function UserMessage({ m }: { m: Msg }) {
   )
 }
 
+/** Lo que se preguntó, para ponerlo encima de la respuesta en el PDF. */
+function questionOf(m: Msg | undefined): string {
+  if (!m || m.role !== 'user') return ''
+  const { action, note, text } = userView(m)
+  const refs = (m.refs ?? []).filter((r) => r.kind === 'L').map((r) => `Línea ${r.n}:\n$$\n${r.text}\n$$`)
+  return [action && `**${action}**`, note, text, ...refs].filter(Boolean).join('\n\n')
+}
+
 export function AgentPanel() {
   const a = useAgent()
+  const print = usePrint()
   const [text, setText] = useState('')
   const [hist, setHist] = useState(false)
   const end = useRef<HTMLDivElement>(null)
@@ -144,14 +156,28 @@ export function AgentPanel() {
       </div>
       <div className="agent-msgs">
         {a.messages.length === 0 && <p className="muted">Pregunta tu duda de cálculo: el agente responde paso a paso y con fórmulas. No atiende otros temas.</p>}
-        {a.messages.map((m) => (
+        {a.messages.map((m, i) => (
           <div key={m.id} className={`msg ${m.role}`}>
             {m.role === 'user' ? (
               <UserMessage m={m} />
             ) : m.content ? (
-              <ErrorBoundary resetKey={m.content.length} fallback={() => <pre className="md-raw">{m.content}</pre>}>
-                <Md steps>{m.content}</Md>
-              </ErrorBoundary>
+              <>
+                <ErrorBoundary resetKey={m.content.length} fallback={() => <pre className="md-raw">{m.content}</pre>}>
+                  <Md steps>{m.content}</Md>
+                </ErrorBoundary>
+                {!(a.busy && i === a.messages.length - 1) && (
+                  <button
+                    type="button"
+                    className="msg-print"
+                    aria-label="Guardar esta explicación en PDF"
+                    title="Guardar esta explicación en PDF"
+                    onClick={() => print.open({ what: 'esta explicación', options: [], build: () => agentDoc(questionOf(a.messages[i - 1]), m.content, a.problem?.title ?? null) })}
+                  >
+                    <Icon name="printer" size={18} />
+                    <span>PDF</span>
+                  </button>
+                )}
+              </>
             ) : (
               <span className="muted">pensando…</span>
             )}

@@ -1,28 +1,14 @@
 /* Qué lecciones y ejercicios van con cada sección de la hoja de fórmulas. Un solo mapa para los dos sentidos. */
 import { lessonHref, solvedHref } from '../courses'
+import { LESSONS } from '../engine/algebra'
 
 interface Link {
   to: string
   label: string
 }
 
-/** Lección de Fundamentos → sección de la hoja. */
-export const LESSON_SECTION: Record<string, string> = {
-  signos: 'alg',
-  fracciones: 'alg',
-  potencias: 'alg',
-  factorizar: 'alg',
-  despejar: 'alg',
-  trig: 'trig',
-  logs: 'log',
-  intervalos: 'conceptos',
-  desigualdades: 'conceptos',
-  plano: 'geo',
-  funciones: 'cat',
-  rectas: 'cat',
-  cuadratica: 'cat',
-  otras: 'cat',
-}
+/** Lección de Pre-cálculo → sección de la hoja (cada lección dice la suya). */
+export const LESSON_SECTION: Record<string, string> = Object.fromEntries(LESSONS.map((l) => [l.id, l.section]))
 
 /** Ejercicios resueltos que usan cada sección. */
 const EXERCISES: Record<string, [number, string][]> = {

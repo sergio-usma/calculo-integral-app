@@ -12,7 +12,7 @@ import { LESSONS } from '../engine/algebra'
 import type { Entry } from '../content/cheatsheet'
 
 /** El filtro: vacío es todo. */
-const MODULES = [['', 'Todo'], ['fundamentos', 'Fundamentos'], ['calculo-1', 'Cálculo I'], ['calculo-2', 'Cálculo II']] as const
+const MODULES = [['', 'Todo'], ['precalculo', 'Pre-cálculo'], ['calculo-1', 'Cálculo I'], ['calculo-2', 'Cálculo II']] as const
 
 export function Cheatsheet() {
   const [q, setQ] = useState('')

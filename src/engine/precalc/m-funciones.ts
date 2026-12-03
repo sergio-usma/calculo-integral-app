@@ -1,0 +1,508 @@
+/* Pre-cálculo, tercera parte: plano y rectas, funciones, gráficas y polinomios. */
+import type { Lesson } from './types'
+import { choice, co, expr, fracTex, fracText, modes, num, sg, st, xp } from './helpers'
+
+const paren = (n: number) => (n < 0 ? `(${n})` : `${n}`)
+
+export const FUNCTION_LESSONS: Lesson[] = [
+  // ------------------------------------------------------------ plano
+  {
+    unit: 'plano',
+    section: 'geo',
+    id: 'distancia-punto-medio',
+    title: 'Distancia y punto medio',
+    idea: 'La distancia entre dos puntos es Pitágoras: la hipotenusa de un triángulo con catetos $\\Delta x$ y $\\Delta y$.',
+    why: 'Circunferencias, longitudes y problemas de optimización ("el punto de la curva más cercano a…") empiezan con esta fórmula.',
+    visual: [{ kind: 'plane', caption: 'Entre $(1,1)$ y $(4,5)$: catetos 3 y 4, hipotenusa 5.', mode: 'distance' }],
+    rules: [
+      { tex: 'd=\\sqrt{(x_{2}-x_{1})^{2}+(y_{2}-y_{1})^{2}}', say: 'Lo que se avanza al cuadrado, más lo que se sube al cuadrado, y raíz.' },
+      { tex: 'M=\\left(\\frac{x_{1}+x_{2}}{2},\\frac{y_{1}+y_{2}}{2}\\right)', say: 'El punto medio es el **promedio** de las coordenadas.' },
+    ],
+    example: {
+      title: 'Distancia entre $(1,1)$ y $(4,5)$',
+      steps: [
+        { tex: '\\Delta x=4-1=3,\\quad\\Delta y=5-1=4', say: 'Cuánto se avanza y cuánto se sube.' },
+        { tex: 'd=\\sqrt{3^{2}+4^{2}}=\\sqrt{25}', say: 'Pitágoras.' },
+        { tex: 'd=5', say: 'El triángulo 3-4-5.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'd=\\sqrt{3^{2}}+\\sqrt{4^{2}}=7', right: 'd=\\sqrt{9+16}=5', why: 'La raíz va sobre la suma completa.' },
+      { wrong: '(-3)^{2}=-9', right: '(-3)^{2}=9', why: 'Los cuadrados siempre son positivos: el orden de los puntos no importa.' },
+    ],
+    memory: 'Distancia = Pitágoras con coordenadas. Punto medio = promedio.',
+    bridge: 'La circunferencia $(x-h)^{2}+(y-k)^{2}=r^{2}$ es "todos los puntos a distancia $r$ del centro".',
+    glossary: ['distancia', 'punto-medio', 'pitagoras'],
+    gen: (r) => modes(r, [
+      (r) => { const [a, b] = r.pick([[3, 4], [6, 8], [5, 12], [8, 15]]); const x = r.int(-3, 3), y = r.int(-3, 3); return num(`Calcula la distancia entre $(${x},${y})$ y $(${x + a},${y + b})$ .`, Math.hypot(a, b), 'Avanza y sube; luego Pitágoras.', `$\\sqrt{${a}^{2}+${b}^{2}}=${Math.hypot(a, b)}$`) },
+      (r) => { const [x1, y1, x2, y2] = [r.int(-6, 6), r.int(-6, 6), r.int(-6, 6), r.int(-6, 6)]; return num(`¿Cuál es la coordenada $x$ del punto medio entre $(${x1},${y1})$ y $(${x2},${y2})$ ?`, (x1 + x2) / 2, 'Promedia las $x$.', `$\\frac{${x1}+${paren(x2)}}{2}=${(x1 + x2) / 2}$`) },
+      (r) => { const a = r.int(1, 5), b = r.int(1, 5); return num(`Distancia entre $(0,0)$ y $(${a},${b})$ (puedes usar $\\sqrt{}$).`, Math.hypot(a, b), 'Pitágoras.', `$\\sqrt{${a * a + b * b}}$`, `sqrt(${a * a + b * b})`) },
+    ]),
+    challenge: (r) => { const h = r.int(-3, 3), k = r.int(-3, 3); return num(`Una circunferencia tiene diámetro de $(${h - 3},${k})$ a $(${h + 3},${k + 8})$. ¿Cuál es su radio?`, 5, 'El radio es la mitad de la distancia entre los extremos.', '$d=\\sqrt{6^{2}+8^{2}}=10$, radio $5$.') },
+  },
+  {
+    unit: 'plano',
+    section: 'cat',
+    id: 'pendiente',
+    title: 'Pendiente: cuánto sube por cada paso',
+    idea: 'La pendiente es $m=\\frac{\\text{lo que sube}}{\\text{lo que avanza}}$: positiva sube, negativa baja, cero es plana.',
+    why: 'La derivada **es** una pendiente. Todo Cálculo I gira alrededor de esta fracción.',
+    visual: [{ kind: 'plane', caption: 'Cambia la pendiente: el escalón de 1 a la derecha siempre sube $m$.', mode: 'slope', m: 2, b: 0 }],
+    rules: [
+      { tex: 'm=\\frac{y_{2}-y_{1}}{x_{2}-x_{1}}=\\frac{\\Delta y}{\\Delta x}', say: 'Subida sobre avance.' },
+      { tex: 'm>0\\nearrow\\qquad m<0\\searrow\\qquad m=0\\ \\to', say: 'El signo dice la dirección; el tamaño, qué tan empinada.' },
+      { tex: 'x=a\\ \\text{(vertical)}:\\ m\\ \\text{no existe}', say: 'Una recta vertical no avanza: dividiría entre cero.' },
+    ],
+    example: {
+      title: 'Pendiente entre $(1,3)$ y $(4,9)$',
+      steps: [
+        { tex: 'm=\\frac{9-3}{4-1}', say: 'Arriba las $y$, abajo las $x$, en el mismo orden.' },
+        { tex: '=\\frac63=2', say: 'Por cada paso a la derecha, sube 2.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'm=\\frac{9-3}{1-4}', right: 'm=\\frac{9-3}{4-1}', why: 'El orden debe ser el mismo arriba y abajo.' },
+      { wrong: '\\text{horizontal: sin pendiente}', right: '\\text{horizontal:}\\ m=0', why: 'La horizontal tiene pendiente cero; la vertical es la que no tiene.' },
+    ],
+    memory: '"Subo sobre camino": $\\frac{\\Delta y}{\\Delta x}$.',
+    bridge: '$f\'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}$ es la pendiente entre dos puntos que se acercan.',
+    glossary: ['pendiente'],
+    gen: (r) => modes(r, [
+      (r) => { const [x1, y1] = [r.int(-5, 5), r.int(-5, 5)], dx = r.int(1, 5), m = r.int(-4, 4), [x2, y2] = [x1 + dx, y1 + m * dx]; return num(`Calcula la pendiente entre $(${x1},${y1})$ y $(${x2},${y2})$ .`, m, '$\\frac{y_{2}-y_{1}}{x_{2}-x_{1}}$.', `$\\frac{${y2}-${paren(y1)}}{${x2}-${paren(x1)}}=${m}$`) },
+      (r) => { const [x1, y1] = [r.int(-5, 5), r.int(-5, 5)], dx = r.int(2, 6), dy = r.int(-7, 7); return num(`Calcula la pendiente entre $(${x1},${y1})$ y $(${x1 + dx},${y1 + dy})$ .`, dy / dx, 'Puede dar fracción.', `$${fracTex(dy, dx)}$`, fracText(dy, dx)) },
+      (r) => choice(r, '¿Cómo es la recta $y=-3x+2$ ?', 'Baja de izquierda a derecha', ['Sube de izquierda a derecha', 'Es horizontal', 'Es vertical'], 'Mira el signo de $m$.', '$m=-3<0$: baja.'),
+    ]),
+    challenge: (r) => { const a = r.int(1, 4); return num(`¿Cuál es la pendiente de la recta secante a $y=x^{2}$ entre $x=${a}$ y $x=${a + 1}$ ?`, 2 * a + 1, 'Calcula los dos puntos y la pendiente entre ellos.', `$\\frac{${(a + 1) ** 2}-${a * a}}{1}=${2 * a + 1}$`) },
+  },
+  {
+    unit: 'plano',
+    section: 'cat',
+    id: 'paralelas',
+    title: 'Rectas paralelas y perpendiculares',
+    idea: 'Paralelas: **misma** pendiente. Perpendiculares: pendientes **recíprocas con signo contrario** ($m_{1}m_{2}=-1$).',
+    why: 'La recta normal a una curva es perpendicular a la tangente: su pendiente es $-\\frac{1}{f\'(a)}$.',
+    visual: [{ kind: 'graph', caption: '$y=2x$ y $y=2x-3$ son paralelas; $y=-\\frac12x+2$ es perpendicular a ambas.', curves: [{ expr: '2x', label: 'm=2' }, { expr: '2x-3', label: 'm=2' }, { expr: '-x/2+2', label: 'm=-1/2' }], view: [-5, 5, -5, 5] }],
+    rules: [
+      { tex: 'm_{1}=m_{2}', say: 'Paralelas: la misma inclinación.' },
+      { tex: 'm_{2}=-\\frac{1}{m_{1}}', say: 'Perpendiculares: se voltea y se cambia el signo.' },
+    ],
+    example: {
+      title: 'Recta perpendicular a $y=3x+1$ por $(3,2)$',
+      steps: [
+        { tex: 'm=-\\frac13', say: 'La pendiente dada es 3: se voltea y cambia de signo.' },
+        { tex: 'y-2=-\\frac13(x-3)', say: 'Punto-pendiente.' },
+        { tex: 'y=-\\frac13x+3', say: 'Se despeja: $-\\frac13x+1+2$.' },
+      ],
+    },
+    mistakes: [
+      { wrong: '\\perp\\ \\text{a}\\ m=3:\\ m=-3', right: 'm=-\\tfrac13', why: 'Además de cambiar el signo, hay que voltear.' },
+      { wrong: '\\perp\\ \\text{a}\\ m=\\tfrac23:\\ m=\\tfrac32', right: 'm=-\\tfrac32', why: 'Falta el cambio de signo.' },
+    ],
+    memory: 'Perpendicular: "voltea y cambia de signo".',
+    bridge: 'Recta normal a $y=x^{2}$ en $x=1$: la tangente tiene $m=2$, la normal $m=-\\frac12$.',
+    glossary: ['paralelas', 'perpendiculares'],
+    gen: (r) => modes(r, [
+      (r) => { const p = r.int(1, 5), q = r.int(1, 5) * r.pick([-1, 1]); return num(`¿Cuál es la pendiente perpendicular a $m=${fracTex(q, p)}$ ?`, -p / q, 'Voltea y cambia el signo.', `$m=${fracTex(-p, q)}$`, fracText(-p, q)) },
+      (r) => { const m = r.int(-5, 5) || 3, b = r.int(-5, 5); return num(`Una recta es paralela a $y=${co(m)}x${sg(b)}$. ¿Cuál es su pendiente?`, m, 'Paralelas: misma pendiente.', `$m=${m}$`) },
+      (r) => { const m = r.int(1, 4), x0 = r.int(-3, 3), y0 = r.int(-3, 3); return expr(`Escribe la recta paralela a $y=${co(m)}x+1$ que pasa por $(${x0},${y0})$ (solo la expresión en $x$).`, `${m}*x+${y0 - m * x0}`, 'Misma pendiente; despeja $b$ con el punto.', `$y=${co(m)}x${sg(y0 - m * x0)}$`) },
+    ]),
+    challenge: (r) => { const a = r.int(1, 3); return num(`¿Cuál es la pendiente de la recta **normal** a $y=x^{2}$ en $x=${a}$ ? (La tangente tiene pendiente $2x$.)`, -1 / (2 * a), 'La normal es perpendicular a la tangente.', `$m_{t}=${2 * a}$, $m_{n}=-\\frac{1}{${2 * a}}$`, `-1/${2 * a}`) },
+  },
+  {
+    unit: 'plano',
+    section: 'cat',
+    id: 'cortes',
+    title: 'Puntos de corte con los ejes y cómo graficar',
+    idea: 'Corte con el eje $y$: se hace $x=0$. Corte con el eje $x$: se hace $y=0$ y se resuelve.',
+    why: 'Los cortes son los primeros puntos para dibujar cualquier función y los límites de muchas integrales de área.',
+    visual: [{ kind: 'plane', caption: '$y=2x-4$ corta el eje $y$ en $(0,-4)$ y el eje $x$ en $(2,0)$.', mode: 'intercepts', m: 2, b: -4 }],
+    rules: [
+      { tex: 'x=0\\Rightarrow(0,\\,f(0))', say: '**Corte con el eje y**: se evalúa en cero. Hay a lo sumo uno.' },
+      { tex: 'f(x)=0\\Rightarrow(x,\\,0)', say: '**Cortes con el eje x** (ceros o raíces): se resuelve una ecuación. Puede haber varios.' },
+    ],
+    example: {
+      title: 'Graficar $y=2x-4$ con sus cortes',
+      steps: [
+        { tex: 'x=0:\\ y=-4\\ \\Rightarrow(0,-4)', say: 'Corte con el eje $y$.' },
+        { tex: 'y=0:\\ 0=2x-4\\Rightarrow x=2\\ \\Rightarrow(2,0)', say: 'Corte con el eje $x$.' },
+        { tex: '\\text{se unen los dos puntos}', say: 'Dos puntos bastan para una recta. Comprueba con un tercero: $x=3\\Rightarrow y=2$.' },
+      ],
+    },
+    more: [
+      {
+        title: 'Receta para graficar cualquier función',
+        steps: [
+          { tex: '1.\\ \\text{Dominio}', say: '¿Dónde existe? (denominadores, raíces, logaritmos).' },
+          { tex: '2.\\ \\text{Cortes}', say: '$x=0$ y $y=0$.' },
+          { tex: '3.\\ \\text{Forma base}', say: '¿Es recta, parábola, raíz, racional, exponencial…? ¿Está movida?' },
+          { tex: '4.\\ \\text{Tabla de 3 a 5 puntos}', say: 'Unos a cada lado de lo importante.' },
+          { tex: '5.\\ \\text{Asíntotas y extremos}', say: 'Si es racional, sus asíntotas; si es parábola, su vértice.' },
+        ],
+      },
+    ],
+    mistakes: [
+      { wrong: '\\text{corte con}\\ x:\\ \\text{hacer}\\ x=0', right: '\\text{hacer}\\ y=0', why: 'En el eje $x$, la altura $y$ es cero.' },
+      { wrong: '(-4,0)\\ \\text{como corte con el eje y}', right: '(0,-4)', why: 'En el eje $y$ la coordenada $x$ es cero: va primero.' },
+    ],
+    memory: '"Para cortar el eje de una letra, la **otra** letra vale cero".',
+    bridge: 'El área bajo $y=4-x^{2}$ sobre el eje $x$ se integra entre sus cortes: $\\int_{-2}^{2}(4-x^{2})dx$.',
+    glossary: ['intercepto', 'cero'],
+    gen: (r) => modes(r, [
+      (r) => { const m = r.int(1, 5) * r.pick([-1, 1]), x0 = r.int(-4, 4); const b = -m * x0; return num(`¿Dónde corta $y=${co(m)}x${sg(b)}$ al eje $x$ ? Escribe la coordenada $x$.`, x0, 'Haz $y=0$ y despeja.', `$0=${co(m)}x${sg(b)}\\Rightarrow x=${x0}$`) },
+      (r) => { const a = r.int(1, 3), b = r.int(-5, 5), c = r.int(-9, 9); return num(`¿Dónde corta $y=${a === 1 ? '' : a}x^{2}${b === 0 ? '' : `${sg(b)}x`}${sg(c)}$ al eje $y$ ? Escribe la coordenada $y$.`, c, 'Haz $x=0$.', `$y=${c}$`) },
+      (r) => { const p = r.int(1, 6); return num(`¿Cuántos cortes con el eje $x$ tiene $y=x^{2}-${p * p}$ ?`, 2, 'Resuelve $x^{2}=' + p * p + '$.', `$x=\\pm${p}$: dos cortes.`) },
+    ]),
+    challenge: (r) => { const p = r.int(1, 4), q = r.int(1, 4) + p; return num(`¿Cuál es la distancia entre los dos cortes con el eje $x$ de $y=(x+${p})(x-${q})$ ?`, p + q, 'Los cortes son $x=-' + p + '$ y $x=' + q + '$.', `$${q}-(-${p})=${p + q}$`) },
+  },
+  // ------------------------------------------------------------ funciones
+  {
+    unit: 'funciones',
+    section: 'cat',
+    id: 'que-es-funcion',
+    title: 'Qué es una función y cómo se evalúa',
+    idea: 'Una función es una máquina: a cada entrada $x$ le da **una sola** salida $f(x)$.',
+    why: 'Cálculo estudia cómo cambian las funciones. Evaluar $f(a+h)$ es el primer paso de la derivada.',
+    visual: [{ kind: 'table', caption: 'La máquina $f(x)=x^{2}-3x+2$.', head: ['Entra $x$', 'Sale $f(x)$'], rows: [['$0$', '$2$'], ['$1$', '$0$'], ['$2$', '$0$'], ['$3$', '$2$'], ['$-1$', '$6$']] }],
+    rules: [
+      { tex: 'f(x)=x^{2}-3x+2', say: '$f$ es el nombre, $x$ la entrada y la expresión es la regla.' },
+      { tex: 'f(2)=2^{2}-3(2)+2=0', say: 'Evaluar: cambiar **cada** $x$ por el número, con paréntesis.' },
+      { tex: '\\text{prueba de la recta vertical}', say: 'Una gráfica es función si ninguna recta vertical la corta dos veces.' },
+    ],
+    example: {
+      title: 'Evaluar $f(a+h)$ con $f(x)=x^{2}+1$',
+      steps: [
+        { tex: 'f(\\square)=\\square^{2}+1', say: 'La $x$ es solo un hueco donde entra lo que sea.' },
+        { tex: 'f(a+h)=(a+h)^{2}+1', say: 'Entra $a+h$ completo, con paréntesis.' },
+        { tex: '=a^{2}+2ah+h^{2}+1', say: 'Se desarrolla el cuadrado.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'f(x)=x^{2},\\ f(-3)=-9', right: 'f(-3)=(-3)^{2}=9', why: 'Sin paréntesis el cuadrado no le toca al menos.' },
+      { wrong: 'f(a+h)=f(a)+h', right: 'f(a+h)=(a+h)^{2}+1', why: 'Se reemplaza la $x$ por $a+h$ completo.' },
+    ],
+    memory: 'La $x$ es un hueco: "entra lo que te den, con paréntesis".',
+    bridge: 'La derivada por definición empieza calculando $f(x+h)$. Si evalúas bien, el resto es álgebra.',
+    glossary: ['funcion', 'imagen'],
+    gen: (r) => modes(r, [
+      (r) => { const a = r.int(1, 3), b = r.int(-5, 5), c = r.int(-5, 5), x = r.int(-3, 3); return num(`Si $f(x)=${co(a)}x^{2}${b === 0 ? '' : `${sg(b)}x`}${sg(c)}$, calcula $f(${x})$ .`, a * x * x + b * x + c, 'Cambia cada $x$ por el número, con paréntesis.', `$f(${x})=${a * x * x + b * x + c}$`) },
+      (r) => { const a = r.int(2, 5), b = r.int(1, 6); return expr(`Si $f(x)=${a}x+${b}$, escribe $f(x+1)$ en términos de $x$.`, `${a}*(x+1)+${b}`, 'Donde hay $x$, pon $(x+1)$.', `$${a}(x+1)+${b}=${a}x+${a + b}$`) },
+      (r) => choice(r, '¿Cuál de estas relaciones **no** es función de $x$?', '$x^{2}+y^{2}=1$', ['$y=x^{2}$', '$y=|x|$', '$y=\\sqrt{x}$'], 'Busca una $x$ que dé dos $y$.', 'Con $x=0$, $y=\\pm1$: dos salidas.'),
+    ]),
+    challenge: (r) => { const a = r.int(1, 4); return expr(`Si $f(x)=x^{2}$, simplifica $\\frac{f(x+${a})-f(x)}{${a}}$ .`, `2*x+${a}`, 'Desarrolla $(x+' + a + ')^{2}$, resta y divide.', `$\\frac{${2 * a}x+${a * a}}{${a}}=2x+${a}$`) },
+  },
+  {
+    unit: 'funciones',
+    section: 'cat',
+    id: 'composicion',
+    title: 'Composición de funciones',
+    idea: '$(f\\circ g)(x)=f(g(x))$: primero actúa $g$, y lo que sale entra en $f$. Como una cadena de máquinas.',
+    why: 'La regla de la cadena deriva composiciones, y la sustitución en integrales las deshace.',
+    rules: [
+      { tex: '(f\\circ g)(x)=f\\big(g(x)\\big)', say: 'Se lee de derecha a izquierda: primero $g$.' },
+      { tex: 'f\\circ g\\neq g\\circ f', say: 'El orden importa.' },
+    ],
+    example: {
+      title: '$f(x)=x^{2}$, $g(x)=x+3$: calcular $f(g(x))$ y $g(f(x))$',
+      steps: [
+        { tex: 'f(g(x))=f(x+3)=(x+3)^{2}', say: 'Lo de adentro entra completo en $f$.' },
+        { tex: 'g(f(x))=g(x^{2})=x^{2}+3', say: 'Al revés da otra cosa.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'f(g(x))=f(x)\\cdot g(x)', right: 'f(g(x))\\ \\text{es meter}\\ g\\ \\text{dentro de}\\ f', why: 'Componer no es multiplicar.' },
+      { wrong: '(f\\circ g)(2)=f(2)\\ \\text{y luego}\\ g', right: 'g(2)\\ \\text{y luego}\\ f', why: 'La de la derecha actúa primero.' },
+    ],
+    memory: '"De adentro hacia afuera": como pelar una cebolla al revés.',
+    bridge: 'Para derivar $\\sin(x^{2})$ se ve como $f(g(x))$ con $f=\\sin$ y $g=x^{2}$: $\\cos(x^{2})\\cdot2x$.',
+    glossary: ['composicion'],
+    gen: (r) => modes(r, [
+      (r) => { const a = r.int(1, 4), x = r.int(-3, 3); return num(`Si $f(x)=x^{2}$ y $g(x)=x+${a}$, calcula $f(g(${x}))$ .`, (x + a) ** 2, `Primero $g(${x})$.`, `$g(${x})=${x + a}$, $f(${x + a})=${(x + a) ** 2}$`) },
+      (r) => { const a = r.int(1, 4), x = r.int(-3, 3); return num(`Si $f(x)=x^{2}$ y $g(x)=x+${a}$, calcula $g(f(${x}))$ .`, x * x + a, `Primero $f(${x})$.`, `$f(${x})=${x * x}$, $g(${x * x})=${x * x + a}$`) },
+      (r) => { const a = r.int(2, 4), b = r.int(1, 5); return expr(`Si $f(x)=${a}x$ y $g(x)=x+${b}$, escribe $f(g(x))$ .`, `${a}*(x+${b})`, 'Mete $g(x)$ completo donde $f$ tiene la $x$.', `$${a}(x+${b})$`) },
+    ]),
+    challenge: (r) => choice(r,'¿De qué dos funciones es composición $h(x)=\\sqrt{x^{2}+1}$ ?', '$f(x)=\\sqrt{x}$ y $g(x)=x^{2}+1$', ['$f(x)=x^{2}+1$ y $g(x)=\\sqrt{x}$', '$f(x)=\\sqrt{x}$ y $g(x)=x^{2}$', '$f(x)=x+1$ y $g(x)=\\sqrt{x^{2}}$'], 'La de adentro es lo que está debajo de la raíz.', '$h=f(g(x))$ con $g=x^{2}+1$ adentro y $f=\\sqrt{\\ }$ afuera.'),
+  },
+  {
+    unit: 'funciones',
+    section: 'cat',
+    id: 'inversa',
+    title: 'Función inversa',
+    idea: 'La inversa $f^{-1}$ **deshace** lo que hace $f$: si $f(2)=7$, entonces $f^{-1}(7)=2$.',
+    why: '$\\ln$ es la inversa de $e^{x}$ y $\\arcsin$ la de $\\sin$: sus derivadas e integrales son parte del curso.',
+    visual: [{ kind: 'graph', caption: '$f(x)=2x+1$ y su inversa $\\frac{x-1}{2}$ son espejo sobre $y=x$.', curves: [{ expr: '2x+1', label: 'f' }, { expr: '(x-1)/2', label: 'f inversa' }, { expr: 'x', label: 'y=x' }], view: [-5, 5, -5, 5] }],
+    rules: [
+      { tex: 'y=f(x)\\ \\to\\ \\text{intercambiar}\\ x,y\\ \\to\\ \\text{despejar}\\ y', say: 'Receta: se cambian los papeles y se despeja.' },
+      { tex: 'f(f^{-1}(x))=x', say: 'Una deshace a la otra.' },
+      { tex: 'f^{-1}(x)\\neq\\frac{1}{f(x)}', say: 'El $-1$ no es exponente: no es "uno sobre".' },
+    ],
+    example: {
+      title: 'Inversa de $f(x)=2x+1$',
+      steps: [
+        { tex: 'y=2x+1', say: 'Se escribe con $y$.' },
+        { tex: 'x=2y+1', say: 'Se intercambian $x$ y $y$.' },
+        { tex: 'y=\\frac{x-1}{2}', say: 'Se despeja $y$: esa es $f^{-1}(x)$.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'f^{-1}(x)=\\frac{1}{2x+1}', right: 'f^{-1}(x)=\\frac{x-1}{2}', why: 'Inversa no es recíproco.' },
+      { wrong: 'f(x)=x^{2}\\ \\text{tiene inversa en}\\ \\mathbb{R}', right: '\\text{solo en}\\ [0,\\infty)', why: '$2$ y $-2$ dan 4: para deshacer hay que elegir una mitad.' },
+    ],
+    memory: '"Cambia y despeja".',
+    bridge: '$\\frac{d}{dx}\\ln x=\\frac1x$ se demuestra usando que $\\ln$ es la inversa de $e^{x}$.',
+    glossary: ['inversa'],
+    gen: (r) => modes(r, [
+      (r) => { const a = r.int(2, 6), b = r.int(-6, 6); return expr(`Halla la inversa de $f(x)=${a}x${sg(b)}$ .`, `(x-(${b}))/${a}`, 'Cambia $x$ y $y$ y despeja.', `$f^{-1}(x)=\\frac{x${sg(-b)}}{${a}}$`) },
+      (r) => { const a = r.int(2, 6), b = r.int(-6, 6), x = r.int(-3, 4); return num(`Si $f(x)=${a}x${sg(b)}$, ¿cuánto vale $f^{-1}(${a * x + b})$ ?`, x, '¿Qué entrada da esa salida?', `$f(${x})=${a * x + b}$, así que $f^{-1}(${a * x + b})=${x}$.`) },
+      (r) => { const a = r.int(1, 5); return choice(r, `¿Cuál es la inversa de $f(x)=x^{3}+${a}$ ?`, `$\\sqrt[3]{x-${a}}$`, [`$\\sqrt[3]{x}-${a}$`, `$\\frac{1}{x^{3}+${a}}$`, `$(x-${a})^{3}$`], 'Cambia $x$ y $y$, resta y saca raíz cúbica.', `$f^{-1}(x)=\\sqrt[3]{x-${a}}$`) },
+    ]),
+    challenge: () => expr('Halla la inversa de $f(x)=\\frac{x+1}{x-2}$ .', '(2*x+1)/(x-1)', 'Cambia $x$ y $y$, multiplica en cruz y junta las $y$.', '$x(y-2)=y+1\\Rightarrow y(x-1)=2x+1\\Rightarrow f^{-1}(x)=\\frac{2x+1}{x-1}$'),
+  },
+  {
+    unit: 'funciones',
+    section: 'cat',
+    id: 'a-trozos',
+    title: 'Funciones a trozos',
+    idea: 'Una función a trozos usa una regla distinta en cada pedazo del dominio. Para evaluar, primero se mira en qué pedazo cae $x$.',
+    why: 'Los ejercicios de continuidad y de límites laterales están hechos con funciones a trozos.',
+    visual: [{ kind: 'graph', caption: '$f(x)=x^{2}$ si $x<1$, y $f(x)=3-x$ si $x\\geq1$.', curves: [{ expr: 'x < 1 ? x^2 : NaN', label: 'x^2' }, { expr: 'x >= 1 ? 3 - x : NaN', label: '3-x' }], view: [-3, 5, -1, 5], points: [{ x: 1, y: 2, label: '(1,2)' }] }],
+    rules: [
+      { tex: 'f(x)=\\begin{cases}x^{2} & x<1\\\\3-x & x\\geq1\\end{cases}', say: 'Cada renglón: regla y condición.' },
+      { tex: '|x|=\\begin{cases}-x & x<0\\\\x & x\\geq0\\end{cases}', say: 'El valor absoluto es la función a trozos más famosa.' },
+    ],
+    example: {
+      title: 'Evaluar la función de arriba en $x=-2$, $x=1$ y $x=4$',
+      steps: [
+        { tex: 'f(-2)=(-2)^{2}=4', say: '$-2<1$: primera regla.' },
+        { tex: 'f(1)=3-1=2', say: '$1\\geq1$: segunda regla (ahí está el igual).' },
+        { tex: 'f(4)=3-4=-1', say: '$4\\geq1$: segunda regla.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'f(1)=1^{2}=1', right: 'f(1)=3-1=2', why: 'El 1 pertenece al renglón que tiene el $\\geq$.' },
+      { wrong: '\\text{usar las dos reglas}', right: '\\text{solo la de su pedazo}', why: 'Cada $x$ cae en un solo renglón.' },
+    ],
+    memory: '"Primero ¿dónde cae?, luego ¿qué regla?".',
+    bridge: 'Para que la función de arriba sea continua en 1, los dos trozos deben llegar al mismo valor: $\\lim_{x\\to1^{-}}x^{2}=1\\neq2$. Hay un salto.',
+    glossary: ['a-trozos'],
+    gen: (r) => modes(r, [
+      (r) => { const c = r.int(-1, 2), x = r.int(-3, 4); const v = x < c ? x * x : 2 * x + 1; return num(`Si $f(x)=x^{2}$ para $x<${c}$ y $f(x)=2x+1$ para $x\\geq${c}$, calcula $f(${x})$ .`, v, `¿${x} es menor que ${c}?`, `$f(${x})=${v}$`) },
+      (r) => { const x = r.int(-6, 6); return num(`Usa la definición a trozos de $|x|$ para calcular $|${x}|$ .`, Math.abs(x), 'Si es negativo, se usa $-x$.', `$${Math.abs(x)}$`) },
+    ]),
+    challenge: (r) => { const c = r.int(1, 3); return num(`¿Qué valor de $k$ hace continua $f(x)=x+k$ si $x<${c}$ y $f(x)=x^{2}$ si $x\\geq${c}$ ?`, c * c - c, `Los dos trozos deben valer lo mismo en $x=${c}$.`, `$${c}+k=${c * c}\\Rightarrow k=${c * c - c}$`) },
+  },
+  // ------------------------------------------------------------ gráficas
+  {
+    unit: 'graficas',
+    section: 'cat',
+    id: 'transformaciones',
+    title: 'Mover, estirar y reflejar gráficas',
+    idea: 'Lo que se suma **afuera** mueve vertical; lo que se suma **adentro** mueve horizontal (al revés de lo que parece).',
+    why: 'Con un catálogo pequeño de formas y estas reglas puedes dibujar casi cualquier función del curso sin tabla de valores.',
+    visual: [{ kind: 'transform', caption: 'Mueve los controles y mira cómo cambia $y=a\\,f(x-h)+k$.', base: 'sqrt' }],
+    rules: [
+      { tex: 'f(x)+k', say: 'Sube $k$ (baja si $k<0$).' },
+      { tex: 'f(x-h)', say: 'Se mueve $h$ a la **derecha**. $f(x+2)$ va a la izquierda.' },
+      { tex: '-f(x)', say: 'Se refleja sobre el eje $x$ (de cabeza).' },
+      { tex: 'f(-x)', say: 'Se refleja sobre el eje $y$ (espejo).' },
+      { tex: 'a\\,f(x),\\ a>1', say: 'Se estira verticalmente; con $0<a<1$ se aplasta.' },
+    ],
+    example: {
+      title: 'Dibujar $y=-(x-2)^{2}+3$ desde $y=x^{2}$',
+      steps: [
+        { tex: 'x^{2}\\to(x-2)^{2}', say: '2 a la derecha: vértice en $(2,0)$.' },
+        { tex: '\\to-(x-2)^{2}', say: 'De cabeza: abre hacia abajo.' },
+        { tex: '\\to-(x-2)^{2}+3', say: 'Sube 3: vértice en $(2,3)$.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'f(x-3)\\ \\text{va a la izquierda}', right: '\\text{va a la derecha}', why: 'Para que adentro valga lo mismo que antes, $x$ debe ser 3 más grande.' },
+      { wrong: '2f(x)\\ \\text{la mueve 2 arriba}', right: '\\text{la estira al doble}', why: 'Multiplicar estira; sumar mueve.' },
+    ],
+    memory: 'Afuera: obedece (sube lo que dice). Adentro: lleva la contraria.',
+    bridge: 'Reconocer $y=\\sqrt{x-1}+2$ como la raíz movida ayuda a plantear áreas y volúmenes sin graficadora.',
+    glossary: ['transformacion'],
+    gen: (r) => modes(r, [
+      (r) => { const h = r.int(1, 5) * r.pick([-1, 1]); return choice(r, `¿Hacia dónde se mueve $y=x^{2}$ para obtener $y=(x${sg(-h)})^{2}$ ?`, `${Math.abs(h)} a la ${h > 0 ? 'derecha' : 'izquierda'}`, [`${Math.abs(h)} a la ${h > 0 ? 'izquierda' : 'derecha'}`, `${Math.abs(h)} hacia arriba`, `${Math.abs(h)} hacia abajo`], 'Adentro: al revés del signo.', `$x${sg(-h)}=0$ cuando $x=${h}$.`) },
+      (r) => { const h = r.int(-4, 4), k = r.int(-4, 4); return num(`¿Cuál es la coordenada $y$ del vértice de $y=(x${sg(-h)})^{2}${sg(k)}$ ?`, k, 'Lo de afuera es la altura.', `Vértice $(${h},${k})$.`) },
+      (r) => choice(r, '¿Qué le pasa a la gráfica de $y=\\sqrt{x}$ si se cambia por $y=-\\sqrt{x}$ ?', 'Se refleja sobre el eje $x$', ['Se refleja sobre el eje $y$', 'Se mueve a la izquierda', 'No cambia'], 'El menos está afuera.', 'Todas las alturas cambian de signo.'),
+    ]),
+    challenge: (r) => { const h = r.int(-3, 3), k = r.int(-3, 3); return choice(r, `¿Cuál es el punto donde empieza la gráfica de $y=\\sqrt{x${sg(-h)}}${sg(k)}$ ?`, `$(${h},${k})$`, [`$(${-h},${k})$`, `$(${h},${-k})$`, `$(${k},${h})$`], 'La raíz empieza donde lo de adentro vale cero.', `$x=${h}$, $y=${k}$.`) },
+  },
+  {
+    unit: 'graficas',
+    section: 'cat',
+    id: 'par-impar',
+    title: 'Funciones pares e impares (simetría)',
+    idea: 'Par: espejo en el eje $y$, $f(-x)=f(x)$. Impar: giro de media vuelta en el origen, $f(-x)=-f(x)$.',
+    why: 'Ahorra la mitad del trabajo: $\\int_{-a}^{a}$ de una impar es 0 y de una par es el doble de $\\int_{0}^{a}$.',
+    visual: [{ kind: 'graph', caption: '$x^{2}$ es par (espejo) y $x^{3}$ es impar (simétrica respecto al origen).', curves: [{ expr: 'x^2', label: 'x^2 par' }, { expr: 'x^3', label: 'x^3 impar' }], view: [-3, 3, -4, 4] }],
+    rules: [
+      { tex: 'f(-x)=f(x)\\ \\text{(par)}', say: 'Ejemplos: $x^{2}$, $x^{4}$, $\\cos x$, $|x|$.' },
+      { tex: 'f(-x)=-f(x)\\ \\text{(impar)}', say: 'Ejemplos: $x$, $x^{3}$, $\\sin x$, $\\frac1x$.' },
+      { tex: '\\text{la mayoría: ni par ni impar}', say: 'Como $x^{2}+x$.' },
+    ],
+    example: {
+      title: '¿Es par o impar $f(x)=x^{3}-x$ ?',
+      steps: [
+        { tex: 'f(-x)=(-x)^{3}-(-x)', say: 'Se evalúa en $-x$.' },
+        { tex: '=-x^{3}+x', say: 'Potencia impar conserva el menos.' },
+        { tex: '=-(x^{3}-x)=-f(x)', say: 'Es $-f(x)$: es impar.' },
+      ],
+    },
+    mistakes: [
+      { wrong: '\\text{par = tiene números pares}', right: '\\text{par = simétrica en el eje}\\ y', why: '$x^{2}+1$ es par, $x^{2}+x$ no, aunque los dos tengan un 2.' },
+      { wrong: 'f(-x)=-f(x)\\ \\text{para}\\ x^{2}', right: 'f(-x)=x^{2}=f(x)', why: 'El cuadrado borra el signo.' },
+    ],
+    memory: '**P**ar = es**P**ejo. **I**mpar = g**I**ro.',
+    bridge: '$\\int_{-\\pi}^{\\pi}\\sin x\\,dx=0$ sin calcular nada: el seno es impar.',
+    glossary: ['par', 'impar', 'simetria'],
+    gen: (r) => modes(r, [
+      (r) => { const t = r.pick([['$x^{4}-3x^{2}$', 'Par'], ['$x^{5}+x$', 'Impar'], ['$x^{2}+x$', 'Ni par ni impar'], ['$\\cos x$', 'Par'], ['$\\sin x$', 'Impar'], ['$x^{3}+1$', 'Ni par ni impar'], ['$\\frac{1}{x}$', 'Impar']]); return choice(r, `¿Cómo es ${t[0]} ?`, t[1], ['Par', 'Impar', 'Ni par ni impar'], 'Calcula $f(-x)$ y compáralo.', `${t[0]} es ${t[1].toLowerCase()}.`) },
+      (r) => { const a = r.int(1, 5); return num(`Calcula $\\int_{-${a}}^{${a}}x^{3}\\,dx$ sin integrar (usa la simetría).`, 0, '$x^{3}$ es impar.', 'Las áreas a cada lado se cancelan: $0$.') },
+      (r) => { const a = r.int(1, 6), v = r.int(-9, 9); return num(`Si $f$ es par y $f(${a})=${v}$, ¿cuánto vale $f(-${a})$ ?`, v, 'Par: $f(-x)=f(x)$.', `$f(-${a})=${v}$`) },
+    ]),
+    challenge: (r) => { const a = r.int(1, 6), v = r.int(1, 9); return num(`Si $f$ es impar y $f(${a})=${v}$, ¿cuánto vale $f(-${a})+f(0)$ ?`, -v, 'Una impar definida en 0 cumple $f(0)=-f(0)$.', `$-${v}+0=-${v}$`) },
+  },
+  {
+    unit: 'graficas',
+    section: 'cat',
+    id: 'leer-grafica',
+    title: 'Leer una gráfica: crece, decrece, máximos y mínimos',
+    idea: 'Se lee de izquierda a derecha: si sube, **crece**; si baja, **decrece**; las cimas son máximos y los valles, mínimos.',
+    why: 'Toda la parte de aplicaciones de la derivada consiste en encontrar con fórmulas lo que aquí se ve con los ojos.',
+    visual: [{ kind: 'graph', caption: '$y=x^{3}-3x$: sube, tiene una cima en $x=-1$, baja, un valle en $x=1$ y vuelve a subir.', curves: [{ expr: 'x^3-3x', label: 'y' }], view: [-3, 3, -4, 4], points: [{ x: -1, y: 2, label: 'máx (-1,2)' }, { x: 1, y: -2, label: 'mín (1,-2)' }] }],
+    rules: [
+      { tex: '\\text{crece en}\\ (-\\infty,-1)\\cup(1,\\infty)', say: 'Los intervalos se dan con las $x$, no con las $y$.' },
+      { tex: '\\text{máximo local en}\\ x=-1,\\ \\text{valor}\\ 2', say: 'Se dice **dónde** ($x$) y **cuánto** ($y$).' },
+    ],
+    example: {
+      title: 'Describir $y=x^{3}-3x$',
+      steps: [
+        { tex: '\\nearrow\\ \\text{hasta}\\ x=-1', say: 'Sube hasta la cima.' },
+        { tex: '\\searrow\\ \\text{de}\\ -1\\ \\text{a}\\ 1', say: 'Baja hasta el valle.' },
+        { tex: '\\nearrow\\ \\text{desde}\\ x=1', say: 'Sube para siempre.' },
+      ],
+    },
+    mistakes: [
+      { wrong: '\\text{crece en}\\ (-2,2)\\ \\text{(valores de}\\ y)', right: '\\text{en intervalos de}\\ x', why: 'Crecer se describe con el eje horizontal.' },
+      { wrong: '\\text{máximo local = el punto más alto de todo}', right: '\\text{el más alto de su vecindario}', why: 'Una cima local puede ser más baja que otra parte de la gráfica.' },
+    ],
+    memory: 'Lee como un camino: subidas, bajadas, cimas y valles.',
+    bridge: 'En Cálculo: $f\'>0$ es "sube", $f\'<0$ es "baja" y $f\'=0$ marca cimas y valles.',
+    glossary: ['creciente', 'maximo', 'minimo'],
+    gen: (r) => modes(r, [
+      (r) => choice(r, 'En $y=x^{2}$, ¿dónde decrece la función?', '$(-\\infty,0)$', ['$(0,\\infty)$', '$(-\\infty,\\infty)$', 'En ningún lado'], 'Recorre la parábola de izquierda a derecha.', 'Baja hasta el vértice en $x=0$.'),
+      (r) => { const h = r.int(-4, 4), k = r.int(-4, 4); return num(`¿Cuál es el valor mínimo de $y=(x${sg(-h)})^{2}${sg(k)}$ ?`, k, 'El vértice es el punto más bajo.', `Mínimo $${k}$ en $x=${h}$.`) },
+      (r) => choice(r, '¿Dónde tiene un máximo local $y=x^{3}-3x$ ?', '$x=-1$', ['$x=1$', '$x=0$', '$x=3$'], 'Mira la gráfica: la cima.', 'En $x=-1$, con $y=2$.'),
+    ]),
+    challenge: (r) => { const h = r.int(-3, 3), k = r.int(1, 6); return num(`¿Cuál es el valor **máximo** de $y=${k}-(x${sg(-h)})^{2}$ ?`, k, 'Es una parábola de cabeza.', `Máximo $${k}$ en $x=${h}$.`) },
+  },
+  // ------------------------------------------------------------ polinomios
+  {
+    unit: 'polinomios',
+    section: 'alg',
+    id: 'division-sintetica',
+    title: 'División de polinomios y división sintética',
+    idea: 'Dividir polinomios es como dividir números: cociente y residuo. Para dividir entre $x-c$ hay un atajo: la división sintética.',
+    why: 'Sirve para factorizar cúbicas, hallar asíntotas oblicuas y preparar integrales de fracciones "impropias".',
+    visual: [{ kind: 'table', caption: 'División sintética de $x^{3}-6x^{2}+11x-6$ entre $x-1$.', head: ['$c=1$', '$1$', '$-6$', '$11$', '$-6$'], rows: [['', '', '$1$', '$-5$', '$6$'], ['', '$1$', '$-5$', '$6$', '$0$']] }],
+    rules: [
+      { tex: 'P(x)=(x-c)\\,Q(x)+R', say: 'Dividendo = divisor por cociente más residuo.' },
+      { tex: '\\text{baja, multiplica por}\\ c,\\ \\text{suma}', say: 'Los tres movimientos de la división sintética, de izquierda a derecha.' },
+    ],
+    example: {
+      title: 'Dividir $x^{3}-6x^{2}+11x-6$ entre $x-1$',
+      steps: [
+        { tex: '1\\ \\big|\\ 1\\quad-6\\quad11\\quad-6', say: 'Se escriben los coeficientes y $c=1$.' },
+        { tex: '1\\to1\\cdot1=1\\to-6+1=-5', say: 'Se baja el 1, se multiplica por $c$ y se suma al siguiente.' },
+        { tex: '-5\\cdot1=-5\\to11-5=6\\to6\\cdot1=6\\to-6+6=0', say: 'Se repite. El último número es el residuo: 0.' },
+        { tex: 'x^{2}-5x+6=(x-2)(x-3)', say: 'Cociente. Así que $P(x)=(x-1)(x-2)(x-3)$.' },
+      ],
+    },
+    mistakes: [
+      { wrong: '\\text{omitir coeficientes cero}', right: 'x^{3}+1\\to1\\quad0\\quad0\\quad1', why: 'Cada potencia necesita su lugar, aunque valga cero.' },
+      { wrong: '\\text{dividir entre}\\ x+2\\ \\text{con}\\ c=2', right: 'c=-2', why: '$x+2=x-(-2)$.' },
+    ],
+    memory: '"Baja, multiplica, suma" (y no olvides los ceros).',
+    bridge: '$\\int\\frac{x^{2}+1}{x-1}dx$: primero se divide, $x+1+\\frac{2}{x-1}$, y luego se integra fácil.',
+    glossary: ['cociente', 'residuo'],
+    gen: (r) => modes(r, [
+      (r) => { const c = r.int(-3, 3), [a, b, d] = [r.int(1, 3), r.int(-5, 5), r.int(-5, 5)]; const R = a * c * c + b * c + d; return num(`¿Cuál es el residuo de dividir $${co(a)}x^{2}${b === 0 ? '' : `${sg(b)}x`}${sg(d)}$ entre $${xp(-c)}$ ?`, R, 'Haz la división sintética, o evalúa en $c$ (teorema del residuo).', `$P(${c})=${R}$`) },
+      (r) => { const p = r.int(-4, 4), q = r.int(-4, 4); return expr(`Divide $x^{2}${sg(-(p + q))}x${sg(p * q)}$ entre $${xp(-p)}$ .`, `x-(${q})`, 'División sintética con $c=' + p + '$.', `$${xp(-q)}$`) },
+    ]),
+    challenge: (r) => { const [p, q, s] = [1, r.int(2, 3), -r.int(1, 3)]; const b = -(p + q + s), c = p * q + p * s + q * s, d = -p * q * s; return expr(`Sabiendo que $x=1$ es raíz, factoriza $x^{3}${st(b, 'x^{2}')}${st(c, 'x')}${sg(d)}$ .`, `(x-1)*(x-${q})*(x+${-s})`, 'Divide entre $x-1$ y factoriza el cociente.', `$(x-1)(x-${q})(x+${-s})$`) },
+  },
+  {
+    unit: 'polinomios',
+    section: 'alg',
+    id: 'ceros',
+    title: 'Ceros de un polinomio y teorema del factor',
+    idea: 'Si $P(c)=0$, entonces $(x-c)$ es un factor. Los candidatos a ceros enteros son los divisores del término independiente.',
+    why: 'Encontrar los ceros es encontrar cortes, puntos críticos y raíces de denominadores en fracciones parciales.',
+    visual: [{ kind: 'graph', caption: '$P(x)=x^{3}-x^{2}-4x+4$ corta el eje en $-2$, $1$ y $2$.', curves: [{ expr: 'x^3-x^2-4x+4', label: 'P' }], view: [-3, 3, -6, 8], points: [{ x: -2, y: 0, label: '-2' }, { x: 1, y: 0, label: '1' }, { x: 2, y: 0, label: '2' }] }],
+    rules: [
+      { tex: 'P(c)=0\\iff(x-c)\\ \\text{divide a}\\ P', say: '**Teorema del factor**.' },
+      { tex: 'P(c)=\\text{residuo de}\\ P\\div(x-c)', say: '**Teorema del residuo**: evaluar es más rápido que dividir.' },
+      { tex: '\\text{candidatos}:\\ \\pm\\text{divisores de}\\ a_{0}', say: 'Si los coeficientes son enteros y el principal es 1.' },
+    ],
+    example: {
+      title: 'Ceros de $x^{3}-x^{2}-4x+4$',
+      steps: [
+        { tex: '\\pm1,\\pm2,\\pm4', say: 'Divisores de 4.' },
+        { tex: 'P(1)=1-1-4+4=0', say: 'El 1 funciona.' },
+        { tex: 'x^{2}(x-1)-4(x-1)=(x-1)(x^{2}-4)', say: 'Agrupando (o con división sintética).' },
+        { tex: '(x-1)(x-2)(x+2)', say: 'Ceros: $1$, $2$ y $-2$.' },
+      ],
+    },
+    mistakes: [
+      { wrong: 'P(-2)=0\\Rightarrow(x-2)\\ \\text{es factor}', right: '(x+2)', why: 'El factor es $x-c$ con $c=-2$.' },
+      { wrong: '\\text{un polinomio de grado 3 tiene 3 cortes siempre}', right: '\\text{a lo sumo 3}', why: 'Puede tener ceros repetidos o no reales.' },
+    ],
+    memory: '"Si al evaluar da cero, encontraste un factor".',
+    bridge: 'Para integrar $\\frac{1}{x^{3}-x}$ hay que factorizar el denominador: $x(x-1)(x+1)$.',
+    glossary: ['cero', 'factor'],
+    gen: (r) => modes(r, [
+      (r) => { const [a, b, c] = [r.int(-4, 4), r.int(-4, 4), r.int(-4, 4)], x = r.int(-2, 2); return num(`Si $P(x)=x^{3}${st(a, 'x^{2}')}${st(b, 'x')}${sg(c)}$, calcula $P(${x})$ .`, x ** 3 + a * x * x + b * x + c, 'Sustituye con paréntesis.', `$P(${x})=${x ** 3 + a * x * x + b * x + c}$`) },
+      (r) => { const c = r.int(-4, 4) || 1; return choice(r, `Si $P(${c})=0$, ¿qué factor tiene $P$ ?`, `$${xp(-c)}$`, [`$${xp(c)}$`, `$x$`, `$${c}x$`], 'El factor es $x-c$.', `$x-(${c})$`) },
+      (r) => { const [p, q, s] = [r.int(-3, -1), r.int(1, 2), r.int(3, 4)]; return num(`¿Cuál es la suma de los ceros de $(x${sg(-p)})(x${sg(-q)})(x${sg(-s)})$ ?`, p + q + s, 'Cada factor $x-c$ da el cero $c$.', `$${p}+${q}+${s}=${p + q + s}$`) },
+    ]),
+    challenge: (r) => { const k = r.int(1, 4); return num(`¿Qué valor de $m$ hace que $x-${k}$ sea factor de $x^{2}+mx-${2 * k * k}$ ?`, k, `Debe cumplirse $P(${k})=0$: sustituye y despeja $m$.`, `$${k * k}+${k}m-${2 * k * k}=0\\Rightarrow m=${k}$`) },
+  },
+  {
+    unit: 'polinomios',
+    section: 'cat',
+    id: 'asintotas',
+    title: 'Funciones racionales y asíntotas',
+    idea: 'Asíntota vertical: donde el denominador se anula (y no se cancela). Horizontal: se comparan los grados de arriba y de abajo.',
+    why: 'Las asíntotas son límites infinitos o al infinito: el capítulo de límites las calcula formalmente.',
+    visual: [{ kind: 'graph', caption: '$y=\\frac{2x+1}{x-3}$: asíntota vertical $x=3$ y horizontal $y=2$.', curves: [{ expr: '(2x+1)/(x-3)', label: 'y' }, { expr: '2', label: 'y=2' }], view: [-6, 12, -8, 12] }],
+    rules: [
+      { tex: 'Q(a)=0,\\ P(a)\\neq0\\Rightarrow x=a', say: '**Vertical**: cero del denominador que no es cero del numerador.' },
+      { tex: '\\text{grado}\\ P<\\text{grado}\\ Q\\Rightarrow y=0', say: 'Abajo manda: la función se aplasta a cero.' },
+      { tex: '\\text{grado}\\ P=\\text{grado}\\ Q\\Rightarrow y=\\frac{a_{n}}{b_{n}}', say: 'Mismo grado: cociente de los coeficientes principales.' },
+      { tex: '\\text{grado}\\ P>\\text{grado}\\ Q\\Rightarrow\\text{no hay horizontal}', say: 'Arriba manda: crece sin parar (puede haber oblicua).' },
+    ],
+    example: {
+      title: 'Asíntotas de $y=\\frac{3x^{2}-1}{x^{2}-4}$',
+      steps: [
+        { tex: 'x^{2}-4=0\\Rightarrow x=\\pm2', say: 'Verticales: $x=2$ y $x=-2$ (arriba no se anulan).' },
+        { tex: '\\text{grados iguales (2 y 2)}', say: 'Se comparan los grados.' },
+        { tex: 'y=\\frac31=3', say: 'Horizontal: $y=3$.' },
+      ],
+    },
+    mistakes: [
+      { wrong: '\\frac{x^{2}-4}{x-2}\\ \\text{tiene asíntota en}\\ x=2', right: '\\text{tiene un hueco}', why: 'Se cancela: es $x+2$ con un punto faltante.' },
+      { wrong: '\\frac{x}{x^{2}+1}\\ \\text{tiene vertical}', right: '\\text{no tiene}', why: '$x^{2}+1$ nunca es cero.' },
+    ],
+    memory: 'Vertical: "el de abajo se hace cero". Horizontal: "gana el de mayor grado".',
+    bridge: '$\\lim_{x\\to3^{+}}\\frac{2x+1}{x-3}=+\\infty$ y $\\lim_{x\\to\\infty}\\frac{2x+1}{x-3}=2$: son las asíntotas dichas con límites.',
+    glossary: ['asintota', 'racional'],
+    gen: (r) => modes(r, [
+      (r) => { const a = r.int(-5, 5) || 2, b = r.int(1, 6); return num(`¿Dónde está la asíntota vertical de $y=\\frac{${b}}{${xp(-a)}}$ ? Escribe el valor de $x$.`, a, 'Iguala el denominador a cero.', `$x=${a}$`) },
+      (r) => { const a = r.int(1, 6), b = r.int(1, 5), c = r.int(1, 5); return num(`¿Cuál es la asíntota horizontal de $y=\\frac{${a}x+${c}}{${b}x-1}$ ? Escribe el valor de $y$.`, a / b, 'Mismo grado: divide los coeficientes principales.', `$y=${fracTex(a, b)}$`, fracText(a, b)) },
+      (r) => { const a = r.int(1, 6); return num(`¿Cuál es la asíntota horizontal de $y=\\frac{${co(a)}x+1}{x^{2}+1}$ ?`, 0, 'Abajo tiene mayor grado.', '$y=0$') },
+    ]),
+    challenge: (r) => { const a = r.int(1, 4), b = r.int(1, 4) + a; return num(`¿Cuántas asíntotas **verticales** tiene $y=\\frac{x-${a}}{(x-${a})(x-${b})}$ ?`, 1, 'Simplifica primero.', `Se cancela $x-${a}$ (hueco); queda solo $x=${b}$.`) },
+  },
+]
+

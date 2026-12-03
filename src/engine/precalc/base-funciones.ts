@@ -1,6 +1,6 @@
-/* Fundamentos más allá del álgebra: números, plano, funciones y sus gráficas. */
-import type { Lesson } from './algebra'
-import { numberOf, sameExpr } from './quiz'
+/* Pre-cálculo más allá del álgebra: números, plano, funciones y sus gráficas (ids fijos: hay progreso guardado). */
+import { numberOf, sameExpr } from '../quiz'
+import type { BaseLesson } from './base'
 
 const num = (expected: number) => (a: string) => {
   const v = numberOf(a)
@@ -14,10 +14,9 @@ const sg = (n: number) => (n === 0 ? '' : n > 0 ? `+${n}` : `${n}`)
 const answer = (prompt: string, value: number, hint: string, explain: string) => ({ prompt, expected: `${value}`, hint, explain, kind: 'num' as const, check: num(value) })
 const formula = (prompt: string, expected: string, hint: string, explain: string) => ({ prompt, expected, hint, explain, kind: 'expr' as const, check: (a: string) => sameExpr(a, expected, 'x') })
 
-export const FOUNDATION_LESSONS: Lesson[] = [
+export const FOUNDATION_LESSONS: BaseLesson[] = [
   {
     id: 'intervalos',
-    unit: 'funciones',
     title: 'Números reales e intervalos',
     why: 'Los límites, los dominios y las respuestas de optimización se dan como intervalos: hay que leerlos sin dudar.',
     rules: [
@@ -44,7 +43,6 @@ export const FOUNDATION_LESSONS: Lesson[] = [
   },
   {
     id: 'desigualdades',
-    unit: 'funciones',
     title: 'Desigualdades y valor absoluto',
     why: 'Para hallar dominios y saber dónde una derivada es positiva hay que resolver desigualdades.',
     rules: [
@@ -74,7 +72,6 @@ export const FOUNDATION_LESSONS: Lesson[] = [
   },
   {
     id: 'plano',
-    unit: 'funciones',
     title: 'Plano cartesiano y producto cartesiano',
     why: 'Una gráfica es un conjunto de parejas ordenadas. Entender las parejas es entender las gráficas.',
     rules: [
@@ -105,7 +102,6 @@ export const FOUNDATION_LESSONS: Lesson[] = [
   },
   {
     id: 'funciones',
-    unit: 'funciones',
     title: 'Funciones: dominio y rango',
     why: 'Cálculo es estudiar funciones. Antes de derivar o integrar hay que saber dónde existen.',
     rules: [
@@ -135,7 +131,6 @@ export const FOUNDATION_LESSONS: Lesson[] = [
   },
   {
     id: 'rectas',
-    unit: 'funciones',
     title: 'La recta',
     why: 'La derivada es la pendiente de una recta. Si la recta no está clara, la derivada tampoco.',
     rules: [
@@ -165,7 +160,6 @@ export const FOUNDATION_LESSONS: Lesson[] = [
   },
   {
     id: 'cuadratica',
-    unit: 'funciones',
     title: 'La función cuadrática',
     why: 'La parábola es la primera curva en la que se ven máximos, mínimos, rectas tangentes y áreas.',
     rules: [
@@ -200,7 +194,6 @@ export const FOUNDATION_LESSONS: Lesson[] = [
   },
   {
     id: 'otras',
-    unit: 'funciones',
     title: 'Raíz, racional, exponencial y logaritmo',
     why: 'Son las demás piezas con las que se arman los ejercicios de límites, derivadas e integrales.',
     rules: [

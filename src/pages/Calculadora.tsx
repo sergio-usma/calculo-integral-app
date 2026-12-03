@@ -21,6 +21,9 @@ import type { View } from '../graph/plane'
 import { encodeShare } from '../graph/persist'
 import { getItem, parseJson, setItem } from '../storage'
 import type { Step } from '../engine/types'
+import { calcDoc } from '../print/builders'
+import { usePrintable } from '../print/PrintContext'
+import type { Printable } from '../print/PrintContext'
 
 const HISTORY_KEY = 'ci.calc.history'
 const HISTORY_MAX = 12
@@ -245,6 +248,13 @@ export function Calculadora() {
   const fields = FIELDS[op] ?? []
   const plot = result?.plot
   const view = useMemo(() => (plot ? viewOf(plot) : null), [plot])
+  // Con un resultado a la vista, se puede llevar en PDF; el QR vuelve a abrir esta misma operación.
+  const printable = useMemo<Printable | null>(() => {
+    if (!result) return null
+    const href = `/calculadora?${new URLSearchParams({ op, q: resultFor, p: JSON.stringify(params) })}`
+    return { what: 'este cálculo', options: ['notes'], build: () => calcDoc(result, href, view as [number, number, number, number] | null) }
+  }, [result, resultFor, op, params, view])
+  usePrintable(printable)
 
   return (
     <div className="page calculadora">

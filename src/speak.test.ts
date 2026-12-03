@@ -25,7 +25,7 @@ describe('título de la pestaña', () => {
     expect(pageTitle('/calculo-2/examen')).toMatch(/^Examen · /)
     expect(pageTitle('/consultar/tarjetas')).toMatch(/^Tarjetas · /)
     expect(pageTitle('/calculo-2/resueltos/4')).toMatch(/^Ejercicio resuelto · /)
-    expect(pageTitle('/fundamentos/leccion/signos')).toMatch(/^Lección · /)
+    expect(pageTitle('/precalculo/leccion/signos')).toMatch(/^Lección · /)
     expect(pageTitle('/calculo-1')).toMatch(/^Cálculo I · /)
     expect(pageTitle('/nada')).toMatch(/^Página no encontrada/)
   })

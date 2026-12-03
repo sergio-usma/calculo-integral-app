@@ -25,6 +25,19 @@ export function rateCard(id: string, rating: 'know' | 'doubt' | 'no') {
 }
 export const resetCards = () => removeItem('ci.leitner')
 
+/** Repaso espaciado de Pre-cálculo: una lección fallada vuelve como tarjeta `pc:<lección>` en el mismo sistema de cajas. */
+const REVIEW = 'pc:'
+export function reviewLesson(id: string, ok: boolean) {
+  const key = REVIEW + id
+  if (!ok) rateCard(key, 'no')
+  else if (getCards()[key]) rateCard(key, 'know')
+}
+/** Lecciones que toca repasar ya (las que se fallaron y todavía no se aciertan varias veces seguidas). */
+export const dueLessons = (cards: Record<string, Card> = getCards(), now = Date.now()) =>
+  Object.entries(cards)
+    .filter(([k, c]) => k.startsWith(REVIEW) && c.box < BOX_MIN.length - 1 && c.due <= now)
+    .map(([k]) => k.slice(REVIEW.length))
+
 export interface AlgScore {
   ok: number
   total: number

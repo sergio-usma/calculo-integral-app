@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Inline } from '../components/Tex'
 import { Row } from '../components/Sheet'
-import { counter, getAlg, getCards, currentStreak, getPlan, savePlan } from '../app-storage'
+import { counter, dueLessons, getAlg, getCards, currentStreak, getPlan, savePlan } from '../app-storage'
 import { ALL_ENTRIES } from '../content/cheatsheet'
 import { lessonHref } from '../courses'
 import { LESSONS } from '../engine/algebra'
 
 const PLAN: { when: string; what: string; link?: string; to?: string }[] = [
-  { when: 'Bloque 1 · 15 min', what: 'Diagnóstico de fundamentos y repaso de la lección más débil.', link: 'Fundamentos', to: '/fundamentos' },
+  { when: 'Bloque 1 · 15 min', what: 'Diagnóstico de pre-cálculo y repaso de la lección más débil.', link: 'Pre-cálculo', to: '/precalculo' },
   { when: 'Bloque 2 · 15 min', what: 'Ejercicios resueltos 1 y 2, línea por línea y con «Modo foco».', link: 'Ejercicios resueltos', to: '/calculo-2' },
   { when: 'Pausa · 3 min', what: 'Levántate, toma agua, mira lejos. No uses el celular.' },
   { when: 'Bloque 3 · 15 min', what: 'Ejercicios 3 y 4 (exponencial y por partes). Dos tarjetas de memoria al terminar.', link: 'Tarjetas', to: '/consultar/tarjetas' },
@@ -22,7 +22,7 @@ const PLAN: { when: string; what: string; link?: string; to?: string }[] = [
 ]
 
 const PLAN_1: typeof PLAN = [
-  { when: 'Bloque 1 · 15 min', what: 'Repasa funciones y factorización: sin eso los límites no salen.', link: 'Fundamentos', to: '/fundamentos' },
+  { when: 'Bloque 1 · 15 min', what: 'Repasa funciones y factorización: sin eso los límites no salen.', link: 'Pre-cálculo', to: '/precalculo' },
   { when: 'Bloque 2 · 15 min', what: 'Límites 1, 2 y 3, línea por línea.', link: 'Límite con factorización', to: '/calculo-1/resueltos/101' },
   { when: 'Bloque 3 · 15 min', what: 'Derivada por definición y la secante que se vuelve tangente (pestaña «Gráfica»).', link: 'Derivada por definición', to: '/calculo-1/resueltos/105?tab=graph' },
   { when: 'Bloque 4 · 20 min', what: 'Rectas tangente, normal y paralela. Hazlo entero en papel.', link: 'Rectas', to: '/calculo-1/resueltos/107' },
@@ -69,9 +69,19 @@ export function Study() {
           <div><dt>Fórmulas dominadas</dt><dd>{known}/{ALL_ENTRIES.length}</dd></div>
         </dl>
       </Row>
-      <Row rule margin={<h2>Fundamentos</h2>}>
+      <Row rule margin={<h2>Pre-cálculo</h2>}>
+        {dueLessons(cards).length > 0 && (
+          <p className="note tip">
+            <b>Para repasar hoy:</b> {dueLessons(cards).map((id) => LESSONS.find((l) => l.id === id)).filter((l) => !!l).map((l, i) => (
+              <span key={l!.id}>{i ? ' · ' : ''}<Link to={lessonHref(l!.id)}>Repasa: {l!.title}</Link></span>
+            ))}
+          </p>
+        )}
+        <p className="muted">
+          {LESSONS.filter((l) => alg[l.id]).length} de {LESSONS.length} temas practicados. <Link to="/precalculo">Ver el mapa completo</Link>
+        </p>
         <ul className="nb-list">
-          {LESSONS.map((l) => (
+          {LESSONS.filter((l) => alg[l.id]).map((l) => (
             <li key={l.id}>
               <Link className="nb-item nb-pair" to={lessonHref(l.id)}>
                 <span className="nb-title">{l.title}</span>

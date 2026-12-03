@@ -1,7 +1,7 @@
 /* La ruta de aprendizaje: todo el temario, de cero a integrales, en el orden en que se estudia.
    Es solo un orden sobre lo que ya existe (lecciones y familias de ejercicios); no guarda nada propio:
    el avance sale del dominio por ejercicio y de los aciertos en las lecciones. */
-import { LESSONS } from './engine/algebra'
+import { LESSONS, UNITS, lessonsOf } from './engine/algebra'
 import { familiesIn, familyInfo, lessonHref, solvedHref } from './courses'
 import type { ModuleId } from './courses'
 import type { AlgScore } from './app-storage'
@@ -20,19 +20,25 @@ export interface PathUnit {
   items: PathItem[]
 }
 
-const lessons = (pick: (u: string | undefined) => boolean): PathItem[] => LESSONS.filter((l) => pick(l.unit)).map((l) => ({ kind: 'lesson', id: l.id }))
 const families = (ids: readonly number[]): PathItem[] => ids.map((id) => ({ kind: 'family', id }))
+
+/** Los ejercicios resueltos de Pre-cálculo (201 a 208), en el módulo donde se usan. */
+const PRECALC_FAMILIES: Partial<Record<(typeof UNITS)[number]['id'], number[]>> = {
+  plano: [201],
+  funciones: [207, 208],
+  graficas: [202, 203, 204, 205],
+  polinomios: [206],
+}
 
 /** El temario completo, en orden. Los ids de lecciones y ejercicios no cambian: hay progreso guardado. */
 export const PATH: PathUnit[] = [
-  { id: 'algebra', module: 'fundamentos', title: 'Álgebra', why: 'Signos, fracciones, potencias, factorización, despejes, trigonometría y logaritmos: casi todo error de cálculo nace aquí.', items: lessons((u) => !u) },
-  {
-    id: 'funciones',
-    module: 'fundamentos',
-    title: 'Funciones y plano',
-    why: 'Números, parejas ordenadas, funciones y sus gráficas: el lenguaje en el que se escribe el cálculo.',
-    items: [...lessons((u) => u === 'funciones'), ...families(familiesIn('funciones'))],
-  },
+  ...UNITS.map((u): PathUnit => ({
+    id: u.id,
+    module: 'precalculo',
+    title: u.title,
+    why: u.why,
+    items: [...lessonsOf(u.id).map((l): PathItem => ({ kind: 'lesson', id: l.id })), ...families(PRECALC_FAMILIES[u.id] ?? [])],
+  })),
   { id: 'limites', module: 'calculo-1', title: 'Límites y continuidad', why: 'A qué valor se acerca una función, aunque en el punto no exista.', items: families(familiesIn('limites')) },
   { id: 'derivada', module: 'calculo-1', title: 'La derivada', why: 'La pendiente como límite, $\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$, y las rectas que salen de ella.', items: families(familiesIn('derivada')) },
   { id: 'reglas', module: 'calculo-1', title: 'Reglas de derivación', why: 'Derivar sin repetir el límite cada vez.', items: families(familiesIn('reglas')) },
@@ -46,7 +52,7 @@ export const PATH: PathUnit[] = [
   { id: 'parcial', module: 'calculo-2', title: 'Ejercicios tipo parcial', why: 'Todo junto: una región, varios tramos, área y volumen.', items: families(familiesIn('parcial')) },
 ]
 
-export const MODULE_NAME: Record<ModuleId, string> = { fundamentos: 'Fundamentos', 'calculo-1': 'Cálculo I', 'calculo-2': 'Cálculo II' }
+export const MODULE_NAME: Record<ModuleId, string> = { precalculo: 'Pre-cálculo', 'calculo-1': 'Cálculo I', 'calculo-2': 'Cálculo II' }
 
 export const unitsOf = (module: ModuleId) => PATH.filter((u) => u.module === module)
 export const unitOf = (item: PathItem) => PATH.find((u) => u.items.some((i) => sameItem(i, item)))

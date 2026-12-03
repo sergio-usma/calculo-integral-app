@@ -45,10 +45,10 @@ Funciones actuales:
 - modo examen: Cálculo II con marcado en la gráfica y rúbrica; Cálculo I con un punto por respuesta;
 - Casio fx-570ES PLUS como modo acompañante: ideas plegadas, paso por paso, y una guía de teclas en Consultar;
 - Graficar: calculadora de gráficas 2D y 3D de cualquier función (curvas y áreas, sólidos de revolución con volumen, superficies z = f(x, y), curvas y superficies paramétricas) con teclado matemático, siete vistas descargables y hoja de vistas;
-- ruta de aprendizaje única, de Fundamentos a integrales, con avance por unidad;
+- ruta de aprendizaje única, de Pre-cálculo a integrales, con avance por unidad;
 - Cálculo II completo: antiderivadas, Riemann, integral definida y Teorema Fundamental, técnicas, impropias, áreas, volúmenes, longitud de arco y trabajo;
 - Consultar: conceptos, catálogo de funciones, tablas de derivadas e integrales y fórmulas, con filtro por módulo y tarjetas de repaso espaciado;
-- lecciones de Fundamentos (álgebra, plano, funciones) con diagnóstico, y ejercicios de análisis de funciones con práctica;
+- Pre-cálculo completo (17 módulos, 85 lecciones con ilustraciones interactivas, errores frecuentes, mini reto y puente a Cálculo), con diagnóstico que arma la ruta, modo enfoque y letra grande, repaso espaciado, repaso exprés y glosario flotante; y ejercicios de análisis de funciones con práctica;
 - las opciones múltiples salen en orden sin patrón, fijo para cada variante;
 - lista de verificación y errores frecuentes en derivada por definición y rectas;
 - plan de estudio, progreso y racha;
@@ -72,7 +72,7 @@ La app es genérica: no nombra ninguna institución.
 Un solo nombre para cada cosa, con trato de tú:
 
 - **Ejercicios resueltos** (no "Taller").
-- **Fundamentos**, **Cálculo I**, **Cálculo II** y **Consultar** son los nombres de las secciones.
+- **Pre-cálculo**, **Cálculo I**, **Cálculo II** y **Consultar** son los nombres de las secciones.
 - Niveles: **Base**, **Parecido A/B** (misma dificultad, otros números) y **Reto A/B**. En el parcial final: Parcial, Básico, Intermedio, Avanzado y Experto.
 - **Hoja de fórmulas** (no "Cheatsheet") y **Tarjetas**.
 - **Ajustes** para la pantalla de configuración; **clave de API** para el agente con proveedor propio.
@@ -81,7 +81,7 @@ Un solo nombre para cada cosa, con trato de tú:
 ## Brand Commitments
 
 - Nombre actual: “Cálculo desde cero”.
-- Tres módulos: **Fundamentos** (lo previo al cálculo), **Cálculo I** (diferencial) y **Cálculo II** (integral), más **Consultar** para lo común a todos.
+- Tres módulos: **Pre-cálculo** (lo previo al cálculo), **Cálculo I** (diferencial) y **Cálculo II** (integral), más **Consultar** para lo común a todos.
 - Idioma: español, trato de tú, con explicaciones para quien empieza.
 - Sin institución asociada.
 

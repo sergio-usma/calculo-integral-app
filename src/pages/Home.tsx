@@ -55,7 +55,7 @@ function FirstVisit() {
         <div className="route-sample">
           <Tex>{lesson.example.steps[0].tex}</Tex>
         </div>
-        <Link className="btn btn-primary btn-big" to="/fundamentos/diagnostico">
+        <Link className="btn btn-primary btn-big" to="/precalculo/diagnostico">
           Hacer el diagnóstico
         </Link>
       </Row>
@@ -216,12 +216,13 @@ function BelowFold({ returning }: { returning: boolean }) {
   return (
     <div className="sheet sheet-after">
       {FINAL_BOSS && (
-        <Row className="home-boss" margin="El examen final, resuelto y en 3D.">
+        <Row className="home-boss" margin="Un proyecto por módulo, para poner a prueba todo lo aprendido.">
           <h2>Final Boss</h2>
-          <p>Una región, dos giros, dos sólidos. Con elemento de integración, GeoGebra e informe para entregar.</p>
-          <Link className="btn btn-big" to="/calculo-2/final">
-            Entrar al Final Boss
-          </Link>
+          <p>Un ejercicio grande en partes: lo intentas, lo ves resuelto línea por línea, lo exploras en GeoGebra y te lo llevas en PDF para entregar.</p>
+          <p className="links">
+            <Link className="btn btn-big" to="/calculo-1/final">Cálculo I: estudio de una función</Link>
+            <Link className="btn btn-big" to="/calculo-2/final">Cálculo II: sólidos de revolución</Link>
+          </p>
         </Row>
       )}
       {returning && next && (
@@ -240,7 +241,7 @@ function BelowFold({ returning }: { returning: boolean }) {
         <Row>
           <h2>Cambiar de ruta</h2>
           <p className="links">
-            <Link to="/fundamentos/diagnostico">Voy desde cero</Link>
+            <Link to="/precalculo/diagnostico">Voy desde cero</Link>
             <Link to="/plan">Tengo examen pronto</Link>
             <Link to="/calculo-1">Cálculo I</Link>
             <Link to="/calculo-2">Cálculo II</Link>

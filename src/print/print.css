@@ -1,0 +1,217 @@
+/* El documento impreso: la página del cuaderno pasada a libro.
+   Reglas: toda letra en pt y nunca por debajo de 10 pt (lo comprueba src/print/print.test.ts);
+   el cuerpo va a 11 pt (12 pt opcional); nada se parte a mitad de fórmula, figura, paso o recuadro. */
+
+@font-face { font-family: 'CMU Serif'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/fonts/cmu-serif-500-roman.woff2') format('woff2'); }
+@font-face { font-family: 'CMU Serif'; font-style: italic; font-weight: 400; font-display: block; src: url('../assets/fonts/cmu-serif-500-italic.woff2') format('woff2'); }
+@font-face { font-family: 'CMU Serif'; font-style: normal; font-weight: 700; font-display: block; src: url('../assets/fonts/cmu-serif-700-roman.woff2') format('woff2'); }
+@font-face { font-family: 'CMU Serif'; font-style: italic; font-weight: 700; font-display: block; src: url('../assets/fonts/cmu-serif-700-italic.woff2') format('woff2'); }
+
+/* ------------------------------------------------------------------ la vista previa (pantalla) */
+
+.pv { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
+.pv-loading { position: fixed; inset: auto 16px 16px auto; z-index: 100; margin: 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.pv-bar { flex: none; display: grid; gap: 10px; padding: 10px 16px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.pv-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pv-bar-head h2 { margin: 0; font-size: 1.15rem; color: var(--blue); }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.pv-group { display: inline-flex; align-items: center; gap: 8px; }
+.pv-label { font-size: 0.9rem; color: var(--muted); }
+.pv-check { min-height: 44px; }
+.pv-who > summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; color: var(--blue); }
+.pv-who[open] { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; }
+.pv-who[open] > summary { flex-basis: 100%; }
+.pv-who label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; min-width: 0; flex: 1 1 220px; max-width: 360px; }
+.pv-who input { min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.pv-who .muted { margin: 0; flex-basis: 100%; font-size: 0.85rem; }
+.pv-go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.pv-status { margin: 0; font-size: 0.9rem; color: var(--muted); flex: 1 1 260px; }
+.pv-stage { flex: 1; min-height: 0; overflow: auto; padding: 20px 8px 40px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.pv-scaler { margin: 0 auto; }
+.pv-paper { box-sizing: border-box; padding: 20mm 18mm; background: #fff; color: #1b1b1b; border: 1px solid #c9d1db; transform-origin: top left; color-scheme: light; }
+.pv-sheet { width: var(--pd-text); }
+
+@media (min-width: 1100px) {
+  .pv { flex-direction: row; }
+  .pv-bar { width: 340px; flex: none; align-content: start; border-bottom: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+  .pv-controls { flex-direction: column; align-items: stretch; }
+  .pv-group { justify-content: space-between; }
+  .pv-who[open] { flex-direction: column; align-items: stretch; }
+  .pv-who label { max-width: none; flex: none; }
+  .pv-go { flex-direction: column; align-items: stretch; }
+  .pv-status { flex: none; }
+  .pv-stage { flex: 1; }
+}
+
+/* ------------------------------------------------------------------ el documento */
+
+.pd {
+  --pd-ink: #1b1b1b;
+  --pd-muted: #4a5260;
+  --pd-blue: #1f3a93;
+  --pd-red: #d9534f;
+  --pd-rule: #b9c4d0;
+  --pd-mark: #fff1b8;
+  --pd-mark-line: #8a6100;
+  --pd-margin: 50mm;
+  /* El papel siempre es claro: las figuras de la app toman estos colores aunque la pantalla esté en modo nocturno. */
+  --ink: #1b1b1b; --muted: #4a5260; --panel: #fff; --bg: #fff; --line: #c9d1db; --blue: #1f3a93; --on-blue: #fff; --red: #a8322e; --mark: #fff1b8;
+  --fb-curva: #2f6bd8; --fb-arriba: #d6453d; --fb-lado: #1f9d8b; --fb-cara: #f0b43c; --fb-uno: #4f78d1; --fb-solid: #5b7fd6; --fb-element: #f08a00; --fb-radius: #7a1f7a;
+  font-family: 'CMU Serif', 'Latin Modern Roman', Cambria, Georgia, serif;
+  font-size: var(--pd-size, 11pt);
+  line-height: 1.42;
+  color: var(--pd-ink);
+  background: #fff;
+  font-kerning: normal;
+  hyphens: auto;
+  text-rendering: optimizeLegibility;
+}
+.pd p { margin: 0 0 2.2mm; orphans: 3; widows: 3; }
+.pd .md p:last-child { margin-bottom: 0; }
+.pd :is(h1, h2, h3, h4) { font-family: Andika, 'Segoe UI', sans-serif; color: var(--pd-blue); text-wrap: balance; break-after: avoid; }
+.pd h2 { font-size: 15pt; line-height: 1.25; margin: 8mm 0 3mm; padding-bottom: 1.2mm; border-bottom: 0.6pt solid var(--pd-rule); }
+.pd .pd-h3, .pd h3 { font-size: 12.5pt; line-height: 1.3; margin: 5.5mm 0 2mm; }
+.pd .katex { font-size: 1.21em; }
+/* En pantalla las fórmulas largas se desplazan en su caja; en el papel no hay desplazamiento: nada puede quedar escondido. */
+.pd :is(.tex-block, .tex-inline, .katex-display, .katex, .md) { overflow: visible; }
+.pd .tex-block { display: block; padding: 0; max-width: none; }
+.pd .katex-display { margin: 0.8mm 0; text-align: left; overflow: visible; padding: 0; }
+.pd .katex-display > .katex { text-align: left; }
+.pd .md .katex-display, .pd .md .katex-display > .katex { text-align: center; }
+.pd ::selection { background: var(--pd-mark); }
+
+/* Cabecera */
+.pd-head { display: flex; gap: 8mm; align-items: flex-start; justify-content: space-between; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1.2pt solid var(--pd-blue); break-inside: avoid; }
+.pd-head-main { min-width: 0; flex: 1; }
+.pd-head h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 2mm; letter-spacing: -0.01em; }
+.pd-meta { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); margin: 0; }
+.pd-qr { flex: none; width: 30mm; text-align: center; }
+.pd-qr .pd-qr-code { width: 24mm; height: 24mm; display: block; margin: 0 auto 1.2mm; }
+.pd-qr p { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.25; color: var(--pd-muted); margin: 0; }
+.pd-url { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 10pt; color: var(--pd-muted); overflow-wrap: anywhere; margin: 2.4mm 0 0; }
+.pd-student { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 0 0 5mm; font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; }
+.pd-student > div { display: flex; align-items: baseline; gap: 2mm; flex: 1 1 60mm; }
+.pd-student > .pd-student-date { flex: 0 1 40mm; }
+.pd-student dt { color: var(--pd-muted); }
+.pd-student dd { flex: 1; margin: 0; min-height: 6mm; border-bottom: 0.6pt solid var(--pd-ink); font-family: 'CMU Serif', serif; font-size: 11pt; }
+
+/* Texto, listas y fórmulas sueltas */
+.pd-text { max-width: 150mm; margin: 0 0 2.5mm; }
+.pd-list { max-width: 150mm; margin: 0 0 3mm; padding-left: 6mm; }
+.pd-list li { margin: 0 0 1.4mm; break-inside: avoid; }
+.pd-math { min-width: 0; break-inside: avoid; }
+.pd-math-wrap { line-height: 2; padding: 0.6mm 0; }
+
+/* Procedimiento: el porqué en el margen, separado por la línea roja del cuaderno; el trabajo a la derecha. */
+.pd-steps { list-style: none; margin: 0; padding: 0; }
+.pd-step { margin: 5.5mm 0 0; }
+.pd-keep { break-inside: avoid; }
+.pd-step-head { display: flex; align-items: baseline; gap: 2.6mm; margin: 0 0 1.4mm; }
+.pd-step-n { flex: none; display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--pd-blue); color: #fff; font: 700 10pt/1 Andika, 'Segoe UI', sans-serif; align-self: center; }
+.pd-step-head h4 { margin: 0; font-size: calc(var(--pd-size, 11pt) + 0.5pt); line-height: 1.3; }
+.pd-why { max-width: 150mm; margin: 0 0 1.8mm; }
+.pd-line { display: grid; grid-template-columns: 7mm minmax(0, 1fr); column-gap: 2.5mm; align-items: center; break-inside: avoid; }
+.pd-steps-notes .pd-line { grid-template-columns: var(--pd-margin) 7mm minmax(0, 1fr); }
+.pd-note { align-self: stretch; font-size: 10pt; line-height: 1.32; color: var(--pd-muted); padding: 1.4mm 3.5mm 1.4mm 0; border-right: 0.8pt solid var(--pd-red); hyphens: auto; }
+.pd-note strong { color: var(--pd-ink); }
+.pd-num { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pd-line-stack, .pd-steps-notes .pd-line-stack { grid-template-columns: 7mm minmax(0, 1fr); }
+.pd-line-stack .pd-num { grid-row: 1; grid-column: 1; }
+.pd-line-stack .pd-math { grid-row: 1; grid-column: 2; }
+.pd-line-stack .pd-note { grid-row: 2; grid-column: 2; border-right: 0; border-left: 0.8pt solid var(--pd-red); padding: 0.6mm 0 1.6mm 3mm; }
+
+/* Recuadros: borde completo, fondo suave y el rótulo delante. */
+.pd-callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3mm; align-items: baseline; margin: 2.5mm 0; padding: 2.2mm 3.5mm; border: 0.6pt solid; border-radius: 1.6mm; break-inside: avoid; }
+.pd-callout-label { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; }
+.pd-tip { background: #fff6d1; border-color: #8a6100; }
+.pd-tip .pd-callout-label { color: #6e4d00; }
+.pd-warn { background: #fbeae9; border-color: #a8322e; }
+.pd-warn .pd-callout-label { color: #a8322e; }
+.pd-ok { background: #e8f3e6; border-color: #2c6e3f; }
+.pd-ok .pd-callout-label { color: #2c6e3f; }
+
+/* Resultado: con resaltador, como en el cuaderno. */
+.pd-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4mm; align-items: center; margin: 4mm 0; padding: 1.6mm 4mm; background: var(--pd-mark); border: 0.8pt solid var(--pd-mark-line); border-radius: 1.6mm; break-inside: avoid; }
+.pd-answer-label { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: #6e4d00; }
+.pd-answer-extra { grid-column: 1 / -1; font-size: 10pt; }
+
+/* Figuras */
+.pd-figure { margin: 4mm auto; break-inside: avoid; text-align: center; }
+.pd-figure-art { display: flex; justify-content: center; }
+.pd-figure-art > * { max-width: 100%; }
+.pd-figure-small .pd-figure-art > :not(.pl) { width: 80mm; }
+.pd-figure-medium .pd-figure-art > :not(.pl) { width: 110mm; }
+.pd-figure-large .pd-figure-art > :not(.pl) { width: 100%; }
+.pd-figure img { height: auto; max-height: 105mm; object-fit: contain; }
+.pd-figure figcaption { font-size: 10pt; line-height: 1.3; color: var(--pd-muted); font-style: italic; margin-top: 1.6mm; max-width: 140mm; margin-inline: auto; }
+.pd-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 6mm; margin: 3mm 0; }
+.pd-figures .pd-figure { margin: 0; }
+.pd-figures .pd-figure-art > * { width: 100%; }
+.pd-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 1mm 6mm; list-style: none; margin: 1.6mm 0 0; padding: 0; font-size: 10pt; }
+.pd-legend li { display: inline-flex; align-items: center; gap: 2mm; }
+.pd-swatch { width: 8mm; height: 2.6mm; }
+
+/* La gráfica: unidades del dibujo pensadas para que sus números midan 10 pt impresos. */
+.pl { display: block; width: var(--pl-w, 120mm); max-width: 100%; height: auto; font-family: 'CMU Serif', Georgia, serif; }
+.pl-grid { stroke: #e2e8ef; stroke-width: 1; }
+.pl-axis { stroke: #2b2b2b; stroke-width: 1.8; }
+.pl-curve { fill: none; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.pl-region { fill: #9ec5f4; fill-opacity: 0.4; stroke: none; }
+.pl-vline { stroke: #6b7686; stroke-width: 1.6; }
+.pl-point { fill: #1b1b1b; }
+.pl-open { fill: #fff; stroke: #1b1b1b; stroke-width: 2; }
+.pl-tick { font-size: 18px; fill: #4a5260; }
+.pl-label { font-size: 20px; font-style: italic; fill: #1b1b1b; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+
+/* Tablas */
+.pd-table-wrap { margin: 3mm 0; break-inside: avoid; }
+.pd-table { border-collapse: collapse; width: auto; max-width: 100%; }
+.pd-table :is(th, td) { border: 0.6pt solid #9aa5b4; padding: 1.4mm 2.6mm; text-align: left; vertical-align: middle; }
+.pd-table thead th { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); }
+.pd-table tbody th { font-weight: 700; }
+.pd-table tr { break-inside: avoid; }
+.pd-table-tight .pd-table { font-size: 10pt; width: 100%; }
+.pd-table-wrap figcaption { font-size: 10pt; color: var(--pd-muted); font-style: italic; margin-top: 1.4mm; }
+
+/* Espacio para resolver: la cuadrícula del cuaderno, de 5 mm. */
+.pd-workspace { margin: 3mm 0 5mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; background-color: #fff; background-image: linear-gradient(#dbe7f1 0.5pt, transparent 0.5pt), linear-gradient(90deg, #dbe7f1 0.5pt, transparent 0.5pt); background-size: 5mm 5mm; background-position: -0.25pt -0.25pt; break-inside: avoid; }
+
+/* Teclas de la Casio */
+.pd-keys { margin: 3mm 0; padding: 2.2mm 3.5mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; break-inside: avoid; }
+.pd-keys-title { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); margin: 0 0 1.4mm; }
+.pd-keys-row { display: flex; flex-wrap: wrap; gap: 1.2mm; margin: 0; }
+.pd-keys kbd { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; padding: 0.4mm 1.8mm; border: 0.6pt solid #6b7686; border-radius: 1mm; background: #f4f6f9; }
+.pd-keys-expect { font-size: 10pt; margin: 1.4mm 0 0; }
+
+/* Guías: cada ejercicio con su número y su QR. */
+.pd-exercise { margin: 6mm 0 0; }
+.pd-exercise + .pd-exercise { padding-top: 5mm; border-top: 0.6pt solid var(--pd-rule); }
+.pd-exercise-head { display: grid; grid-template-columns: minmax(0, 1fr) 24mm; gap: 5mm; align-items: start; }
+.pd-exercise-head h3 { margin: 0 0 1.4mm; display: flex; align-items: baseline; gap: 2.4mm; }
+.pd-exercise-n { flex: none; display: inline-grid; place-items: center; min-width: 7mm; height: 7mm; padding: 0 1.4mm; border-radius: 3.5mm; background: var(--pd-blue); color: #fff; font-size: 10pt; align-self: center; }
+.pd-exercise-qr { text-align: center; font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.2; color: var(--pd-muted); }
+.pd-exercise-qr .pd-qr-code { width: 20mm; height: 20mm; display: block; margin: 0 auto 1mm; }
+
+.pd-section.pd-page { break-before: page; }
+.pd-end { margin-top: 8mm; padding-top: 2.4mm; border-top: 0.6pt solid var(--pd-rule); font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); break-inside: avoid; }
+.pd-end p { margin: 0; }
+
+/* Las figuras de la app dentro del papel (región del proyecto final, sólidos). */
+.pd .fg { width: 100%; height: auto; }
+.pd .fg text { font-family: 'CMU Serif', Georgia, serif; }
+.pd .fb-legend { justify-content: center; font-size: 10pt; }
+.pd .fb-dot { border-color: #1b1b1b; }
+
+/* ------------------------------------------------------------------ al imprimir */
+
+@media print {
+  html, body { background: #fff !important; }
+  body.pv-on > :not(.pv) { display: none !important; }
+  body.pv-on .pv { position: static; display: block; background: #fff; }
+  .pv-bar, .pv-loading { display: none !important; }
+  .pv-stage { overflow: visible; padding: 0; background: none; }
+  .pv-scaler { width: auto !important; height: auto !important; }
+  .pv-paper { width: auto !important; transform: none !important; padding: 0; border: 0; }
+  .pv-sheet { width: auto; }
+  .pd * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

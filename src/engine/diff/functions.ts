@@ -1,4 +1,4 @@
-/* Fundamentos: analizar una función, construir cuadráticas, problemas con parábolas y relaciones. */
+/* Pre-cálculo: analizar una función, construir cuadráticas, problemas con parábolas y relaciones. */
 import type { Draft } from '../integrals'
 import type { Ask, Step } from '../types'
 import { S, draft, ex, fexpr, fit, frac, ftex, line, minus, other, square, tx } from './common'

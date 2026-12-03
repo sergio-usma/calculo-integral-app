@@ -29,11 +29,12 @@ describe('cheatsheet: cada fórmula verificable se cumple numéricamente', () =>
 describe('álgebra: el ejercicio acepta su respuesta y rechaza una mala', () => {
   for (const l of LESSONS)
     it(l.title, () => {
-      for (let s = 1; s <= 60; s++) {
-        const ex = l.gen(rng(s))
+      for (let s = 1; s <= 60; s++)
+        for (const ex of [l.gen(rng(s)), l.challenge(rng(s))]) {
         expect(ex.check(ex.expected), `${l.id} seed ${s}: ${ex.prompt} → ${ex.expected}`).toBe(true)
         expect(ex.check('987654.321'), `${l.id} seed ${s} acepta basura`).toBe(false)
         expect(ex.prompt).not.toMatch(/undefined|NaN/)
+        if (ex.kind === 'choice') expect(ex.choices, `${l.id} seed ${s}`).toContain(ex.expected)
       }
     })
 })

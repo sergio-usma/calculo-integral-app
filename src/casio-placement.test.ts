@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { casioByStep, placeCasio } from './engine/casioPlacement'
 import { ALL_FAMILIES, LEVELS, generate } from './engine'
-import { parseCompanion } from './companion'
 
 describe('la Casio dentro de los pasos', () => {
   it('la preparación va al inicio, explorar al principio y verificar al final', () => {
@@ -38,11 +37,5 @@ describe('la Casio dentro de los pasos', () => {
       0: [{ title: 'a', keys: [], step: 0 }],
       2: [{ title: 'b', keys: [], step: 2 }, { title: 'c', keys: [], step: 2 }],
     })
-  })
-
-  it('el modo acompañante empieza apagado', () => {
-    expect(parseCompanion(null)).toBe(false)
-    expect(parseCompanion('0')).toBe(false)
-    expect(parseCompanion('1')).toBe(true)
   })
 })

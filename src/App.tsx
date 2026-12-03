@@ -7,22 +7,26 @@ import { Icon } from './components/Icon'
 import { NavFab } from './components/NavFab'
 import { legacyTarget, navSections, whereAmI } from './courses'
 import { FINAL_BOSS } from './features'
+import { PrintButton, PrintProvider } from './print/PrintContext'
 import { pageTitle } from './titles'
 
 /** Cada pantalla se descarga cuando se visita: la app abre antes y el campo de fórmulas solo llega donde se usa. */
 const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })))
 const AgentPanel = page(() => import('./components/AgentPanel'), 'AgentPanel')
-const AlgebraHome = page(() => import('./pages/Algebra'), 'AlgebraHome')
-const AlgebraLesson = page(() => import('./pages/Algebra'), 'AlgebraLesson')
-const AlgebraDiagnostic = page(() => import('./pages/Algebra'), 'AlgebraDiagnostic')
+const PrecalculoHome = page(() => import('./pages/Precalculo'), 'PrecalculoHome')
+const PrecalculoLesson = page(() => import('./pages/Precalculo'), 'PrecalculoLesson')
+const PrecalculoDiagnostic = page(() => import('./pages/Precalculo'), 'PrecalculoDiagnostic')
+const PrecalculoRepaso = page(() => import('./pages/Precalculo'), 'PrecalculoRepaso')
+const PrecalculoGlosario = page(() => import('./pages/Precalculo'), 'PrecalculoGlosario')
 const Calculo1 = page(() => import('./pages/Calculo1'), 'Calculo1')
 const Cheatsheet = page(() => import('./pages/Cheat'), 'Cheatsheet')
 const Config = page(() => import('./pages/Config'), 'Config')
 const Exam = page(() => import('./pages/Exam'), 'Exam')
 const Exam1 = page(() => import('./pages/Exam1'), 'Exam1')
 // La condición va escrita aquí (no con FINAL_BOSS) para que, apagado, la compilación ni siquiera genere sus archivos.
-const Final = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/Final'), 'Final') : null
-const FinalReport = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./pages/FinalReport'), 'FinalReport') : null
+const Capstone1 = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./capstone/calculo1'), 'Capstone1') : null
+const Capstone2 = import.meta.env.DEV || import.meta.env.VITE_FINAL_BOSS === '1' ? page(() => import('./capstone/calculo2'), 'Capstone2') : null
+const Guia = page(() => import('./pages/Guia'), 'Guia')
 const Home = page(() => import('./pages/Home'), 'Home')
 const NotFound = page(() => import('./pages/NotFound'), 'NotFound')
 const Practica = page(() => import('./pages/Pages'), 'Practica')
@@ -103,6 +107,7 @@ function Shell() {
           <Icon name="calculator" size={20} />
           <span className="lbl">Calculadora</span>
         </Link>
+        <PrintButton />
         <AgentButton />
         {/* Ajustes al extremo derecho, solo el engranaje: ahí se configura el agente. */}
         <Link className="btn-top btn-top-settings" to="/config" aria-current={loc.pathname === '/config' ? 'page' : undefined} aria-label="Ajustes" title="Ajustes: el agente y la app">
@@ -129,24 +134,29 @@ function Shell() {
               <Route path="/calculadora" element={<Calculadora />} />
               <Route path="/plan" element={<Study />} />
               <Route path="/config" element={<Config />} />
-              <Route path="/fundamentos" element={<AlgebraHome />} />
-              <Route path="/fundamentos/diagnostico" element={<AlgebraDiagnostic />} />
-              <Route path="/fundamentos/leccion/:id" element={<AlgebraLesson />} />
-              <Route path="/fundamentos/resueltos/:fam" element={<TallerItem />} />
-              <Route path="/fundamentos/practica" element={<Practica />} />
-              <Route path="/fundamentos/practica/:fam/:level" element={<Practica />} />
+              <Route path="/precalculo" element={<PrecalculoHome />} />
+              <Route path="/precalculo/diagnostico" element={<PrecalculoDiagnostic />} />
+              <Route path="/precalculo/leccion/:id" element={<PrecalculoLesson />} />
+              <Route path="/precalculo/repaso" element={<PrecalculoRepaso />} />
+              <Route path="/precalculo/glosario" element={<PrecalculoGlosario />} />
+              <Route path="/precalculo/resueltos/:fam" element={<TallerItem />} />
+              <Route path="/precalculo/practica" element={<Practica />} />
+              <Route path="/precalculo/practica/:fam/:level" element={<Practica />} />
               <Route path="/calculo-1" element={<Calculo1 />} />
               <Route path="/calculo-1/resueltos/:fam" element={<TallerItem />} />
               <Route path="/calculo-1/practica" element={<Practica />} />
               <Route path="/calculo-1/practica/:fam/:level" element={<Practica />} />
               <Route path="/calculo-1/examen" element={<Exam1 />} />
+              {Capstone1 && <Route path="/calculo-1/final" element={<Capstone1 />} />}
               <Route path="/calculo-2" element={<Taller />} />
               <Route path="/calculo-2/resueltos/:fam" element={<TallerItem />} />
               <Route path="/calculo-2/practica" element={<Practica />} />
               <Route path="/calculo-2/practica/:fam/:level" element={<Practica />} />
               <Route path="/calculo-2/examen" element={<Exam />} />
-              {Final && <Route path="/calculo-2/final" element={<Final />} />}
-              {FinalReport && <Route path="/calculo-2/final/informe" element={<FinalReport />} />}
+              {Capstone2 && <Route path="/calculo-2/final" element={<Capstone2 />} />}
+              {/* El informe de antes ahora es el PDF del proyecto: el enlace viejo lleva al proyecto. */}
+              {Capstone2 && <Route path="/calculo-2/final/informe" element={<Navigate to="/calculo-2/final" replace />} />}
+              <Route path="/guia" element={<Guia />} />
               <Route path="/consultar" element={<Cheatsheet />} />
               <Route path="/consultar/tarjetas" element={<Cheatsheet />} />
               <Route path="*" element={<Legacy />} />
@@ -166,9 +176,11 @@ function Shell() {
 export default function App() {
   return (
     <AgentProvider>
-      <HashRouter>
-        <Shell />
-      </HashRouter>
+      <PrintProvider>
+        <HashRouter>
+          <Shell />
+        </HashRouter>
+      </PrintProvider>
     </AgentProvider>
   )
 }

@@ -22,13 +22,13 @@ describe('la ruta de aprendizaje', () => {
       for (const i of u.items) if (i.kind === 'family') expect(FAMILY_LIST.find((f) => f.id === i.id)!.module, `${u.id}:${i.id}`).toBe(u.module)
     }
     // Los ejercicios siguen el orden de estudio del registro.
-    for (const m of ['fundamentos', 'calculo-1', 'calculo-2'] as const) {
+    for (const m of ['precalculo', 'calculo-1', 'calculo-2'] as const) {
       const inList = FAMILY_LIST.filter((f) => f.module === m).map((f) => f.id)
       const inPath = unitsOf(m).flatMap((u) => u.items.filter((i) => i.kind === 'family').map((i) => i.id as number))
       expect(inPath, m).toEqual(inList)
     }
-    // Fundamentos va antes de Cálculo I, y este antes de Cálculo II.
-    const order = ['fundamentos', 'calculo-1', 'calculo-2']
+    // Pre-cálculo va antes de Cálculo I, y este antes de Cálculo II.
+    const order = ['precalculo', 'calculo-1', 'calculo-2']
     expect(PATH.map((u) => order.indexOf(u.module))).toEqual([...PATH.map((u) => order.indexOf(u.module))].sort())
     expect(unitsOf('calculo-1').map((u) => u.id)).toEqual(['limites', 'derivada', 'reglas', 'aplicaciones'])
     expect(unitsOf('calculo-2').map((u) => u.id)).toEqual(['integral', 'tecnicas', 'impropias', 'areas', 'volumenes', 'aplicaciones-integral', 'parcial'])
@@ -61,7 +61,7 @@ describe('el avance en la ruta', () => {
 
   it('lo siguiente salta lo hecho y respeta el orden', () => {
     const alg = Object.fromEntries(LESSONS.map((l) => [l.id, { ok: 10, total: 10 }]))
-    const foundations = Object.fromEntries(FAMILY_LIST.filter((f) => f.module === 'fundamentos').map((f) => [f.code, 'intentado']))
+    const foundations = Object.fromEntries(FAMILY_LIST.filter((f) => f.module === 'precalculo').map((f) => [f.code, 'intentado']))
     const next = nextItem({ ...foundations, D1: 'intentado' } as Record<string, 'intentado'>, alg)!
     expect(next.unit.id).toBe('limites')
     expect(next.item).toEqual({ kind: 'family', id: 102 })

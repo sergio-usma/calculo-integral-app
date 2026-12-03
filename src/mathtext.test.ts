@@ -56,12 +56,21 @@ describe('textos con matemática en LaTeX', () => {
 
   it('álgebra y cheatsheet', () => {
     for (const l of LESSONS) {
-      ;[l.title, l.why, l.memory, l.example.title].forEach((t) => check(l.id, t))
+      ;[l.title, l.why, l.memory, l.example.title, l.idea, l.bridge].forEach((t) => check(l.id, t))
       for (const r of l.rules) check(l.id, r.say)
-      for (const s of l.example.steps) check(l.id, s.say)
+      for (const s of [...l.example.steps, ...(l.more ?? []).flatMap((m) => m.steps)]) check(l.id, s.say)
+      for (const m of l.more ?? []) check(l.id, m.title)
+      for (const m of l.mistakes) {
+        check(l.id, m.why)
+        check(l.id, `$${m.wrong}$ $${m.right}$`)
+      }
+      for (const v of l.visual ?? []) {
+        check(`${l.id} ilustración`, v.caption)
+        if (v.kind === 'table') for (const c of [...v.head, ...v.rows.flat()]) check(`${l.id} tabla`, c)
+      }
+      for (const r of [...l.rules, ...l.example.steps]) check(l.id, `$${r.tex}$`)
       for (let seed = 1; seed < 40; seed++) {
-        const ex = l.gen(rng(seed))
-        ;[ex.prompt, ex.hint, ex.explain].forEach((t) => check(`${l.id} ${seed}`, t))
+        for (const ex of [l.gen(rng(seed)), l.challenge(rng(seed))]) [ex.prompt, ex.hint, ex.explain, ...(ex.choices ?? [])].forEach((t) => check(`${l.id} ${seed}`, t))
       }
     }
     for (const { ex } of diagnostic(3)) check('diagnóstico', ex.prompt)

@@ -24,7 +24,7 @@ export interface Entry {
 
 export interface Section {
   /** En qué módulo se estudia (sirve para filtrar). */
-  module: ModuleId | 'fundamentos'
+  module: ModuleId | 'precalculo'
   id: string
   title: string
   intro: string
@@ -34,7 +34,7 @@ export interface Section {
 const BASE: Section[] = [
   {
     id: 'alg',
-    module: 'fundamentos',
+    module: 'precalculo',
     title: 'Potencias, raíces y álgebra',
     intro: 'Aquí está el 80 % de los errores de examen. Dominar esto vale más que cualquier fórmula de integrales.',
     entries: [
@@ -44,22 +44,31 @@ const BASE: Section[] = [
       { id: 'root-pow', name: 'Raíz = potencia fraccionaria', tex: '\\sqrt[n]{x^{m}}=x^{m/n}\\qquad\\frac{1}{\\sqrt{u}}=u^{-1/2}', why: 'Convertir raíces en potencias permite usar la regla $\\int u^{k}du=\\frac{u^{k+1}}{k+1}$.', example: ['\\sqrt{u}=u^{1/2}', '\\frac{1}{\\sqrt[3]{u}}=u^{-1/3}'], mnemonic: 'La raíz es una potencia con "piso": el índice va ABAJO de la fracción.', chk: { kind: 'id', l: '1/sqrt(x)', r: 'x^(-0.5)' } },
       { id: 'dsq', name: 'Diferencia de cuadrados', tex: 'a^{2}-b^{2}=(a-b)(a+b)', why: 'Clave en fracciones parciales: $1-x^{2}=(1-x)(1+x)$.', example: ['1-x^{2}=(1-x)(1+x)', 'x^{2}-9=(x-3)(x+3)'], mnemonic: '"Menos" de cuadrados = un menos y un más (el producto cruzado se cancela).', chk: { kind: 'id', l: 'x^2-4', r: '(x-2)*(x+2)' } },
       { id: 'divfrac', name: 'Dividir entre una fracción', tex: '\\frac{a}{b/c}=a\\cdot\\frac{c}{b}', why: 'Dividir entre $\\frac12$ es multiplicar por 2. Aparece al integrar $u^{-1/2}$.', example: ['\\frac{u^{1/2}}{1/2}=2u^{1/2}'], mnemonic: 'La fracción de abajo "se voltea" y sube multiplicando. (¡Nunca se divide entre 2!)', chk: { kind: 'id', l: 'x/(1/2)', r: '2*x' } },
+      { id: 'sq-binom', name: 'Binomio al cuadrado', tex: '(a\\pm b)^{2}=a^{2}\\pm2ab+b^{2}', why: 'El término del medio ($2ab$) es el que siempre se olvida. Es la base de completar el cuadrado.', example: ['(x+3)^{2}=x^{2}+6x+9'], mnemonic: 'El primero al cuadrado, el doble del primero por el segundo, el segundo al cuadrado.', chk: { kind: 'id', l: '(x+3)^2', r: 'x^2+6*x+9' } },
+      { id: 'cubes', name: 'Suma y diferencia de cubos', tex: 'a^{3}\\pm b^{3}=(a\\pm b)(a^{2}\\mp ab+b^{2})', why: 'Factoriza lo que la diferencia de cuadrados no alcanza. El segundo factor nunca se vuelve a factorizar.', example: ['x^{3}-8=(x-2)(x^{2}+2x+4)'], mnemonic: 'SOAP: Mismo signo, Opuesto, Siempre Positivo.', chk: { kind: 'id', l: 'x^3-8', r: '(x-2)*(x^2+2*x+4)' } },
+      { id: 'quad', name: 'Fórmula cuadrática', tex: 'ax^{2}+bx+c=0\\Rightarrow x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}', why: 'Resuelve cualquier ecuación de segundo grado. El discriminante $b^{2}-4ac$ dice cuántas soluciones reales hay.', example: ['x^{2}-5x+6=0\\Rightarrow x=\\frac{5\\pm1}{2}=3,\\ 2'], mnemonic: 'Menos b, más o menos la raíz de b cuadrado menos cuatro a c, todo sobre dos a.' },
+      { id: 'frac-add', name: 'Sumar fracciones', tex: '\\frac{a}{b}+\\frac{c}{d}=\\frac{ad+bc}{bd}', why: 'Con polinomios igual: se busca el común denominador (el MCM de los denominadores factorizados).', example: ['\\frac{1}{x}+\\frac{1}{x+1}=\\frac{2x+1}{x(x+1)}'], mnemonic: 'Los denominadores no se suman nunca: se igualan.', chk: { kind: 'id', l: '1/x+1/(x+1)', r: '(2*x+1)/(x*(x+1))' } },
+      { id: 'rationalize', name: 'Racionalizar con el conjugado', tex: '\\frac{1}{\\sqrt a+b}=\\frac{\\sqrt a-b}{a-b^{2}}', why: 'Multiplicar por el conjugado usa la diferencia de cuadrados para quitar la raíz del denominador. En límites deshace el $\\frac00$.', example: ['\\frac{1}{\\sqrt5-1}=\\frac{\\sqrt5+1}{4}'], mnemonic: 'Conjugado: el mismo binomio con el signo del medio cambiado.', chk: { kind: 'id', l: '1/(sqrt(x)+2)', r: '(sqrt(x)-2)/(x-4)' } },
+      { id: 'abs-ineq', name: 'Desigualdades con valor absoluto', tex: '|x-a|<b\\iff a-b<x<a+b', why: 'El valor absoluto es una distancia. Con $>$ salen dos pedazos: $x<a-b$ o $x>a+b$. Es el lenguaje de la definición de límite.', example: ['|x-3|<2\\iff1<x<5'], mnemonic: 'Menor que: sándwich. Mayor que: se separan.' },
     ],
   },
   {
     id: 'log',
-    module: 'fundamentos',
+    module: 'precalculo',
     title: 'Logaritmos y exponenciales',
     intro: 'El logaritmo natural $\\ln$ y el número $e$ son inversos: se "deshacen" mutuamente.',
     entries: [
       { id: 'ln-e', name: 'Inversos', tex: '\\ln e^{x}=x\\qquad e^{\\ln x}=x', why: 'Se anulan. También: $\\ln 1=0$, $\\ln e=1$, $e^{0}=1$.', example: ['\\ln e^{3}=3', 'e^{\\ln 5}=5'], mnemonic: 'ln y e son como poner y quitar el abrigo: uno deshace al otro.', chk: { kind: 'id', l: 'log(exp(x))', r: 'x' } },
       { id: 'ln-prod', name: 'Logaritmo de producto y cociente', tex: '\\ln(ab)=\\ln a+\\ln b\\qquad\\ln\\frac{a}{b}=\\ln a-\\ln b', why: 'Convierten multiplicación en suma. Útil para juntar los $\\ln$ del resultado de fracciones parciales.', example: ['\\frac32\\ln|1-x|-\\frac52\\ln|1+x|=\\ln\\frac{|1-x|^{3/2}}{|1+x|^{5/2}}'], mnemonic: 'Producto $\\to$ suma, cociente $\\to$ resta: el log "baja de piso".', chk: { kind: 'id', l: 'log(x*2)', r: 'log(x)+log(2)' } },
       { id: 'ln-pow', name: 'Logaritmo de una potencia', tex: '\\ln\\left(x^{n}\\right)=n\\ln x', why: 'El exponente "baja" como factor.', example: ['\\ln\\sqrt{x}=\\frac12\\ln x'], mnemonic: 'El exponente se BAJA a saludar delante del ln.', chk: { kind: 'id', l: 'log(x^3)', r: '3*log(x)' } },
+      { id: 'log-def', name: 'Qué es un logaritmo', tex: '\\log_{b}a=c\\iff b^{c}=a', why: 'El logaritmo es el exponente: cuántas veces hay que multiplicar la base para llegar al número.', example: ['\\log_{2}8=3\\ \\text{porque}\\ 2^{3}=8'], mnemonic: 'El log pregunta: ¿a qué exponente elevo la base?' },
+      { id: 'log-change', name: 'Cambio de base', tex: '\\log_{b}a=\\frac{\\ln a}{\\ln b}', why: 'La calculadora solo trae $\\ln$ y $\\log$. Para derivar $\\log_{b}x$ o $b^{x}$ también se pasa a base $e$.', example: ['\\log_{4}32=\\frac{\\ln32}{\\ln4}=\\frac52'], mnemonic: 'La base se va al sótano (al denominador).', chk: { kind: 'id', l: 'log(x)/log(2)', r: 'log(x^3)/log(8)' } },
+      { id: 'exp-growth', name: 'Crecimiento e interés compuesto', tex: 'A(t)=A_{0}(1+r)^{t}\\qquad A(t)=A_{0}e^{kt}', why: 'Un porcentaje fijo por periodo es multiplicar siempre por lo mismo. Con $1-r$ es decaimiento.', example: ['1000(1.05)^{3}\\approx1157.63'], mnemonic: 'Sube: $1+r$. Baja: $1-r$.' },
     ],
   },
   {
     id: 'trig',
-    module: 'fundamentos',
+    module: 'precalculo',
     title: 'Trigonometría',
     intro: 'Con la Casio en RADIANES. Estas identidades son las herramientas de las integrales con seno y coseno.',
     entries: [
@@ -69,6 +78,10 @@ const BASE: Section[] = [
       { id: 'red-cos', name: 'Bajar la potencia: coseno', tex: '\\cos^{2}x=\\frac{1+\\cos 2x}{2}', why: 'No se puede integrar $\\cos^{2}$ directo; con esta identidad queda $\\cos 2x$, que sí.', example: ['\\int\\cos^{2}x\\,dx=\\frac{x}{2}+\\frac{\\sin2x}{4}'], mnemonic: 'El coseno SUMA (con "+": coseno, suma); el seno RESTA.', chk: { kind: 'id', l: 'cos(x)^2', r: '(1+cos(2*x))/2' } },
       { id: 'red-sin', name: 'Bajar la potencia: seno', tex: '\\sin^{2}x=\\frac{1-\\cos 2x}{2}', why: 'Igual que el anterior, con resta.', example: ['\\int\\sin^{2}x\\,dx=\\frac{x}{2}-\\frac{\\sin2x}{4}'], mnemonic: 'Seno resta: "sen-resta".', chk: { kind: 'id', l: 'sin(x)^2', r: '(1-cos(2*x))/2' } },
       { id: 'sin-diff', name: 'Seno de una resta', tex: '\\sin(a-b)=\\sin a\\cos b-\\cos a\\sin b', why: 'Para simplificar $\\sin(x-\\pi)=-\\sin x$ en áreas con funciones desfasadas.', example: ['\\sin(x-\\pi)=\\sin x(-1)-\\cos x(0)=-\\sin x'], mnemonic: '"Seno: seno-coseno, coseno-seno" y el signo es el mismo de la resta.', chk: { kind: 'id', l: 'sin(x-0.8)', r: 'sin(x)*cos(0.8)-cos(x)*sin(0.8)' } },
+      { id: 'sin-sum', name: 'Seno y coseno de una suma', tex: '\\sin(a+b)=\\sin a\\cos b+\\cos a\\sin b\\qquad\\cos(a+b)=\\cos a\\cos b-\\sin a\\sin b', why: 'De aquí salen el ángulo doble y las fórmulas de producto a suma. Ojo: $\\sin(a+b)\\neq\\sin a+\\sin b$.', example: ['\\sin75^{\\circ}=\\sin45^{\\circ}\\cos30^{\\circ}+\\cos45^{\\circ}\\sin30^{\\circ}'], mnemonic: 'Seno: "seno coseno, coseno seno", con el mismo signo. Coseno: "coseno coseno, seno seno", con el signo cambiado.', chk: { kind: 'id', l: 'sin(x+1)', r: 'sin(x)*cos(1)+cos(x)*sin(1)' } },
+      { id: 'cos-dbl', name: 'Coseno del ángulo doble', tex: '\\cos2x=\\cos^{2}x-\\sin^{2}x=2\\cos^{2}x-1=1-2\\sin^{2}x', why: 'Tres formas de lo mismo; se elige la que deja una sola función.', example: ['1-2\\sin^{2}15^{\\circ}=\\cos30^{\\circ}'], mnemonic: 'Coseno doble: "coseno cuadrado menos seno cuadrado".', chk: { kind: 'id', l: 'cos(2*x)', r: '1-2*sin(x)^2' } },
+      { id: 'prod-sum', name: 'De producto a suma', tex: '\\sin A\\cos B=\\tfrac12[\\sin(A+B)+\\sin(A-B)]', why: 'Convierte un producto en suma para poder integrarlo. También: $\\cos A\\cos B=\\tfrac12[\\cos(A-B)+\\cos(A+B)]$ y $\\sin A\\sin B=\\tfrac12[\\cos(A-B)-\\cos(A+B)]$.', example: ['\\sin3x\\cos x=\\tfrac12\\sin4x+\\tfrac12\\sin2x'], mnemonic: 'Seno por coseno da senos; coseno por coseno, cosenos sumados; seno por seno, cosenos restados.', chk: { kind: 'id', l: 'sin(3*x)*cos(x)', r: '(sin(4*x)+sin(2*x))/2' } },
+      { id: 'recip', name: 'Recíprocas', tex: '\\sec x=\\frac{1}{\\cos x}\\quad\\csc x=\\frac{1}{\\sin x}\\quad\\cot x=\\frac{\\cos x}{\\sin x}', why: 'Aparecen en las derivadas ($(\\tan x)^{\\prime}=\\sec^{2}x$) y en la sustitución trigonométrica.', example: ['\\sec\\frac{\\pi}{3}=2'], mnemonic: 'Cada "co" va con un seno: cosecante es uno sobre seno.', chk: { kind: 'id', l: 'sec(x)', r: '1/cos(x)' } },
     ],
   },
   {
@@ -147,7 +160,7 @@ const pick = (id: string, more: Entry[] = []): Section => {
   return { ...s, entries: [...s.entries, ...more] }
 }
 
-/** En el orden en que se estudia: Fundamentos, Cálculo I y Cálculo II. */
+/** En el orden en que se estudia: Pre-cálculo, Cálculo I y Cálculo II. */
 export const CHEATSHEET: Section[] = [
   CONCEPTS,
   pick('alg'),

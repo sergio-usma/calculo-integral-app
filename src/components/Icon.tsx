@@ -144,6 +144,13 @@ const PATHS = {
     </>
   ),
   download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
+  printer: (
+    <>
+      <path d="M7 9V3.5h10V9" />
+      <path d="M7 17.5H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-2" />
+      <path d="M7 14h10v6.5H7z" />
+    </>
+  ),
   layers: <path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4ZM3.500 12.500 12 17l8.500-4.500M3.500 16.500 12 21l8.500-4.500" />,
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   shrink: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,

@@ -268,7 +268,7 @@ describe('qué repasar y enlaces', () => {
     const sections = new Set(CHEATSHEET.map((s) => s.id))
     for (const l of LESSONS) {
       expect(sections.has(LESSON_SECTION[l.id]), l.id).toBe(true)
-      expect(sectionLinks(LESSON_SECTION[l.id], (id) => id).map((x) => x.to), l.id).toContain(`/fundamentos/leccion/${l.id}`)
+      expect(sectionLinks(LESSON_SECTION[l.id], (id) => id).map((x) => x.to), l.id).toContain(`/precalculo/leccion/${l.id}`)
     }
   })
 

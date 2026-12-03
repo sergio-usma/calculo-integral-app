@@ -6,7 +6,6 @@ import { exerciseCode, markMastery, markSeen, saveLast } from '../progress'
 import { Solve } from './Solve'
 import { levelLabel } from '../engine/types'
 import type { Problem } from '../engine/types'
-import { CompanionToggle } from './CasioNote'
 import { Icon, Lbl } from './Icon'
 import type { IconName } from './Icon'
 import { casioByStep } from '../engine/casioPlacement'
@@ -118,7 +117,6 @@ export function ProblemView({ p, label, trail }: { p: Problem; label?: string; /
             <span>{t}</span>
           </button>
         ))}
-        <CompanionToggle />
       </nav>
       {tab === 'steps' && <StepDebugger trail={trail && ((compact) => <PathTrail {...trail} compact={compact} />)} casio={casioAt} onProgress={record} steps={p.steps} startAt={parseLine(sp.get('line'))} onSelectLine={(n, flat) => agent.selectRef({ kind: 'L', n, text: flat[n - 1].tex })} onAsk={(n) => void agent.send(`Explícame con detalle la línea @L${n}: qué hace, por qué es válida y qué álgebra hay escondida.` + LATEX_HINT, undefined, { action: 'Explica esta línea' })} />}
       {tab === 'graph' && graphable && (p.plot ? <DiffViz key={p.id} plot={p.plot} /> : p.kind === 'volume' ? <VolumeViz key={p.id} p={p} /> : p.kind === 'area' ? <AreaViz key={p.id} p={p} /> : <IntegralViz key={p.id} p={p} />)}
@@ -153,11 +151,8 @@ export function ProblemView({ p, label, trail }: { p: Problem; label?: string; /
           {showAns && (
             <div className="panel ok">
               <h3>{p.diff ? 'Comprobación' : 'Verificación (derivar la respuesta y comprobar)'}</h3>
-              {p.verification.map((v, i) => (
-                <Tex key={i} block>
-                  {v}
-                </Tex>
-              ))}
+              {/* Una comprobación puede ser una fórmula o una frase con fórmulas dentro. */}
+              {p.verification.map((v, i) => (v.includes('$') ? <Md key={i}>{v}</Md> : <Tex key={i} block>{v}</Tex>))}
             </div>
           )}
         </div>

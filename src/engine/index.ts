@@ -39,7 +39,7 @@ const TABLES: Record<Group, Record<number, Record<Level, (r: ReturnType<typeof r
   integracion: DIFF_FAMILIES,
 }
 
-/** Las guiadas por datos: Cálculo I (101 en adelante) y Fundamentos (201 en adelante). */
+/** Las guiadas por datos: Cálculo I (101 en adelante) y Pre-cálculo (201 en adelante). */
 export const DIFF_FAMILIES_IDS = FAMILY_LIST.filter((f) => f.kind === 'diff').map((f) => f.id)
 
 export function generate(family: number, level: Level, seed = 1): Problem {
