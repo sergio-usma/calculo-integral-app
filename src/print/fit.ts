@@ -105,6 +105,9 @@ export function fitDocument(root: HTMLElement): FitReport {
   }
   // Un paso parejo: si una línea se redujo, las demás del paso bajan a esa misma letra (nunca suben).
   for (const group of root.querySelectorAll<HTMLElement>('.pd-step, .pd-lines')) {
+    // Si una línea del paso llevó su nota debajo, todas la llevan: el paso no cambia de forma a mitad.
+    const rows = [...group.querySelectorAll<HTMLElement>('.pd-line:not(.pd-line-bare)')]
+    if (rows.some((r) => r.classList.contains('pd-line-stack'))) for (const r of rows) r.classList.add('pd-line-stack')
     const lines = [...group.querySelectorAll<HTMLElement>('.pd-line .pd-math:not(.pd-statement)')].filter((el) => !el.dataset.fit && !el.classList.contains('pd-math-wrap'))
     const sized = lines.filter((el) => el.style.fontSize)
     if (!sized.length) continue
