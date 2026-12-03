@@ -6,6 +6,7 @@ import { PlotSvg } from './plot'
 import { QrCode, appUrl } from './qr'
 import { Icon } from '../components/Icon'
 import type { IconName } from '../components/Icon'
+import { isPartialResult } from './chain'
 import { KIND_NAME, STEP_BOXES, TONE_LABEL } from './schema'
 import type { Block, PrintDoc, PrintOptions, PrintStep, Tone } from './schema'
 
@@ -23,13 +24,15 @@ function MathLine({ tex, statement = false }: { tex: string; statement?: boolean
   )
 }
 
-function Lines({ step, from, notes }: { step: PrintStep; from: number; notes: boolean }) {
+/** `partialFrom`: desde qué línea (de este trozo) van los resultados parciales del paso, que se subrayan. */
+function Lines({ step, from, notes, partialFrom = Infinity }: { step: PrintStep; from: number; notes: boolean; partialFrom?: number }) {
   return (
     <>
       {step.lines.map((tex, j) => {
         const note = step.notes?.[j]?.trim()
+        const result = j >= partialFrom
         return (
-          <div key={j} className={notes ? 'pd-line' : 'pd-line pd-line-bare'}>
+          <div key={j} className={`${notes ? 'pd-line' : 'pd-line pd-line-bare'}${result ? ' pd-partial' : ''}`}>
             {notes && <div className="pd-note">{note && <Md>{note}</Md>}</div>}
             <span className="pd-num" aria-label={`Línea ${from + j}`}>{from + j}</span>
             <MathLine tex={tex} />
@@ -50,6 +53,10 @@ function Steps({ steps, start = 1, notes }: { steps: PrintStep[]; start?: number
         const from = starts[k]
         const [first, ...rest] = s.lines
         const restStep = { ...s, lines: rest, notes: s.notes?.slice(1) }
+        // Resultados parciales: las últimas líneas del paso que dicen qué vale algo («u = ln x», «dv = dx»);
+        // no en el último paso, que termina en el recuadro «Resultado».
+        let tail = s.lines.length
+        while (k < steps.length - 1 && tail > 0 && isPartialResult(s.lines[tail - 1])) tail--
         const boxes = STEP_BOXES.filter((key) => s[key]).map((key) => <Note key={key} tone={key} md={s[key]!} />)
         // Con el riel libre (sin notas por línea), los recuadros van a su lado, como la caja lateral de un libro.
         const aside = boxes.length > 0 && !hasNotes
@@ -67,9 +74,10 @@ function Steps({ steps, start = 1, notes }: { steps: PrintStep[]; start?: number
                   <Md steps>{s.why}</Md>
                 </div>
               )}
-              {first !== undefined && <Lines step={{ ...s, lines: [first], notes: s.notes?.slice(0, 1) }} from={from} notes={hasNotes} />}
+              {first !== undefined && <Lines step={{ ...s, lines: [first], notes: s.notes?.slice(0, 1) }} from={from} notes={hasNotes} partialFrom={tail === 0 ? 0 : Infinity} />}
             </div>
-            <Lines step={restStep} from={from + 1} notes={hasNotes} />
+            {/* El resultado parcial: la última línea del paso, salvo en el último (ahí va el recuadro «Resultado»). */}
+            <Lines step={restStep} from={from + 1} notes={hasNotes} partialFrom={tail - 1} />
             {!aside && boxes}
           </li>
         )
@@ -218,6 +226,13 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
           </p>
           {b.expect && <p className="pd-keys-expect">Debe mostrar: <MdInline text={b.expect} /></p>}
         </div>
+      )
+    case 'example':
+      return (
+        <section className="pd-example">
+          <p className="pd-example-label">{b.label}</p>
+          <Blocks blocks={b.blocks} o={o} />
+        </section>
       )
     case 'opener':
       return (

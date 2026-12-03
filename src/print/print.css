@@ -233,6 +233,23 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-keys kbd { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; padding: 0.4mm 1.8mm; border: 0.6pt solid #6b7686; border-radius: 1mm; background: #f4f6f9; }
 .pd-keys-expect { font-size: 10pt; margin: 1.4mm 0 0; }
 
+/* Normas de composición.
+   El enunciado, como el ejemplo de un libro: rótulo y barra lateral del color del módulo. */
+.pd-example { margin: 4mm 0 5mm; padding: 2.4mm 4mm 3mm; border-left: 2.4pt solid var(--pd-accent); background: color-mix(in srgb, var(--pd-accent-tint) 55%, #fff); border-radius: 0 1.6mm 1.6mm 0; break-inside: avoid; }
+.pd-example-label { margin: 0 0 1mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pd-accent-text); }
+.pd-example > .pd-text:last-child { margin-bottom: 0; }
+/* Cadena de igualdades que no cabe: un renglón por relación, las relaciones en una columna y el resultado
+   enmarcado (fit.ts). */
+.pd-chain { display: inline-grid; grid-template-columns: auto auto; justify-content: start; align-items: center; row-gap: 1.4mm; white-space: nowrap; }
+.pd-chain-lhs { text-align: right; }
+.pd-chain-rhs { text-align: left; }
+.pd-chain-final { justify-self: start; margin-top: 1mm; margin-left: calc(-2.4mm - 0.9pt); padding: 0.8mm 2.4mm; border: 0.9pt solid var(--pd-accent); border-radius: 1.4mm; background: #fff; }
+.pd-chain-stacked { grid-template-columns: 2em auto; }
+.pd-chain-stacked > .pd-chain-head { grid-column: 1 / -1; }
+.pd .pd-math-chain { white-space: nowrap; }
+/* Resultado parcial del paso («A = −3/2», «u = ln x»): subrayado del color del módulo bajo la fórmula. */
+.pd-partial .pd-math:not(.pd-math-chain) > * { display: inline-block; padding-bottom: 0.5mm; border-bottom: 1.2pt solid var(--pd-accent); }
+
 /* Lección del tema: apertura de libro, teoría justificada y fuentes. */
 .pd-opener { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); margin: 2mm 0 5mm; border-top: 2.4pt solid var(--pd-accent); background: var(--pd-accent-tint); break-inside: avoid; }
 .pd-opener-tag { padding: 3mm 4mm; background: var(--pd-accent); color: #fff; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; }
@@ -248,7 +265,7 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-prose { margin: 0 0 3mm; text-align: justify; text-justify: inter-word; hyphens: auto; }
 .pd-prose strong { color: var(--pd-accent-text); }
 .pd-theory-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; margin: 3mm 0; }
-.pd-theory-boxes .pd-callout { margin: 0; text-align: justify; hyphens: auto; }
+.pd-theory-boxes .pd-callout { margin: 0; text-align: left; hyphens: auto; }
 .pd-sources { margin: 3mm 0 0; padding-top: 1.6mm; border-top: 0.6pt solid var(--pd-rule); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.3; color: var(--pd-muted); break-inside: avoid; }
 .pd-sources b { color: var(--pd-ink); }
 .pd-example { break-before: auto; }

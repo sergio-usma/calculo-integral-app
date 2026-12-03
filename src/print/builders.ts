@@ -78,9 +78,14 @@ export function problemDoc(p: Problem, o: PrintOptions, title: string): PrintDoc
   const [, level, seed] = p.id.split('-')
   const task = taskOf(p)
   const theory = o.theory ? topicBlocks(p.family) : []
+  const place = bookPlace(p.family)
   const blocks: Block[] = [
     ...theory,
-    { t: 'section', title: theory.length ? 'Ejemplo: el enunciado' : 'Enunciado', blocks: [{ t: 'math', tex: statementOf(p), statement: true }, ...(task ? [{ t: 'text', md: task } as Block] : [])] },
+    {
+      t: 'example',
+      label: theory.length && place ? `Ejemplo ${place.lesson}` : 'Enunciado',
+      blocks: [{ t: 'math', tex: statementOf(p), statement: true }, ...(task ? [{ t: 'text', md: task } as Block] : [])],
+    },
   ]
   if (o.workspace || !o.solutions) blocks.push({ t: 'workspace', lines: o.solutions ? 12 : 22 })
   if (o.solutions) blocks.push({ t: 'section', title: 'Solución paso a paso', blocks: solutionBlocks(p, o) })

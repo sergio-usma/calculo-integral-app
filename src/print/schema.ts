@@ -74,6 +74,8 @@ export type Block =
   | { t: 'keys'; title: string; keys: string[]; expect?: string }
   /** Apertura de una lección del libro: libro, capítulo, número de lección, título y objetivos. */
   | { t: 'opener'; book: string; chapter: number; chapterTitle: string; lesson: string; title: string; goals: string[] }
+  /** El enunciado en un recuadro de libro con su rótulo («Ejemplo 2.4»). */
+  | { t: 'example'; label: string; blocks: Block[] }
   /** Párrafo de teoría: justificado, como en un libro. */
   | { t: 'prose'; md: string }
   /** Recuadros en dos columnas (pistas y trucos de una lección). */
@@ -222,6 +224,12 @@ function fixBlocks(blocks: Block[], path: string, issues: Issue[]): Block[] {
         // Se conserva `statement`: el enunciado se imprime más grande que el procedimiento.
         if (clean(b.tex)) out.push({ t: 'math', tex: safeTex(b.tex, at, issues), ...(b.statement ? { statement: true } : {}) })
         return
+      case 'example': {
+        const inner = fixBlocks(b.blocks, at, issues)
+        if (!inner.length) return void issues.push({ path: at, problem: 'Ejemplo vacío: se omite.' })
+        out.push({ ...b, label: clean(b.label) || 'Ejemplo', blocks: inner })
+        return
+      }
       case 'opener': {
         const goals = b.goals.filter((g) => clean(g))
         goals.forEach((g, k) => checkMd(g, `${at}/goal[${k}]`, issues))

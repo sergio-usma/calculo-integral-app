@@ -3,11 +3,13 @@
    (el CSS no la deja partirse); para cada una que se sale, en este orden:
      1. si tiene nota al margen, la línea pasa a ocupar todo el ancho y la nota va debajo;
      2. se reduce la letra de la fórmula, de 13 pt hasta `MATH_PT.fitMin` (10 pt);
-     3. solo entonces se deja que KaTeX la parta en los signos de relación y de operación (=, +, −);
+     3. solo entonces se parte: una cadena de igualdades (o de ⇒) va alineada, un renglón por relación y el
+        resultado enmarcado (chain.ts); cualquier otra fórmula, donde KaTeX la deje (=, +, −);
      4. si aun así no cabe (una tabla ancha), se escala para que no quede cortada, y se avisa en la consola.
    Al final, las fórmulas de un mismo paso quedan todas a la letra de la más reducida: el paso se lee parejo.
    Las tablas que se salen pasan a letra de 10 pt con celdas que pueden partirse. */
 import katex from 'katex'
+import { splitChain } from './chain'
 import { MATH_PT } from './schema'
 
 const PT = 96 / 72
@@ -40,6 +42,28 @@ function breakable(el: HTMLElement): boolean {
   return !over(el)
 }
 
+const render = (tex: string) => katex.renderToString(`\\displaystyle ${tex}`, { displayMode: false, throwOnError: false, strict: 'ignore' })
+
+/** Una cadena de igualdades (o de ⇒) alineada: un renglón por relación, todas en la misma columna, y el
+    último renglón (el resultado) enmarcado. `stacked`: el lado izquierdo va solo en su renglón. */
+function chained(el: HTMLElement, stacked: boolean): boolean {
+  const tex = el.dataset.tex
+  const c = tex ? splitChain(tex) : null
+  if (!c) return false
+  if (!original.has(el)) original.set(el, el.innerHTML)
+  const rows = c.rows
+    .map((r, i) => {
+      const final = i === c.rows.length - 1 ? ' pd-chain-final' : ''
+      const lhs = i === 0 && !stacked ? render(c.lhs) : ''
+      return `<span class="pd-chain-lhs">${lhs}</span><span class="pd-chain-rhs${final}">${render(`{} ${r.rel} ${r.rhs}`)}</span>`
+    })
+    .join('')
+  const head = stacked ? `<span class="pd-chain-head">${render(c.lhs)}</span>` : ''
+  el.innerHTML = `<span class="pd-chain${stacked ? ' pd-chain-stacked' : ''}">${head}${rows}</span>`
+  el.classList.add('pd-math-chain')
+  return !over(el)
+}
+
 function scale(el: HTMLElement) {
   const inner = el.firstElementChild as HTMLElement | null
   if (!inner) return
@@ -60,7 +84,7 @@ function reset(root: HTMLElement) {
       el.innerHTML = html
       original.delete(el)
     }
-    el.classList.remove('pd-math-wrap')
+    el.classList.remove('pd-math-wrap', 'pd-math-chain')
     el.style.fontSize = ''
     el.style.height = ''
     delete el.dataset.fit
@@ -92,6 +116,16 @@ export function fitDocument(root: HTMLElement): FitReport {
       continue
     }
     el.style.fontSize = ''
+    // Una cadena de igualdades no se parte donde caiga: un renglón por «=» (o por ⇒) y el resultado enmarcado.
+    if (splitChain(el.dataset.tex ?? '')) {
+      if (chained(el, false) || chained(el, true) || shrink(el)) {
+        report.wrapped++
+        continue
+      }
+      scale(el)
+      report.scaled++
+      continue
+    }
     if (breakable(el)) {
       report.wrapped++
       continue
@@ -108,7 +142,7 @@ export function fitDocument(root: HTMLElement): FitReport {
     // Si una línea del paso llevó su nota debajo, todas la llevan: el paso no cambia de forma a mitad.
     const rows = [...group.querySelectorAll<HTMLElement>('.pd-line:not(.pd-line-bare)')]
     if (rows.some((r) => r.classList.contains('pd-line-stack'))) for (const r of rows) r.classList.add('pd-line-stack')
-    const lines = [...group.querySelectorAll<HTMLElement>('.pd-line .pd-math:not(.pd-statement)')].filter((el) => !el.dataset.fit && !el.classList.contains('pd-math-wrap'))
+    const lines = [...group.querySelectorAll<HTMLElement>('.pd-line .pd-math:not(.pd-statement)')].filter((el) => !el.dataset.fit && !el.classList.contains('pd-math-wrap') && !el.classList.contains('pd-math-chain'))
     const sized = lines.filter((el) => el.style.fontSize)
     if (!sized.length) continue
     const min = Math.min(...sized.map(ptOf))
