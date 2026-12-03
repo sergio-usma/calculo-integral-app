@@ -1,273 +1,369 @@
-import { useState } from 'react'
+/* La portada: un juego de fichas plastificadas con pestaña de color, una por módulo. Al frente, la
+   ficha del módulo donde vas, con el problema grande; detrás asoman las otras, y su pestaña las trae
+   al frente. Abajo, los módulos con su avance y las herramientas. */
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { MasteryMark } from '../components/MasteryMark'
-import { Inline, Md, Tex } from '../components/Tex'
-import { practiceHref } from '../courses'
+import { useAgent } from '../agent/AgentContext'
+import { Icon } from '../components/Icon'
+import type { IconName } from '../components/Icon'
+import { MathBlock } from '../components/Tex'
+import { DurationChip, MODULE_ICON, MODULE_LABEL, ModuleCard, ProgressBar } from '../components/ui'
+import type { ModuleCardData } from '../components/ui'
+import { familyInfo, practiceHref } from '../courses'
+import type { ColorModule, ModuleId } from '../courses'
+import { FAMILY_MINUTES, itemMinutes, moduleMinutes } from '../duration'
 import { generate } from '../engine'
-import { LESSONS } from '../engine/algebra'
+import { LESSONS, lessonById } from '../engine/algebra'
 import { FINAL_BOSS } from '../features'
 import { getAlg } from '../app-storage'
-import { itemHref, itemTitle, nextItem } from '../path'
-import { MASTERY_LABEL, exerciseCode, getLast, getMastery, getWork, resumeHref } from '../progress'
-import type { Last, Mastery } from '../progress'
+import { MODULE_NAME, itemHref, itemTitle, moduleProgress, nextInModule, unitsOf } from '../path'
+import type { PathItem } from '../path'
+import { exerciseCode, getLast, getMastery, resumeHref } from '../progress'
+import type { Last } from '../progress'
 
-type ProblemLast = Extract<Last, { kind: 'problem' }>
+const MODULES: ModuleId[] = ['precalculo', 'calculo-1', 'calculo-2']
+/** De atrás hacia adelante cuando ninguna está al frente. */
+const STACK: ColorModule[] = ['consultar', 'precalculo', 'calculo-1', 'calculo-2']
+type Front = ColorModule | 'start'
 
-const VISIBLE_LINES = 3
-/** En celular caben la línea actual y la anterior sin que los botones tapen el porqué. */
-const PHONE_LINES = 2
+const moduleOfLast = (l: Last): ModuleId => (l.kind === 'algebra' ? 'precalculo' : familyInfo(l.family).module)
+const newSeed = () => Math.floor(Math.random() * 100000) + 1
+
+/** La matemática de muestra de un ítem: el enunciado de un ejercicio o la regla de una lección. */
+function sampleTex(item: PathItem): string {
+  if (item.kind === 'family') return generate(item.id, 'T').statement
+  const l = lessonById(item.id)
+  return l ? (l.rules[0]?.tex ?? l.example.steps[0].tex) : ''
+}
 
 export function Home() {
   const [last] = useState(getLast)
+  const [mastery] = useState(getMastery)
+  const [alg] = useState(getAlg)
+  const progress = useMemo(() => Object.fromEntries(MODULES.map((m) => [m, moduleProgress(m, mastery, alg)])) as Record<ModuleId, ReturnType<typeof moduleProgress>>, [mastery, alg])
+  const started = !!last || MODULES.some((m) => progress[m].started)
+  const home: Front = last ? moduleOfLast(last) : started ? (MODULES.find((m) => !progress[m].complete) ?? 'calculo-2') : 'start'
+  const [front, setFront] = useState<Front>(home)
+
+  const done = MODULES.reduce((n, m) => n + progress[m].done, 0)
+  const total = MODULES.reduce((n, m) => n + progress[m].total, 0)
+  const unitsLeft = MODULES.reduce((n, m) => n + progress[m].units - progress[m].unitsDone, 0)
+
   return (
     <div className="page home">
-      {!last ? <FirstVisit /> : last.kind === 'problem' ? <ResumeProblem last={last} /> : <ResumeOther last={last} />}
-      <BelowFold returning={!!last} />
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="home-intro">
+          <h1 id="home-title">
+            {home === 'start' ? (
+              <>
+                Elige tu <em>primera ficha</em>
+              </>
+            ) : (
+              <>
+                Sigue la ficha de <em data-module={home}>{MODULE_LABEL[home]}</em>
+              </>
+            )}
+          </h1>
+        </div>
+        <div className="home-aside">
+          <p className="lead">
+            {home === 'start'
+              ? 'Cálculo paso a paso, aunque el álgebra se te enrede. En bloques de 15 minutos y sin cuenta.'
+              : 'Cada ficha es un bloque corto. Cada ejercicio se puede regenerar con otros números para practicarlo otra vez.'}
+          </p>
+          {started && (
+            <div className="home-goal">
+              <ProgressBar done={done} total={total} label="Avance en todo el temario" />
+              <p className="muted">
+                {unitsLeft === 0 ? 'Terminaste todo el temario.' : `Te ${unitsLeft === 1 ? 'falta 1 unidad' : `faltan ${unitsLeft} unidades`} de Pre-cálculo a Cálculo II.`}{' '}
+                <Link to="/ruta">Ver la ruta</Link>
+              </p>
+            </div>
+          )}
+        </div>
+        <Deck front={front} setFront={setFront}>
+          {front === 'start' ? (
+            <StartCard />
+          ) : front === 'consultar' ? (
+            <ConsultCard />
+          ) : last && moduleOfLast(last) === front ? (
+            <ResumeCard last={last} />
+          ) : (
+            <NextCard module={front} />
+          )}
+        </Deck>
+      </section>
+
+      <section className="home-section" aria-labelledby="home-modules">
+        <h2 id="home-modules">Tus módulos</h2>
+        <div className="mod-grid">
+          {MODULES.map((m) => (
+            <ModuleCard key={m} data={moduleCard(m, progress[m], mastery, alg)} />
+          ))}
+          <ModuleCard
+            data={{
+              module: 'consultar',
+              title: 'Fórmulas y tarjetas',
+              facts: ['Todas las fórmulas por tema', 'Tarjetas para repasar', 'Guía de la calculadora'],
+              action: { to: '/consultar', label: 'Abrir fórmulas' },
+              more: { to: '/consultar/tarjetas', label: 'Repasar con tarjetas' },
+            }}
+          />
+        </div>
+      </section>
+
+      <Tools />
+
+      <p className="muted home-foot">Después de la primera visita la app funciona sin internet, menos el agente de IA y ejecutar Python.</p>
     </div>
   )
 }
 
-/** Una fila de la hoja: el porqué en el margen, el trabajo a la derecha. */
-function Row({ margin, children, className = '' }: { margin?: ReactNode; children: ReactNode; className?: string }) {
+function moduleCard(m: ModuleId, p: ReturnType<typeof moduleProgress>, mastery: ReturnType<typeof getMastery>, alg: ReturnType<typeof getAlg>): ModuleCardData {
+  const next = nextInModule(m, mastery, alg)
+  const units = unitsOf(m)
+  const items = units.reduce((n, u) => n + u.items.length, 0)
+  const lessons = units.reduce((n, u) => n + u.items.filter((i) => i.kind === 'lesson').length, 0)
+  const facts = [`${units.length} unidades`, lessons ? `${lessons} lecciones` : `${items} ejercicios resueltos`]
+  if (lessons && items > lessons) facts.push(`${items - lessons} ejercicios`)
+  return {
+    module: m,
+    title: next ? next.unit.title : `${MODULE_NAME[m]} completo`,
+    facts,
+    minutes: moduleMinutes(m),
+    done: p.done,
+    total: p.total,
+    action: next ? { to: itemHref(next.item), label: p.started ? 'Continuar' : 'Empezar' } : { to: `/${m}`, label: 'Repasar' },
+    more: { to: `/${m}`, label: 'Ver el temario' },
+  }
+}
+
+// ---------------------------------------------------------------- el montón de fichas
+
+function Deck({ front, setFront, children }: { front: Front; setFront: (f: Front) => void; children: ReactNode }) {
+  const back = STACK.filter((m) => m !== front)
   return (
-    <div className={`sheet-row ${className}`}>
-      <div className="sheet-margin">{margin}</div>
-      <div className="sheet-body">{children}</div>
+    <div className="deck" style={{ '--back': back.length } as React.CSSProperties}>
+      {back.map((m, i) => (
+        <div key={m} className="deck-sheet" data-module={m} style={{ '--layer': i } as React.CSSProperties}>
+          <button type="button" className={`deck-tab deck-tab-${m}`} onClick={() => setFront(m)} aria-label={`Poner al frente la ficha de ${MODULE_LABEL[m]}`}>
+            <Icon name={MODULE_ICON[m]} size={18} />
+            <span className="deck-tab-long">{MODULE_LABEL[m]}</span>
+            <span className="deck-tab-short" aria-hidden="true">{m === 'precalculo' ? 'Pre' : MODULE_LABEL[m]}</span>
+          </button>
+        </div>
+      ))}
+      <article className="deck-front" data-module={front === 'start' ? undefined : front} aria-live="polite">
+        <span className={`deck-tab is-front deck-tab-${front}`}>
+          <Icon name={front === 'start' ? 'play' : MODULE_ICON[front]} size={18} />
+          {front === 'start' ? 'Empieza' : MODULE_LABEL[front]}
+        </span>
+        <span className="deck-hole" aria-hidden="true" />
+        <div className="deck-body">{children}</div>
+      </article>
     </div>
   )
 }
 
-function FirstVisit() {
-  const first = generate(1, 'T')
-  const lesson = LESSONS[0]
+/** El problema, grande y centrado: es lo que hay que resolver. */
+function Problem({ tex, label }: { tex: string; label: string }) {
   return (
-    <div className="sheet">
-      <Row className="sheet-head">
-        <h1>¿Por dónde empiezas?</h1>
-        <p className="muted">Cálculo paso a paso, aunque el álgebra se te enrede. <Link to="/ruta">Ver el temario completo</Link></p>
-      </Row>
-      <Row className="route" margin="Si los signos o las fracciones te frenan.">
-        <h2>Voy desde cero</h2>
-        <p>
-          Un diagnóstico de {LESSONS.length} preguntas dice qué repasar. La primera lección: {lesson.title.toLowerCase()}.
-        </p>
-        <div className="route-sample">
-          <Tex>{lesson.example.steps[0].tex}</Tex>
-        </div>
-        <Link className="btn btn-primary btn-big" to="/precalculo/diagnostico">
-          Hacer el diagnóstico
-        </Link>
-      </Row>
-      <Row className="route" margin="Si estás viendo límites y derivadas.">
-        <h2>Estoy en Cálculo I</h2>
-        <p>Cálculo diferencial en orden. El primer ejercicio resuelto:</p>
-        <div className="route-sample">
-          <Tex>{generate(101, 'T').statement}</Tex>
-        </div>
-        <Link className="btn btn-primary btn-big" to="/calculo-1">
-          Empezar Cálculo I
-        </Link>
-      </Row>
-      <Row className="route" margin="Si ya viste los temas y el examen está cerca.">
-        <h2>Tengo examen pronto</h2>
-        <p>Cálculo II: un plan por bloques de 15 minutos. El primer ejercicio resuelto:</p>
-        <div className="route-sample">
-          <Tex>{first.statement}</Tex>
-        </div>
-        <Link className="btn btn-primary btn-big" to="/plan">
-          Ver el plan
-        </Link>
-      </Row>
+    <div className="deck-problem">
+      <MathBlock tex={tex} statement label={label} />
     </div>
   )
 }
 
-const earlier = (n: number) => `${n} ${n === 1 ? 'línea anterior' : 'líneas anteriores'}`
-
-function ResumeProblem({ last }: { last: ProblemLast }) {
-  const p = generate(last.family, last.level, last.seed)
-  const lines = p.steps.flatMap((s) => s.lines.map((tex, i) => ({ tex, step: s.title, first: i === 0, note: s.notes?.[i] })))
-  const line = Math.min(last.line, lines.length)
-  const done = line >= lines.length
-  const from = Math.max(0, line - VISIBLE_LINES)
-  const shown = lines.slice(from, line)
-  const code = exerciseCode(last.family, last.level)
-  const [practiceSeed] = useState(() => Math.floor(Math.random() * 100000) + 1)
-  const practiceLevel = last.level === 'T' ? 'G1' : last.level
-  const here = resumeHref({ ...last, line })
-
-  return (
-    <div className="sheet">
-      <Row className="sheet-head">
-        <h1>{done ? `Terminaste ${code}` : `Ibas en la línea ${line}`}</h1>
-        <p className="muted">
-          {code} · {p.method} · {line} de {lines.length} líneas
-        </p>
-        <div className="sheet-statement">
-          <Tex>{p.statement}</Tex>
+function ResumeCard({ last }: { last: Last }) {
+  const [variant, setVariant] = useState<number | null>(null)
+  if (last.kind === 'algebra') {
+    const l = lessonById(last.id) ?? LESSONS[0]
+    const item: PathItem = { kind: 'lesson', id: l.id }
+    return (
+      <>
+        <h2 className="deck-title">{l.title}</h2>
+        <Problem tex={sampleTex(item)} label="La regla de la lección" />
+        <div className="deck-meta">
+          <DurationChip minutes={itemMinutes(item)} />
+          <span className="tag">Lección</span>
         </div>
-      </Row>
-      {from > 0 && (
-        <Row className="sheet-earlier wide-only">
-          <p className="muted">{earlier(from)}</p>
-        </Row>
-      )}
-      {line > PHONE_LINES && (
-        <Row className="sheet-earlier phone-only">
-          <p className="muted">{earlier(line - PHONE_LINES)}</p>
-        </Row>
-      )}
-      <ol className="sheet-lines" start={from + 1}>
-        {shown.map((l, i) => {
-          const n = from + i + 1
-          const current = n === line
+        <div className="deck-actions">
+          <Link className="btn btn-primary btn-big btn-display" to={resumeHref(last)}>
+            Continuar
+          </Link>
+        </div>
+      </>
+    )
+  }
+  const info = familyInfo(last.family)
+  const level = last.level === 'T' ? 'G1' : last.level
+  const p = generate(last.family, variant ? level : last.level, variant ?? last.seed)
+  const lines = p.steps.reduce((n, s) => n + s.lines.length, 0)
+  const line = last.kind === 'problem' ? Math.min(last.line, lines) : 0
+  const finished = last.kind === 'problem' && line >= lines
+  return (
+    <>
+      <h2 className="deck-title">{info.topic}</h2>
+      <Problem tex={p.statement} label={variant ? 'Otra variante del ejercicio' : 'El ejercicio donde ibas'} />
+      <div className="deck-meta">
+        <DurationChip minutes={FAMILY_MINUTES} />
+        {variant ? <span className="tag">Variante nueva</span> : last.kind === 'problem' ? <span className="tag">{finished ? 'Terminado' : `Línea ${line} de ${lines}`}</span> : <span className="tag">{exerciseCode(last.family, last.level)}</span>}
+      </div>
+      <div className="deck-actions">
+        {variant ? (
+          <Link className="btn btn-primary btn-big btn-display" to={practiceHref(last.family, level, `seed=${variant}&modo=pasos`)}>
+            Resolver esta
+          </Link>
+        ) : (
+          <Link className="btn btn-primary btn-big btn-display" to={finished ? practiceHref(last.family, level, `seed=${newSeed()}&intento=1`) : resumeHref(last.kind === 'problem' ? { ...last, line: line + 1 } : last)}>
+            {finished ? 'Uno parecido, sin mirar' : 'Continuar'}
+          </Link>
+        )}
+        <button type="button" className="btn btn-big btn-display" onClick={() => setVariant(newSeed())}>
+          Otra variante
+        </button>
+      </div>
+    </>
+  )
+}
+
+function NextCard({ module }: { module: ModuleId }) {
+  const [mastery] = useState(getMastery)
+  const [alg] = useState(getAlg)
+  const next = nextInModule(module, mastery, alg)
+  if (!next) {
+    return (
+      <>
+        <h2 className="deck-title">{MODULE_NAME[module]} completo</h2>
+        <p>Todo el módulo está hecho. Un examen de práctica dice si ya sale sin mirar.</p>
+        <div className="deck-actions">
+          <Link className="btn btn-primary btn-big btn-display" to={module === 'precalculo' ? '/precalculo/repaso' : `/${module}/examen`}>
+            {module === 'precalculo' ? 'Repaso exprés' : 'Examen de práctica'}
+          </Link>
+        </div>
+      </>
+    )
+  }
+  const { unit, item, index } = next
+  return (
+    <>
+      <h2 className="deck-title">{unit.title}</h2>
+      <p className="deck-sub">{itemTitle(item)}</p>
+      <Problem tex={sampleTex(item)} label={item.kind === 'family' ? 'El primer ejercicio' : 'La regla de la lección'} />
+      <div className="deck-meta">
+        <DurationChip minutes={itemMinutes(item)} />
+        <span className="tag">
+          {index + 1} de {unit.items.length}
+        </span>
+      </div>
+      <div className="deck-actions">
+        <Link className="btn btn-primary btn-big btn-display" to={itemHref(item)}>
+          {index === 0 ? 'Empezar' : 'Continuar'}
+        </Link>
+        <Link className="btn btn-big btn-display" to={`/${module}`}>
+          Ver el temario
+        </Link>
+      </div>
+    </>
+  )
+}
+
+function StartCard() {
+  const routes: { to: string; icon: IconName; title: string; text: string }[] = [
+    { to: '/precalculo/diagnostico', icon: 'check', title: 'Hago el diagnóstico', text: 'Unas preguntas cortas dicen qué repasar antes de Cálculo.' },
+    { to: '/plan', icon: 'route', title: 'Repaso para el examen', text: 'Un plan por bloques de 15 minutos con lo que más cae.' },
+    { to: '/ruta', icon: 'book', title: 'Explorar libremente', text: 'Todo el temario, de Pre-cálculo a Cálculo II.' },
+  ]
+  return (
+    <>
+      <h2 className="deck-title">¿Por dónde empiezas?</h2>
+      <Problem tex={generate(101, 'T').statement} label="Un ejercicio de Cálculo I, resuelto línea por línea en la app" />
+      <ul className="deck-routes">
+        {routes.map((r, i) => (
+          <li key={r.to}>
+            <Link className={`deck-route${i === 0 ? ' is-main' : ''}`} to={r.to}>
+              <Icon name={r.icon} size={22} />
+              <span>
+                <b>{r.title}</b>
+                <span>{r.text}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function ConsultCard() {
+  return (
+    <>
+      <h2 className="deck-title">Fórmulas a mano</h2>
+      <Problem tex={'\\int x^{n}\\,dx = \\frac{x^{n+1}}{n+1} + C'} label="Una fórmula de la hoja" />
+      <div className="deck-meta">
+        <span className="tag">Por tema</span>
+        <span className="tag">Con buscador</span>
+      </div>
+      <div className="deck-actions">
+        <Link className="btn btn-primary btn-big btn-display" to="/consultar">
+          Abrir fórmulas
+        </Link>
+        <Link className="btn btn-big btn-display" to="/consultar/tarjetas">
+          Tarjetas
+        </Link>
+      </div>
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- herramientas
+
+function Tools() {
+  const agent = useAgent()
+  const tools: { to?: string; run?: () => void; icon: IconName; title: string; text: string }[] = [
+    { to: '/graficar', icon: 'cube', title: 'Graficar', text: 'Funciones, regiones y sólidos en 2D y 3D.' },
+    { to: '/calculadora', icon: 'calculator', title: 'Calculadora', text: 'Integrales, derivadas y límites, paso a paso.' },
+    { run: () => agent.setOpen(true), icon: 'agent', title: 'Agente', text: 'Pregunta por cualquier línea de un ejercicio.' },
+    { to: '/guia', icon: 'printer', title: 'Guía para imprimir', text: 'Arma un PDF con lo que quieras repasar.' },
+  ]
+  return (
+    <section className="home-section" aria-labelledby="home-tools">
+      <h2 id="home-tools">Herramientas</h2>
+      <ul className="tool-grid">
+        {tools.map((t) => {
+          const inner = (
+            <>
+              <span className="tool-icon">
+                <Icon name={t.icon} size={24} />
+              </span>
+              <span>
+                <b>{t.title}</b>
+                <span className="muted">{t.text}</span>
+              </span>
+            </>
+          )
           return (
-            <li key={n} className={`sheet-row${current ? ' current' : ''}${n <= line - PHONE_LINES ? ' wide-only' : ''}`} aria-current={current ? 'step' : undefined}>
-              <div className="sheet-body">
-                <div className="sheet-line">
-                  <span className="sheet-n">{n}</span>
-                  <span className="sheet-tex">
-                    <Tex>{l.tex}</Tex>
-                  </span>
-                </div>
-              </div>
-              {/* En el documento va después de la línea; en computador pasa al margen. */}
-              <div className="sheet-margin sheet-why">
-                {(l.first || i === 0) && <b><Inline>{l.step}</Inline></b>}
-                {l.note && <Md>{l.note}</Md>}
-              </div>
+            <li key={t.title}>
+              {t.to ? (
+                <Link className="tool-card" to={t.to}>
+                  {inner}
+                </Link>
+              ) : (
+                <button type="button" className="tool-card" onClick={t.run}>
+                  {inner}
+                </button>
+              )}
             </li>
           )
         })}
-      </ol>
-      <Row className="sheet-actions" margin={done ? 'Para saber si ya sale, prueba otro.' : null}>
-        {done ? (
-          <>
-            <Link className="btn btn-primary btn-big" to={practiceHref(last.family, practiceLevel, `seed=${practiceSeed}&intento=1`)}>
-              Ahora uno parecido, sin mirar
-            </Link>
-            <Link className="btn btn-big" to={here}>
-              Repasar la solución
-            </Link>
-          </>
-        ) : (
-          <>
-            <Link className="btn btn-primary btn-big" to={resumeHref({ ...last, line: line + 1 })}>
-              Ver la línea {line + 1}
-            </Link>
-            <Link className="btn btn-big" to={`${here}&intento=1`}>
-              Lo intento en papel
-            </Link>
-          </>
-        )}
-      </Row>
-    </div>
-  )
-}
-
-function ResumeOther({ last }: { last: Exclude<Last, ProblemLast> }) {
-  if (last.kind === 'algebra') {
-    const l = LESSONS.find((x) => x.id === last.id)!
-    return (
-      <div className="sheet">
-        <Row className="sheet-head">
-          <h1>Ibas en álgebra</h1>
-          <p className="muted">{l.title}</p>
-        </Row>
-        <Row margin="Por qué importa">
-          <div className="sheet-note">
-            <Md>{l.why}</Md>
-          </div>
-        </Row>
-        <Row className="sheet-actions">
-          <Link className="btn btn-primary btn-big" to={resumeHref(last)}>
-            Seguir con la lección
-          </Link>
-        </Row>
-      </div>
-    )
-  }
-  const p = generate(last.family, last.level, last.seed)
-  const code = exerciseCode(last.family, last.level)
-  const question = (getWork(p.id)?.q ?? 0) + 1
-  return (
-    <div className="sheet">
-      <Row className="sheet-head">
-        <h1>Ibas en la pregunta {question}</h1>
-        <p className="muted">{code} · paso a paso</p>
-        <div className="sheet-statement">
-          <Tex>{p.statement}</Tex>
-        </div>
-      </Row>
-      <Row className="sheet-actions">
-        <Link className="btn btn-primary btn-big" to={resumeHref(last)}>
-          Seguir paso a paso
-        </Link>
-      </Row>
-    </div>
-  )
-}
-
-function BelowFold({ returning }: { returning: boolean }) {
-  const [mastery] = useState(getMastery)
-  const next = nextItem(mastery, getAlg())
-  const entries = Object.entries(mastery) as [string, Mastery][]
-  return (
-    <div className="sheet sheet-after">
+      </ul>
       {FINAL_BOSS && (
-        <Row className="home-boss" margin="Un proyecto por módulo, para poner a prueba todo lo aprendido.">
-          <h2>Final Boss</h2>
-          <p>Un ejercicio grande en partes: lo intentas, lo ves resuelto línea por línea, lo exploras en GeoGebra y te lo llevas en PDF para entregar.</p>
-          <p className="links">
-            <Link className="btn btn-big" to="/calculo-1/final">Cálculo I: estudio de una función</Link>
-            <Link className="btn btn-big" to="/calculo-2/final">Cálculo II: sólidos de revolución</Link>
-          </p>
-        </Row>
+        <p className="links home-boss">
+          <Link to="/calculo-1/final">Proyecto final de Cálculo I</Link>
+          <Link to="/calculo-2/final">Proyecto final de Cálculo II</Link>
+        </p>
       )}
-      {returning && next && (
-        <Row margin="Lo que sigue en el temario.">
-          <h2>Tu ruta</h2>
-          <p>
-            {next.unit.title}: <b>{itemTitle(next.item)}</b>
-          </p>
-          <p className="links">
-            <Link to={itemHref(next.item)}>Ir a lo siguiente</Link>
-            <Link to="/ruta">Ver toda la ruta</Link>
-          </p>
-        </Row>
-      )}
-      {returning && (
-        <Row>
-          <h2>Cambiar de ruta</h2>
-          <p className="links">
-            <Link to="/precalculo/diagnostico">Voy desde cero</Link>
-            <Link to="/plan">Tengo examen pronto</Link>
-            <Link to="/calculo-1">Cálculo I</Link>
-            <Link to="/calculo-2">Cálculo II</Link>
-          </p>
-        </Row>
-      )}
-      {entries.length > 0 && (
-        <Row>
-          <h2>Tus ejercicios</h2>
-          <ul className="mastery">
-            {entries.map(([code, state]) => (
-              <li key={code}>
-                <MasteryMark state={state} />
-                <b>{code}</b>
-                <span>{MASTERY_LABEL[state]}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="links">
-            <Link to="/plan">Ver plan y progreso</Link>
-          </p>
-        </Row>
-      )}
-      <Row>
-        <p className="muted">Después de la primera visita la app funciona sin internet, menos el agente de IA y ejecutar Python.</p>
-      </Row>
-    </div>
+    </section>
   )
 }

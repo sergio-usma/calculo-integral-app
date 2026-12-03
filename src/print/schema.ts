@@ -32,7 +32,17 @@ export interface PrintStep {
   notes?: string[]
   tip?: string
   warn?: string
+  /** Intuición o porqué, en su propio recuadro. */
+  idea?: string
+  /** Regla o definición que conviene recordar. */
+  remember?: string
 }
+
+/** Los seis recuadros de la página, cada uno con un solo nombre. */
+export type Tone = 'tip' | 'idea' | 'remember' | 'warn' | 'ok' | 'casio'
+/** Los recuadros que puede llevar un paso, en el orden en que se imprimen. */
+export const STEP_BOXES = ['remember', 'idea', 'tip', 'warn'] as const
+export const TONE_LABEL: Record<Tone, string> = { tip: 'Consejo', idea: 'Idea', remember: 'Recuerda', warn: 'Cuidado', ok: 'Comprobado', casio: 'Casio' }
 
 export type Block =
   /** Sección con título; `page` la empieza en una hoja nueva. */
@@ -42,7 +52,7 @@ export type Block =
   /** Párrafo de markdown con $LaTeX$. `steps` aplica la regla de un paso por renglón del agente. */
   | { t: 'text'; md: string; steps?: boolean }
   /** Fórmula sola en su renglón. */
-  | { t: 'math'; tex: string }
+  | { t: 'math'; tex: string; /** El problema a resolver: centrado y 1,2 veces más grande. */ statement?: boolean }
   /** Líneas con su nota al margen, sin títulos de paso (reglas de una lección). */
   | { t: 'lines'; lines: string[]; notes?: string[]; start?: number }
   /** Procedimiento numerado. `start` es el número de la primera línea (para citarla en la app como @L). */
@@ -52,7 +62,8 @@ export type Block =
   /** Varias figuras lado a lado (dos por fila). */
   | { t: 'figures'; items: Extract<Block, { t: 'figure' }>[] }
   | { t: 'table'; head: string[]; rows: string[][]; /** Celdas en LaTeX en vez de texto. */ math?: boolean; caption?: string }
-  | { t: 'note'; tone: 'tip' | 'warn' | 'ok'; label: string; md: string }
+  /** Recuadro. `label` es su título (opcional) bajo el rótulo fijo del tipo; `wide` lo lleva a todo el ancho. */
+  | { t: 'note'; tone: Tone; label?: string; md: string; wide?: boolean }
   /** El resultado, marcado con resaltador. */
   | { t: 'answer'; label?: string; tex: string; extra?: string }
   /** Espacio cuadriculado para resolver a mano. */
@@ -115,6 +126,10 @@ export const TYPE_PT = {
   title: 21,
 } as const
 
+/** La matemática del papel: el procedimiento a 12 pt, el enunciado 1,2 veces más grande y, solo para
+    subíndices y exponentes, un mínimo de 7 pt (la única letra bajo 10 pt, y a propósito). */
+export const MATH_PT = { line: 12, statement: 14.4, scriptMin: 7 } as const
+
 /** Área de texto de cada papel, en milímetros (papel menos márgenes). */
 export const PAPER = {
   carta: { size: 'letter', width: 215.9, height: 279.4 },
@@ -122,6 +137,16 @@ export const PAPER = {
 } as const
 export const MARGIN_MM = { top: 20, side: 18, bottom: 20 } as const
 export const textWidthMm = (paper: PrintOptions['paper']) => PAPER[paper].width - 2 * MARGIN_MM.side
+
+/** La rejilla del área de texto: 12 columnas con 4 mm de separación. El riel (columnas 1–4) lleva las
+    notas y los recuadros; el cuerpo (5–12), el número de línea y la fórmula. */
+export const GRID = { cols: 12, gutter: 4, rail: 4 } as const
+export function gridMm(paper: PrintOptions['paper']) {
+  const text = textWidthMm(paper)
+  const col = (text - (GRID.cols - 1) * GRID.gutter) / GRID.cols
+  const span = (n: number) => n * col + (n - 1) * GRID.gutter
+  return { text, col, gutter: GRID.gutter, rail: span(GRID.rail), main: span(GRID.cols - GRID.rail) }
+}
 
 // ---------------------------------------------------------------- validación
 
@@ -194,7 +219,17 @@ function fixBlocks(blocks: Block[], path: string, issues: Issue[]): Block[] {
             notes = notes?.filter((_, j) => clean(s.lines[j]))
             notes?.forEach((n, j) => checkMd(n, `${sp}/note[${j}]`, issues))
             if (s.why) checkMd(s.why, sp, issues)
-            return { ...s, title: clean(s.title) || `Paso ${k + 1}`, lines, notes }
+            // Los recuadros del paso: se revisan como el resto y los vacíos no llegan al papel.
+            const boxes: Partial<Record<(typeof STEP_BOXES)[number], string>> = {}
+            for (const key of STEP_BOXES) {
+              const md = s[key]
+              if (md && clean(md)) {
+                checkMd(md, `${sp}/${key}`, issues)
+                boxes[key] = md
+              }
+            }
+            const { tip: _t, warn: _w, idea: _i, remember: _r, ...rest } = s
+            return { ...rest, ...boxes, title: clean(s.title) || `Paso ${k + 1}`, lines, notes }
           })
           .filter((s) => s.lines.length || s.why)
         if (steps.length) out.push({ ...b, steps })

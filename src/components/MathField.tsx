@@ -1,10 +1,11 @@
-import { useEffect, useImperativeHandle, useRef } from 'react'
+import { useEffect, useId, useImperativeHandle, useRef } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { MathfieldElement } from 'mathlive'
 import { leadOf, stripLead } from '../engine/latex'
 import { useLeadPref } from '../prefs'
 import { Keypad, smartKeys } from './Keypad'
 import type { Key } from './Keypad'
+import { useKeypad } from './keypad/KeypadProvider'
 
 // Las fuentes son las de KaTeX, que ya van dentro de la app; sin sonidos ni descargas.
 MathfieldElement.fontsDirectory = null
@@ -30,7 +31,7 @@ interface Props {
   invalid?: boolean
   /** La corrección: va entre el campo y el teclado, donde se ve. */
   feedback?: ReactNode
-  /** Sin teclado propio: lo pone quien lo usa (varias filas comparten uno). */
+  /** Sin teclado: el campo se escribe solo con el del computador. */
   keypad?: boolean
   /** Letras que ofrece el teclado de «Graficar» (x, y, z, t…); si se da, el teclado es el de gráficas. */
   vars?: string[]
@@ -53,12 +54,15 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   const field = useRef<MathfieldElement | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const leadPref = useLeadPref()
+  const kp = useKeypad()
+  const owner = useId()
+  const slot = useRef<HTMLDivElement>(null)
   // Lo que se ve en un campo vacío: su lado izquierdo, para crear el hábito de escribirlo.
   const prefill = lead && leadPref ? lead : ''
   // Los oyentes del campo se crean una vez; aquí siempre encuentran la versión actual.
-  const handlers = useRef({ onChange, onEnter, onFocus })
+  const handlers = useRef({ onChange, onEnter, onFocus, open: () => {}, leave: (_to: Node | null) => {} })
   useEffect(() => {
-    handlers.current = { onChange, onEnter, onFocus }
+    handlers.current = { ...handlers.current, onChange, onEnter, onFocus }
   })
 
   useEffect(() => {
@@ -67,7 +71,13 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     // El teclado es el de abajo, no el flotante de la librería.
     mf.mathVirtualKeyboardPolicy = 'manual'
     mf.addEventListener('input', () => emit(handlers.current.onChange, mf.getValue('latex')))
-    mf.addEventListener('focusin', () => handlers.current.onFocus?.())
+    mf.addEventListener('focusin', () => {
+      handlers.current.onFocus?.()
+      handlers.current.open()
+    })
+    mf.addEventListener('focusout', (e) => handlers.current.leave(e.relatedTarget as Node | null))
+    // El teclado del sistema no sale: se escribe con el de la app (el físico sigue funcionando).
+    mf.setAttribute('inputmode', 'none')
     mf.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return
       e.preventDefault()
@@ -126,16 +136,43 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
 
   // Se acepta sin él; la tecla del nombre queda marcada con el resaltador, sin interrumpir con un aviso.
   const forgot = !!lead && leadPref && !!value.trim() && !leadOf(value)
+  const keys = smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several, extras })
+  const withPad = !disabled && keypad
+
+  // Pedir el teclado compartido (o, sin proveedor, dibujar uno propio como antes).
+  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: slot.current, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
+  handlers.current.open = () => {
+    if (kp && withPad && root.current) kp.attach(request())
+  }
+  handlers.current.leave = (to) => {
+    if (!kp) return
+    if (to instanceof Element && (to.closest('.keypad-dock') || root.current?.contains(to))) return
+    kp.detach(owner)
+  }
+  // Si el campo ya tiene el teclado, sus teclas siguen al día (otro nombre, la marca de «falta f(x)=»).
+  const mine = kp?.active?.owner === owner
+  const keyKey = keys.map((k) => k.name).join('|')
+  useEffect(() => {
+    if (mine && withPad) kp!.attach(request())
+    if (mine && !withPad) kp!.detach(owner)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine, withPad, keyKey, forgot, label])
+  // Al desmontarse, se lleva su teclado.
+  const detach = kp?.detach
+  useEffect(() => () => detach?.(owner), [detach, owner])
 
   useImperativeHandle(fieldRef, () => ({ press, focus: () => field.current?.focus() }))
 
   return (
-    <div ref={root} className={`mathfield${invalid ? ' invalid' : ''}`}>
-      <div ref={host} />
-      <div ref={answer} className="mf-feedback" role="status">
-        {feedback}
+    <div ref={root} className={`mathfield${invalid ? ' invalid' : ''}${mine ? ' has-keypad' : ''}`}>
+      <div className="mf-screen">
+        <div ref={host} className="mf-host" />
+        <div ref={answer} className="mf-feedback" role="status">
+          {feedback}
+        </div>
       </div>
-      {!disabled && keypad && <Keypad keys={smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several, extras })} extras={extras} onPress={press} nudge={forgot} />}
+      <div ref={slot} className="keypad-slot" />
+      {!kp && withPad && <Keypad keys={keys} extras={extras} onPress={press} nudge={forgot} />}
     </div>
   )
 }

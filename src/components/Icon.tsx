@@ -23,6 +23,13 @@ const PATHS = {
       <circle cx="18" cy="12" r="1.4" fill="currentColor" />
     </>
   ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.41 1.41M17.13 17.13l1.41 1.41M5.46 18.54l1.41-1.41M17.13 6.87l1.41-1.41" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   next: <path d="m9.5 6 6 6-6 6" />,
@@ -109,6 +116,28 @@ const PATHS = {
   ),
   pencil: <path d="m4 20 4-1L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4ZM14.5 6.5l3 3" />,
   chevron: <path d="m7 10 5 5 5-5" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  tools: (
+    <>
+      <circle cx="7" cy="7" r="3" />
+      <circle cx="17" cy="7" r="3" />
+      <circle cx="7" cy="17" r="3" />
+      <circle cx="17" cy="17" r="3" />
+    </>
+  ),
+  dict: (
+    <>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+      <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" />
+      <path d="m9 13 2.5-6 2.5 6M9.8 11h3.4" />
+    </>
+  ),
   restart: (
     <>
       <path d="M5 12a7 7 0 1 0 2.1-5" />

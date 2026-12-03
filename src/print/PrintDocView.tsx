@@ -4,8 +4,10 @@ import type { ReactNode } from 'react'
 import { Md, Tex } from '../components/Tex'
 import { PlotSvg } from './plot'
 import { QrCode, appUrl } from './qr'
-import { KIND_NAME } from './schema'
-import type { Block, PrintDoc, PrintOptions, PrintStep } from './schema'
+import { Icon } from '../components/Icon'
+import type { IconName } from '../components/Icon'
+import { KIND_NAME, STEP_BOXES, TONE_LABEL } from './schema'
+import type { Block, PrintDoc, PrintOptions, PrintStep, Tone } from './schema'
 
 type Figure = Extract<Block, { t: 'figure' }>
 
@@ -13,9 +15,9 @@ type Figure = Extract<Block, { t: 'figure' }>
 const FIGURE_MM = { small: 80, medium: 120, large: 170 } as const
 
 /** Una fórmula sola en su renglón. El ajuste al ancho lo hace `fitDocument` después de pintar. */
-function MathLine({ tex }: { tex: string }) {
+function MathLine({ tex, statement = false }: { tex: string; statement?: boolean }) {
   return (
-    <div className="pd-math" data-tex={tex}>
+    <div className={statement ? 'pd-math pd-statement' : 'pd-math'} data-tex={tex}>
       <Tex block>{tex}</Tex>
     </div>
   )
@@ -48,8 +50,12 @@ function Steps({ steps, start = 1, notes }: { steps: PrintStep[]; start?: number
         const from = starts[k]
         const [first, ...rest] = s.lines
         const restStep = { ...s, lines: rest, notes: s.notes?.slice(1) }
+        const boxes = STEP_BOXES.filter((key) => s[key]).map((key) => <Note key={key} tone={key} md={s[key]!} />)
+        // Con el riel libre (sin notas por línea), los recuadros van a su lado, como la caja lateral de un libro.
+        const aside = boxes.length > 0 && !hasNotes
         return (
-          <li key={k} className="pd-step">
+          <li key={k} className={aside ? 'pd-step pd-step-aside' : 'pd-step'}>
+            {aside && <div className="pd-rail">{boxes}</div>}
             {/* El título, el porqué y la primera línea van juntos: nunca queda un título solo al pie de una hoja. */}
             <div className="pd-keep">
               <div className="pd-step-head">
@@ -64,8 +70,7 @@ function Steps({ steps, start = 1, notes }: { steps: PrintStep[]; start?: number
               {first !== undefined && <Lines step={{ ...s, lines: [first], notes: s.notes?.slice(0, 1) }} from={from} notes={hasNotes} />}
             </div>
             <Lines step={restStep} from={from + 1} notes={hasNotes} />
-            {s.tip && <Note tone="tip" label="Consejo" md={s.tip} />}
-            {s.warn && <Note tone="warn" label="Cuidado" md={s.warn} />}
+            {!aside && boxes}
           </li>
         )
       })}
@@ -82,10 +87,17 @@ function MdInline({ text }: { text: string }) {
   )
 }
 
-function Note({ tone, label, md }: { tone: 'tip' | 'warn' | 'ok'; label: string; md: string }) {
+const TONE_ICON: Record<Tone, IconName> = { tip: 'hint', idea: 'bulb', remember: 'book', warn: 'alert', ok: 'check', casio: 'calculator' }
+
+/** Un recuadro: rótulo fijo con su icono (se distingue también en blanco y negro) y, si lo hay, un título. */
+function Note({ tone, label, md, wide = false }: { tone: Tone; label?: string; md: string; wide?: boolean }) {
   return (
-    <aside className={`pd-callout pd-${tone}`}>
-      <b className="pd-callout-label">{label}</b>
+    <aside className={`pd-callout pd-${tone}${wide ? ' pd-wide' : ''}`}>
+      <p className="pd-callout-label">
+        <Icon name={TONE_ICON[tone]} size={14} />
+        <b>{TONE_LABEL[tone]}</b>
+        {label && label !== TONE_LABEL[tone] && <span>· {label}</span>}
+      </p>
       <Md steps>{md}</Md>
     </aside>
   )
@@ -140,7 +152,7 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
         </div>
       )
     case 'math':
-      return <MathLine tex={b.tex} />
+      return <MathLine tex={b.tex} statement={b.statement} />
     case 'lines': {
       const notes = o.notes && !!b.notes?.some((x) => x.trim())
       return (
@@ -178,7 +190,7 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
         </figure>
       )
     case 'note':
-      return <Note tone={b.tone} label={b.label} md={b.md} />
+      return <Note tone={b.tone} label={b.label} md={b.md} wide={b.wide} />
     case 'answer':
       return (
         <div className="pd-answer">
@@ -213,7 +225,7 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
           <header className="pd-keep pd-exercise-head">
             <div className="pd-exercise-main">
               <h3><span className="pd-exercise-n">{b.n}</span> <MdInline text={b.title} /></h3>
-              <MathLine tex={b.statement} />
+              <MathLine tex={b.statement} statement />
               {b.task && <div className="pd-text"><Md>{b.task}</Md></div>}
             </div>
             <div className="pd-exercise-qr">

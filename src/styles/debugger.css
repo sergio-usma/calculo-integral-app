@@ -1,0 +1,39 @@
+/* El visor de pasos: cada línea lleva su número en un círculo (lleno si es la actual), un rombo para
+   el punto de parada y la fórmula a 26 px, que se parte en sus signos en vez de desplazarse. */
+.dbg-code { background: var(--card); border: 2px solid var(--outline); border-radius: var(--radius-l); padding: 10px 0; min-width: 0; }
+.dbg-step { padding: 4px 0 10px; }
+.dbg-step + .dbg-step { border-top: 2px solid var(--border); }
+.dbg-step.active { background: color-mix(in srgb, var(--mod-tint) 55%, transparent); }
+.dbg-step.future .dbg-step-title { color: var(--text-muted); }
+.dbg-step-title { padding: 6px 16px; font-weight: 700; color: var(--mod-text); font-size: 1rem; }
+.dbg-line {
+  display: flex; align-items: center; gap: 4px;
+  min-height: 48px; padding: max(1%, 4px) 12px max(1%, 4px) 4px;
+  cursor: pointer; scroll-margin: calc(var(--topbar-h) + 10px) 0 calc(var(--dock-h) + 12px);
+}
+.dbg-line:hover { background: color-mix(in srgb, var(--mod-solid) 7%, transparent); }
+.dbg-line.current { background: var(--mod-tint); box-shadow: inset 0 0 0 2px var(--mod-solid); border-radius: var(--radius-s); }
+.dbg-line.selected:not(.current) { box-shadow: inset 0 0 0 2px var(--outline); border-radius: var(--radius-s); }
+.dbg-line.hidden { color: var(--text-muted); }
+.dbg-pick { display: flex; align-items: center; align-self: stretch; gap: 12px; flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dbg-line .code { flex: 1; min-width: 0; overflow: visible; padding-block: var(--math-pad); }
+.dbg-line .code .math-line { padding-block: 0; }
+.placeholder { color: var(--text-muted); letter-spacing: 4px; }
+
+/* Punto de parada: un rombo, para que no se confunda con el número en círculo. */
+.bp { width: 32px; align-self: stretch; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0; cursor: pointer; flex: none; }
+.bp::before { content: ''; width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px dashed var(--text-muted); border-radius: 1px; }
+.bp:hover::before { border-color: var(--warn-line); border-style: solid; }
+.bp.on::before { background: var(--warn-line); border: 1.5px solid var(--warn-line); }
+@media (pointer: coarse) { .debugger .btn, .debugger .check { min-height: 44px; } .bp { width: 44px; min-height: 44px; } .dbg-line { min-height: 52px; } .dbg-keys { display: none; } }
+.debugger.compact .dbg-line { padding: max(1%, 4px) 8px max(1%, 4px) 0; }
+.debugger.compact .dbg-pick { gap: 10px; }
+
+/* Panel de la explicación: acompaña la lectura solo si cabe entero; si no, baja con la página. */
+.dbg-side { min-width: 0; }
+@media (min-height: 760px) { .dbg-side { position: sticky; top: calc(var(--topbar-h) + 12px); } }
+.dbg-focus { border: 2px solid var(--mod-solid); border-radius: var(--radius-m); padding: 0 12px; margin: 6px 0; }
+.dbg-note { margin: 0 12px 8px 80px; padding: max(1%, 4px) 12px; background: var(--tip); border: 2px solid var(--tip-line); border-radius: var(--radius-s); font-size: 0.98rem; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .dbg-note { margin-left: 24px; } }
+.dbg-here { margin: 10px 8px 8px; padding: 4px 14px 12px; background: var(--card); border: 2px solid var(--mod-solid); border-radius: var(--radius-m); min-width: 0; overflow-wrap: anywhere; }
+.step-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }

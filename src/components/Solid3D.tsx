@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createStage } from '../solid/scene'
 import type { Palette, SolidConfig, Stage3D, ViewName } from '../solid/scene'
 import { FullscreenTool, Tool } from './Workspace'
+import { useTheme } from '../theme'
 
-/** Los colores del 3D salen de las variables CSS, para que de noche cambie con el resto. */
+/** Los colores del 3D salen de las variables CSS, para que cambien con el tema elegido. */
 function readPalette(): Palette {
   const css = getComputedStyle(document.documentElement)
   const v = (name: string) => css.getPropertyValue(name).trim()
@@ -11,17 +12,6 @@ function readPalette(): Palette {
     bg: v('--panel'), ink: v('--ink'), axis: v('--red'), curva: v('--fb-curva'), arriba: v('--fb-arriba'), lado: v('--fb-lado'),
     cara: v('--fb-cara'), uno: v('--fb-uno'), element: v('--fb-element'), radius: v('--fb-radius'),
   }
-}
-
-function useDarkMode() {
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
-  useEffect(() => {
-    const query = matchMedia('(prefers-color-scheme: dark)')
-    const change = () => setDark(query.matches)
-    query.addEventListener('change', change)
-    return () => query.removeEventListener('change', change)
-  }, [])
-  return dark
 }
 
 const VIEWS: [ViewName, string][] = [
@@ -47,7 +37,7 @@ export function Solid3D({ config, name, description, tools = true, spin = false 
   const [failed, setFailed] = useState(false)
   const [views, setViews] = useState(false)
   const [visible, setVisible] = useState(true)
-  const dark = useDarkMode()
+  const dark = useTheme() === 'dark'
 
   useEffect(() => {
     const el = canvas.current!

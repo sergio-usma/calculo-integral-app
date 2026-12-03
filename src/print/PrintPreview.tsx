@@ -7,7 +7,7 @@ import { fitDocument } from './fit'
 import type { FitReport } from './fit'
 import type { Printable } from './PrintContext'
 import { PrintDocView } from './PrintDocView'
-import { DEFAULT_OPTIONS, KIND_NAME, MARGIN_MM, PAPER, textWidthMm, validateDoc } from './schema'
+import { DEFAULT_OPTIONS, KIND_NAME, MARGIN_MM, PAPER, gridMm, validateDoc } from './schema'
 import type { OptionKey, PrintDoc, PrintOptions } from './schema'
 import './print.css'
 
@@ -24,7 +24,7 @@ const MM = 96 / 25.4
 const cssString = (s: string) => `"${s.replace(/[\\"]/g, '\\$&').replace(/\n/g, ' ')}"`
 
 function pageRule(doc: PrintDoc, o: PrintOptions) {
-  const run = `font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: #4a5260;`
+  const run = `font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: #4a5260;`
   return `@page { size: ${PAPER[o.paper].size}; margin: ${MARGIN_MM.top}mm ${MARGIN_MM.side}mm ${MARGIN_MM.bottom}mm;
   @top-left { content: ${cssString('Cálculo desde cero')}; ${run} }
   @top-right { content: ${cssString(`${KIND_NAME[doc.kind]} · ${doc.title}`.slice(0, 90))}; ${run} }
@@ -38,6 +38,8 @@ export function PrintPreview({ printable, onClose }: { printable: Printable; onC
   const [error, setError] = useState('')
   const [fit, setFit] = useState<{ report: FitReport; pages: number } | null>(null)
   const [k, setK] = useState(1)
+  /** Solo en pantalla: dibuja las 12 columnas para revisar la composición. Nunca se imprime. */
+  const [showGrid, setShowGrid] = useState(false)
   const sheet = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -118,6 +120,7 @@ export function PrintPreview({ printable, onClose }: { printable: Printable; onC
   }
   const set = <K extends keyof PrintOptions>(key: K, v: PrintOptions[K]) => setO((x) => ({ ...x, [key]: v }))
   const paperPx = PAPER[o.paper].width * MM
+  const grid = gridMm(o.paper)
   const [sheetH, setSheetH] = useState(0)
   useEffect(() => {
     const el = sheet.current?.parentElement
@@ -163,6 +166,9 @@ export function PrintPreview({ printable, onClose }: { printable: Printable; onC
               <input type="checkbox" checked={o[key]} onChange={(e) => set(key, e.target.checked)} /> {OPTION_LABEL[key][0]}
             </label>
           ))}
+          <label className="check pv-check" title="Dibuja las 12 columnas de la página. Solo se ve aquí: no se imprime.">
+            <input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} /> Ver rejilla
+          </label>
           <details className="pv-who">
             <summary>Nombre y curso</summary>
             <label>
@@ -192,7 +198,7 @@ export function PrintPreview({ printable, onClose }: { printable: Printable; onC
       </div>
       <div className="pv-stage" ref={stage}>
         <div className="pv-scaler" style={{ width: paperPx * k, height: sheetH ? sheetH * k : undefined }}>
-          <div className="pv-paper" style={{ width: paperPx, transform: k < 1 ? `scale(${k})` : undefined, ['--pd-size' as string]: `${o.size}pt`, ['--pd-text' as string]: `${textWidthMm(o.paper)}mm` }}>
+          <div className={showGrid ? 'pv-paper pv-show-grid' : 'pv-paper'} style={{ width: paperPx, transform: k < 1 ? `scale(${k})` : undefined, ['--pd-size' as string]: `${o.size}pt`, ['--pd-text' as string]: `${grid.text}mm`, ['--pd-col' as string]: `${grid.col.toFixed(2)}mm`, ['--pd-gutter' as string]: `${grid.gutter}mm`, ['--pd-rail' as string]: `${grid.rail.toFixed(2)}mm`, ['--pd-main' as string]: `${grid.main.toFixed(2)}mm` }}>
             <div ref={sheet} key={renderKey} className="pv-sheet">
               {doc && <PrintDocView doc={doc} o={o} />}
             </div>

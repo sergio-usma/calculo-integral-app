@@ -1,0 +1,160 @@
+/* Portada y fichas de módulo. El montón: las fichas de atrás asoman solo su borde con la pestaña;
+   la del frente está en el flujo (define el alto, nada se desborda). Profundidad solo por superposición. */
+main > .page.home { max-width: 1180px; }
+
+.home-hero { display: grid; gap: 12px; align-items: start; }
+.home-intro h1 { margin: 0 0 0.3em; }
+.home-intro h1 em { font-style: normal; color: var(--mod-text); }
+.home-intro .lead { margin: 0 0 14px; }
+.home-goal { display: grid; gap: 6px; max-width: 420px; margin-bottom: 8px; }
+.home-goal p { margin: 0; }
+
+/* ------------------------------------------------------------------ el montón */
+.deck {
+  --strip: 30px;   /* lo que asoma cada ficha de atrás */
+  --tab-h: 36px;
+  position: relative;
+  padding-top: calc(var(--tab-h) + var(--back) * var(--strip));
+  margin-top: 8px;
+}
+.deck-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  top: calc(var(--tab-h) + var(--layer) * var(--strip));
+  background: var(--mod-tint);
+  border: 2px solid var(--outline); border-radius: 20px;
+}
+.deck-tab {
+  position: absolute; top: calc(-1 * var(--tab-h) + 2px);
+  height: var(--tab-h); max-width: 46%;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 14px;
+  border: 2px solid var(--outline); border-bottom: 0; border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: var(--mod-solid); color: var(--mod-on);
+  font: 800 1.2rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+  cursor: pointer;
+}
+button.deck-tab:hover { filter: brightness(1.08); }
+button.deck-tab:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* Cada módulo conserva su sitio: la pestaña se reconoce por la posición además del color. */
+.deck-tab-precalculo { left: 2%; }
+.deck-tab-calculo-1 { left: 27%; }
+.deck-tab-calculo-2 { left: 52%; }
+.deck-tab-consultar { right: 3%; }
+.deck-tab-start { right: 3%; background: var(--bar-bg); color: var(--bar-fg); }
+.deck-tab-short { display: none; }
+@media (max-width: 479px) {
+  .deck-tab { padding: 0 10px; font-size: 1.1rem; }
+  .deck-tab-long { display: none; }
+  .deck-tab-short { display: inline; }
+  .deck-tab.is-front { font-size: 1.15rem; }
+}
+
+.deck-front {
+  position: relative; z-index: 2;
+  background: var(--card);
+  border: 2px solid var(--outline); border-radius: 20px;
+}
+/* Un solo reflejo de plastificado, sin tapar el texto. */
+.deck-front::after {
+  content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.55) 46%, transparent 54%);
+  mix-blend-mode: soft-light;
+}
+[data-theme='dark'] .deck-front::after { background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.035) 46%, transparent 54%); mix-blend-mode: normal; }
+.deck-front > .deck-tab { cursor: default; }
+/* La perforación de argolla: un agujero que deja ver el escritorio. */
+.deck-hole { position: absolute; top: 16px; right: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--desk); border: 2px solid var(--outline); }
+.deck-body { position: relative; z-index: 1; padding: 20px 18px 22px; display: grid; gap: 14px; }
+.deck-title { margin: 0; padding-right: 36px; color: var(--mod-text); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); }
+.deck-sub { margin: -8px 0 0; font-weight: 700; }
+.deck-problem {
+  background: var(--mod-tint); border-radius: 16px;
+  min-height: clamp(120px, 22vw, 170px);
+  padding: max(1%, 0.5em) 12px;
+  color: var(--text);
+}
+.deck-problem .katex-display { margin: 0; }
+.deck-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.deck-actions { display: grid; gap: 10px; }
+.deck-actions .btn { width: 100%; }
+
+/* Primera visita: tres caminos. */
+.deck-routes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.deck-route {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center;
+  min-height: 64px; padding: 10px 14px;
+  border: 2px solid var(--outline); border-radius: var(--radius-m);
+  background: var(--card); color: var(--text); text-decoration: none;
+}
+.deck-route > span { display: grid; gap: 2px; }
+.deck-route > span > span { color: var(--text-muted); font-size: 0.95rem; }
+.deck-route:hover { background: var(--mod-tint); }
+.deck-route.is-main { background: var(--bar-bg); color: var(--bar-fg); }
+.deck-route.is-main > span > span { color: rgb(255 255 255 / 0.8); }
+
+@media (min-width: 900px) {
+  .home-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; min-height: calc(100dvh - var(--topbar-h) - 160px); }
+  .home-intro h1 { font-size: clamp(3rem, 2rem + 2.4vw, 4.5rem); }
+  .deck { --strip: 34px; --tab-h: 40px; }
+  .deck-body { padding: 26px 28px 28px; }
+  .deck-actions { grid-template-columns: 1fr 1fr; }
+}
+
+/* ------------------------------------------------------------------ secciones de abajo */
+.home-section { margin-top: 56px; }
+.home-section > h2 { margin-top: 0; color: var(--text); }
+.mod-grid { display: grid; gap: 28px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); padding-top: 34px; }
+
+.mod-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.mod-card-tab {
+  position: absolute; top: -34px; left: 16px; height: 36px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
+  border: 2px solid var(--outline); border-bottom: 0; border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: var(--mod-solid); color: var(--mod-on);
+  font: 800 1.1rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+}
+.mod-card-body {
+  flex: 1; display: grid; align-content: start; gap: 10px;
+  padding: 18px; background: var(--card);
+  border: 2px solid var(--outline); border-radius: 16px;
+}
+.mod-card-title { margin: 0; font-size: 1.2rem; }
+.mod-card-facts { margin: 0; color: var(--text-muted); font-size: 0.98rem; }
+.mod-card-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.mod-card-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 4px; }
+.mod-card-more { font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
+
+.tool-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.tool-card {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center;
+  padding: 14px; text-align: left;
+  border: 2px solid var(--outline); border-radius: 16px;
+  background: var(--card); color: var(--text); text-decoration: none; font: inherit; cursor: pointer;
+}
+.tool-card > span:last-child { display: grid; gap: 2px; }
+.tool-card:hover { background: var(--surface-2); }
+.tool-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--bar-bg); color: var(--bar-fg); }
+.home-boss { margin-top: 14px; }
+.home-foot { margin-top: 48px; }
+
+/* Nada de la portada empuja el ancho: la matemática se parte dentro de su recuadro. */
+.home-hero > *, .deck-body > *, .deck-problem > * { min-width: 0; }
+.deck-problem { display: grid; place-items: center; }
+.deck-problem .math-statement { width: 100%; min-height: 0; padding: 0; }
+
+/* Celular: titular, montón y luego el texto (lo primero que se ve es la ficha con su acción).
+   Computador: titular y texto a la izquierda, el montón a la derecha. */
+.home-hero { grid-template-areas: 'title' 'deck' 'aside'; }
+.home-intro { grid-area: title; }
+.home-aside { grid-area: aside; margin-top: 12px; }
+.deck { grid-area: deck; }
+@media (max-width: 899px) {
+  .deck { --strip: 24px; }
+  .home-intro h1 { margin-bottom: 0.1em; }
+}
+@media (min-width: 900px) {
+  .home-hero { grid-template-areas: '. deck' 'title deck' 'aside deck' '. deck'; grid-template-rows: 1fr auto auto 1fr; row-gap: 0; }
+  .home-intro { align-self: end; }
+  .home-aside { align-self: start; margin-top: 0; }
+}

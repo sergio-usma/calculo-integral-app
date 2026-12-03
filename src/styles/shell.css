@@ -1,0 +1,211 @@
+/* El armazón: barra de tinta arriba, pestañas de índice por módulo (computador), franja del módulo,
+   la hoja del menú (celular) y los dos únicos flotantes permitidos: la bolita de herramientas
+   (celular) y «Volver arriba» (computador). */
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 80; background: var(--card); color: var(--text); padding: 10px 16px; border: 2px solid var(--outline); border-radius: var(--radius-m); }
+
+/* ------------------------------------------------------------------ barra superior */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  min-height: var(--topbar-h);
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-left));
+  background: var(--bar-bg); color: var(--bar-fg);
+}
+.topbar :focus-visible { outline-color: var(--bar-fg); outline-offset: -3px; }
+.logo {
+  flex: none; min-width: 0;
+  color: inherit; text-decoration: none;
+  font: 800 1.375rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em;
+  padding-block: max(1%, 0.2em);
+}
+.logo span { font-weight: 600; opacity: 0.78; }
+.topbar-gap { flex: 1; }
+.mainnav { display: none; }
+
+.btn-top {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 4px 12px;
+  background: transparent; color: inherit;
+  border: 2px solid rgb(255 255 255 / 0.22); border-radius: var(--radius-m);
+  font: 700 0.95rem/1.2 var(--font); text-decoration: none; cursor: pointer;
+}
+.btn-top:hover { border-color: rgb(255 255 255 / 0.6); }
+.btn-top[aria-pressed='true'], .btn-top[aria-current='page'] { background: var(--bar-fg); color: var(--bar-bg); border-color: var(--bar-fg); }
+.btn-top .lbl { white-space: nowrap; }
+.btn-top-settings, .btn-top-round { border-radius: 50%; padding: 0; width: 44px; }
+/* El tema no es un lugar ni una herramienta encendida: pulsado no se rellena, solo cambia el icono. */
+.btn-top-theme[aria-pressed='true'] { background: transparent; color: inherit; border-color: rgb(255 255 255 / 0.22); }
+.btn-top-theme[aria-pressed='true']:hover { border-color: rgb(255 255 255 / 0.6); }
+.topbar-burger {
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  background: transparent; color: inherit; border: 2px solid rgb(255 255 255 / 0.22); border-radius: var(--radius-m); cursor: pointer;
+}
+[data-theme='dark'] :is(.btn-top, .topbar-burger) { border-color: rgb(255 255 255 / 0.16); }
+
+/* Celular: nombre, PDF (si hay) y la hamburguesa. Las herramientas van en la bolita. */
+@media (max-width: 799px) {
+  .topbar .btn-top-tool, .topbar .btn-top-settings { display: none; }
+  .btn-top .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .logo { font-size: 1.25rem; }
+}
+@media (max-width: 359px) { .logo span { display: none; } }
+
+/* ------------------------------------------------------------------ franja del módulo */
+.subnav {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 8px max(12px, env(safe-area-inset-left));
+  background: var(--mod-tint);
+  border-bottom: 2px solid var(--outline);
+}
+.subnav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 2px solid transparent; border-radius: var(--radius-m);
+  color: var(--mod-text); text-decoration: none; font-weight: 700; font-size: 1rem;
+}
+.subnav a:hover { border-color: color-mix(in srgb, var(--mod-solid) 45%, transparent); }
+.subnav a.on { background: var(--card); color: var(--text); border-color: var(--outline); }
+
+/* ------------------------------------------------------------------ contenido */
+.shell { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+main { flex: 1; min-width: 0; padding: 20px max(16px, env(safe-area-inset-left)) calc(72px + var(--dock-h)); }
+main:focus { outline: none; }
+.page { max-width: 1120px; margin: 0 auto; }
+.loading { color: var(--text-muted); }
+
+/* Migas: Inicio › módulo › página. */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 6px; font-size: 0.95rem; color: var(--text-muted); }
+.crumbs a { color: var(--mod-text); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.crumbs a:hover { text-decoration: underline; }
+
+@media (min-width: 800px) {
+  .topbar { gap: 10px; padding: 0 24px; }
+  .topbar-burger { display: none; }
+  .logo { margin-right: 18px; }
+  /* Pestañas de índice colgando de la barra: la activa toma el color de la franja y se funde con ella. */
+  .mainnav { display: flex; align-self: flex-end; gap: 4px; }
+  .mainnav a {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    min-height: 46px; padding: 0 16px;
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
+    color: rgb(255 255 255 / 0.82); text-decoration: none;
+    font: 700 1.125rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .mainnav a::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--mod-solid); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); }
+  .mainnav a:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+  .mainnav a.on { background: var(--mod-tint); color: var(--mod-text); }
+  .mainnav a.on::before { box-shadow: none; }
+  .subnav { padding: 8px 24px; }
+  main { padding: 32px 32px 96px; }
+}
+@media (min-width: 800px) {
+  [data-theme='dark'] .mainnav a { color: rgb(232 234 240 / 0.8); }
+  [data-theme='dark'] .mainnav a::before { box-shadow: none; }
+}
+@media (min-width: 800px) and (max-width: 1099px) {
+  .logo span { display: none; }
+  .mainnav a { padding: 0 10px; }
+}
+/* Hasta 1200 px las herramientas son solo icono (con nombre accesible y tooltip). */
+@media (min-width: 800px) and (max-width: 1199px) {
+  .btn-top .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ------------------------------------------------------------------ hoja del menú (celular) */
+.menu-sheet {
+  margin: auto 0 0; width: 100%; max-width: none; max-height: 88dvh;
+  padding: 0; border: 2px solid var(--outline); border-bottom: 0; border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--desk); color: var(--text);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.menu-sheet::backdrop { background: rgb(17 24 39 / 0.5); }
+.menu-sheet-body { display: grid; gap: 14px; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
+.menu-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.menu-sheet-title { font: 800 1.5rem/1 var(--font-display); text-transform: uppercase; }
+.icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--outline); border-radius: 50%; background: var(--card); color: var(--text); cursor: pointer; }
+.menu-sheet-sections { display: grid; gap: 16px; }
+.menu-mod { display: grid; }
+.menu-mod-tab {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px;
+  border: 2px solid var(--outline); border-bottom: 0; border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: var(--mod-solid); color: var(--mod-on); text-decoration: none;
+  font: 800 1.125rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em;
+}
+.menu-mod:not([data-module]) .menu-mod-tab { background: var(--card); color: var(--text); }
+.menu-mod-items {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 10px;
+  background: var(--mod-tint); border: 2px solid var(--outline); border-radius: 0 var(--radius-m) var(--radius-m) var(--radius-m);
+}
+.menu-mod-items a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-radius: var(--radius-s); color: var(--mod-text); font-weight: 700; text-decoration: none; }
+.menu-mod-items a.on { background: var(--card); color: var(--text); border-color: var(--outline); }
+.menu-settings { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 2px solid var(--outline); border-radius: var(--radius-m); background: var(--card); color: var(--text); font-weight: 700; text-decoration: none; }
+.menu-settings[aria-current='page'] { background: var(--mod-tint); }
+@media (min-width: 800px) { .menu-sheet { display: none; } }
+
+/* ------------------------------------------------------------------ bolita de herramientas (celular) */
+.fab-radial {
+  position: fixed; z-index: 45;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + var(--dock-h) + env(safe-area-inset-bottom));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.fab-radial.tucked { transform: translateY(calc(100% + 32px)); opacity: 0; pointer-events: none; }
+.fab-ball {
+  position: relative; z-index: 2;
+  display: grid; place-items: center; width: 56px; height: 56px; padding: 0;
+  border: 3px solid var(--card); border-radius: 50%;
+  background: var(--bar-bg); color: var(--bar-fg);
+  box-shadow: var(--shadow-2); cursor: pointer;
+}
+[data-theme='dark'] .fab-ball { border-color: var(--outline); }
+.fab-veil { position: fixed; inset: 0; z-index: 0; background: rgb(17 24 39 / 0.42); }
+.fab-items { position: absolute; z-index: 1; right: 0; bottom: 0; width: 0; height: 0; }
+.fab-items[hidden] { display: none; }
+/* En arco hacia arriba: las del medio se abren un poco hacia la izquierda, dentro del alcance del pulgar. */
+.fab-item {
+  --step: 60px;
+  position: absolute; right: 4px;
+  bottom: calc(8px + (var(--i) + 1) * var(--step));
+  display: flex; align-items: center; gap: 10px;
+  padding: 0; border: 0; background: none; color: var(--text); cursor: pointer;
+  transform: translateX(calc(var(--i) * (var(--n) - 1 - var(--i)) * -7px));
+  animation: fab-out 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 28ms);
+}
+.fab-item-label {
+  white-space: nowrap; padding: 8px 12px; min-height: 40px; display: inline-flex; align-items: center;
+  background: var(--card); color: var(--text); border: 2px solid var(--outline); border-radius: 999px;
+  font-weight: 700; font-size: 1rem;
+}
+.fab-item-ball {
+  display: grid; place-items: center; width: 48px; height: 48px; flex: none;
+  border: 2px solid var(--outline); border-radius: 50%; background: var(--card); color: var(--text);
+}
+.fab-item:focus-visible { outline: none; }
+.fab-item:focus-visible .fab-item-ball, .fab-item:hover .fab-item-ball { background: var(--bar-bg); color: var(--bar-fg); }
+@keyframes fab-out { from { opacity: 0; translate: 0 24px; scale: 0.7; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fab-item { animation: fab-fade 0.12s linear both; animation-delay: 0ms; }
+  .fab-radial { transition: opacity 0.12s linear; }
+  .fab-radial.tucked { transform: none; }
+}
+@keyframes fab-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Mientras se escribe o el teclado matemático está abierto, la bolita se aparta. */
+body:has(math-field:focus, input:not([type='checkbox'], [type='radio'], [type='range']):focus, textarea:focus, select:focus, .keypad-dock.open, dialog[open]) .fab-radial { display: none; }
+@media (min-width: 800px) { .fab-radial { display: none; } }
+
+/* ------------------------------------------------------------------ volver arriba (computador) */
+.to-top {
+  position: fixed; z-index: 30; right: 24px; bottom: calc(24px + var(--dock-h));
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+  border: 2px solid var(--outline); border-radius: 50%;
+  background: var(--card); color: var(--text); cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+}
+.to-top.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.to-top:hover { background: var(--bar-bg); color: var(--bar-fg); }
+@media (max-width: 799px) { .to-top { display: none; } }
+@media (min-width: 1100px) { .app:has(.agent:not(.wide)) .to-top { right: calc(var(--agent-w) + 24px); } }

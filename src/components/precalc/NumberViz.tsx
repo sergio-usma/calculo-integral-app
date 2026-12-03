@@ -2,8 +2,8 @@
 import { useMemo, useState } from 'react'
 import { Inline } from '../Tex'
 
-const INK = { stroke: 'var(--ink)' }
-const BLUE = 'var(--blue)'
+const INK = { stroke: 'var(--text)' }
+const BLUE = 'var(--mod-text)'
 const RED = 'var(--red)'
 const GREEN = 'var(--ok-line)'
 
@@ -22,7 +22,7 @@ export function NumberLine({ from, to, marks = [], ranges = [], slider }: { from
         <line x1={8} x2={W - 8} y1={y} y2={y} style={INK} strokeWidth={2} markerEnd="url(#pc-arrow)" markerStart="url(#pc-arrow)" />
         <defs>
           <marker id="pc-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" style={{ fill: 'var(--ink)' }} />
+            <path d="M0,0 L10,5 L0,10 z" style={{ fill: 'var(--text)' }} />
           </marker>
         </defs>
         {ticks.map((v) => (
@@ -37,14 +37,14 @@ export function NumberLine({ from, to, marks = [], ranges = [], slider }: { from
           return (
             <g key={i}>
               <line x1={a} x2={b} y1={y} y2={y} style={{ stroke: BLUE }} strokeWidth={7} strokeLinecap="round" opacity={0.85} />
-              {r.a !== null && <circle cx={a} cy={y} r={7} style={{ stroke: BLUE, fill: r.openA ? 'var(--panel)' : BLUE }} strokeWidth={3} />}
-              {r.b !== null && <circle cx={b} cy={y} r={7} style={{ stroke: BLUE, fill: r.openB ? 'var(--panel)' : BLUE }} strokeWidth={3} />}
+              {r.a !== null && <circle cx={a} cy={y} r={7} style={{ stroke: BLUE, fill: r.openA ? 'var(--card)' : BLUE }} strokeWidth={3} />}
+              {r.b !== null && <circle cx={b} cy={y} r={7} style={{ stroke: BLUE, fill: r.openB ? 'var(--card)' : BLUE }} strokeWidth={3} />}
             </g>
           )
         })}
         {marks.map((m, i) => (
           <g key={i}>
-            <circle cx={sx(m.at)} cy={y} r={6} style={{ fill: m.open ? 'var(--panel)' : RED, stroke: RED }} strokeWidth={2.5} />
+            <circle cx={sx(m.at)} cy={y} r={6} style={{ fill: m.open ? 'var(--card)' : RED, stroke: RED }} strokeWidth={2.5} />
             {m.label && <text x={sx(m.at)} y={y - 14} textAnchor="middle" className="pc-txt" style={{ fill: RED }} fontWeight={700}>{m.label}</text>}
           </g>
         ))}
@@ -91,7 +91,7 @@ function NumberSets() {
   const on = (k: 'N' | 'Z' | 'Q' | 'I' | 'R') => s.in.includes(k)
   const box = (k: 'N' | 'Z' | 'Q' | 'I' | 'R', x: number, y: number, w: number, h: number, name: string) => (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={22} style={{ fill: on(k) ? 'var(--mark)' : 'transparent', stroke: on(k) ? BLUE : 'var(--line)' }} strokeWidth={on(k) ? 3 : 1.5} fillOpacity={0.55} />
+      <rect x={x} y={y} width={w} height={h} rx={22} style={{ fill: on(k) ? 'var(--mod-tint)' : 'transparent', stroke: on(k) ? BLUE : 'var(--border)' }} strokeWidth={on(k) ? 3 : 1.5} fillOpacity={0.55} />
       <text x={x + 12} y={y + 24} className="pc-txt pc-big" fontWeight={700}>{name}</text>
     </g>
   )
@@ -127,8 +127,8 @@ function Venn() {
   const A = [1, 2, 3, 4]
   const B = [3, 4, 5]
   const res = op === 'union' ? [1, 2, 3, 4, 5] : op === 'inter' ? [3, 4] : [1, 2]
-  const fillA = op !== 'inter' ? 'var(--mark)' : 'transparent'
-  const fillB = op === 'union' ? 'var(--mark)' : 'transparent'
+  const fillA = op !== 'inter' ? 'var(--mod-tint)' : 'transparent'
+  const fillB = op === 'union' ? 'var(--mod-tint)' : 'transparent'
   return (
     <div className="pc-fig">
       <svg viewBox="0 0 640 260" role="img" aria-label={`Diagrama de Venn: ${op === 'union' ? 'unión' : op === 'inter' ? 'intersección' : 'diferencia'}`}>
@@ -139,8 +139,8 @@ function Venn() {
         </defs>
         <circle cx={260} cy={130} r={110} style={{ fill: fillA, stroke: BLUE }} strokeWidth={3} fillOpacity={0.8} />
         <circle cx={380} cy={130} r={110} style={{ fill: fillB, stroke: RED }} strokeWidth={3} fillOpacity={0.8} />
-        {op === 'diff' && <circle cx={380} cy={130} r={110} style={{ fill: 'var(--panel)' }} clipPath="url(#pc-clipA)" />}
-        {op === 'inter' && <circle cx={380} cy={130} r={110} style={{ fill: 'var(--mark)' }} clipPath="url(#pc-clipA)" />}
+        {op === 'diff' && <circle cx={380} cy={130} r={110} style={{ fill: 'var(--card)' }} clipPath="url(#pc-clipA)" />}
+        {op === 'inter' && <circle cx={380} cy={130} r={110} style={{ fill: 'var(--mod-tint)' }} clipPath="url(#pc-clipA)" />}
         <circle cx={260} cy={130} r={110} style={{ fill: 'none', stroke: BLUE }} strokeWidth={3} />
         <circle cx={380} cy={130} r={110} style={{ fill: 'none', stroke: RED }} strokeWidth={3} />
         <text x={180} y={34} className="pc-txt pc-big" style={{ fill: BLUE }} fontWeight={700}>A</text>
@@ -182,7 +182,7 @@ function Bar({ n, d, y, color, label, W = 520 }: { n: number; d: number; y: numb
     <g>
       <text x={x0 - 12} y={y + 22} textAnchor="end" className="pc-txt pc-big">{label}</text>
       {Array.from({ length: d }, (_, i) => (
-        <rect key={i} x={x0 + i * w} y={y} width={w} height={32} style={{ fill: i < n ? color : 'var(--panel)', stroke: 'var(--ink)' }} strokeWidth={1.2} fillOpacity={i < n ? 0.75 : 1} />
+        <rect key={i} x={x0 + i * w} y={y} width={w} height={32} style={{ fill: i < n ? color : 'var(--card)', stroke: 'var(--text)' }} strokeWidth={1.2} fillOpacity={i < n ? 0.75 : 1} />
       ))}
     </g>
   )

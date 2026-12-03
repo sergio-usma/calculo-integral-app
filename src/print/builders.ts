@@ -60,7 +60,7 @@ export function problemDoc(p: Problem, o: PrintOptions, title: string): PrintDoc
   const [, level, seed] = p.id.split('-')
   const task = taskOf(p)
   const blocks: Block[] = [
-    { t: 'section', title: 'Enunciado', blocks: [{ t: 'math', tex: statementOf(p) }, ...(task ? [{ t: 'text', md: task } as Block] : [])] },
+    { t: 'section', title: 'Enunciado', blocks: [{ t: 'math', tex: statementOf(p), statement: true }, ...(task ? [{ t: 'text', md: task } as Block] : [])] },
   ]
   if (o.workspace || !o.solutions) blocks.push({ t: 'workspace', lines: o.solutions ? 12 : 22 })
   if (o.solutions) blocks.push({ t: 'section', title: 'Solución paso a paso', blocks: solutionBlocks(p, o) })
@@ -118,8 +118,8 @@ export function lessonDoc(l: Lesson, o: PrintOptions, href: string): PrintDoc {
       title: 'Ejemplo paso a paso',
       blocks: [{ t: 'text', md: l.example.title }, { t: 'lines', lines: l.example.steps.map((s) => s.tex), notes: l.example.steps.map((s) => s.say), start: l.rules.length + 1 }],
     },
-    { t: 'note', tone: 'warn', label: 'Errores frecuentes', md: l.mistakes.map((m) => `- Mal: $${m.wrong}$ · Bien: $${m.right}$. ${m.why}`).join('\n') },
-    { t: 'note', tone: 'tip', label: 'Para recordarlo', md: l.memory },
+    { t: 'note', tone: 'warn', wide: true, label: 'Errores frecuentes', md: l.mistakes.map((m) => `- Mal: $${m.wrong}$ · Bien: $${m.right}$. ${m.why}`).join('\n') },
+    { t: 'note', tone: 'remember', wide: true, md: l.memory },
     { t: 'section', title: 'Y en Cálculo…', blocks: [{ t: 'text', md: l.bridge }] },
     {
       t: 'section',

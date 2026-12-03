@@ -3,15 +3,14 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
-import { dueLessons, getAlg, recordAlg, reviewLesson } from '../app-storage'
+import { dueLessons, recordAlg, reviewLesson } from '../app-storage'
 import { LESSON_SECTION } from '../content/links'
 import { GLOSSARY, TERM_LESSON, searchGlossary } from '../content/glossary'
 import { lessonHref } from '../courses'
-import { UnitRow } from '../components/UnitRow'
+import { ModuleLanding } from '../components/ui/ModuleLanding'
 import { Icon } from '../components/Icon'
 import { VisualView } from '../components/precalc/Visual'
-import { getMastery, saveLast } from '../progress'
-import { LESSON_PASS, nextItem, unitsOf } from '../path'
+import { saveLast } from '../progress'
 import { isReturnPath } from '../engine/practice'
 import { answerExpr } from '../engine/latex'
 import { MathField } from '../components/MathField'
@@ -42,51 +41,28 @@ function usePref(key: string): [boolean, (v: boolean) => void] {
 // ---------------------------------------------------------------- mapa
 
 export function PrecalculoHome() {
-  const [alg] = useState(getAlg)
-  const [mastery] = useState(getMastery)
-  const next = nextItem(mastery, alg)
   const due = dueLessons().map(lessonById).filter((l): l is Lesson => !!l)
-  const units = unitsOf('precalculo')
-  const learned = LESSONS.filter((l) => alg[l.id] && alg[l.id].ok / alg[l.id].total >= LESSON_PASS).length
-  const started = LESSONS.some((l) => alg[l.id])
-  const nextLesson = next && next.unit.module === 'precalculo' && next.item.kind === 'lesson' ? lessonById(next.item.id) : undefined
   return (
-    <div className="page pc-page">
-      <Row>
-        <h1>Pre-cálculo</h1>
-        <p className="lead">
-          Todo lo que necesitas antes de Cálculo, desde cero y sin prisa: números, álgebra, funciones, gráficas, logaritmos y trigonometría. Cada tema trae un dibujo que se mueve, un ejemplo paso a paso, los errores típicos y práctica con pistas. <b>Aquí equivocarse es parte del plan.</b>
-        </p>
-        <div className="pc-hero">
-          <Link className="btn btn-primary btn-big" to="/precalculo/diagnostico"><Icon name="route" /> Diagnóstico ({diagnostic(1).length} preguntas)</Link>
-          <Link className="btn btn-big" to={nextLesson ? lessonHref(nextLesson.id) : '/precalculo/diagnostico'}>
-            <Icon name="play" /> {started ? `Seguir: ${nextLesson?.title ?? 'siguiente tema'}` : 'No sé por dónde empezar'}
-          </Link>
-          <Link className="btn btn-big" to="/precalculo/repaso"><Icon name="bulb" /> Repaso exprés</Link>
-          <Link className="btn btn-big" to="/precalculo/glosario"><Icon name="book" /> Glosario</Link>
+    <ModuleLanding
+      module="precalculo"
+      title="Pre-cálculo"
+      numbered
+      lead={<>Todo lo que necesitas antes de Cálculo, desde cero y sin prisa: números, álgebra, funciones, gráficas, logaritmos y trigonometría. Cada tema trae un dibujo que se mueve, un ejemplo paso a paso, los errores típicos y práctica con pistas. <b>Aquí equivocarse es parte del plan.</b></>}
+      actions={[
+        { to: '/precalculo/diagnostico', label: `Diagnóstico (${diagnostic(1).length} preguntas)`, icon: 'route' },
+        { to: '/precalculo/repaso', label: 'Repaso exprés', icon: 'bulb' },
+        { to: '/precalculo/glosario', label: 'Glosario', icon: 'book' },
+        { to: '/consultar?modulo=precalculo', label: 'Fórmulas y funciones', icon: 'search' },
+        { to: '/guia?modulo=precalculo', label: 'Guía para imprimir', icon: 'printer' },
+      ]}
+    >
+      {due.length > 0 && (
+        <div className="note tip pc-due">
+          <b>Tienes {due.length} {due.length === 1 ? 'tema' : 'temas'} para repasar hoy.</b> Lo que fallaste vuelve a los pocos minutos y luego cada vez más espaciado: así se queda para siempre.
+          <div className="links">{due.slice(0, 6).map((l) => <Link key={l.id} to={lessonHref(l.id)}>{l.title}</Link>)}</div>
         </div>
-        <p className="pc-progress">
-          <progress max={LESSONS.length} value={learned} aria-label={`${learned} de ${LESSONS.length} temas aprendidos`} /> {learned} de {LESSONS.length} temas aprendidos
-        </p>
-        {due.length > 0 && (
-          <div className="note tip pc-due">
-            <b>Tienes {due.length} {due.length === 1 ? 'tema' : 'temas'} para repasar hoy.</b> Lo que fallaste vuelve a los pocos minutos y luego cada vez más espaciado: así se queda para siempre.
-            <div className="links">{due.slice(0, 6).map((l) => <Link key={l.id} to={lessonHref(l.id)}>{l.title}</Link>)}</div>
-          </div>
-        )}
-      </Row>
-      {units.map((u, i) => (
-        <UnitRow key={u.id} unit={{ ...u, title: `${i + 1}. ${u.title}` }} mastery={mastery} alg={alg} next={next?.unit.id === u.id ? next.item : undefined} open={next?.unit.id === u.id || (!next && i === 0)} />
-      ))}
-      <Row rule>
-        <p className="links">
-          <Link to="/consultar?modulo=precalculo">Fórmulas, conceptos y catálogo de funciones</Link>
-          <Link to="/guia?modulo=precalculo">Armar una guía para imprimir</Link>
-          <Link to="/calculo-1">¿Listo? Ir a Cálculo I</Link>
-        </p>
-      </Row>
-      <GlossaryDrawer />
-    </div>
+      )}
+    </ModuleLanding>
   )
 }
 
@@ -271,8 +247,8 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
         <div className="pc-mistakes">
           {l.mistakes.map((m, i) => (
             <div key={i} className="pc-mistake">
-              <div className="pc-wrong" aria-label="Mal"><span className="pc-tag">✗ Mal</span><Tex>{m.wrong}</Tex></div>
-              <div className="pc-right" aria-label="Bien"><span className="pc-tag">✓ Bien</span><Tex>{m.right}</Tex></div>
+              <div className="pc-wrong" aria-label="Mal"><span className="pc-tag"><Icon name="close" size={16} /> Mal</span><Tex>{m.wrong}</Tex></div>
+              <div className="pc-right" aria-label="Bien"><span className="pc-tag"><Icon name="check" size={16} /> Bien</span><Tex>{m.right}</Tex></div>
               <Md>{m.why}</Md>
             </div>
           ))}
@@ -284,7 +260,7 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
       title: 'Practica',
       body: (
         <>
-          <p className="muted">Racha: <b>{streak}</b> {streak >= 3 ? '🔥' : ''} · Tres seguidas y el tema queda dominado.</p>
+          <p className="muted">Racha: <b>{streak}</b> · Tres seguidas y el tema queda dominado.</p>
           {best >= 3 && <div className="note tip pc-win" role="status"><b>¡Dominaste este tema!</b> Puedes seguir practicando, probar el mini reto o pasar al siguiente.</div>}
           <Exercise l={l} make={l.gen} seed0={1} title="practica" onResult={practice} />
         </>
@@ -296,7 +272,7 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
       body: (
         <>
           <p className="muted">Un poco más difícil. Si sale, ya estás listo para usarlo en Cálculo.</p>
-          {won && <div className="note tip" role="status"><b>¡Reto superado! 🏆</b></div>}
+          {won && <div className="note tip" role="status"><b>¡Reto superado!</b></div>}
           <Exercise l={l} make={l.challenge} seed0={7} title="reto" onResult={(ok) => { recordAlg(l.id, ok); reviewLesson(l.id, ok); if (ok) setWon(true) }} />
         </>
       ),
@@ -335,6 +311,7 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
         <div className="pc-toggles" role="group" aria-label="Cómo ver la lección">
           <button className={`chip${focus ? ' is-on' : ''}`} aria-pressed={focus} onClick={() => { setFocus(!focus); setPart(0) }}><Icon name="eyeOff" /> Modo enfoque</button>
           <button className={`chip${big ? ' is-on' : ''}`} aria-pressed={big} onClick={() => setBig(!big)}>A<sup>+</sup> Letra grande</button>
+          <GlossaryDrawer terms={l.glossary} />
         </div>
         {focus && (
           <div className="pc-focusbar">
@@ -365,7 +342,6 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
           </div>
         )}
       </Row>
-      <GlossaryDrawer terms={l.glossary} />
     </div>
   )
 }
@@ -379,10 +355,10 @@ export function PrecalculoDiagnostic() {
       <Row>
         <div className="crumbs"><Link to="/precalculo">← Pre-cálculo</Link></div>
         <h1>Diagnóstico de pre-cálculo</h1>
+        <div className="pc-toggles"><GlossaryDrawer /></div>
         <p className="lead">Una pregunta por cada bloque importante. No es un examen: fallar aquí solo te dice por dónde empezar. Si no sabes, toca «No sé» y sigue.</p>
       </Row>
       <Diagnostic onDone={() => nav('/precalculo')} />
-      <GlossaryDrawer />
     </div>
   )
 }
@@ -423,7 +399,7 @@ function Diagnostic({ onDone }: { onDone: () => void }) {
             const lesson = qs.find((x) => x.lesson.unit === u.id)!.lesson
             return (
               <li key={u.id} className={good ? 'is-good' : 'is-weak'}>
-                <span className="pc-tag">{good ? '✓ Dominado' : '↻ Repasar'}</span> <b>{u.title}</b>
+                <span className="pc-tag"><Icon name={good ? 'check' : 'again'} size={16} /> {good ? 'Dominado' : 'Repasar'}</span> <b>{u.title}</b>
                 {!good && <> — <Link to={lessonHref(lesson.id)}><Inline>{lesson.title}</Inline></Link></>}
               </li>
             )
@@ -479,6 +455,7 @@ export function PrecalculoRepaso() {
       <Row>
         <div className="crumbs"><Link to="/precalculo">← Pre-cálculo</Link></div>
         <h1>Repaso exprés antes de Cálculo</h1>
+        <div className="pc-toggles"><GlossaryDrawer /></div>
         <p className="lead">Una tarjeta por tema: la idea, la regla clave y el truco para recordarla. Léelas la noche antes de empezar Cálculo o antes de un parcial.</p>
       </Row>
       {UNITS.map((u, i) => (
@@ -495,7 +472,6 @@ export function PrecalculoRepaso() {
           </div>
         </Row>
       ))}
-      <GlossaryDrawer />
     </div>
   )
 }
@@ -542,7 +518,8 @@ export function PrecalculoGlosario() {
   )
 }
 
-/** Botón flotante con el glosario: primero los términos de la lección, y un buscador para todo lo demás. */
+/** El glosario en un panel lateral: primero los términos de la lección y un buscador para todo lo demás.
+    Se abre con su botón de la cabecera o, en celular, desde la bolita de herramientas (evento «open-glossary»). */
 function GlossaryDrawer({ terms }: { terms?: string[] }) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -552,10 +529,15 @@ function GlossaryDrawer({ terms }: { terms?: string[] }) {
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [open])
+  useEffect(() => {
+    const show = () => setOpen(true)
+    window.addEventListener('open-glossary', show)
+    return () => window.removeEventListener('open-glossary', show)
+  }, [])
   return (
     <>
-      <button className="pc-gloss-btn" onClick={() => setOpen(true)} aria-label="Abrir el glosario" title="Glosario">
-        <Icon name="book" /> <span>Glosario</span>
+      <button type="button" className="chip" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <Icon name="dict" /> Glosario
       </button>
       {open && (
         <div className="pc-drawer-back" onClick={() => setOpen(false)}>

@@ -281,9 +281,9 @@ export async function contactSheet(images: string[], views: ViewId[], title: str
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.fillStyle = '#22262e'
   ctx.textBaseline = 'top'
-  ctx.font = '700 44px Andika, "Segoe UI", sans-serif'
+  ctx.font = '700 44px "Atkinson Hyperlegible", "Segoe UI", sans-serif'
   ctx.fillText(title, gap, 26, canvas.width - 2 * gap)
-  ctx.font = '400 26px Andika, "Segoe UI", sans-serif'
+  ctx.font = '400 26px "Atkinson Hyperlegible", "Segoe UI", sans-serif'
   ctx.fillStyle = '#5a6070'
   ctx.fillText('Hecho con «Cálculo desde cero»', gap, 88)
   const loaded = await Promise.all(images.map(loadImage))
@@ -294,7 +294,7 @@ export async function contactSheet(images: string[], views: ViewId[], title: str
     ctx.lineWidth = 2
     ctx.strokeRect(x, y, cell.width, cell.height)
     ctx.fillStyle = '#22262e'
-    ctx.font = '700 24px Andika, "Segoe UI", sans-serif'
+    ctx.font = '700 24px "Atkinson Hyperlegible", "Segoe UI", sans-serif'
     ctx.fillText(nameOf(views[i]), x + 14, y + 12)
   })
   // La casilla de datos.
@@ -302,9 +302,9 @@ export async function contactSheet(images: string[], views: ViewId[], title: str
   ctx.strokeStyle = '#c9cdd6'
   ctx.strokeRect(x, y, cell.width, cell.height)
   ctx.fillStyle = '#22262e'
-  ctx.font = '700 26px Andika, "Segoe UI", sans-serif'
+  ctx.font = '700 26px "Atkinson Hyperlegible", "Segoe UI", sans-serif'
   ctx.fillText('Datos', x + 18, y + 16)
-  ctx.font = '400 24px Andika, "Segoe UI", sans-serif'
+  ctx.font = '400 24px "Atkinson Hyperlegible", "Segoe UI", sans-serif'
   facts.slice(0, 11).forEach((text, i) => ctx.fillText(text, x + 18, y + 64 + i * 36, cell.width - 36))
   return canvas.toDataURL('image/png')
 }

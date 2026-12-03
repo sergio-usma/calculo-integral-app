@@ -157,6 +157,14 @@ export const navSections = (finalBoss: boolean): NavSection[] => [
   { root: 'consultar', icon: 'search', to: '/consultar', label: 'Consultar', items: [{ to: '/consultar', label: 'Fórmulas' }, { to: '/consultar/tarjetas', label: 'Tarjetas' }] },
 ]
 
+/** El color de la pantalla: los tres módulos y Consultar; el resto (Inicio, herramientas, ajustes) va en tinta. */
+export type ColorModule = ModuleId | 'consultar'
+
+export function moduleOf(pathname: string): ColorModule | null {
+  const first = pathname.split('/')[1] ?? ''
+  return first === 'precalculo' || first === 'calculo-1' || first === 'calculo-2' || first === 'consultar' ? first : null
+}
+
 /** Sección y subsección que corresponden a una dirección. */
 export function whereAmI(sections: NavSection[], pathname: string) {
   const [first = '', second = ''] = pathname.split('/').slice(1)

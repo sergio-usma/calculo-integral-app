@@ -1,0 +1,74 @@
+/* El campo de fórmulas como la pantalla grande de una calculadora (112 px de alto, letra de 36 px) y el
+   único teclado de la app: hoja que sube desde abajo en el celular, bajo el campo en el computador. */
+.mathfield { max-width: 760px; min-width: 0; scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
+.mf-screen {
+  display: grid; grid-template-rows: minmax(112px, auto) auto;
+  background: var(--card);
+  border: 2px solid var(--outline); border-radius: var(--radius-l);
+  overflow: visible;
+  scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px);
+}
+.mathfield:focus-within .mf-screen { box-shadow: 0 0 0 3px var(--mod-solid); }
+.mathfield.invalid .mf-screen { border-color: var(--warn-line); }
+.mf-host { display: grid; align-items: center; min-width: 0; padding: max(1%, 6px) 16px; }
+.mathfield math-field {
+  display: block; width: 100%; min-height: 96px;
+  padding: max(1%, 0.2em) 0; font-size: 36px; line-height: normal;
+  background: transparent; color: var(--text); border: 0; outline: none;
+  --caret-color: var(--mod-solid); --selection-background-color: var(--mod-tint); --selection-color: var(--text);
+  --contains-highlight-background-color: transparent; --placeholder-color: var(--mod-text);
+  --smart-fence-color: var(--text-muted);
+}
+.mathfield math-field[read-only] { color: var(--text-muted); }
+.mathfield math-field::part(menu-toggle), .mathfield math-field::part(virtual-keyboard-toggle) { display: none; }
+.mathfield math-field::part(content) { padding-block: max(1%, 0.2em); overflow: visible; }
+/* La línea de estado de la pantalla: la corrección o el aviso. Vacía, no ocupa sitio. */
+.mf-feedback { min-width: 0; padding: 0 16px; scroll-margin: calc(var(--topbar-h) + 90px) 0 calc(var(--dock-h) + 90px); }
+.mf-feedback:not(:empty) { padding: 8px 16px 12px; border-top: 2px dashed var(--border); }
+@media (max-width: 479px) { .mathfield math-field { font-size: 30px; min-height: 84px; } .mf-screen { grid-template-rows: minmax(96px, auto) auto; } }
+
+/* ------------------------------------------------------------------ teclas */
+.keypad { display: grid; gap: 6px; }
+.keypad-main, .keypad-extra { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+/* Funciones plegadas: cada columna es una pareja (la función arriba, su inversa abajo). */
+.keypad-functions { display: grid; grid-template-columns: repeat(var(--fn-cols, 4), minmax(0, 1fr)); grid-template-rows: repeat(2, auto); grid-auto-flow: column; gap: 6px; }
+.keypad-functions[hidden] { display: none; }
+.keypad-extra > .key-wide { grid-column: span 2; }
+.key-math {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px;
+  padding: max(1%, 4px) 2px;
+  background: var(--card); color: var(--text);
+  border: 2px solid var(--border); border-radius: var(--radius-s);
+  font: 700 1rem/1.1 var(--font); cursor: pointer; touch-action: manipulation; overflow: visible;
+}
+.key-math:hover { border-color: var(--outline); }
+.key-math:active { background: var(--mod-tint); }
+/* Ningún rótulo de tecla baja de 18 px. */
+html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
+.key-math.key-op { background: color-mix(in srgb, var(--mod-solid) 9%, var(--card)); }
+.key-math.key-edit:not(.key-del) { color: var(--text-muted); }
+.key-math.key-del { color: var(--warn-line); }
+/* El lado izquierdo («f(x)=»): es el hábito de nombrar la función, en el color del módulo. */
+.key-math.key-lead { color: var(--mod-text); border-color: var(--mod-solid); }
+.key-math.key-lead.is-due { background: var(--mod-tint); box-shadow: inset 0 -4px 0 var(--mod-solid); }
+/* Un nombre largo («x(u,v)=») ocupa dos teclas en vez de achicarse. */
+.key-math.key-long { grid-column: span 2; }
+
+/* ------------------------------------------------------------------ dónde aparece */
+.keypad-slot:empty { display: none; }
+.keypad-dock.is-inline { max-width: 620px; margin-top: 10px; padding: 10px; background: var(--surface-2); border: 2px solid var(--outline); border-radius: var(--radius-l); animation: kp-drop 0.16s ease-out; }
+@keyframes kp-drop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+.keypad-dock.is-sheet {
+  position: fixed; z-index: 55; left: 0; right: 0; bottom: 0;
+  padding: 6px max(10px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface-2); border-top: 2px solid var(--outline);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  box-shadow: var(--shadow-2);
+  animation: kp-up 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes kp-up { from { translate: 0 100%; } to { translate: 0 0; } }
+.keypad-dock-head { display: flex; align-items: center; justify-content: flex-end; position: relative; min-height: 44px; margin-bottom: 4px; }
+.keypad-dock-grip { position: absolute; left: 50%; top: 4px; width: 44px; height: 5px; margin-left: -22px; border-radius: 999px; background: var(--border); }
+.keypad-done { min-height: 40px; padding: 4px 18px; }
+@media (prefers-reduced-motion: reduce) { .keypad-dock.is-sheet, .keypad-dock.is-inline { animation: kp-fade 0.12s linear; } }
+@keyframes kp-fade { from { opacity: 0; } to { opacity: 1; } }

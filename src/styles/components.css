@@ -1,0 +1,147 @@
+/* Piezas comunes en el lenguaje de las fichas: contorno de tinta de 2 px, esquinas de 12–18 px,
+   profundidad solo por superposición (nada de sombras salvo lo que flota de verdad). */
+
+/* ------------------------------------------------------------------ botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; max-width: 100%; padding: 8px 16px;
+  background: var(--card); color: var(--text);
+  border: 2px solid var(--outline); border-radius: var(--radius-m);
+  font: 700 1rem/1.25 var(--font); text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+}
+.btn:hover:not(:disabled) { background: var(--mod-tint); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-primary { background: var(--mod-solid); color: var(--mod-on); border-color: var(--outline); }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--mod-solid) 86%, var(--text)); color: var(--mod-on); }
+.btn-big { min-height: 52px; padding: 10px 22px; font-size: 1.0625rem; }
+.btn-display { font: 800 1.375rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; padding-block: max(1%, 0.3em); }
+.btn-tiny {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 36px; min-width: 36px; padding: 2px 8px;
+  background: var(--card); color: var(--text); border: 2px solid var(--border); border-radius: var(--radius-s);
+  font: 600 0.9rem/1.2 var(--font); cursor: pointer;
+}
+.btn-tiny:hover { border-color: var(--outline); }
+.btn-icon { min-width: 44px; min-height: 44px; }
+.btn-icon[aria-pressed='true'] { background: var(--mod-tint); color: var(--mod-text); }
+.btn-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-with-icon > span { min-width: 0; }
+.icon { flex: none; }
+@media (pointer: coarse) { .btn-tiny { min-height: 44px; min-width: 44px; } }
+
+/* ------------------------------------------------------------------ chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; max-width: 100%; padding: 6px 14px;
+  background: var(--card); color: var(--text);
+  border: 2px solid var(--border); border-radius: 999px;
+  font: 600 0.95rem/1.25 var(--font); text-align: left; cursor: pointer;
+}
+.chip:hover:not(:disabled) { border-color: var(--outline); }
+.chip.is-on, .chip[aria-pressed='true'] { background: var(--mod-solid); color: var(--mod-on); border-color: var(--outline); }
+@media (pointer: coarse) { .chip { min-height: 44px; } }
+/* Etiqueta de dato: duración, línea, nivel. No es un botón. */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: max(1%, 0.2em) 12px;
+  border: 2px solid var(--outline); border-radius: 999px; background: var(--card); color: var(--text);
+  font: 700 1.05rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.badge { display: inline-flex; align-items: center; background: var(--mod-tint); color: var(--mod-text); border-radius: 6px; padding: max(1%, 0.15em) 8px; font-size: 0.8rem; font-weight: 700; margin-right: 6px; }
+.badge-alt { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+
+/* ------------------------------------------------------------------ segmentos y pestañas (nunca con desplazamiento) */
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 2px solid var(--outline); border-radius: var(--radius-m); overflow: hidden; background: var(--card); }
+.seg-b { flex: 1 0 auto; min-height: 44px; border: 0; border-right: 2px solid var(--border); background: transparent; padding: 8px 14px; cursor: pointer; font: 600 0.98rem/1.25 var(--font); color: var(--text); }
+.seg-b:last-child { border-right: 0; }
+.seg-b.on, .seg-b[aria-pressed='true'], .seg-b[aria-selected='true'] { background: var(--mod-solid); color: var(--mod-on); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--outline); margin: 16px 0 12px; }
+.tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px;
+  background: transparent; color: var(--text-muted); border: 2px solid transparent; border-bottom: 0;
+  border-radius: var(--radius-m) var(--radius-m) 0 0; cursor: pointer; font: 700 1rem/1.2 var(--font); white-space: nowrap; margin-bottom: -2px;
+}
+.tab:hover { color: var(--text); }
+.tab.on { background: var(--card); color: var(--text); border-color: var(--outline); box-shadow: 0 2px 0 var(--card); }
+
+/* ------------------------------------------------------------------ fichas y paneles */
+.card {
+  position: relative; min-width: 0;
+  background: var(--card); color: var(--text);
+  border: 2px solid var(--outline); border-radius: var(--radius-l);
+  padding: clamp(16px, 3vw, 24px);
+}
+.card-tint { background: var(--mod-tint); }
+.panel { background: transparent; border-top: 2px solid var(--border); padding: 14px 4px; margin: 14px 0; }
+.panel.ok { background: var(--ok); border: 2px solid var(--ok-line); border-radius: var(--radius-m); padding: 14px; }
+
+/* Recuadros: acierto, aviso y pista. Se distinguen por su rótulo e icono, no solo por el color. */
+.note { border: 2px solid var(--border); background: var(--card); border-radius: var(--radius-m); padding: 10px 14px; margin: 12px 0; }
+.note.tip { background: var(--tip); border-color: var(--tip-line); }
+.note.warn { background: var(--warn); border-color: var(--warn-line); }
+.note.ok { background: var(--ok); border-color: var(--ok-line); }
+.note p { margin: 0.25em 0; }
+.callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.callout > .icon { margin-top: 3px; }
+.callout-title { font-weight: 700; }
+
+/* ------------------------------------------------------------------ campos */
+select {
+  min-height: 44px; padding: 8px 12px; max-width: 100%;
+  border: 2px solid var(--border); border-radius: var(--radius-s);
+  background: var(--card); color: var(--text); font: inherit; font-size: 1rem;
+}
+select:hover { border-color: var(--outline); }
+.field { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 0.95rem; color: var(--text-muted); }
+.field input, .field textarea { padding: 10px 12px; border-radius: var(--radius-s); border: 2px solid var(--border); background: var(--card); color: var(--text); font-family: inherit; }
+.field input.is-code, .field textarea.is-code { font-family: var(--mono); }
+.field :is(input, select, textarea):focus { border-color: var(--outline); }
+.field .inline { display: flex; gap: 8px; align-items: center; }
+.field .inline input { flex: 1; }
+.check { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-size: 1rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.row.tight { margin: 8px 0; align-items: center; }
+.small { font-size: 0.85rem; }
+
+/* ------------------------------------------------------------------ avance: barra plana, sin anillos */
+.bar-fill { position: relative; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--mod-solid) 16%, var(--card)); border: 2px solid var(--outline); overflow: hidden; min-width: 60px; }
+.bar-fill > i { position: absolute; inset: 0 auto 0 0; background: var(--mod-solid); border-radius: 999px; }
+.progress { width: 160px; height: 12px; background: color-mix(in srgb, var(--mod-solid) 16%, var(--card)); border: 2px solid var(--outline); border-radius: 999px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--mod-solid); transition: width 0.3s; }
+
+/* ------------------------------------------------------------------ enlaces y dominio */
+.links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.mastery { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.mastery li { display: flex; align-items: center; gap: 8px; }
+.mark { flex: none; fill: none; color: var(--mod-text); }
+.mark circle { stroke: currentColor; stroke-width: 1.6; }
+.mark path, .mark .full { fill: currentColor; }
+
+/* ------------------------------------------------------------------ número de línea en círculo
+   Solo la cifra, dentro de un anillo: nunca se lee como parte de la operación. */
+.line-no {
+  flex: none; display: inline-grid; place-items: center;
+  min-width: 26px; height: 26px; padding: 0 6px;
+  border: 1.5px solid var(--text-muted); border-radius: 999px;
+  color: var(--text-muted); background: transparent;
+  font: 700 0.8rem/1 var(--font); font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.line-no.is-current { background: var(--mod-solid); border-color: var(--mod-solid); color: var(--mod-on); }
+.line-no.is-selected { border-width: 2px; border-color: var(--outline); color: var(--text); }
+.line-no.is-hidden { border-style: dashed; }
+@media (pointer: coarse) { .line-no { min-width: 28px; height: 28px; } }
+
+/* Para la Python, en cambio, sí es código: gutter de editor. */
+.ln-code { color: #8a9bad; }
+
+/* ------------------------------------------------------------------ tablas que se reacomodan
+   Ninguna tabla se desplaza: en pantallas angostas ocupa todo el ancho y sus celdas parten el contenido. */
+.md table, .page table { max-width: 100%; }
+.md :is(th, td), .page :is(th, td) { overflow-wrap: anywhere; padding-block: max(1%, 0.3em); }
+@media (max-width: 599px) {
+  .md table, .table-scroll table, .pc-scroll table, .fb-table { width: 100%; table-layout: fixed; }
+}

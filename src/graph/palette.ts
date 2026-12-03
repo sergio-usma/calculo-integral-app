@@ -1,6 +1,6 @@
 import type { Palette } from '../solid/scene'
 
-/** Los colores del 3D salen de las variables CSS, para que de noche cambie con el resto. */
+/** Los colores del 3D salen de las variables CSS, para que cambien con el tema elegido. */
 export function readPalette(): Palette {
   const css = getComputedStyle(document.documentElement)
   const v = (name: string) => css.getPropertyValue(name).trim()

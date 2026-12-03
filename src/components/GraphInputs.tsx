@@ -1,12 +1,8 @@
-/* Una fila de entrada por función o parámetro, con un solo teclado matemático compartido: escribe en la fila donde está el cursor. */
-import { useRef, useState } from 'react'
+/* Una fila de entrada por función o parámetro. El teclado es el único de la app: aparece bajo la fila donde está el cursor. */
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Icon, IconButton } from './Icon'
-import { Keypad, graphKeys } from './Keypad'
-import { leadOf } from '../engine/latex'
-import { useLeadPref } from '../prefs'
 import { MathField } from './MathField'
-import type { MathFieldHandle } from './MathField'
 
 export interface InputRow {
   id: number
@@ -53,14 +49,7 @@ function clearOfStage(row: HTMLElement | null | undefined) {
 }
 
 export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, addLabel = 'Añadir otra', keep = 0 }: Props) {
-  const handles = useRef(new Map<number, MathFieldHandle>())
   const items = useRef(new Map<number, HTMLLIElement>())
-  const [active, setActive] = useState<number | null>(null)
-  const target = () => handles.current.get(active !== null && handles.current.has(active) ? active : rows[0]?.id)
-  // La tecla de nombre muestra el de la fila donde está el cursor.
-  const current = rows.find((r) => r.id === active) ?? rows[0]
-  const leadPref = useLeadPref()
-  const due = leadPref && !!current?.leads?.length && !!current.latex.trim() && !leadOf(current.latex)
   return (
     <div className="gi">
       <ul className="gi-rows">
@@ -94,17 +83,11 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   label={row.label}
                   value={row.latex}
                   onChange={(latex) => onLatex(row.id, latex)}
-                  keypad={false}
                   invalid={!!row.error}
+                  vars={vars}
                   lead={row.leads?.[0]}
-                  onFocus={() => {
-                    setActive(row.id)
-                    requestAnimationFrame(() => clearOfStage(items.current.get(row.id)))
-                  }}
-                  fieldRef={(h) => {
-                    if (h) handles.current.set(row.id, h)
-                    else handles.current.delete(row.id)
-                  }}
+                  leads={row.leads ?? []}
+                  onFocus={() => requestAnimationFrame(() => clearOfStage(items.current.get(row.id)))}
                 />
               </div>
               {onRemove && rows.length > keep && <IconButton icon="trash" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />}
@@ -124,7 +107,6 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
           <span>{addLabel}</span>
         </button>
       )}
-      <Keypad nudge={due} keys={graphKeys(vars, current?.leads ?? [])} onPress={(k) => target()?.press(k)} label="Teclado para escribir las fórmulas: muévete con las flechas" />
     </div>
   )
 }

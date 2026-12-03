@@ -1,0 +1,89 @@
+/* Base: letra, ritmo, foco y la matemática con sus mínimos. Sin cuadrícula de fondo: el escritorio es liso. */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  font-family: var(--font);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--desk);
+  font-size: 1.125rem; /* 18 px con la letra del navegador por defecto, y la respeta si se cambia */
+  overflow-x: hidden;
+}
+
+/* Titulares: condensados, en mayúsculas, como el rótulo impreso de una ficha. */
+h1, h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); line-height: 1; margin: 0.2em 0 0.45em; color: var(--text); }
+h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); line-height: 1.05; margin: 1.3em 0 0.45em; color: var(--mod-text); }
+h3 { font-size: 1.2rem; line-height: 1.3; margin: 0.4em 0 0.4em; text-wrap: balance; }
+h4 { font-size: 1.05rem; margin: 0.3em 0 0.4em; }
+/* La matemática no se pone en mayúsculas ni toma la letra condensada. */
+:is(h1, h2) .katex { text-transform: none; letter-spacing: 0; }
+p, li { text-wrap: pretty; }
+a { color: var(--mod-text); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:hover { text-decoration-thickness: 2.5px; }
+kbd { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-family: var(--mono); font-size: 0.85em; }
+.muted { color: var(--text-muted); font-size: 0.95rem; }
+.lead { font-size: 1.2rem; color: var(--text-muted); max-width: 66ch; }
+img, svg, video, canvas { max-width: 100%; }
+button, .btn, .chip { touch-action: manipulation; }
+
+/* Lo que el sistema dibuja, en los colores de la app. */
+::selection { background: var(--mod-tint); color: var(--text); }
+:focus-visible { outline: 3px solid var(--mod-solid); outline-offset: 2px; border-radius: 4px; }
+input, textarea, math-field { caret-color: var(--mod-solid); accent-color: var(--mod-solid); }
+input[type='checkbox'], input[type='radio'], input[type='range'], progress { accent-color: var(--mod-solid); }
+/* Solo los paneles de alto completo se desplazan por dentro: ahí la barra es fina y del tema. */
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* Quien pide menos movimiento ve los cambios al instante, sin perder ninguno. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* ------------------------------------------------------------------ matemática
+   Tres tamaños: dentro de un párrafo (21 px), el procedimiento (26 px) y el enunciado (31,2 px).
+   math-floor.css impide que cualquier subíndice o exponente baje de --math-min (18 px). */
+html .katex { font-size: max(var(--math-inline), 1.12em); line-height: normal; text-transform: none; }
+html :is(.katex-display, .tex-block) > .katex { font-size: max(var(--math-line), 1.12em); }
+html .math-statement .katex { font-size: var(--math-statement); }
+/* Aire arriba y abajo para que fracciones, raíces e integrales nunca se corten. */
+.katex-display, .tex-block, .math-statement, .math-line { display: block; padding-block: var(--math-pad); padding-inline: 0.15em; overflow: visible; line-height: normal; max-width: 100%; }
+.tex-inline { padding-block: var(--math-pad); }
+.katex-display { margin: 0.4em 0; }
+/* Una fórmula larga se parte en sus signos en lugar de salirse (MathBlock la reescribe si hace falta). */
+.katex .katex-base { white-space: nowrap; }
+html .katex-display > .katex { white-space: normal; text-align: center; }
+.math-line .katex-display > .katex, .math-line > .katex { text-align: left; }
+
+/* MathBlock: fórmula en bloque que se parte en sus signos; la continuación va con sangría. */
+html .math-line > .katex, html .math-line > .math-piece > .katex { font-size: max(var(--math-line), 1.12em); }
+html .math-statement.is-tight .katex { font-size: var(--math-line); }
+.math-wrap { text-align: center; text-wrap: balance; }
+.math-wrap.is-left { text-align: left; padding-left: 1.2em; text-indent: -1.2em; }
+.math-wrap > .katex, .math-wrap > .math-piece > .katex { white-space: normal; }
+.math-wrap .katex * { text-indent: 0; }
+
+/* El enunciado: el problema a resolver, centrado en su propio bloque. */
+.math-statement { display: grid; place-items: center; min-height: 3.6em; text-align: center; padding: max(1%, 0.4em) 0.6em; }
+
+/* ------------------------------------------------------------------ texto que nunca se desborda */
+main, main section, main article, .page, .panel, .note, .md, .msg, .field, .badge { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.btn, .btn-tiny, .chip, .seg-b { white-space: normal; height: auto; line-height: 1.25; }
+.field input, .field select, .field textarea { width: 100%; max-width: 640px; font-size: 16px; }
+input[type='range'] { width: 100%; max-width: 100%; margin: 0; display: block; }
+/* El código se ajusta en vez de desplazarse. */
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+/* Las tablas de la prosa se reacomodan: en celular cada fila es un bloque. */
+.md table { border-collapse: collapse; max-width: 100%; }
+.md :is(th, td) { border: 1px solid var(--border); padding: max(1%, 0.3em) 0.6em; vertical-align: middle; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nobr { white-space: nowrap; }
+.nobr .katex { white-space: normal; }
+/* Piezas de primer nivel de un MathBlock: cada una entera en su renglón; por dentro solo si sola no cabe. */
+.math-piece { display: inline-block; max-width: 100%; vertical-align: baseline; text-indent: 0; }
+.math-piece.is-wide { margin-inline-end: 1em; }

@@ -3,15 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#1f3a93" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1322" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#111827" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cálculo desde cero</title>
+    <script>
+      /* El tema elegido se aplica antes de pintar: claro salvo que se haya pedido el oscuro (src/theme.ts). */
+      (function () {
+        var t = 'light'
+        try { if (localStorage.getItem('ci.theme') === 'dark') t = 'dark' } catch (e) {}
+        document.documentElement.dataset.theme = t
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#090b10')
+      })()
+    </script>
     <style>
-      .boot { min-height: 100vh; margin: 0; padding: 0; font-family: system-ui, sans-serif; background: #fdfdfb; color: #2b2b2b; }
-      .boot header { background: #1f3a93; color: #fff; padding: 16px 12px; font-weight: 700; }
+      .boot { min-height: 100vh; margin: 0; padding: 0; font-family: system-ui, sans-serif; background: #ffffff; color: #111827; }
+      .boot header { background: #111827; color: #ffffff; padding: 16px 12px; font-weight: 700; }
       .boot p { padding: 0 12px; }
-      @media (prefers-color-scheme: dark) { .boot { background: #141a2a; color: #e9ebf2; } .boot header { background: #0e1322; } }
+      [data-theme='dark'] .boot { background: #0e1117; color: #e8eaf0; }
+      [data-theme='dark'] .boot header { background: #090b10; color: #e8eaf0; }
     </style>
   </head>
   <body>

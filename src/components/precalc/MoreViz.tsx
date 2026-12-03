@@ -71,7 +71,7 @@ export function Oblique() {
   return (
     <div className="pc-fig">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Triángulo con lados ${a}, ${b} y ángulo de ${C} grados entre ellos`}>
-        <polygon points={`${cx},${cy} ${axx},${ayy} ${bx},${by}`} style={{ fill: 'var(--ok)', stroke: 'var(--ink)' }} strokeWidth={2} />
+        <polygon points={`${cx},${cy} ${axx},${ayy} ${bx},${by}`} style={{ fill: 'var(--ok)', stroke: 'var(--text)' }} strokeWidth={2} />
         <line x1={axx} y1={ayy} x2={bx} y2={by} style={{ stroke: 'var(--red)' }} strokeWidth={5} />
         <text x={mab + 10} y={mab2 - 6} className="pc-txt" style={{ fill: 'var(--red)' }} fontWeight={700}>c ≈ {fmt(c)}</text>
         <text x={mcb - 14} y={mcb2} textAnchor="end" className="pc-txt" fontWeight={700}>a = {a}</text>

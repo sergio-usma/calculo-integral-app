@@ -1,18 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { getAlg } from '../app-storage'
 import { ProblemView } from '../components/ProblemView'
-import { UnitRow } from '../components/UnitRow'
-import { followingItem, itemHref, itemTitle, nextItem, precedingItem, unitOf, unitsOf } from '../path'
+import { ModuleLanding } from '../components/ui/ModuleLanding'
+import { followingItem, itemHref, itemTitle, precedingItem, unitOf } from '../path'
 import type { PathItem } from '../path'
-import { getMastery } from '../progress'
 import { Row } from '../components/Sheet'
 import { familiesOf, familyInfo, practiceHref, solvedHref } from '../courses'
 import type { ModuleId } from '../courses'
 import { parseFamily, parseLevel, parseSeed } from '../params'
 import { NotFound } from './NotFound'
 import { Solve } from '../components/Solve'
-import { Md, Tex } from '../components/Tex'
+import { MathBlock, Md, Tex } from '../components/Tex'
 import { FAMILY_TITLE, LEVELS, TALLER_LABEL, generate } from '../engine'
 import { familyKind, levelLabel } from '../engine/types'
 import type { Level } from '../engine/types'
@@ -21,24 +19,19 @@ import { usePrintable } from '../print/PrintContext'
 import type { Printable } from '../print/PrintContext'
 
 export function Taller() {
-  const [mastery] = useState(getMastery)
-  const [alg] = useState(getAlg)
-  const next = nextItem(mastery, alg)
   return (
-    <div className="page">
-      <Row>
-        <h1>Cálculo II: ejercicios resueltos</h1>
-        <p className="lead">Cada uno está explicado línea por línea. Míralo y después practica con otros parecidos.</p>
-        <p className="links">
-          <Link to="/calculo-1">¿Te falta base? Repasa Cálculo I</Link>
-          <Link to="/ruta">Ver toda la ruta</Link>
-          <Link to="/guia?modulo=calculo-2">Armar una guía para imprimir</Link>
-        </p>
-      </Row>
-      {unitsOf('calculo-2').map((u) => (
-        <UnitRow key={u.id} unit={u} mastery={mastery} alg={alg} next={next?.unit.id === u.id ? next.item : undefined} open />
-      ))}
-    </div>
+    <ModuleLanding
+      module="calculo-2"
+      title="Cálculo II"
+      lead="La integral: técnicas, áreas entre curvas y volúmenes de revolución. Cada ejercicio está explicado línea por línea; míralo y después practica con otros parecidos."
+      actions={[
+        { to: '/calculo-2/practica', label: 'Practicar', icon: 'pencil' },
+        { to: '/calculo-2/examen', label: 'Examen de práctica', icon: 'check' },
+        { to: '/consultar?modulo=calculo-2', label: 'Fórmulas', icon: 'search' },
+        { to: '/calculo-1', label: '¿Te falta base? Cálculo I', icon: 'graph' },
+        { to: '/guia?modulo=calculo-2', label: 'Guía para imprimir', icon: 'printer' },
+      ]}
+    />
   )
 }
 
@@ -155,7 +148,7 @@ function Practice({ f, lv }: { f: number; lv: Level }) {
       ) : (
         <>
           <div className="solve-statement">
-            <Tex block>{p.statement}</Tex>
+            <MathBlock tex={p.statement} statement label="Enunciado" />
             {p.kind === 'area' && <p>Encuentra el área de la región comprendida entre las gráficas.</p>}
             {p.kind === 'volume' && <Md>{p.task ?? 'Halla el volumen del sólido que se forma al girar la región sobre el eje X.'}</Md>}
             {p.kind === 'diff' && <Md>{p.task!}</Md>}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Mapa de líneas</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{width:390px;height:844px;overflow:hidden;background:#fff;font-family:"Atkinson Hyperlegible","Segoe UI",sans-serif;color:#0b1320}
+  .bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:4px solid #0b1320}
+  .logo{font:800 22px/1 "Segoe UI",sans-serif}
+  .burger{width:44px;height:44px;border-radius:50%;border:3px solid #0b1320}
+  .here{margin:18px 16px 0;font:800 36px/1.05 "Segoe UI",sans-serif}
+  .map{position:relative;height:520px;margin:12px 16px}
+  .line{position:absolute;width:14px;border-radius:7px}
+  .l1{left:28px;top:0;height:200px;background:#0f766e}
+  .l2{left:28px;top:200px;height:14px;width:150px;background:#be185d}
+  .l2b{left:164px;top:200px;height:160px;background:#be185d}
+  .l3{left:164px;top:346px;height:14px;width:160px;background:#3730a3}
+  .l3b{left:310px;top:346px;height:170px;background:#3730a3}
+  .st{position:absolute;width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid #0b1320}
+  .lbl{position:absolute;font:700 22px/1 "Segoe UI",sans-serif}
+  .now{position:absolute;left:290px;top:420px;width:54px;height:54px;border-radius:50%;background:#3730a3;border:6px solid #0b1320}
+  .card{position:absolute;left:0;right:0;bottom:0;padding:16px;border:4px solid #0b1320;border-radius:18px;background:#fff}
+  .card b{display:block;font:800 26px/1.1 "Segoe UI",sans-serif}
+  .go{margin-top:12px;height:56px;border-radius:28px;background:#3730a3;color:#fff;display:flex;align-items:center;justify-content:center;font:800 24px/1 "Segoe UI",sans-serif}
+</style></head><body>
+<div class="bar"><span class="logo">Cálculo desde cero</span><span class="burger"></span></div>
+<h1 class="here">Estás en la estación Áreas</h1>
+<div class="map">
+  <span class="line l1"></span><span class="line l2"></span><span class="line l2b"></span><span class="line l3"></span><span class="line l3b"></span>
+  <span class="st" style="left:20px;top:10px"></span><span class="lbl" style="left:64px;top:14px">Álgebra</span>
+  <span class="st" style="left:20px;top:110px"></span><span class="lbl" style="left:64px;top:114px">Funciones</span>
+  <span class="st" style="left:156px;top:260px"></span><span class="lbl" style="left:200px;top:264px">Derivadas</span>
+  <span class="now"></span><span class="lbl" style="left:180px;top:436px">Áreas</span>
+</div>
+<div class="card" style="position:absolute;left:16px;right:16px;bottom:20px"><b>Próxima parada: área entre curvas · ≈15 min</b><div class="go">Continuar viaje</div></div>
+</body></html>
+

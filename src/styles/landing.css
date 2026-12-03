@@ -1,0 +1,101 @@
+/* ------------------------------------------------------------------ portada de módulo
+   Una ficha grande con la pestaña del módulo; a la izquierda qué es y cuánto lleva, a la derecha lo
+   siguiente. Debajo, las acciones en fichitas y el temario en fichas plegables. */
+.landing { display: grid; gap: var(--space-6); max-width: 1180px; margin-inline: auto; }
+.landing-head { position: relative; padding-top: 34px; min-width: 0; }
+.landing-tab {
+  position: absolute; top: 0; left: 24px; display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 16px; border: 2px solid var(--outline); border-bottom: 0;
+  border-radius: var(--radius-m) var(--radius-m) 0 0; background: var(--mod-solid); color: var(--mod-on);
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
+}
+.landing-card {
+  display: grid; gap: var(--space-5); padding: var(--space-5); min-width: 0;
+  border: 2px solid var(--outline); border-radius: var(--radius-l); background: var(--card);
+  box-shadow: var(--shadow-2);
+}
+.landing-intro { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+.landing-intro h1 { margin: 0; color: var(--mod-text); }
+.landing-intro .lead { margin: 0; max-width: 62ch; }
+.landing-facts { margin: 0; font-weight: 700; color: var(--text-muted); }
+.landing-progress { display: grid; gap: 6px; max-width: 420px; font-weight: 700; }
+.landing-next {
+  display: grid; gap: var(--space-2); align-content: start; min-width: 0;
+  padding: var(--space-4); border-radius: var(--radius-m); background: var(--mod-tint);
+  border: 2px solid color-mix(in srgb, var(--mod-solid) 40%, transparent);
+}
+.landing-next-title { margin: 0; font-size: 1rem; color: var(--mod-text); }
+.landing-next-unit { margin: 0; color: var(--text-muted); font-weight: 700; }
+.landing-next-item { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.landing-next-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.landing-next .btn { justify-self: start; margin-top: var(--space-2); }
+@media (min-width: 900px) {
+  .landing-card { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); padding: var(--space-6); }
+}
+
+.landing-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-3); }
+.landing-action {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; min-width: 0;
+  border: 2px solid var(--outline); border-radius: var(--radius-m); background: var(--card);
+  color: var(--text); font-weight: 700; text-decoration: none; overflow-wrap: anywhere;
+}
+.landing-action svg { flex: none; color: var(--mod-text); }
+.landing-action:hover { background: var(--mod-tint); }
+.landing-action:focus-visible { outline: 3px solid var(--mod-solid); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ temario: fichas de unidad */
+.syllabus { display: grid; gap: var(--space-3); min-width: 0; }
+.syllabus > h2 { margin: 0 0 var(--space-2); }
+.unit-card { border: 2px solid var(--outline); border-radius: var(--radius-m); background: var(--card); min-width: 0; }
+.unit-card.is-complete { border-color: color-mix(in srgb, var(--mod-solid) 60%, var(--outline)); }
+.unit-card > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center;
+  padding: var(--space-4); cursor: pointer; list-style: none; border-radius: inherit;
+}
+.unit-card > summary::-webkit-details-marker { display: none; }
+.unit-card > summary:focus-visible { outline: 3px solid var(--mod-solid); outline-offset: 2px; }
+.unit-card > summary > svg { grid-column: 2; grid-row: 1; transition: transform 0.18s; color: var(--mod-text); }
+.unit-card[open] > summary > svg { transform: rotate(180deg); }
+.unit-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.unit-card-title { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; color: var(--mod-text); overflow-wrap: anywhere; }
+.unit-card-count { padding: 0 10px; border-radius: 999px; background: var(--mod-tint); font-weight: 700; font-variant-numeric: tabular-nums; }
+.unit-card-why { grid-column: 1 / -1; color: var(--text-muted); max-width: 70ch; }
+.unit-card-bar { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 320px) auto; align-items: center; gap: 12px; }
+.unit-list { list-style: none; margin: 0; padding: 0 var(--space-2) var(--space-2); border-top: 2px dashed color-mix(in srgb, var(--outline) 30%, transparent); }
+.unit-list > li + li { border-top: 1px solid var(--border); }
+.unit-item {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px; border-radius: var(--radius-s);
+  color: var(--text); text-decoration: none; min-width: 0;
+}
+.unit-item:hover { background: color-mix(in srgb, var(--mod-tint) 70%, transparent); }
+.unit-item:focus-visible { outline: 3px solid var(--mod-solid); outline-offset: -3px; }
+.unit-item.is-next { background: var(--mod-tint); }
+.unit-item-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.unit-item-title { font-weight: 700; color: var(--mod-text); overflow-wrap: anywhere; }
+.unit-item-meta { display: flex; align-items: flex-start; gap: 6px; color: var(--text-muted); font-size: 0.92rem; }
+.unit-item-meta svg { flex: none; margin-top: 0.2em; }
+.unit-item-meta > span { min-width: 0; }
+.unit-item-next {
+  flex: none; padding: 2px 12px; border-radius: 999px; background: var(--mod-solid); color: var(--mod-on);
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) { .unit-card > summary > svg { transition: none; } }
+
+/* ------------------------------------------------------------------ estados vacíos y 404 */
+.empty-state {
+  display: grid; justify-items: center; gap: var(--space-3); text-align: center;
+  max-width: 560px; margin: var(--space-5) auto; padding: var(--space-6) var(--space-5);
+  border: 2px dashed color-mix(in srgb, var(--outline) 45%, transparent); border-radius: var(--radius-l); background: var(--card);
+}
+.empty-state > svg { color: var(--mod-text); }
+.empty-state h2 { margin: 0; overflow-wrap: anywhere; }
+.empty-state p { margin: 0; color: var(--text-muted); }
+.empty-actions, .empty-suggest { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nf-path { font-family: var(--mono); overflow-wrap: anywhere; padding: 0 4px; border-radius: 4px; background: var(--mod-tint); }
+.nf-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; max-width: 520px; }
+.nf-search .field { flex: 1 1 240px; }
+.landing-action[data-module] svg { color: var(--mod-text); }
+
+/* Ruta: el temario completo, cada módulo con su color. */
+.ruta-module { margin-top: var(--space-6); }
+.ruta-module .path-module { color: var(--mod-text); border-bottom: 4px solid var(--mod-solid); padding-bottom: 4px; display: inline-block; }

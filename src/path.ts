@@ -91,6 +91,30 @@ export function unitProgress(unit: PathUnit, mastery: MasteryMap, alg: Record<st
   return { done, total: unit.items.length, started, complete: done === unit.items.length }
 }
 
+/** El avance de un módulo entero: unidades terminadas e ítems hechos. */
+export function moduleProgress(module: ModuleId, mastery: MasteryMap, alg: Record<string, AlgScore>) {
+  const units = unitsOf(module).map((u) => unitProgress(u, mastery, alg))
+  const done = units.reduce((n, u) => n + u.done, 0)
+  const total = units.reduce((n, u) => n + u.total, 0)
+  return {
+    done,
+    total,
+    units: units.length,
+    unitsDone: units.filter((u) => u.complete).length,
+    started: units.some((u) => u.started),
+    complete: done === total,
+  }
+}
+
+/** Lo siguiente dentro de un módulo. */
+export function nextInModule(module: ModuleId, mastery: MasteryMap, alg: Record<string, AlgScore>): { unit: PathUnit; item: PathItem; index: number } | null {
+  for (const unit of unitsOf(module)) {
+    const index = unit.items.findIndex((i) => !isDone(itemState(i, mastery, alg)))
+    if (index >= 0) return { unit, item: unit.items[index], index }
+  }
+  return null
+}
+
 /** Lo siguiente por hacer: el primer ítem, en orden, que todavía no se ha intentado. */
 export function nextItem(mastery: MasteryMap, alg: Record<string, AlgScore>): { unit: PathUnit; item: PathItem; index: number } | null {
   for (const unit of PATH) {

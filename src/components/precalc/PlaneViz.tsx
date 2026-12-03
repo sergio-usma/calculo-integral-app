@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { Inline } from '../Tex'
 
-const BLUE = 'var(--blue)'
+const BLUE = 'var(--mod-text)'
 const RED = 'var(--red)'
 const GREEN = 'var(--ok-line)'
 const GOLD = 'var(--tip-line)'
@@ -22,12 +22,12 @@ function Axes({ R, S, sx, sy }: { R: number; S: number; sx: (x: number) => numbe
     <g>
       {ticks.map((v) => (
         <g key={v}>
-          <line x1={sx(v)} x2={sx(v)} y1={0} y2={S} style={{ stroke: 'var(--grid)' }} />
-          <line y1={sy(v)} y2={sy(v)} x1={0} x2={S} style={{ stroke: 'var(--grid)' }} />
+          <line x1={sx(v)} x2={sx(v)} y1={0} y2={S} style={{ stroke: 'var(--border)' }} />
+          <line y1={sy(v)} y2={sy(v)} x1={0} x2={S} style={{ stroke: 'var(--border)' }} />
         </g>
       ))}
-      <line x1={0} x2={S} y1={sy(0)} y2={sy(0)} style={{ stroke: 'var(--ink)' }} strokeWidth={1.6} />
-      <line y1={0} y2={S} x1={sx(0)} x2={sx(0)} style={{ stroke: 'var(--ink)' }} strokeWidth={1.6} />
+      <line x1={0} x2={S} y1={sy(0)} y2={sy(0)} style={{ stroke: 'var(--text)' }} strokeWidth={1.6} />
+      <line y1={0} y2={S} x1={sx(0)} x2={sx(0)} style={{ stroke: 'var(--text)' }} strokeWidth={1.6} />
       {ticks.filter((v) => v && v % 2 === 0).map((v) => (
         <g key={`t${v}`}>
           <text x={sx(v)} y={sy(0) + 16} textAnchor="middle" className="pc-small">{v}</text>
@@ -108,8 +108,8 @@ export function Plane({ mode, m: m0 = 2, b: b0 = 1 }: { mode: 'quadrants' | 'slo
         <text x={sx(2.5)} y={sy(P.y) + 18} textAnchor="middle" className="pc-small" style={{ fill: GREEN }}>3</text>
         <text x={sx(Q.x) + 8} y={sy(3)} className="pc-small" style={{ fill: RED }}>4</text>
         <text x={sx(2.2)} y={sy(3.6)} className="pc-txt" style={{ fill: BLUE }} fontWeight={700}>d = 5</text>
-        <circle cx={sx(P.x)} cy={sy(P.y)} r={6} style={{ fill: 'var(--ink)' }} />
-        <circle cx={sx(Q.x)} cy={sy(Q.y)} r={6} style={{ fill: 'var(--ink)' }} />
+        <circle cx={sx(P.x)} cy={sy(P.y)} r={6} style={{ fill: 'var(--text)' }} />
+        <circle cx={sx(Q.x)} cy={sy(Q.y)} r={6} style={{ fill: 'var(--text)' }} />
         <circle cx={sx(2.5)} cy={sy(3)} r={5} style={{ fill: GOLD }} />
         <text x={sx(2.5) - 10} y={sy(3) - 8} textAnchor="end" className="pc-small" style={{ fill: GOLD }}>M</text>
       </>
@@ -173,14 +173,14 @@ export function UnitCircle() {
     <div className="pc-fig">
       <svg ref={svg} viewBox={`0 0 ${S} ${S}`} className="pc-plane is-drag" role="img" aria-label={`Círculo unitario con ángulo de ${deg} grados`}
         onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); move(e) }} onPointerMove={move} onPointerUp={() => (drag.current = false)}>
-        <line x1={10} x2={S - 10} y1={c} y2={c} style={{ stroke: 'var(--ink)' }} />
-        <line y1={10} y2={S - 10} x1={c} x2={c} style={{ stroke: 'var(--ink)' }} />
-        <circle cx={c} cy={c} r={R} style={{ fill: 'none', stroke: 'var(--line)' }} strokeWidth={2} />
+        <line x1={10} x2={S - 10} y1={c} y2={c} style={{ stroke: 'var(--text)' }} />
+        <line y1={10} y2={S - 10} x1={c} x2={c} style={{ stroke: 'var(--text)' }} />
+        <circle cx={c} cy={c} r={R} style={{ fill: 'none', stroke: 'var(--border)' }} strokeWidth={2} />
         {Object.keys(NICE).map(Number).filter((a) => a < 360).map((a) => (
-          <circle key={a} cx={c + R * Math.cos((a * Math.PI) / 180)} cy={c - R * Math.sin((a * Math.PI) / 180)} r={3} style={{ fill: 'var(--muted)' }} />
+          <circle key={a} cx={c + R * Math.cos((a * Math.PI) / 180)} cy={c - R * Math.sin((a * Math.PI) / 180)} r={3} style={{ fill: 'var(--text-muted)' }} />
         ))}
         <path d={`M ${c + 30} ${c} A 30 30 0 ${deg > 180 ? 1 : 0} 0 ${c + 30 * Math.cos(t)} ${c - 30 * Math.sin(t)}`} style={{ fill: 'none', stroke: GOLD }} strokeWidth={3} />
-        <line x1={c} y1={c} x2={px} y2={py} style={{ stroke: 'var(--ink)' }} strokeWidth={2} />
+        <line x1={c} y1={c} x2={px} y2={py} style={{ stroke: 'var(--text)' }} strokeWidth={2} />
         <line x1={c} y1={c} x2={px} y2={c} style={{ stroke: BLUE }} strokeWidth={5} />
         <line x1={px} y1={c} x2={px} y2={py} style={{ stroke: RED }} strokeWidth={5} />
         <circle cx={px} cy={py} r={10} style={{ fill: GREEN }} />
@@ -211,8 +211,8 @@ export function RightTriangle() {
   return (
     <div className="pc-fig">
       <svg viewBox="0 0 460 300" role="img" aria-label={`Triángulo rectángulo 3, 4, 5 visto desde el ángulo ${at}`}>
-        <polygon points={`${P.x},${P.y} ${Q.x},${Q.y} ${T.x},${T.y}`} style={{ fill: 'var(--ok)', stroke: 'var(--ink)' }} strokeWidth={2} />
-        <rect x={Q.x - 18} y={Q.y - 18} width={18} height={18} style={{ fill: 'none', stroke: 'var(--ink)' }} />
+        <polygon points={`${P.x},${P.y} ${Q.x},${Q.y} ${T.x},${T.y}`} style={{ fill: 'var(--ok)', stroke: 'var(--text)' }} strokeWidth={2} />
+        <rect x={Q.x - 18} y={Q.y - 18} width={18} height={18} style={{ fill: 'none', stroke: 'var(--text)' }} />
         <line x1={P.x} y1={P.y} x2={Q.x} y2={Q.y} style={{ stroke: opp === 'horizontal' ? RED : BLUE }} strokeWidth={6} />
         <line x1={Q.x} y1={Q.y} x2={T.x} y2={T.y} style={{ stroke: opp === 'vertical' ? RED : BLUE }} strokeWidth={6} />
         <line x1={P.x} y1={P.y} x2={T.x} y2={T.y} style={{ stroke: GREEN }} strokeWidth={6} />
@@ -220,7 +220,7 @@ export function RightTriangle() {
         <text x={Q.x + 10} y={(Q.y + T.y) / 2} className="pc-txt" style={{ fill: opp === 'vertical' ? RED : BLUE }} fontWeight={700}>3</text>
         <text x={Q.x + 10} y={(Q.y + T.y) / 2 + 20} className="pc-small" style={{ fill: opp === 'vertical' ? RED : BLUE }}>{opp === 'vertical' ? 'opuesto' : 'adyacente'}</text>
         <text x={(P.x + T.x) / 2 - 20} y={(P.y + T.y) / 2 - 10} textAnchor="end" className="pc-txt" style={{ fill: GREEN }} fontWeight={700}>5 · hipotenusa</text>
-        <circle cx={at === 'A' ? P.x : T.x} cy={at === 'A' ? P.y : T.y} r={14} style={{ fill: 'var(--mark)', stroke: GOLD }} strokeWidth={3} />
+        <circle cx={at === 'A' ? P.x : T.x} cy={at === 'A' ? P.y : T.y} r={14} style={{ fill: 'var(--mod-tint)', stroke: GOLD }} strokeWidth={3} />
         <text x={P.x + 26} y={P.y - 8} className="pc-txt" fontWeight={700}>A</text>
         <text x={T.x - 26} y={T.y + 30} className="pc-txt" fontWeight={700}>B</text>
       </svg>

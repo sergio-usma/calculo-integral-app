@@ -53,7 +53,8 @@
   --pd-rule: #b9c4d0;
   --pd-mark: #fff1b8;
   --pd-mark-line: #8a6100;
-  --pd-margin: 50mm;
+  /* La rejilla: 12 columnas; el riel son las columnas 1–4 (lo escribe la vista previa según el papel). */
+  --pd-margin: var(--pd-rail, 57mm);
   /* El papel siempre es claro: las figuras de la app toman estos colores aunque la pantalla esté en modo nocturno. */
   --ink: #1b1b1b; --muted: #4a5260; --panel: #fff; --bg: #fff; --line: #c9d1db; --blue: #1f3a93; --on-blue: #fff; --red: #a8322e; --mark: #fff1b8;
   --fb-curva: #2f6bd8; --fb-arriba: #d6453d; --fb-lado: #1f9d8b; --fb-cara: #f0b43c; --fb-uno: #4f78d1; --fb-solid: #5b7fd6; --fb-element: #f08a00; --fb-radius: #7a1f7a;
@@ -68,10 +69,14 @@
 }
 .pd p { margin: 0 0 2.2mm; orphans: 3; widows: 3; }
 .pd .md p:last-child { margin-bottom: 0; }
-.pd :is(h1, h2, h3, h4) { font-family: Andika, 'Segoe UI', sans-serif; color: var(--pd-blue); text-wrap: balance; break-after: avoid; }
+.pd :is(h1, h2, h3, h4) { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--pd-blue); text-wrap: balance; break-after: avoid; }
 .pd h2 { font-size: 15pt; line-height: 1.25; margin: 8mm 0 3mm; padding-bottom: 1.2mm; border-bottom: 0.6pt solid var(--pd-rule); }
 .pd .pd-h3, .pd h3 { font-size: 12.5pt; line-height: 1.3; margin: 5.5mm 0 2mm; }
-.pd .katex { font-size: 1.21em; }
+/* Matemática a 12 pt sobre texto de 11 pt; el enunciado a 14,4 pt; subíndices nunca bajo 7 pt (math-floor). */
+.pd { --math-min: 7pt; }
+.pd .katex { font-size: 1.0909em; }
+.pd .pd-statement { text-align: center; padding-block: max(1%, 1mm); }
+.pd .pd-statement .katex-display > .katex, .pd .pd-statement .katex { font-size: 1.3091em; text-align: center; }
 /* En pantalla las fórmulas largas se desplazan en su caja; en el papel no hay desplazamiento: nada puede quedar escondido. */
 .pd :is(.tex-block, .tex-inline, .katex-display, .katex, .md) { overflow: visible; }
 .pd .tex-block { display: block; padding: 0; max-width: none; }
@@ -84,12 +89,12 @@
 .pd-head { display: flex; gap: 8mm; align-items: flex-start; justify-content: space-between; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1.2pt solid var(--pd-blue); break-inside: avoid; }
 .pd-head-main { min-width: 0; flex: 1; }
 .pd-head h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 2mm; letter-spacing: -0.01em; }
-.pd-meta { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); margin: 0; }
+.pd-meta { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); margin: 0; }
 .pd-qr { flex: none; width: 30mm; text-align: center; }
 .pd-qr .pd-qr-code { width: 24mm; height: 24mm; display: block; margin: 0 auto 1.2mm; }
-.pd-qr p { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.25; color: var(--pd-muted); margin: 0; }
+.pd-qr p { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.25; color: var(--pd-muted); margin: 0; }
 .pd-url { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 10pt; color: var(--pd-muted); overflow-wrap: anywhere; margin: 2.4mm 0 0; }
-.pd-student { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 0 0 5mm; font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; }
+.pd-student { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 0 0 5mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; }
 .pd-student > div { display: flex; align-items: baseline; gap: 2mm; flex: 1 1 60mm; }
 .pd-student > .pd-student-date { flex: 0 1 40mm; }
 .pd-student dt { color: var(--pd-muted); }
@@ -105,34 +110,58 @@
 /* Procedimiento: el porqué en el margen, separado por la línea roja del cuaderno; el trabajo a la derecha. */
 .pd-steps { list-style: none; margin: 0; padding: 0; }
 .pd-step { margin: 5.5mm 0 0; }
+/* Paso con recuadros en el riel: columnas 1–4 los recuadros, 5–12 el paso. */
+.pd-step-aside { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); align-items: start; }
+.pd-step-aside > .pd-rail { grid-column: 1; grid-row: 1 / span 4; display: grid; gap: 2mm; }
+.pd-step-aside > :not(.pd-rail) { grid-column: 2; }
+.pd-rail .pd-callout { margin: 0; }
 .pd-keep { break-inside: avoid; }
 .pd-step-head { display: flex; align-items: baseline; gap: 2.6mm; margin: 0 0 1.4mm; }
-.pd-step-n { flex: none; display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--pd-blue); color: #fff; font: 700 10pt/1 Andika, 'Segoe UI', sans-serif; align-self: center; }
+.pd-step-n { flex: none; display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--pd-blue); color: #fff; font: 700 10pt/1 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; align-self: center; }
 .pd-step-head h4 { margin: 0; font-size: calc(var(--pd-size, 11pt) + 0.5pt); line-height: 1.3; }
 .pd-why { max-width: 150mm; margin: 0 0 1.8mm; }
-.pd-line { display: grid; grid-template-columns: 7mm minmax(0, 1fr); column-gap: 2.5mm; align-items: center; break-inside: avoid; }
-.pd-steps-notes .pd-line { grid-template-columns: var(--pd-margin) 7mm minmax(0, 1fr); }
+.pd-line { display: grid; grid-template-columns: 8mm minmax(0, 1fr); column-gap: 3mm; align-items: center; break-inside: avoid; }
+.pd-steps-notes .pd-line { grid-template-columns: var(--pd-margin) 8mm minmax(0, 1fr); }
 .pd-note { align-self: stretch; font-size: 10pt; line-height: 1.32; color: var(--pd-muted); padding: 1.4mm 3.5mm 1.4mm 0; border-right: 0.8pt solid var(--pd-red); hyphens: auto; }
 .pd-note strong { color: var(--pd-ink); }
-.pd-num { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); text-align: right; font-variant-numeric: tabular-nums; }
-.pd-line-stack, .pd-steps-notes .pd-line-stack { grid-template-columns: 7mm minmax(0, 1fr); }
+/* El número de línea va en un anillo vacío (el paso es un círculo lleno): no se lee como parte de la operación. */
+.pd-num {
+  justify-self: center; display: inline-grid; place-items: center; box-sizing: border-box;
+  min-width: 6mm; height: 6mm; padding: 0 1.2mm; border: 0.7pt solid var(--pd-muted); border-radius: 3mm;
+  font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1; color: var(--pd-muted);
+  font-variant-numeric: tabular-nums; user-select: none; break-inside: avoid;
+}
+.pd-line-stack, .pd-steps-notes .pd-line-stack { grid-template-columns: 8mm minmax(0, 1fr); }
 .pd-line-stack .pd-num { grid-row: 1; grid-column: 1; }
 .pd-line-stack .pd-math { grid-row: 1; grid-column: 2; }
 .pd-line-stack .pd-note { grid-row: 2; grid-column: 2; border-right: 0; border-left: 0.8pt solid var(--pd-red); padding: 0.6mm 0 1.6mm 3mm; }
 
 /* Recuadros: borde completo, fondo suave y el rótulo delante. */
-.pd-callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3mm; align-items: baseline; margin: 2.5mm 0; padding: 2.2mm 3.5mm; border: 0.6pt solid; border-radius: 1.6mm; break-inside: avoid; }
-.pd-callout-label { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; }
+/* Recuadros: rótulo fijo con icono (se leen también en blanco y negro), fondo suave y borde del tipo.
+   Nunca se parten entre dos hojas. */
+.pd-callout { margin: 2.5mm 0; padding: 2mm 3.5mm 2.4mm; border: 0.7pt solid; border-left-width: 2.4pt; border-radius: 1.6mm; break-inside: avoid; }
+.pd-callout > .md > :first-child, .pd-callout > div > :first-child { margin-top: 0; }
+.pd-callout > .md > :last-child, .pd-callout > div > :last-child { margin-bottom: 0; }
+.pd-callout-label { display: flex; align-items: center; gap: 1.4mm; margin: 0 0 1mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.04em; }
+.pd-callout-label span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.pd-callout-label svg { flex: none; width: 3.6mm; height: 3.6mm; }
+.pd-wide { margin: 4mm 0; padding: 3mm 5mm; }
 .pd-tip { background: #fff6d1; border-color: #8a6100; }
 .pd-tip .pd-callout-label { color: #6e4d00; }
+.pd-idea { background: #eef0ff; border-color: #3730a3; }
+.pd-idea .pd-callout-label { color: #3730a3; }
+.pd-remember { background: #e6f4f1; border-color: #0f766e; }
+.pd-remember .pd-callout-label { color: #0b5d56; }
 .pd-warn { background: #fbeae9; border-color: #a8322e; }
 .pd-warn .pd-callout-label { color: #a8322e; }
 .pd-ok { background: #e8f3e6; border-color: #2c6e3f; }
 .pd-ok .pd-callout-label { color: #2c6e3f; }
+.pd-casio { background: #f1f3f6; border-color: #334155; }
+.pd-casio .pd-callout-label { color: #334155; }
 
 /* Resultado: con resaltador, como en el cuaderno. */
 .pd-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4mm; align-items: center; margin: 4mm 0; padding: 1.6mm 4mm; background: var(--pd-mark); border: 0.8pt solid var(--pd-mark-line); border-radius: 1.6mm; break-inside: avoid; }
-.pd-answer-label { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: #6e4d00; }
+.pd-answer-label { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: #6e4d00; }
 .pd-answer-extra { grid-column: 1 / -1; font-size: 10pt; }
 
 /* Figuras */
@@ -167,7 +196,7 @@
 .pd-table-wrap { margin: 3mm 0; break-inside: avoid; }
 .pd-table { border-collapse: collapse; width: auto; max-width: 100%; }
 .pd-table :is(th, td) { border: 0.6pt solid #9aa5b4; padding: 1.4mm 2.6mm; text-align: left; vertical-align: middle; }
-.pd-table thead th { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); }
+.pd-table thead th { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); }
 .pd-table tbody th { font-weight: 700; }
 .pd-table tr { break-inside: avoid; }
 .pd-table-tight .pd-table { font-size: 10pt; width: 100%; }
@@ -178,9 +207,9 @@
 
 /* Teclas de la Casio */
 .pd-keys { margin: 3mm 0; padding: 2.2mm 3.5mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; break-inside: avoid; }
-.pd-keys-title { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); margin: 0 0 1.4mm; }
+.pd-keys-title { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-blue); margin: 0 0 1.4mm; }
 .pd-keys-row { display: flex; flex-wrap: wrap; gap: 1.2mm; margin: 0; }
-.pd-keys kbd { font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; padding: 0.4mm 1.8mm; border: 0.6pt solid #6b7686; border-radius: 1mm; background: #f4f6f9; }
+.pd-keys kbd { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; padding: 0.4mm 1.8mm; border: 0.6pt solid #6b7686; border-radius: 1mm; background: #f4f6f9; }
 .pd-keys-expect { font-size: 10pt; margin: 1.4mm 0 0; }
 
 /* Guías: cada ejercicio con su número y su QR. */
@@ -189,11 +218,11 @@
 .pd-exercise-head { display: grid; grid-template-columns: minmax(0, 1fr) 24mm; gap: 5mm; align-items: start; }
 .pd-exercise-head h3 { margin: 0 0 1.4mm; display: flex; align-items: baseline; gap: 2.4mm; }
 .pd-exercise-n { flex: none; display: inline-grid; place-items: center; min-width: 7mm; height: 7mm; padding: 0 1.4mm; border-radius: 3.5mm; background: var(--pd-blue); color: #fff; font-size: 10pt; align-self: center; }
-.pd-exercise-qr { text-align: center; font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.2; color: var(--pd-muted); }
+.pd-exercise-qr { text-align: center; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.2; color: var(--pd-muted); }
 .pd-exercise-qr .pd-qr-code { width: 20mm; height: 20mm; display: block; margin: 0 auto 1mm; }
 
 .pd-section.pd-page { break-before: page; }
-.pd-end { margin-top: 8mm; padding-top: 2.4mm; border-top: 0.6pt solid var(--pd-rule); font-family: Andika, 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); break-inside: avoid; }
+.pd-end { margin-top: 8mm; padding-top: 2.4mm; border-top: 0.6pt solid var(--pd-rule); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); break-inside: avoid; }
 .pd-end p { margin: 0; }
 
 /* Las figuras de la app dentro del papel (región del proyecto final, sólidos). */
@@ -214,4 +243,14 @@
   .pv-paper { width: auto !important; transform: none !important; padding: 0; border: 0; }
   .pv-sheet { width: auto; }
   .pd * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* «Ver rejilla»: las 12 columnas del área de texto, solo en pantalla. */
+@media screen {
+  .pv-show-grid .pv-sheet { position: relative; }
+  .pv-show-grid .pv-sheet::before {
+    content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background: repeating-linear-gradient(to right, rgb(190 24 93 / 0.09) 0 var(--pd-col), transparent var(--pd-col) calc(var(--pd-col) + var(--pd-gutter)));
+    outline: 1px dashed rgb(190 24 93 / 0.5);
+  }
 }

@@ -30,13 +30,15 @@ export function Ruta() {
         )}
       </Row>
       {MODULES.map((m) => (
-        <section key={m} aria-label={MODULE_NAME[m]}>
+        <section key={m} className="ruta-module" data-module={m} aria-label={MODULE_NAME[m]}>
           <Row>
             <h2 className="path-module">{MODULE_NAME[m]}</h2>
           </Row>
+          <div className="syllabus">
           {PATH.filter((u) => u.module === m).map((u) => (
             <UnitRow key={u.id} unit={u} mastery={mastery} alg={alg} next={next?.unit.id === u.id ? next.item : undefined} open={next?.unit.id === u.id} />
           ))}
+          </div>
         </section>
       ))}
     </div>

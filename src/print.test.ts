@@ -28,12 +28,12 @@ describe('tipografía del papel', () => {
     const sizes = rules.flatMap(([, sel, body]) => [...body.matchAll(/font(?:-size)?\s*:\s*([^;]+)/g)].map((m) => [sel.trim(), m[1].trim()]))
     expect(sizes.length).toBeGreaterThan(10)
     for (const [sel, value] of sizes) {
-      if (/^(inherit|'|"|Andika|var\(--pd-size)/.test(value) || /^[A-Za-z'"]/.test(value) && !/\d/.test(value)) continue
+      if (/^(inherit|'|"|Atkinson|var\(--pd-size)/.test(value) || /^[A-Za-z'"]/.test(value) && !/\d/.test(value)) continue
       if (/calc\(var\(--pd-size/.test(value)) {
         expect(value, sel).toMatch(/\+\s*[\d.]+pt/)
         continue
       }
-      // Un tamaño relativo solo vale si agranda (las fórmulas de KaTeX van a 1.21em de su texto).
+      // Un tamaño relativo solo vale si agranda (las fórmulas van a 1.0909em: 12 pt sobre 11 pt; el enunciado, a 14,4 pt).
       const em = value.match(/^([\d.]+)em$/)
       if (em) {
         expect(Number(em[1]), `${sel}: ${value}`).toBeGreaterThanOrEqual(1)
@@ -179,5 +179,46 @@ describe('proyecto final de Cálculo I', () => {
     }
     for (const r of SUMMARY_ROWS) expect(texOk(r.tex), r.tex).toBe(true)
     for (const c of CONCLUSIONS_1) for (const m of mathIn(c)) expect(texOk(m), m).toBe(true)
+  })
+})
+
+describe('matemática del papel', () => {
+  it('12 pt el procedimiento, 14,4 pt el enunciado (1,2×) y 7 pt solo como mínimo de subíndices', async () => {
+    const { MATH_PT } = await import('./print/schema')
+    expect(MATH_PT.line).toBe(12)
+    expect(MATH_PT.statement).toBeCloseTo(MATH_PT.line * 1.2, 5)
+    expect(MATH_PT.scriptMin).toBe(7)
+    expect(css).toMatch(/\.pd \{ --math-min: 7pt; \}/)
+    expect(Number(/\.pd \.katex \{ font-size: ([\d.]+)em/.exec(css)?.[1]) * 11).toBeCloseTo(12, 2)
+  })
+  it('el número de línea va en un anillo vacío que no se copia con la fórmula', () => {
+    const rule = /\.pd-num \{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toMatch(/border: 0\.7pt solid/)
+    expect(rule).toMatch(/border-radius/)
+    expect(rule).toMatch(/user-select: none/)
+    expect(rule).not.toMatch(/background/)
+  })
+})
+
+describe('la rejilla de la página', () => {
+  it.each(['carta', 'a4'] as const)('en %s, 12 columnas más sus separaciones dan el ancho de texto; riel + cuerpo + separación, también', async (paper) => {
+    const { GRID, gridMm } = await import('./print/schema')
+    const g = gridMm(paper)
+    expect(g.col * GRID.cols + GRID.gutter * (GRID.cols - 1)).toBeCloseTo(textWidthMm(paper), 6)
+    expect(g.rail + GRID.gutter + g.main).toBeCloseTo(textWidthMm(paper), 6)
+  })
+
+  it('validateDoc conserva los recuadros nuevos del paso y descarta los vacíos', () => {
+    const { doc } = validateDoc({ kind: 'ejercicio', title: 'T', meta: [], file: 'T', blocks: [{ t: 'steps', steps: [{ title: 'P', lines: ['x=1'], idea: 'Porque sí: $x$.', remember: '   ', tip: '' }] }] })
+    const step = (doc.blocks[0] as unknown as { steps: Record<string, unknown>[] }).steps[0]
+    expect(step.idea).toBe('Porque sí: $x$.')
+    expect(step).not.toHaveProperty('remember')
+    expect(step).not.toHaveProperty('tip')
+  })
+
+  it('cada tipo de recuadro tiene un solo nombre y su estilo', async () => {
+    const { TONE_LABEL } = await import('./print/schema')
+    expect(Object.values(TONE_LABEL)).toEqual(['Consejo', 'Idea', 'Recuerda', 'Cuidado', 'Comprobado', 'Casio'])
+    for (const tone of Object.keys(TONE_LABEL)) expect(css).toMatch(new RegExp(`\.pd-${tone} \{`))
   })
 })

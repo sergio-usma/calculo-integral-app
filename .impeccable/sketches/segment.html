@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Pantalla de siete segmentos</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{width:390px;height:844px;overflow:hidden;background:#15171a;color:#e8ffe9;font-family:"Atkinson Hyperlegible","Segoe UI",sans-serif}
+  .bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:2px solid #2a2e33}
+  .logo{font:700 22px/1 "Consolas",monospace;color:#9effa8}
+  .lcd{margin:20px 14px 0;height:250px;border-radius:18px;background:#0b1f12;border:3px solid #2a2e33;padding:18px;position:relative}
+  .ghost{font:700 76px/1 "Consolas",monospace;color:#123a1d;letter-spacing:6px}
+  .lit{position:absolute;left:18px;top:18px;font:700 76px/1 "Consolas",monospace;color:#7dff8a;letter-spacing:6px;text-shadow:0 0 14px #2dff4a88}
+  .eq{position:absolute;left:18px;bottom:20px;font:italic 34px/1 "Times New Roman",serif;color:#c9ffd0}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 14px 0}
+  .m{height:92px;border-radius:14px;border:2px solid #2a2e33;padding:10px}
+  .m b{display:block;font:700 26px/1 "Consolas",monospace}
+  .go{margin:22px 14px 0;height:60px;border-radius:14px;background:#7dff8a;color:#0b1f12;display:flex;align-items:center;justify-content:center;font:800 26px/1 "Segoe UI",sans-serif}
+</style></head><body>
+<div class="bar"><span class="logo">CALC-0</span><span style="width:44px;height:44px;border:2px solid #2a2e33;border-radius:10px"></span></div>
+<div class="lcd"><div class="ghost">88:88</div><div class="lit">15:00</div><div class="eq">∫₀² (4 − x²) dx</div></div>
+<div class="row"><div class="m" style="color:#5eead4"><b>PRE</b></div><div class="m" style="color:#f9a8d4"><b>C·I</b></div><div class="m" style="color:#a5b4fc"><b>C·II</b></div><div class="m" style="color:#fcd34d"><b>REF</b></div></div>
+<div class="go">Empezar el bloque</div>
+</body></html>
+

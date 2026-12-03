@@ -1,0 +1,120 @@
+/* «Fichas plastificadas»: el escritorio, las fichas con contorno de tinta y una pestaña de color por
+   módulo. Todos los colores de la app salen de aquí; los que lee el 3D (THREE.Color) van en
+   hexadecimal, nunca en oklch ni color-mix.
+   Dos temas, elegidos con el botón de la barra (src/theme.ts) y no por el sistema: el claro, papel blanco,
+   es el predeterminado y la base de abajo; el oscuro va en <html data-theme="dark">. */
+:root {
+  color-scheme: light;
+
+  /* Superficies y texto */
+  --desk: #ffffff;          /* el escritorio: fondo de la página (blanco en claro) */
+  --surface-2: #f3f5f8;     /* bandas y zonas tranquilas */
+  --card: #ffffff;          /* la ficha */
+  --text: #111827;
+  --text-muted: #4b5563;
+  --border: #c3cbd6;        /* filetes y bordes suaves */
+  --outline: #111827;       /* contorno troquelado de las fichas */
+  --bar-bg: #111827;        /* barra superior */
+  --bar-fg: #ffffff;
+
+  /* Módulos: pestaña sólida, texto sobre el escritorio, lavado de la ficha y texto sobre lo sólido. */
+  --mod-pre-solid: #0f766e;  --mod-pre-text: #0b5f58;  --mod-pre-tint: #d5f0ea;  --mod-pre-on: #ffffff;
+  --mod-c1-solid: #be185d;   --mod-c1-text: #a3154f;   --mod-c1-tint: #fbe3ee;   --mod-c1-on: #ffffff;
+  --mod-c2-solid: #3730a3;   --mod-c2-text: #3730a3;   --mod-c2-tint: #e4e3f8;   --mod-c2-on: #ffffff;
+  --mod-con-solid: #334155;  --mod-con-text: #334155;  --mod-con-tint: #e1e6ee;  --mod-con-on: #ffffff;
+  /* Sin módulo (Inicio, herramientas, ajustes): la tinta. */
+  --mod-ink-solid: #111827;  --mod-ink-text: #111827;  --mod-ink-tint: #dde3ea;  --mod-ink-on: #ffffff;
+
+  /* Estados */
+  --ok-line: #15803d;   --ok: #dcfce7;
+  --warn-line: #b91c1c; --warn: #fee2e2;
+  --tip-line: #8a4b08;  --tip: #fef3c7;
+
+  /* Letra */
+  --font: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  /* Matemática: el procedimiento a 26 px deja los subíndices (70 %) en 18 px; el enunciado, 1,2 veces más. */
+  --math-min: 18px;
+  --math-line: 26px;
+  --math-statement: 31.2px;
+  --math-inline: 21px;
+  --math-pad: max(1%, 0.2em);
+
+  /* Espacio, forma y profundidad */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --radius-s: 8px; --radius-m: 12px; --radius-l: 18px;
+  --stroke: 2px;
+  --shadow-2: 0 10px 28px rgb(17 24 39 / 0.22);   /* solo lo que de verdad flota sobre la página */
+
+  /* Medidas del shell */
+  --topbar-h: 56px; --tabbar-h: 0px; --dock-h: 0px;
+  --agent-w: 400px; --agent-wide-w: calc(var(--agent-w) * 2.6); --agent-read-w: 820px; --agent-head-h: 56px;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --desk: #0e1117;
+    --surface-2: #141923;
+    --card: #171b24;
+    --text: #e8eaf0;
+    --text-muted: #a6adbb;
+    --border: #2f3746;
+    --outline: #5f687c;
+    --bar-bg: #090b10;
+    --bar-fg: #e8eaf0;
+
+    --mod-pre-solid: #2dd4bf;  --mod-pre-text: #5eead4;  --mod-pre-tint: #0f2a27;  --mod-pre-on: #0e1117;
+    --mod-c1-solid: #f472b6;   --mod-c1-text: #f9a8d4;   --mod-c1-tint: #2e1424;   --mod-c1-on: #0e1117;
+    --mod-c2-solid: #a5b4fc;   --mod-c2-text: #c7d2fe;   --mod-c2-tint: #1c1d3d;   --mod-c2-on: #0e1117;
+    --mod-con-solid: #cbd5e1;  --mod-con-text: #cbd5e1;  --mod-con-tint: #1e2532;  --mod-con-on: #0e1117;
+    --mod-ink-solid: #e8eaf0;  --mod-ink-text: #e8eaf0;  --mod-ink-tint: #222836;  --mod-ink-on: #0e1117;
+
+    --ok-line: #86efac;   --ok: #12301d;
+    --warn-line: #fca5a5; --warn: #3b1517;
+    --tip-line: #fcd34d;  --tip: #33270b;
+
+    --shadow-2: 0 10px 28px rgb(0 0 0 / 0.55);
+}
+
+/* El módulo activo: un atributo en <main> o en una ficha recolorea todo lo que hay dentro. */
+:root, [data-module] {
+  --mod-solid: var(--mod-ink-solid); --mod-text: var(--mod-ink-text); --mod-tint: var(--mod-ink-tint); --mod-on: var(--mod-ink-on);
+}
+[data-module='precalculo'] { --mod-solid: var(--mod-pre-solid); --mod-text: var(--mod-pre-text); --mod-tint: var(--mod-pre-tint); --mod-on: var(--mod-pre-on); }
+[data-module='calculo-1'] { --mod-solid: var(--mod-c1-solid); --mod-text: var(--mod-c1-text); --mod-tint: var(--mod-c1-tint); --mod-on: var(--mod-c1-on); }
+[data-module='calculo-2'] { --mod-solid: var(--mod-c2-solid); --mod-text: var(--mod-c2-text); --mod-tint: var(--mod-c2-tint); --mod-on: var(--mod-c2-on); }
+[data-module='consultar'] { --mod-solid: var(--mod-con-solid); --mod-text: var(--mod-con-text); --mod-tint: var(--mod-con-tint); --mod-on: var(--mod-con-on); }
+
+@media (min-width: 800px) {
+  :root { --topbar-h: 64px; }
+}
+@media (min-width: 800px) and (max-height: 500px) { :root { --topbar-h: 52px; } }
+
+/* ------------------------------------------------------------------------------------------------
+   Legado: nombres de la identidad anterior que aún usan pantallas y el 3D. No usar en código nuevo. */
+:root, [data-module] {
+  --bg: var(--desk);
+  --panel: var(--card);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --line: var(--border);
+  --blue: var(--mod-text);
+  --on-blue: var(--mod-on);
+  --bar: var(--bar-bg);
+  --on-bar: var(--bar-fg);
+  --mark: var(--mod-tint);
+  --code-bg: var(--card);
+  --grid: var(--border);
+}
+:root {
+  --red: #b91c1c;
+  --fill-a: color-mix(in srgb, var(--blue) 40%, transparent);
+  --fill-b: color-mix(in srgb, var(--red) 36%, transparent);
+  --fb-curva: #2f6bd8; --fb-arriba: #d6453d; --fb-lado: #1f9d8b; --fb-cara: #f0b43c; --fb-uno: #4f78d1; --fb-solid: #5b7fd6; --fb-element: #f08a00; --fb-radius: #7a1f7a;
+}
+:root[data-theme='dark'] {
+  --red: #fca5a5;
+  --fb-curva: #6f9dff; --fb-arriba: #ff7a70; --fb-lado: #45c9b4; --fb-cara: #f5c357; --fb-uno: #7d9cee; --fb-solid: #6f8fe6; --fb-element: #ffa329; --fb-radius: #e3a3e3;
+}

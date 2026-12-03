@@ -6,11 +6,11 @@
      4. si aun así no cabe (una tabla ancha), se escala para que no quede cortada, y se avisa en la consola.
    Las tablas que se salen pasan a letra de 10 pt con celdas que pueden partirse. */
 import katex from 'katex'
-import { TYPE_PT } from './schema'
+import { MATH_PT, TYPE_PT } from './schema'
 
 const PT = 96 / 72
-/** KaTeX dibuja a 1.21 veces la letra que lo rodea. */
-const KATEX_SCALE = 1.21
+/** KaTeX dibuja la matemática a 12 pt sobre texto de 11 pt. */
+const KATEX_SCALE = MATH_PT.line / TYPE_PT.body
 
 const over = (el: HTMLElement) => el.scrollWidth > el.clientWidth + 1
 

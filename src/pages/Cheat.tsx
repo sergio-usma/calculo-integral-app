@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { bumpCounter, getCards, rateCard, resetCards } from '../app-storage'
 import { Graph } from '../components/Graph'
+import { Icon } from '../components/Icon'
 import { Row } from '../components/Sheet'
 import { CasioGuide } from '../components/CasioGuide'
 import { Md, Tex } from '../components/Tex'
@@ -12,12 +13,16 @@ import { LESSONS } from '../engine/algebra'
 import type { Entry } from '../content/cheatsheet'
 
 /** El filtro: vacío es todo. */
+/** Palabras que sí están en la hoja, para salir de una búsqueda vacía. */
+export const SUGGEST = ['derivada', 'integral', 'límite', 'seno', 'logaritmo', 'potencia']
+
 const MODULES = [['', 'Todo'], ['precalculo', 'Pre-cálculo'], ['calculo-1', 'Cálculo I'], ['calculo-2', 'Cálculo II']] as const
 
 export function Cheatsheet() {
-  const [q, setQ] = useState('')
+  const loc = useLocation()
+  const [q, setQ] = useState<string>(() => (loc.state as { q?: string } | null)?.q ?? '')
   const nav = useNavigate()
-  const mode = useLocation().pathname.endsWith('/tarjetas') ? 'cards' : 'read'
+  const mode = loc.pathname.endsWith('/tarjetas') ? 'cards' : 'read'
   const [sp, setSp] = useSearchParams()
   const module = MODULES.find(([id]) => id === sp.get('modulo'))?.[0] ?? ''
   const setMode = (m: 'read' | 'cards') => nav(`${m === 'cards' ? '/consultar/tarjetas' : '/consultar'}${module ? `?modulo=${module}` : ''}`, { replace: true })
@@ -28,6 +33,7 @@ export function Cheatsheet() {
   const shown = CHEATSHEET.filter((s) => (topic ? s.id === topic.id : !module || s.module === module))
     .map((s) => ({ ...s, entries: s.entries.filter((e) => !needle || `${s.title} ${e.name} ${e.mnemonic} ${e.why} ${e.tex}`.toLowerCase().includes(needle)) }))
     .filter((s) => s.entries.length)
+  const inAll = needle ? CHEATSHEET.reduce((n, s) => n + s.entries.filter((e) => `${s.title} ${e.name} ${e.mnemonic} ${e.why} ${e.tex}`.toLowerCase().includes(needle)).length, 0) : 0
   if (casioOnly) return <CasioGuide />
   return (
     <div className="page">
@@ -60,9 +66,36 @@ export function Cheatsheet() {
             </Row>
           )}
           {!shown.length && (
-            <Row>
-              <p role="status">Nada coincide con «{q}». Prueba con otra palabra{module ? ' o mira en «Todo»' : ''}.</p>
-            </Row>
+            <div className="empty-state" role="status">
+              <Icon name="search" size={32} />
+              <h2>No encontré «{q.trim()}»{module ? ` en ${MODULES.find(([id]) => id === module)?.[1]}` : ''}</h2>
+              {module && inAll > 0 ? (
+                <p>
+                  En todo el curso hay {inAll} {inAll === 1 ? 'fórmula que coincide' : 'fórmulas que coinciden'}.
+                </p>
+              ) : (
+                <p>Prueba con una palabra más corta o con el nombre de un tema:</p>
+              )}
+              <div className="empty-actions">
+                {module && inAll > 0 && (
+                  <button className="btn btn-primary" onClick={() => setSp({}, { replace: true })}>
+                    Buscar en todo el curso
+                  </button>
+                )}
+                <button className="btn" onClick={() => setQ('')}>
+                  Limpiar la búsqueda
+                </button>
+              </div>
+              {!(module && inAll > 0) && (
+                <p className="empty-suggest">
+                  {SUGGEST.map((w) => (
+                    <button key={w} className="chip" onClick={() => setQ(w)}>
+                      {w}
+                    </button>
+                  ))}
+                </p>
+              )}
+            </div>
           )}
           {!topic && !needle && (
             <section className="cs-section">

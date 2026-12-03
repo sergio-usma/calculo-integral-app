@@ -14,7 +14,7 @@ export function AreaModel({ p: p0, q: q0 }: { p: number; q: number }) {
   const cell = (x: number, y: number, w: number, h: number, fill: string, label: string) =>
     w > 0 && h > 0 ? (
       <g>
-        <rect x={ox + x} y={oy + y} width={w} height={h} style={{ fill, stroke: 'var(--ink)' }} strokeWidth={1.5} fillOpacity={0.55} />
+        <rect x={ox + x} y={oy + y} width={w} height={h} style={{ fill, stroke: 'var(--text)' }} strokeWidth={1.5} fillOpacity={0.55} />
         <text x={ox + x + w / 2} y={oy + y + h / 2 + 6} textAnchor="middle" className="pc-txt pc-big" fontWeight={700}>{label}</text>
       </g>
     ) : null
@@ -22,7 +22,7 @@ export function AreaModel({ p: p0, q: q0 }: { p: number; q: number }) {
   return (
     <div className="pc-fig">
       <svg viewBox={`0 0 ${ox + W + 20} ${oy + H + 20}`} role="img" aria-label={`Rectángulo de lados x más ${p} y x más ${q}`}>
-        {cell(0, 0, X, X, 'var(--mark)', 'x²')}
+        {cell(0, 0, X, X, 'var(--mod-tint)', 'x²')}
         {cell(X, 0, q * U, X, 'var(--ok)', q ? `${q}x` : '')}
         {cell(0, X, X, p * U, 'var(--warn)', p ? `${p}x` : '')}
         {cell(X, X, q * U, p * U, 'var(--tip)', p * q ? `${p * q}` : '')}
@@ -59,17 +59,17 @@ export function Balance({ a, b, c }: { a: number; b: number; c: number }) {
   return (
     <div className="pc-fig">
       <svg viewBox="0 0 640 230" role="img" aria-label={`Balanza: ${left} igual a ${right}`}>
-        <polygon points="320,200 296,226 344,226" style={{ fill: 'var(--ink)' }} />
-        <line x1={320} y1={200} x2={320} y2={70} style={{ stroke: 'var(--ink)' }} strokeWidth={5} />
-        <line x1={110} y1={70} x2={530} y2={70} style={{ stroke: 'var(--ink)' }} strokeWidth={5} />
-        <line x1={130} y1={70} x2={130} y2={150} style={{ stroke: 'var(--ink)' }} />
-        <line x1={510} y1={70} x2={510} y2={150} style={{ stroke: 'var(--ink)' }} />
-        <path d="M60,150 Q130,185 200,150 Z" style={{ fill: 'var(--line)' }} />
-        <path d="M440,150 Q510,185 580,150 Z" style={{ fill: 'var(--line)' }} />
+        <polygon points="320,200 296,226 344,226" style={{ fill: 'var(--text)' }} />
+        <line x1={320} y1={200} x2={320} y2={70} style={{ stroke: 'var(--text)' }} strokeWidth={5} />
+        <line x1={110} y1={70} x2={530} y2={70} style={{ stroke: 'var(--text)' }} strokeWidth={5} />
+        <line x1={130} y1={70} x2={130} y2={150} style={{ stroke: 'var(--text)' }} />
+        <line x1={510} y1={70} x2={510} y2={150} style={{ stroke: 'var(--text)' }} />
+        <path d="M60,150 Q130,185 200,150 Z" style={{ fill: 'var(--border)' }} />
+        <path d="M440,150 Q510,185 580,150 Z" style={{ fill: 'var(--border)' }} />
         {Array.from({ length: boxes }, (_, i) => (
           <g key={i}>
-            <rect x={70 + i * 30} y={116} width={26} height={30} rx={4} style={{ fill: 'var(--blue)' }} />
-            <text x={83 + i * 30} y={137} textAnchor="middle" style={{ fill: 'var(--on-blue)' }} fontWeight={700}>x</text>
+            <rect x={70 + i * 30} y={116} width={26} height={30} rx={4} style={{ fill: 'var(--mod-text)' }} />
+            <text x={83 + i * 30} y={137} textAnchor="middle" style={{ fill: 'var(--mod-on)' }} fontWeight={700}>x</text>
           </g>
         ))}
         {step === 0 && <text x={80 + boxes * 30} y={140} className="pc-txt pc-big" style={{ fill: 'var(--red)' }} fontWeight={700}>+{b}</text>}

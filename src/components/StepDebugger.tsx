@@ -3,7 +3,8 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import type { CasioKeys, Step } from '../engine/types'
 import { CasioNotes } from './CasioNote'
 import { Icon, Lbl } from './Icon'
-import { Inline, Md, Tex } from './Tex'
+import { Inline, MathBlock, Md, Tex } from './Tex'
+import { LineNo } from './ui'
 import { speak } from '../speak'
 
 interface Flat {
@@ -27,16 +28,6 @@ function useCompact() {
     () => window.matchMedia(COMPACT).matches,
     () => false,
   )
-}
-
-/** Reduce una fórmula que no cabe en su línea (hasta cierto punto; más allá se desliza). */
-function fitLines(root: HTMLElement) {
-  const codes = [...root.querySelectorAll<HTMLElement>('.dbg-line .code')]
-  for (const c of codes) c.style.fontSize = ''
-  const ratios = codes.map((c) => (c.scrollWidth > c.clientWidth + 1 ? c.clientWidth / c.scrollWidth : 1))
-  codes.forEach((c, i) => {
-    if (ratios[i] < 1) c.style.fontSize = `${Math.max(0.72, ratios[i] - 0.01)}em`
-  })
 }
 
 /** Desde este ancho, un visor de una columna saca la explicación a un panel a su izquierda. */
@@ -147,24 +138,6 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
     return () => cancelAnimationFrame(frame)
   }, [cur, compact, focus, floating])
 
-  useLayoutEffect(() => {
-    const root = codeRef.current
-    if (!root) return
-    let width = 0
-    const observer = new ResizeObserver(() => {
-      if (root.clientWidth === width) return
-      width = root.clientWidth
-      fitLines(root)
-    })
-    observer.observe(root)
-    return () => observer.disconnect()
-  }, [])
-  useLayoutEffect(() => {
-    const root = codeRef.current
-    if (!root) return
-    fitLines(root)
-    void document.fonts?.ready.then(() => fitLines(root))
-  }, [cur, focus, steps, compact, floating])
 
   // Línea que se explica: la que se pulsó (si ya está visible) o la actual.
   const shownLine = sel !== null && sel <= cur ? sel : cur
@@ -239,7 +212,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
         <aside className="dbg-float" aria-live="polite" aria-label="Explicación de la línea">
           {line ? (
             <>
-              <p className="step-name"><span className="badge">L{line.n}</span> <Inline>{step.title}</Inline></p>
+              <p className="step-name"><LineNo n={line.n} state="current" /> <Inline>{step.title}</Inline></p>
               {explanation}
             </>
           ) : (
@@ -253,7 +226,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
           <div className="dbg-more-body">
             <div className="dbg-more-buttons">{restart}{jumpStep}{resume}</div>
             {options}
-            <p className="muted">Toca el círculo de una línea para que «Continuar» se detenga ahí.</p>
+            <p className="muted">Toca el rombo junto a una línea para que «Continuar» se detenga ahí.</p>
           </div>
         </details>
       ) : (
@@ -288,9 +261,8 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
                       >
                         <button className={`bp ${bps.has(l.n) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleBp(l.n) }} aria-pressed={bps.has(l.n)} title="Punto de parada: «Continuar» se detiene aquí" aria-label={`Punto de parada en la línea ${l.n}`} />
                         <button type="button" className="dbg-pick" aria-current={cur === l.n ? 'step' : undefined} aria-label={shown ? `Línea ${l.n}: ${speak(l.tex)}` : `Línea ${l.n}, todavía oculta`}>
-                          <span className="ln">L{l.n}</span>
-                          <span className="arrow" aria-hidden="true" />
-                          <span className="code">{shown ? <Tex>{l.tex}</Tex> : <span className="placeholder">· · ·</span>}</span>
+                          <LineNo n={l.n} decorative state={cur === l.n ? 'current' : sel === l.n ? 'selected' : shown ? 'normal' : 'hidden'} />
+                          <span className="code">{shown ? <MathBlock as="span" tex={l.tex} align="left" /> : <span className="placeholder">· · ·</span>}</span>
                         </button>
                       </div>
                       {here && <div className="dbg-here" aria-live="polite">{explanation}</div>}
@@ -308,7 +280,7 @@ export function StepDebugger({ steps, onSelectLine, onAsk, onProgress, startAt =
               <h2>¿Qué pasa en esta línea?</h2>
               {!line ? <p className="muted">Pulsa <b>Siguiente línea</b> para empezar. Cada línea tiene su propia explicación.</p> : (
                 <>
-                  <p className="step-name"><span className="badge">L{line.n}</span> <span className="badge badge-alt">Paso {curStepIdx + 1}</span> <Inline>{step.title}</Inline></p>
+                  <p className="step-name"><LineNo n={line.n} state="current" /> <span className="badge badge-alt">Paso {curStepIdx + 1}</span> <Inline>{step.title}</Inline></p>
                   <div className="dbg-focus"><Tex block>{line.tex}</Tex></div>
                   {explanation}
                   <p className="muted">Pulsa cualquier línea visible para ver su explicación. En el chat puedes citarla como @L{line.n}.</p>

@@ -8,10 +8,12 @@ import { Row } from '../components/Sheet'
 import { Tex } from '../components/Tex'
 import { Switch } from '../components/Workspace'
 import { setLeadOn, useLeadPref } from '../prefs'
+import { setTheme, useTheme } from '../theme'
 
 export function Config() {
   const { settings, setSettings, configured } = useAgent()
   const leadPref = useLeadPref()
+  const theme = useTheme()
   const [show, setShow] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const [testing, setTesting] = useState(false)
@@ -36,7 +38,13 @@ export function Config() {
     <div className="page">
       <Row>
         <h1>Ajustes</h1>
-        <p className="lead">Cómo se escriben las funciones en toda la app y, si quieres, la conexión del agente de IA.</p>
+        <p className="lead">Cómo se ve la app, cómo se escriben las funciones y, si quieres, la conexión del agente de IA.</p>
+      </Row>
+      <Row rule margin={<h2>Apariencia</h2>}>
+        <Switch checked={theme === 'dark'} onChange={(on) => setTheme(on ? 'dark' : 'light')}>
+          Modo oscuro
+        </Switch>
+        <p className="muted">La app viene en modo claro, con las fichas sobre fondo blanco. El oscuro descansa la vista de noche o con poca luz. También se cambia con el sol o la luna de la barra superior. La impresión y el PDF salen siempre en papel blanco.</p>
       </Row>
       <Row rule margin={<h2>Escritura</h2>}>
         <Switch checked={leadPref} onChange={setLeadOn}>

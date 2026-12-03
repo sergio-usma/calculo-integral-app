@@ -8,17 +8,7 @@ import { readPalette } from '../graph/palette'
 import type { ViewId } from '../graph/views'
 import type { Palette } from '../solid/scene'
 import type { Vector2 } from 'three'
-
-function useDarkMode() {
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
-  useEffect(() => {
-    const query = matchMedia('(prefers-color-scheme: dark)')
-    const change = () => setDark(query.matches)
-    query.addEventListener('change', change)
-    return () => query.removeEventListener('change', change)
-  }, [])
-  return dark
-}
+import { useTheme } from '../theme'
 
 export interface Stage3DHandle {
   setView: (view: ViewId) => void
@@ -44,7 +34,7 @@ export function Stage3D({ build, fitKey, description, spin = false, handle }: Pr
   const lastFit = useRef('')
   const [failed, setFailed] = useState(false)
   const [visible, setVisible] = useState(true)
-  const dark = useDarkMode()
+  const dark = useTheme() === 'dark'
 
   useEffect(() => {
     const made = createGraphStage(canvas.current!, readPalette())
