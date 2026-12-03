@@ -227,6 +227,18 @@ describe('la rejilla de la página', () => {
     expect(g.rail + GRID.gutter + g.main).toBeCloseTo(textWidthMm(paper), 6)
   })
 
+  it('el riel de las notas ocupa 5 de las 12 columnas (unos 72 mm en carta)', async () => {
+    const { GRID, gridMm } = await import('./print/schema')
+    expect(GRID.rail).toBe(5)
+    expect(gridMm('carta').rail).toBeCloseTo(72.3, 0)
+  })
+
+  it('los recuadros van compactos: rótulo en línea al comienzo del texto y la cadena en renglones que se llenan', () => {
+    expect(/\.pd-callout-label \{([^}]*)\}/.exec(css)?.[1]).toMatch(/float: left/)
+    expect(/\.pd-chain-flow \{([^}]*)\}/.exec(css)?.[1]).toMatch(/flex-wrap: wrap/)
+    expect(/\.pd-chain-seg \{([^}]*)\}/.exec(css)?.[1]).toMatch(/white-space: nowrap/)
+  })
+
   it('validateDoc conserva los recuadros nuevos del paso y descarta los vacíos', () => {
     const { doc } = validateDoc({ kind: 'ejercicio', title: 'T', meta: [], file: 'T', blocks: [{ t: 'steps', steps: [{ title: 'P', lines: ['x=1'], idea: 'Porque sí: $x$.', remember: '   ', tip: '' }] }] })
     const step = (doc.blocks[0] as unknown as { steps: Record<string, unknown>[] }).steps[0]

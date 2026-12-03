@@ -90,15 +90,17 @@ function MdInline({ text }: { text: string }) {
 const TONE_ICON: Record<Tone, IconName> = { tip: 'hint', idea: 'bulb', remember: 'book', warn: 'alert', ok: 'check', casio: 'calculator' }
 
 /** Un recuadro: rótulo fijo con su icono (se distingue también en blanco y negro) y, si lo hay, un título. */
-function Note({ tone, label, md, wide = false, steps = true }: { tone: Tone; label?: string; md: string; wide?: boolean; steps?: boolean }) {
+/** El rótulo va en línea al comienzo del texto (como en un libro) y el texto fluye sin cortes forzados:
+    un recuadro de una idea ocupa uno o dos renglones, no cuatro. */
+function Note({ tone, label, md, wide = false }: { tone: Tone; label?: string; md: string; wide?: boolean }) {
   return (
     <aside className={`pd-callout pd-${tone}${wide ? ' pd-wide' : ''}`}>
-      <p className="pd-callout-label">
+      <span className="pd-callout-label">
         <Icon name={TONE_ICON[tone]} size={14} />
         <b>{TONE_LABEL[tone]}</b>
         {label && label !== TONE_LABEL[tone] && <span>· {label}</span>}
-      </p>
-      <Md steps={steps}>{md}</Md>
+      </span>
+      <Md>{md}</Md>
     </aside>
   )
 }
@@ -256,7 +258,7 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
     case 'boxes':
       return (
         <div className="pd-theory-boxes">
-          {b.items.map((n, i) => <Note key={i} tone={n.tone} label={n.label} md={n.md} steps={false} />)}
+          {b.items.map((n, i) => <Note key={i} tone={n.tone} label={n.label} md={n.md} />)}
         </div>
       )
     case 'sources':

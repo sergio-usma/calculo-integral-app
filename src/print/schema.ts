@@ -157,7 +157,7 @@ export const textWidthMm = (paper: PrintOptions['paper']) => PAPER[paper].width 
 
 /** La rejilla del área de texto: 12 columnas con 4 mm de separación. El riel (columnas 1–4) lleva las
     notas y los recuadros; el cuerpo (5–12), el número de línea y la fórmula. */
-export const GRID = { cols: 12, gutter: 4, rail: 4 } as const
+export const GRID = { cols: 12, gutter: 4, rail: 5 } as const
 export function gridMm(paper: PrintOptions['paper']) {
   const text = textWidthMm(paper)
   const col = (text - (GRID.cols - 1) * GRID.gutter) / GRID.cols

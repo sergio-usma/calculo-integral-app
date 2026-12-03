@@ -44,22 +44,18 @@ function breakable(el: HTMLElement): boolean {
 
 const render = (tex: string) => katex.renderToString(`\\displaystyle ${tex}`, { displayMode: false, throwOnError: false, strict: 'ignore' })
 
-/** Una cadena de igualdades (o de ⇒) alineada: un renglón por relación, todas en la misma columna, y el
-    último renglón (el resultado) enmarcado. `stacked`: el lado izquierdo va solo en su renglón. */
+/** Una cadena de igualdades (o de ⇒) compacta: el lado izquierdo y, a su derecha, cada «= …» como un trozo
+    indivisible; caben varios por renglón y cada renglón nuevo empieza en la columna del primer «=». El último
+    trozo (el resultado) va enmarcado. `stacked`: el lado izquierdo va solo en su renglón y los trozos debajo. */
 function chained(el: HTMLElement, stacked: boolean): boolean {
   const tex = el.dataset.tex
   const c = tex ? splitChain(tex) : null
   if (!c) return false
   if (!original.has(el)) original.set(el, el.innerHTML)
-  const rows = c.rows
-    .map((r, i) => {
-      const final = i === c.rows.length - 1 ? ' pd-chain-final' : ''
-      const lhs = i === 0 && !stacked ? render(c.lhs) : ''
-      return `<span class="pd-chain-lhs">${lhs}</span><span class="pd-chain-rhs${final}">${render(`{} ${r.rel} ${r.rhs}`)}</span>`
-    })
+  const segs = c.rows
+    .map((r, i) => `<span class="pd-chain-seg${i === c.rows.length - 1 ? ' pd-chain-final' : ''}">${render(`{} ${r.rel} ${r.rhs}`)}</span>`)
     .join('')
-  const head = stacked ? `<span class="pd-chain-head">${render(c.lhs)}</span>` : ''
-  el.innerHTML = `<span class="pd-chain${stacked ? ' pd-chain-stacked' : ''}">${head}${rows}</span>`
+  el.innerHTML = `<span class="pd-chain${stacked ? ' pd-chain-stacked' : ''}"><span class="pd-chain-lhs">${render(c.lhs)}</span><span class="pd-chain-flow">${segs}</span></span>`
   el.classList.add('pd-math-chain')
   return !over(el)
 }

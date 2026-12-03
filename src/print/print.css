@@ -70,14 +70,14 @@
   hyphens: auto;
   text-rendering: optimizeLegibility;
 }
-.pd p { margin: 0 0 2.2mm; orphans: 3; widows: 3; }
+.pd p { margin: 0 0 1.6mm; orphans: 3; widows: 3; }
 .pd .md p:last-child { margin-bottom: 0; }
 .pd[data-module='precalculo'] { --pd-accent: #0f766e; --pd-accent-text: #0b5f58; --pd-accent-tint: #d5f0ea; }
 .pd[data-module='calculo-1'] { --pd-accent: #be185d; --pd-accent-text: #a3154f; --pd-accent-tint: #fbe3ee; }
 .pd[data-module='calculo-2'] { --pd-accent: #3730a3; --pd-accent-text: #3730a3; --pd-accent-tint: #e4e3f8; }
 .pd :is(h1, h2, h3, h4) { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; color: var(--pd-accent-text); text-wrap: balance; break-after: avoid; }
-.pd h2 { font-size: 15pt; line-height: 1.25; margin: 8mm 0 3mm; padding-bottom: 1.2mm; border-bottom: 0.6pt solid var(--pd-rule); }
-.pd .pd-h3, .pd h3 { font-size: 12.5pt; line-height: 1.3; margin: 5.5mm 0 2mm; }
+.pd h2 { font-size: 15pt; line-height: 1.25; margin: 6mm 0 2mm; padding-bottom: 1.2mm; border-bottom: 0.6pt solid var(--pd-rule); }
+.pd .pd-h3, .pd h3 { font-size: 12.5pt; line-height: 1.3; margin: 4mm 0 1.5mm; }
 /* Matemática: el procedimiento (y el resultado) a 13 pt fijos, el enunciado a 15,6 pt (1,2×); la que va dentro
    del texto, al tamaño del texto (11 o 12 pt, como elija el usuario). Subíndices nunca bajo 7,6 pt (math-floor),
    la proporción de 7 pt sobre 12 pt. El tamaño va en la caja `.pd-math` y KaTeX lo hereda (1em): así el ajuste
@@ -127,23 +127,23 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 
 /* Procedimiento: el porqué en el margen, separado por la línea roja del cuaderno; el trabajo a la derecha. */
 .pd-steps { list-style: none; margin: 0; padding: 0; }
-.pd-step { margin: 5.5mm 0 0; }
+.pd-step { margin: 4mm 0 0; }
 /* Paso con recuadros en el riel: columnas 1–4 los recuadros, 5–12 el paso. */
 .pd-step-aside { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); align-items: start; }
 .pd-step-aside > .pd-rail { grid-column: 1; grid-row: 1 / span 4; display: grid; gap: 2mm; }
 .pd-step-aside > :not(.pd-rail) { grid-column: 2; }
 .pd-rail .pd-callout { margin: 0; }
 .pd-keep { break-inside: avoid; }
-.pd-step-head { display: flex; align-items: baseline; gap: 2.6mm; margin: 0 0 1.4mm; }
+.pd-step-head { display: flex; align-items: baseline; gap: 2.6mm; margin: 0 0 1mm; }
 .pd-step-n { flex: none; display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--pd-accent); color: #fff; font: 700 10pt/1 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; align-self: center; }
 .pd-step-head h4 { margin: 0; font-size: calc(var(--pd-size, 11pt) + 0.5pt); line-height: 1.3; }
-.pd-why { margin: 0 0 1.8mm; }
+.pd-why { margin: 0 0 1.2mm; }
 .pd-line { display: grid; grid-template-columns: 7mm minmax(0, 1fr); column-gap: 2.5mm; align-items: center; break-inside: avoid; }
 /* Con la matemática a 10 pt, las fracciones de dos renglones seguidos se tocaban: un respiro entre líneas. */
-.pd-line + .pd-line { margin-top: 1.2mm; }
+.pd-line + .pd-line { margin-top: 1mm; }
 .pd-line .pd-math { padding-block: max(1%, 0.2em); }
 .pd-steps-notes .pd-line { grid-template-columns: var(--pd-margin) 7mm minmax(0, 1fr); }
-.pd-note { align-self: stretch; font-size: var(--pd-size, 11pt); line-height: 1.32; color: var(--pd-muted); padding: 1.4mm 3.5mm 1.4mm 0; border-right: 0.8pt solid var(--pd-red); hyphens: auto; }
+.pd-note { align-self: stretch; font-size: var(--pd-size, 11pt); line-height: 1.3; color: var(--pd-muted); padding: 1mm 3mm 1mm 0; border-right: 0.8pt solid var(--pd-red); hyphens: auto; }
 .pd-note strong { color: var(--pd-ink); }
 /* El número de línea va en un anillo vacío (el paso es un círculo lleno): no se lee como parte de la operación. */
 .pd-num {
@@ -160,13 +160,13 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 /* Recuadros: borde completo, fondo suave y el rótulo delante. */
 /* Recuadros: rótulo fijo con icono (se leen también en blanco y negro), fondo suave y borde del tipo.
    Nunca se parten entre dos hojas. */
-.pd-callout { margin: 2.5mm 0; padding: 2mm 3.5mm 2.4mm; border: 0.7pt solid; border-left-width: 2.4pt; border-radius: 1.6mm; break-inside: avoid; }
+.pd-callout { margin: 2mm 0; padding: 1.6mm 3mm; border: 0.7pt solid; border-left-width: 2.4pt; border-radius: 1.6mm; break-inside: avoid; }
 .pd-callout > .md > :first-child, .pd-callout > div > :first-child { margin-top: 0; }
 .pd-callout > .md > :last-child, .pd-callout > div > :last-child { margin-bottom: 0; }
-.pd-callout-label { display: flex; align-items: center; gap: 1.4mm; margin: 0 0 1mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.04em; }
+.pd-callout-label { float: left; display: inline-flex; align-items: center; gap: 1.2mm; margin: 0 2mm 0 0; line-height: calc(var(--pd-size, 11pt) * 1.42); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.04em; }
 .pd-callout-label span { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .pd-callout-label svg { flex: none; width: 3.6mm; height: 3.6mm; }
-.pd-wide { margin: 4mm 0; padding: 3mm 5mm; }
+.pd-wide { margin: 3mm 0; padding: 2mm 4mm; }
 .pd-tip { background: #fff6d1; border-color: #8a6100; }
 .pd-tip .pd-callout-label { color: #6e4d00; }
 .pd-idea { background: #eef0ff; border-color: #3730a3; }
@@ -181,12 +181,12 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-casio .pd-callout-label { color: #334155; }
 
 /* Resultado: con resaltador, como en el cuaderno. */
-.pd-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 3mm; align-items: center; margin: 4mm 0; padding: 1.6mm 4mm; background: var(--pd-mark); border: 0.8pt solid var(--pd-mark-line); border-radius: 1.6mm; break-inside: avoid; }
+.pd-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 3mm; align-items: center; margin: 3mm 0; padding: 1.2mm 4mm; background: var(--pd-mark); border: 0.8pt solid var(--pd-mark-line); border-radius: 1.6mm; break-inside: avoid; }
 .pd-answer-label { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: #6e4d00; }
 .pd-answer-extra { grid-column: 1 / -1; font-size: 10pt; }
 
 /* Figuras */
-.pd-figure { margin: 4mm auto; break-inside: avoid; text-align: center; }
+.pd-figure { margin: 3mm auto; break-inside: avoid; text-align: center; }
 .pd-figure-art { display: flex; justify-content: center; }
 .pd-figure-art > * { max-width: 100%; }
 .pd-figure-small .pd-figure-art > :not(.pl) { width: 80mm; }
@@ -235,21 +235,25 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 
 /* Normas de composición.
    El enunciado, como el ejemplo de un libro: rótulo y barra lateral del color del módulo. */
-.pd-example { margin: 4mm 0 5mm; padding: 2.4mm 4mm 3mm; border-left: 2.4pt solid var(--pd-accent); background: color-mix(in srgb, var(--pd-accent-tint) 55%, #fff); border-radius: 0 1.6mm 1.6mm 0; break-inside: avoid; }
+.pd-example { margin: 3mm 0 4mm; padding: 2mm 4mm 2.4mm; border-left: 2.4pt solid var(--pd-accent); background: color-mix(in srgb, var(--pd-accent-tint) 55%, #fff); border-radius: 0 1.6mm 1.6mm 0; break-inside: avoid; }
 .pd-example-label { margin: 0 0 1mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pd-accent-text); }
 .pd-example > .pd-text:last-child { margin-bottom: 0; }
 /* Cadena de igualdades que no cabe: un renglón por relación, las relaciones en una columna y el resultado
    enmarcado (fit.ts). */
-.pd-chain { display: inline-grid; grid-template-columns: auto auto; justify-content: start; align-items: center; row-gap: 1.4mm; white-space: nowrap; }
-.pd-chain-lhs { text-align: right; }
-.pd-chain-rhs { text-align: left; }
-.pd-chain-final { justify-self: start; margin-top: 1mm; margin-left: calc(-2.4mm - 0.9pt); padding: 0.8mm 2.4mm; border: 0.9pt solid var(--pd-accent); border-radius: 1.4mm; background: #fff; }
-.pd-chain-stacked { grid-template-columns: 2em auto; }
-.pd-chain-stacked > .pd-chain-head { grid-column: 1 / -1; }
+.pd-chain { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.pd-chain-flow { display: flex; flex-wrap: wrap; align-items: center; row-gap: 1.6mm; min-width: 0; }
+.pd-chain-seg { white-space: nowrap; }
+/* El marco del resultado no mueve nada: se dibuja alrededor sin cambiar la columna del «=». */
+.pd-chain-final { position: relative; margin-left: 2.6mm; }
+.pd-chain-final::before { content: ''; position: absolute; inset: -0.9mm -2.2mm; border: 0.9pt solid var(--pd-accent); border-radius: 1.4mm; pointer-events: none; }
+.pd-chain-flow > .pd-chain-final:first-child { margin-left: 0; }
+.pd-chain-stacked { grid-template-columns: 2em minmax(0, 1fr); }
+.pd-chain-stacked > .pd-chain-lhs { grid-column: 1 / -1; }
+.pd-chain-stacked > .pd-chain-flow { grid-column: 2; }
 .pd .pd-math-chain { white-space: nowrap; }
 
 /* Lección del tema: apertura de libro, teoría justificada y fuentes. */
-.pd-opener { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); margin: 2mm 0 5mm; border-top: 2.4pt solid var(--pd-accent); background: var(--pd-accent-tint); break-inside: avoid; }
+.pd-opener { display: grid; grid-template-columns: var(--pd-rail, 57mm) minmax(0, 1fr); column-gap: var(--pd-gutter, 4mm); margin: 2mm 0 4mm; border-top: 2.4pt solid var(--pd-accent); background: var(--pd-accent-tint); break-inside: avoid; }
 .pd-opener-tag { padding: 3mm 4mm; background: var(--pd-accent); color: #fff; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; }
 .pd-opener-book { margin: 0 0 1mm; font-size: 10pt; letter-spacing: 0.06em; text-transform: uppercase; }
 .pd-opener-chapter { margin: 0; font-size: 10pt; line-height: 1.3; }
@@ -262,8 +266,9 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-opener-goals-title { margin: 0 0 1.2mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-accent-text); text-transform: uppercase; letter-spacing: 0.04em; }
 .pd-prose { margin: 0 0 3mm; text-align: justify; text-justify: inter-word; hyphens: auto; }
 .pd-prose strong { color: var(--pd-accent-text); }
-.pd-theory-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; margin: 3mm 0; }
-.pd-theory-boxes .pd-callout { margin: 0; text-align: left; hyphens: auto; }
+/* Dos columnas de flujo: cada recuadro mide lo que su texto y el siguiente sube a llenar el hueco. */
+.pd-theory-boxes { columns: 2; column-gap: 3mm; margin: 2.4mm 0; }
+.pd-theory-boxes .pd-callout { margin: 0 0 2mm; text-align: left; hyphens: auto; }
 .pd-sources { margin: 3mm 0 0; padding-top: 1.6mm; border-top: 0.6pt solid var(--pd-rule); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.3; color: var(--pd-muted); break-inside: avoid; }
 .pd-sources b { color: var(--pd-ink); }
 .pd-example { break-before: auto; }
@@ -278,7 +283,7 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-exercise-qr .pd-qr-code { width: 20mm; height: 20mm; display: block; margin: 0 auto 1mm; }
 
 .pd-section.pd-page { break-before: page; }
-.pd-end { margin-top: 8mm; padding-top: 2.4mm; border-top: 0.6pt solid var(--pd-rule); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); break-inside: avoid; }
+.pd-end { margin-top: 5mm; padding-top: 2mm; border-top: 0.6pt solid var(--pd-rule); font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); break-inside: avoid; }
 .pd-end p { margin: 0; }
 
 /* Las figuras de la app dentro del papel (región del proyecto final, sólidos). */
