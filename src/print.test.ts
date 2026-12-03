@@ -237,6 +237,8 @@ describe('la rejilla de la página', () => {
     expect(/\.pd-callout-label \{([^}]*)\}/.exec(css)?.[1]).toMatch(/float: left/)
     expect(/\.pd-chain-flow \{([^}]*)\}/.exec(css)?.[1]).toMatch(/flex-wrap: wrap/)
     expect(/\.pd-chain-seg \{([^}]*)\}/.exec(css)?.[1]).toMatch(/white-space: nowrap/)
+    // En una guía, la lección del tema siguiente se separa del ejercicio anterior.
+    expect(css).toContain('.pd-exercise + .pd-opener {')
   })
 
   it('validateDoc conserva los recuadros nuevos del paso y descarta los vacíos', () => {

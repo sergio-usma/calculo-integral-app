@@ -104,7 +104,7 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd ::selection { background: var(--pd-mark); }
 
 /* Cabecera */
-.pd-head { display: flex; gap: 8mm; align-items: flex-start; justify-content: space-between; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1.2pt solid var(--pd-accent); break-inside: avoid; }
+.pd-head { display: flex; gap: 8mm; align-items: flex-start; justify-content: space-between; padding-bottom: 2.4mm; margin-bottom: 3mm; border-bottom: 1.2pt solid var(--pd-accent); break-inside: avoid; }
 .pd-head-main { min-width: 0; flex: 1; }
 .pd-head h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 2mm; letter-spacing: -0.01em; }
 .pd-meta { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; color: var(--pd-muted); margin: 0; }
@@ -112,7 +112,7 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-qr .pd-qr-code { width: 24mm; height: 24mm; display: block; margin: 0 auto 1.2mm; }
 .pd-qr p { font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.25; color: var(--pd-muted); margin: 0; }
 .pd-url { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 10pt; color: var(--pd-muted); overflow-wrap: anywhere; margin: 2.4mm 0 0; }
-.pd-student { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 0 0 5mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; }
+.pd-student { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 0 0 4mm; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; }
 .pd-student > div { display: flex; align-items: baseline; gap: 2mm; flex: 1 1 60mm; }
 .pd-student > .pd-student-date { flex: 0 1 40mm; }
 .pd-student dt { color: var(--pd-muted); }
@@ -224,7 +224,7 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-table-wrap figcaption { font-size: 10pt; color: var(--pd-muted); font-style: italic; margin-top: 1.4mm; }
 
 /* Espacio para resolver: la cuadrícula del cuaderno, de 5 mm. */
-.pd-workspace { margin: 3mm 0 5mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; background-color: #fff; background-image: linear-gradient(#dbe7f1 0.5pt, transparent 0.5pt), linear-gradient(90deg, #dbe7f1 0.5pt, transparent 0.5pt); background-size: 5mm 5mm; background-position: -0.25pt -0.25pt; break-inside: avoid; }
+.pd-workspace { margin: 2.4mm 0 4mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; background-color: #fff; background-image: linear-gradient(#dbe7f1 0.5pt, transparent 0.5pt), linear-gradient(90deg, #dbe7f1 0.5pt, transparent 0.5pt); background-size: 5mm 5mm; background-position: -0.25pt -0.25pt; break-inside: avoid; }
 
 /* Teclas de la Casio */
 .pd-keys { margin: 3mm 0; padding: 2.2mm 3.5mm; border: 0.6pt solid #b9c4d0; border-radius: 1.6mm; break-inside: avoid; }
@@ -274,10 +274,12 @@ html body .pd :is(.katex, .math-piece > .katex, .katex-display > .katex) { font-
 .pd-example { break-before: auto; }
 
 /* Guías: cada ejercicio con su número y su QR. */
-.pd-exercise { margin: 6mm 0 0; }
-.pd-exercise + .pd-exercise { padding-top: 5mm; border-top: 0.6pt solid var(--pd-rule); }
-.pd-exercise-head { display: grid; grid-template-columns: minmax(0, 1fr) 24mm; gap: 5mm; align-items: start; }
-.pd-exercise-head h3 { margin: 0 0 1.4mm; display: flex; align-items: baseline; gap: 2.4mm; }
+.pd-exercise { margin: 4mm 0 0; }
+.pd-exercise + .pd-exercise { padding-top: 4mm; border-top: 0.6pt solid var(--pd-rule); }
+/* En una guía, la lección del tema siguiente no se pega al ejercicio anterior. */
+.pd-exercise + .pd-opener { margin-top: 6mm; }
+.pd-exercise-head { display: grid; grid-template-columns: minmax(0, 1fr) 24mm; gap: 4mm; align-items: start; }
+.pd-exercise-head h3 { margin: 0 0 1mm; display: flex; align-items: baseline; gap: 2.4mm; }
 .pd-exercise-n { flex: none; display: inline-grid; place-items: center; min-width: 7mm; height: 7mm; padding: 0 1.4mm; border-radius: 3.5mm; background: var(--pd-accent); color: #fff; font-size: 10pt; align-self: center; }
 .pd-exercise-qr { text-align: center; font-family: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif; font-size: 10pt; line-height: 1.2; color: var(--pd-muted); }
 .pd-exercise-qr .pd-qr-code { width: 20mm; height: 20mm; display: block; margin: 0 auto 1mm; }
