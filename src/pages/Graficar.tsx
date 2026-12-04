@@ -207,10 +207,6 @@ function PlaneMode() {
     const m = raw / p
     return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p
   }, [seen])
-  const label = (n: number) => {
-    const c = curves[n - 1]
-    return c ? shown(c.latex, c.kind) : `Función ${n}`
-  }
 
   useGraphAgent({
     id: 'graficar-plano',
@@ -271,7 +267,7 @@ function PlaneMode() {
             sum={riemann.sum}
             exact={area}
             exactLabel="Área exacta"
-            fmt={(v) => fmtNum(v, 5)}
+            fmt={num}
           />
         ) : undefined
       }
@@ -302,11 +298,39 @@ function PlaneMode() {
             )}
           </ToolMenu>
           <ToolMenu icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área entre curvas" show={{ on: showArea, onChange: setShowArea, label: showArea ? 'Ocultar el área' : 'Mostrar el área' }}>
-            {/* Arriba y abajo: dos filas de curvas marcadas con una flecha, y a su izquierda el botón que las intercambia. */}
+            {/* Fila 1: qué curva va arriba y cuál abajo, por su letra y su color (la fórmula ya está en la leyenda), y ⇅. */}
             <div className="gp-pick">
+              <fieldset className="gp-curves" aria-label="Arriba">
+                <span className="gp-dir" data-tip="Arriba">
+                  <Icon name="up" size={18} />
+                </span>
+                {funs.map(({ n, c }) => (
+                  <button key={n} type="button" className="gp-curve" aria-pressed={fTop?.n === n} aria-label={`Arriba: ${letterOf(c.latex, n)}`} data-tip={`Arriba: ${letterOf(c.latex, n)}`} onClick={() => setTop(n)}>
+                    <i style={{ background: paint(c.color) }} aria-hidden="true" />
+                    <Tex>{letterOf(c.latex, n)}</Tex>
+                  </button>
+                ))}
+              </fieldset>
+              <fieldset className="gp-curves" aria-label="Abajo">
+                <span className="gp-dir" data-tip="Abajo">
+                  <Icon name="down" size={18} />
+                </span>
+                <button type="button" className="gp-curve" aria-pressed={!fBottom} aria-label="Abajo: el eje X" data-tip="Abajo: el eje X" onClick={() => setBottom(0)}>
+                  <i className="gp-axis" aria-hidden="true" />
+                  <Tex>{'y=0'}</Tex>
+                </button>
+                {funs
+                  .filter(({ n }) => n !== fTop?.n)
+                  .map(({ n, c }) => (
+                    <button key={n} type="button" className="gp-curve" aria-pressed={fBottom?.n === n} aria-label={`Abajo: ${letterOf(c.latex, n)}`} data-tip={`Abajo: ${letterOf(c.latex, n)}`} onClick={() => setBottom(n)}>
+                      <i style={{ background: paint(c.color) }} aria-hidden="true" />
+                      <Tex>{letterOf(c.latex, n)}</Tex>
+                    </button>
+                  ))}
+              </fieldset>
               <button
                 type="button"
-                className="pop-icon gp-swap"
+                className="pop-icon"
                 aria-label="Intercambiar arriba y abajo"
                 data-tip="Intercambiar arriba y abajo"
                 disabled={!fTop || !fBottom}
@@ -318,37 +342,9 @@ function PlaneMode() {
               >
                 <Icon name="swap" size={22} />
               </button>
-            <fieldset className="gp-curves" aria-label="Arriba">
-              <span className="gp-dir" data-tip="Arriba">
-                <Icon name="up" size={18} />
-              </span>
-              {funs.map(({ n, c }) => (
-                <button key={n} type="button" className="gp-curve" aria-pressed={fTop?.n === n} onClick={() => setTop(n)}>
-                  <i style={{ background: paint(c.color) }} aria-hidden="true" />
-                  <Tex>{label(n)}</Tex>
-                </button>
-              ))}
-            </fieldset>
-            <fieldset className="gp-curves" aria-label="Abajo">
-              <span className="gp-dir" data-tip="Abajo">
-                <Icon name="down" size={18} />
-              </span>
-              <button type="button" className="gp-curve" aria-pressed={!fBottom} onClick={() => setBottom(0)}>
-                <i className="gp-axis" aria-hidden="true" />
-                <Tex>{'y=0'}</Tex>
-                <span className="visually-hidden">(el eje X)</span>
-              </button>
-              {funs
-                .filter(({ n }) => n !== fTop?.n)
-                .map(({ n, c }) => (
-                  <button key={n} type="button" className="gp-curve" aria-pressed={fBottom?.n === n} onClick={() => setBottom(n)}>
-                    <i style={{ background: paint(c.color) }} aria-hidden="true" />
-                    <Tex>{label(n)}</Tex>
-                  </button>
-                ))}
-            </fieldset>
             </div>
-            <div className="gp-limits">
+            {/* Fila 2: los límites a y b y, al lado, los tramos entre cortes que los fijan de un toque. */}
+            <div className="gp-range">
               {(['a', 'b'] as const).map((which) => {
                 const value = which === 'a' ? a : b
                 const text = which === 'a' ? from : to
@@ -367,29 +363,29 @@ function PlaneMode() {
                   </div>
                 )
               })}
+              {pairs.length ? (
+                <div className="gp-pairs" role="group" aria-label="Entre dos cortes">
+                  <span className="gp-pairs-mark" data-tip="Entre dos cortes">
+                    <Icon name="pin" size={18} />
+                  </span>
+                  {pairs.map(([p, q]) => (
+                    <button key={`${p}-${q}`} type="button" className="btn btn-sm" aria-label={`De ${num2(p)} a ${num2(q)}`} aria-pressed={a !== null && b !== null && Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6} onClick={() => setLimits(p, q)}>
+                      [{num2(p)}, {num2(q)}]
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted gp-note">No se cortan dos veces aquí: aleja la vista.</p>
+              )}
             </div>
-            {pairs.length ? (
-              <div className="gp-pairs" role="group" aria-label="Entre dos cortes">
-                <span className="gp-pairs-mark" data-tip="Entre dos cortes">
-                  <Icon name="pin" size={18} />
-                </span>
-                {pairs.map(([p, q]) => (
-                  <button key={`${p}-${q}`} type="button" className="btn btn-sm" aria-label={`De ${num(p)} a ${num(q)}`} aria-pressed={a !== null && b !== null && Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6} onClick={() => setLimits(p, q)}>
-                    [{num(p)}, {num(q)}]
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="muted">No se cortan dos veces en lo que se ve: aleja la vista.</p>
-            )}
+            {/* El área ya se lee en el dibujo y en la leyenda: aquí solo un problema, si lo hay, y el anuncio para el lector de pantalla. */}
             {areaProblem || area === null ? (
-              <p className="muted" role="status">
+              <p className="muted gp-note" role="status">
                 {areaProblem ?? 'Con estas funciones no se pudo calcular el área en ese intervalo.'}
               </p>
             ) : (
-              <p className="res-value" role="status">
-                <span className="muted res-label">A = </span>
-                {num(area)}
+              <p className="visually-hidden" role="status">
+                Área: {num(area)}
               </p>
             )}
           </ToolMenu>

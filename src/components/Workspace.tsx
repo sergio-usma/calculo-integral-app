@@ -163,6 +163,13 @@ function Tip({ host }: { host: { current: HTMLElement | null } }) {
     }
     const key = (e: KeyboardEvent) => e.key === 'Escape' && off()
     const menu = (e: Event) => target(e) && e.preventDefault()
+    // El recorrido de la primera vez (`ci-tip`): muestra el nombre de un elemento, o lo oculta con null.
+    const tour = (e: Event) => {
+      const on = (e as CustomEvent<HTMLElement | null>).detail
+      if (on) place(on)
+      else off()
+    }
+    window.addEventListener('ci-tip', tour)
     root.addEventListener('pointerover', over)
     root.addEventListener('pointerleave', off)
     root.addEventListener('pointerdown', down)
@@ -188,6 +195,7 @@ function Tip({ host }: { host: { current: HTMLElement | null } }) {
       root.removeEventListener('contextmenu', menu)
       window.removeEventListener('keydown', key)
       window.removeEventListener('scroll', off, true)
+      window.removeEventListener('ci-tip', tour)
     }
   }, [host])
   return <div className="ws-tip" ref={tip} role="tooltip" hidden />
@@ -325,6 +333,40 @@ export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps)
     pop.current.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
     if (byKey.current) pop.current.querySelector<HTMLElement>('.tool-pop-body input, .tool-pop-body button')?.focus({ preventScroll: true })
   }, [open, host])
+  // La primera vez que se abre este cajón, el globo recorre sus iconos diciendo su nombre (uno cada 1,3 s): sin
+  // palabras escritas, así se aprende qué es cada uno. Cualquier toque o tecla lo corta; no se repite (se recuerda).
+  useEffect(() => {
+    if (!open || !host) return
+    const seen = `ci.graficar.tour.${title ?? tool.label}`
+    try {
+      if (localStorage.getItem(seen)) return
+      localStorage.setItem(seen, '1')
+    } catch {
+      return
+    }
+    const items = [...(pop.current?.querySelectorAll<HTMLElement>('[data-tip]') ?? [])]// Solo lo que no dice su nombre a la vista: iconos, muestras, la letra de un deslizador (no las fórmulas, a / b ni − / +).
+      .filter((el) => !el.classList.contains('tool-pop-close') && !el.querySelector('.katex') && !el.classList.contains('gp-handle') && !el.classList.contains('hold'))
+    if (!items.length) return
+    let i = 0
+    let timer = 0
+    const say = (el: HTMLElement | null) => window.dispatchEvent(new CustomEvent('ci-tip', { detail: el }))
+    const next = () => {
+      if (i >= items.length) return say(null)
+      say(items[i++])
+      timer = window.setTimeout(next, 1300)
+    }
+    const stop = () => {
+      window.clearTimeout(timer)
+      say(null)
+      window.removeEventListener('pointerdown', stop, true)
+      window.removeEventListener('keydown', stop, true)
+    }
+    timer = window.setTimeout(next, 250)
+    window.addEventListener('pointerdown', stop, true)
+    window.addEventListener('keydown', stop, true)
+    return stop
+  }, [open, host]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const close = (focus: boolean) => {
     setOpen(false)
     if (focus) wrap.current?.querySelector('button')?.focus()

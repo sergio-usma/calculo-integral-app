@@ -183,8 +183,10 @@ const PATHS = {
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
   /* Sin ejes: los tres ejes, tachados. */
   axesOff: <path d="M6 18V4M6 18h14M6 18l-3.500 3.500M3 3l18 18" />,
-  /* Volver a empezar el giro: una vuelta con su punta. */
-  retrace: <path d="M4 12a8 8 0 1 0 2.300-5.600M4 4v4.500h4.500" />,
+  /* Trazar desde cero: volver al comienzo y reproducir (una barra y la punta de «play»). */
+  retrace: <path d="M5.500 5v14M10 5.500l9 6.500-9 6.500Z" />,
+  /* Un ángulo: dos rayos desde el vértice y el arco que los une (el ángulo girado del sólido). */
+  angle: <path d="M4 19h16M4 19 15.500 6.500M11 19a7 7 0 0 0-2.100-5" />,
   download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
   printer: (
     <>

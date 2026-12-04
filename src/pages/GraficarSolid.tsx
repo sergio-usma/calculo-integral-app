@@ -274,7 +274,7 @@ export function SolidMode() {
           sum={sum}
           exact={rev.volume}
           exactLabel="Volumen exacto"
-          fmt={(v) => num(v, 5)}
+          fmt={(v) => num(v)}
         />
       }
       top={tab === '3d' ? <ViewTools3D stage={s3} name="solido-de-revolucion" /> : undefined}
@@ -292,7 +292,7 @@ export function SolidMode() {
               </ToolMenu>
               <Tool icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
               <ToolMenu
-                icon="again"
+                icon="angle"
                 label="Ángulo girado"
                 title="Ángulo del giro"
                 actions={
@@ -301,7 +301,7 @@ export function SolidMode() {
                   </button>
                 }
               >
-                <Slider icon="again" label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
+                <Slider icon="angle" label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
               </ToolMenu>
               <ToolMenu icon="layers" label={`Separar las ${info!.many}`} title={`Separar las ${info!.many}`}>
                 <Slider icon="layers" label="Separación" value={view.gap} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
