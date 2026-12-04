@@ -3,7 +3,7 @@ import { Inline } from './Tex'
 import { paint } from './paint'
 import { speak } from '../speak'
 import { FullscreenTool, Tool } from './Workspace'
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import type { Region } from '../engine/types'
 import { snapTo } from '../graph/plane'
@@ -87,22 +87,26 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
   const drag = useRef<{ x: number; y: number; v: View; moved: boolean } | null>(null)
   const [x0, x1, y0, y1] = v
   const outer = useRef<HTMLDivElement>(null)
-  const legend = useRef<HTMLDivElement>(null)
   const [fillH, setFillH] = useState(height)
   const aspectRef = useRef(onAspect)
   aspectRef.current = onAspect
-  useEffect(() => {
+  const frame = useRef<HTMLDivElement>(null)
+  // El dibujo toma la forma exacta del hueco que le deja la leyenda (el marco crece con flex): así llena la mesa sin
+  // deformarse. Se mide antes de pintar, para que nunca se vea un primer cuadro con otro alto que luego salta, y otra
+  // vez cada vez que el hueco cambia (la ventana, o la leyenda que gana una línea).
+  useLayoutEffect(() => {
     if (!fill) return
-    const el = outer.current!
-    // El dibujo toma la forma del espacio disponible (sin la leyenda): así llena la mesa sin deformarse.
-    const watch = new ResizeObserver(() => {
+    const el = frame.current!
+    const fit = () => {
       const w = el.clientWidth
-      const h = el.clientHeight - (legend.current?.offsetHeight ?? 0) - 10
-      if (w > 0 && h > 120) {
+      const h = el.clientHeight
+      if (w > 0 && h > 40) {
         setFillH(Math.round((W * h) / w))
         aspectRef.current?.(w / h)
       }
-    })
+    }
+    fit()
+    const watch = new ResizeObserver(fit)
     watch.observe(el)
     return () => watch.disconnect()
   }, [fill])
@@ -296,7 +300,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
 
   return (
     <div className={fill ? 'graph graph-fill' : 'graph'} ref={outer}>
-      <div className="plot-frame">
+      <div className="plot-frame" ref={frame}>
       <svg ref={svgEl} viewBox={`0 0 ${W} ${H}`} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={(e) => { touches.current.delete(e.pointerId); pinch.current = null; drag.current = null }} style={{ touchAction: 'none' }} role="img" aria-label={`Gráfica de ${curves.map((c) => `${c.inverse ? 'x' : 'y'} igual a ${speak(c.expr)}`).join('; ') || 'los ejes'}`}>
         <rect width={W} height={H} className="g-bg" />
         {/* Los números del borde se cortarían a medias: no se escriben (la rejilla sí). El 0 va una sola vez. */}
@@ -398,7 +402,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
           </div>
         )}
       </div>
-      <div className="graph-legend" ref={legend}>
+      <div className="graph-legend">
         {curves
           .filter((c) => c.label)
           .map((c, i) => (

@@ -270,7 +270,9 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .s3d { display: flex; flex-direction: column; gap: 6px; }
 .s3d .fb-canvas { flex: 1; height: auto; min-height: 0; }
 .graph-fill { display: flex; flex-direction: column; }
-.graph-fill .plot-frame { flex: none; }
+/* El marco toma todo el alto que deja la leyenda (no el de su contenido) y el dibujo lo llena justo. */
+.graph-fill .plot-frame { flex: 1 1 0; min-height: 0; }
+.graph-fill .plot-frame > svg { height: 100%; }
 .ws-message { display: grid; place-items: center; padding: 24px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
 .ws-message.is-problem { color: var(--red); border-color: var(--red); font-weight: 600; }
 .ws-message p { margin: 0; max-width: 34ch; }
