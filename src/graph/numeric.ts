@@ -15,18 +15,26 @@ function go(f: F1, l: number, r: number, fl: number, fmid: number, fr: number, w
 }
 
 /** Integral de f entre a y b (adaptativa: afina solo donde la función cambia rápido). */
-export function integral(f: F1, a: number, b: number, tol = 1e-10): number {
+export function integral(f: F1, a: number, b: number, tol = 1e-10, depth = 0): number {
   if (a === b) return 0
-  if (a > b) return -integral(f, b, a, tol)
+  if (a > b) return -integral(f, b, a, tol, depth)
   const fa = f(a)
   const fb = f(b)
   if (!Number.isFinite(fa) || !Number.isFinite(fb)) {
     // Un extremo sin valor (1/√x en 0): se acerca por tramos que se achican a la mitad cada vez,
     // así la parte que cae en el extremo es diminuta y la integral convergente no se pierde.
+    // Dos niveles bastan para un extremo singular o los dos; más allá la función no existe en todo un tramo
+    // (√x con límites negativos) y seguir partiendo no termina nunca: no hay integral.
+    if (depth >= 2) return NaN
     const w = b - a
     let total = 0
-    for (let k = 0; k < 60; k++)
-      total += Number.isFinite(fa) ? integral(f, b - w / 2 ** k, b - w / 2 ** (k + 1), tol) : integral(f, a + w / 2 ** (k + 1), a + w / 2 ** k, tol)
+    const towardB = Number.isFinite(fa)
+    for (let k = 0; k < 60 && !Number.isNaN(total); k++) {
+      const near = towardB ? b - w / 2 ** (k + 1) : a + w / 2 ** (k + 1)
+      // El tramo ya no se distingue del extremo (redondeo): lo que falta es despreciable.
+      if (near === (towardB ? b : a)) break
+      total += towardB ? integral(f, b - w / 2 ** k, near, tol, depth + 1) : integral(f, near, a + w / 2 ** k, tol, depth + 1)
+    }
     return total
   }
   // Se parte en varios tramos primero: una función que solo se ve en un trocito no engaña al primer criterio.

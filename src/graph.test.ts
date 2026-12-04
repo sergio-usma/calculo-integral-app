@@ -77,6 +77,14 @@ describe('números', () => {
     close(integral((x) => 1 / Math.sqrt(x), 0, 1), 2, 1e-6) // singular en el extremo
     close(integral((x) => x, 3, 1), -4, 1e-9)
   })
+  it('una función sin valor en todo un tramo da NaN, no desborda la pila', () => {
+    // √x con límites negativos: no existe en ningún punto de [-2, -1] ni en buena parte de [-1, 1].
+    expect(integral(Math.sqrt, -2, -1)).toBeNaN()
+    expect(integral(Math.sqrt, -1, 1)).toBeNaN()
+    expect(areaBetween(Math.sqrt, () => 0, -1, 1)).toBeNaN()
+    // Singular en los dos extremos: sigue convergiendo (∫ 1/√(x(1−x)) dx de 0 a 1 = π).
+    close(integral((x) => 1 / Math.sqrt(x * (1 - x)), 0, 1), Math.PI, 1e-3)
+  })
 
   it('raíces y cortes', () => {
     const r = roots((x) => x * x - 2, -3, 3)
