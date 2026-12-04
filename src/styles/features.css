@@ -187,9 +187,12 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi-field .mathfield math-field { min-height: 60px; }
 .gi-row { scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
 .gi-error { color: var(--red); font-weight: 600; }
-.gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
-.gp-points li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.gp-of { color: var(--muted); font-size: 0.92rem; }
+.gp-points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; }
+/* Cada punto, una ficha: P₁(0, 0) y sus asas a la derecha. */
+.gp-points li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.gp-points .gp-handle { width: 36px; height: 36px; font-size: 1rem; }
+.gp-points .gp-use { margin: 0; gap: 4px; }
+@media (pointer: coarse) { .gp-points .gp-handle { width: 44px; height: 44px; } }
 /* Los botones a y b imitan las asas del dibujo: un círculo rojo con la letra. */
 .gp-handle { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 2px solid var(--red); border-radius: 50%; background: var(--card); color: var(--text); font: italic 700 1.1rem/1 'KaTeX_Main', serif; cursor: pointer; touch-action: manipulation; }
 .gp-handle:hover { background: var(--mark); }

@@ -41,6 +41,12 @@ const NAMES = ['f', 'g', 'h', 'p', 'q', 'r', 's', 'k', 'm', 'n']
 const nameOf = (latex: string) => latex.match(/^\s*([a-zA-Z])\s*(?:\\left)?\(/)?.[1] ?? null
 
 const num = (v: number) => fmtNum(v, 4)
+/** Las coordenadas de los puntos: 2 decimales bastan para ubicarlos y ocupan menos. */
+const num2 = (v: number) => {
+  const t = fmtNum(v, 2)
+  // −0,001 redondea a «-0»: se escribe 0.
+  return t === '-0' ? '0' : t
+}
 
 /** Cada modo: rótulo corto (siempre visible, bajo el icono) y nombre completo (el que se oye). */
 const MODES: [Mode, string, string, IconName][] = [
@@ -125,12 +131,6 @@ type Meet = { kind: string; of: string[]; onAxis?: boolean }
 const letterOf = (latex: string | undefined, k: number) => nameOf(latex ?? '') ?? NAMES[k - 1] ?? `y_{${k}}`
 const meet = (p: Meet) =>
   p.kind === 'corte' ? `Corte de ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de ${p.of.join(' y ')} con el eje X`
-const meetTex = (p: Meet) => {
-  const of = p.of.join(' \\cap ')
-  if (p.kind === 'corte') return p.onAxis ? `${of} \\cap \\text{eje}` : of
-  if (p.kind === 'eje y') return p.onAxis ? `${of} \\cap \\text{ejes}` : `${of} \\cap \\text{eje } y`
-  return `${of} \\cap \\text{eje } x`
-}
 
 function PlaneMode() {
   const gr = useRef<GraphHandle>(null)
@@ -281,17 +281,14 @@ function PlaneMode() {
             {points.length ? (
               <ol className="gp-points">
                 {points.map((p, i) => (
-                  <li key={i}>
-                    <Tex>{`P_{${i + 1}}=\\left(${num(p.x)},\\ ${num(p.y)}\\right)`}</Tex>
-                    {/* Qué se corta, en notación: f ∩ g, f ∩ eje x. La frase completa queda para el lector de pantalla. */}
-                    <span className="gp-of" data-tip={meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}>
-                      <Tex>{meetTex({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}</Tex>
-                      <span className="visually-hidden">{meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}</span>
-                    </span>
+                  <li key={i} data-tip={meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}>
+                    {/* La ficha: el punto con 2 decimales y las asas a y b. Qué se corta va en el globo y para el lector de pantalla. */}
+                    <Tex>{`P_{${i + 1}}(${num2(p.x)},\ ${num2(p.y)})`}</Tex>
+                    <span className="visually-hidden">{meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}</span>
                     {fTop && (
                       <span className="gp-use">
                         {(['a', 'b'] as const).map((w) => (
-                          <button key={w} type="button" className="gp-handle" aria-label={`Usar x = ${num(p.x)} como ${w}`} data-tip={`Usar como ${w}`} onClick={() => moveLimit(w, p.x)}>
+                          <button key={w} type="button" className="gp-handle" aria-label={`Usar x = ${num2(p.x)} como ${w}`} data-tip={`Usar como ${w}`} onClick={() => moveLimit(w, p.x)}>
                             <i>{w}</i>
                           </button>
                         ))}
