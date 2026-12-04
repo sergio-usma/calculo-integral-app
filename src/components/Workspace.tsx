@@ -504,6 +504,7 @@ export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon,
   const set = (v: number) => onN(clamp(Math.round(v), 1, max))
   const gap = Math.abs(sum - exact)
   const t = toT(n, max)
+  const legend = useLegendHost()
   const keys = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     const to: Record<string, number> = { ArrowLeft: n - 1, ArrowDown: n - 1, ArrowRight: n + 1, ArrowUp: n + 1, PageUp: nextStop(n, max, 1), PageDown: nextStop(n, max, -1), Home: 1, End: max }
     if (!(e.key in to)) return
@@ -539,6 +540,7 @@ export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon,
           {n}
         </b>
       </div>
+      <ReadHost into={legend}>
       <dl className="els-read" aria-live="polite">
         <div data-tip={`Suma con ${n} ${many}`}>
           <dt>
@@ -562,8 +564,34 @@ export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon,
           <dd>{fmt(gap)}</dd>
         </div>
       </dl>
+      </ReadHost>
     </>
   )
+}
+
+/** En computador (la mesa a dos columnas, 980 px o más), la leyenda de la gráfica plana bajo la que va la lectura. */
+const DESKTOP = 980
+function useLegendHost(): Element | null {
+  const [host, setHost] = useState<Element | null>(null)
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const page = document.querySelector<HTMLElement>('.graficar')
+    if (!page) return
+    const watch = new ResizeObserver(() => setWide(page.clientWidth >= DESKTOP))
+    watch.observe(page)
+    return () => watch.disconnect()
+  }, [])
+  // Se busca en cada pintada: la leyenda aparece o se va al cambiar entre el 3D y el plano.
+  useLayoutEffect(() => {
+    const next = (wide && document.querySelector('.ws-stage .ws-view .graph-legend')) || null
+    if (next !== host) setHost(next)
+  })
+  return host
+}
+
+/** La lectura va en la barra o, en computador, dentro de la leyenda del dibujo. */
+function ReadHost({ into, children }: { into: Element | null; children: ReactNode }) {
+  return into ? createPortal(children, into) : <>{children}</>
 }
 
 /** Pone el dibujo a pantalla completa (útil en un tablero digital); si el navegador no lo permite, no se muestra. */

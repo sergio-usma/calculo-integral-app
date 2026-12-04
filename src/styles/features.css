@@ -401,7 +401,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .els-eye { display: inline-grid; place-items: center; flex: none; width: var(--tool); height: var(--tool); padding: 0; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--muted); cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
 .els-eye[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
 .els .hold { flex: none; width: var(--tool); height: var(--tool); }
-.els-n { flex: none; min-width: 2ch; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
+.els-n { flex: none; width: 2ch; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
 /* La pista: alta para el dedo y el lápiz, rellena hasta el pulgar; las rayitas marcan los topes. */
 .els-track { --thumb: 30px; position: relative; flex: 1 1 120px; min-width: 56px; height: var(--tool); display: flex; align-items: center; }
 .els-track input { width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; touch-action: none; -webkit-appearance: none; appearance: none; }
@@ -417,7 +417,9 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .els-read { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; flex: none; }
 .els-read > div { display: flex; align-items: baseline; gap: 5px; cursor: default; }
 .els-read dt { display: inline-flex; align-self: center; color: var(--muted); font: 700 1.15rem/1 'KaTeX_Main', serif; }
-.els-read dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.els-read dd { margin: 0; min-width: 7ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* En computador la lectura va dentro de la leyenda del dibujo, a la derecha de las curvas. */
+.graph-legend .els-read { margin-left: auto; font-size: 0.95rem; }
 /* El globo con el nombre de un icono: uno para toda la mesa, recortado a la ventana. */
 .ws-tip { position: fixed; z-index: 60; max-width: min(260px, calc(100vw - 16px)); padding: 5px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font: 600 0.85rem/1.25 var(--font); pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
 .ws-tip[hidden] { display: none; }
