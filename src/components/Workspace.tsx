@@ -381,6 +381,32 @@ export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps)
     if (focus) wrap.current?.querySelector('button')?.focus()
   }
 
+  // En computador, un cajón que se abre desde la columna sobre el dibujo (`.ws-lead`) se despliega encima de la
+  // gráfica, a la derecha de la columna y a la altura de su propio icono. En celular sigue bajo la barra.
+  useLayoutEffect(() => {
+    const lead = wrap.current?.closest('.ws-lead')
+    const stage = wrap.current?.closest<HTMLElement>('.ws-stage')
+    if (!open || !host || !lead || !stage) return
+    const place = () => {
+      // La mesa es «sticky» justo cuando cabe al lado del panel (≥ 980 px): la misma condición que el diseño ancho.
+      const wide = getComputedStyle(stage).position === 'sticky'
+      host.classList.toggle('ws-tray-over', wide)
+      if (!wide) return
+      const s = stage.getBoundingClientRect()
+      const icon = (wrap.current!.querySelector('.tool') ?? wrap.current!).getBoundingClientRect()
+      const tray = host as HTMLElement
+      tray.style.setProperty('--tray-top', `${Math.round(icon.top - s.top)}px`)
+      tray.style.setProperty('--tray-left', `${Math.round(lead.getBoundingClientRect().right - s.left + 8)}px`)
+    }
+    place()
+    const watch = new ResizeObserver(place)
+    watch.observe(stage)
+    return () => {
+      watch.disconnect()
+      host.classList.remove('ws-tray-over')
+    }
+  }, [open, host])
+
   useEffect(() => {
     if (!open) return
     setHost(wrap.current?.closest('.ws-stage')?.querySelector('.ws-tray') ?? null)

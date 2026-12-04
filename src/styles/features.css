@@ -365,6 +365,10 @@ label.gp-handle { cursor: default; }
 
 /* El cajón de una herramienta: bajo la barra, a todo el ancho, con sus controles en columnas para que sea bajo. */
 .ws-tray:empty { display: none; }
+/* En computador, el cajón de la columna de arriba a la izquierda (Plano) se abre sobre el dibujo, junto a la columna
+   y a la altura de su icono (Workspace pone --tray-top y --tray-left). */
+.ws-tray.ws-tray-over { position: absolute; z-index: 6; top: var(--tray-top, 11px); left: var(--tray-left, 60px); width: min(720px, calc(100% - var(--tray-left, 60px) - 12px)); }
+.ws-tray-over .tool-pop { box-shadow: 0 8px 24px rgb(0 0 0 / 0.14); transform-origin: 0 0; }
 .tool-pop { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px 12px; padding: 10px 10px 10px 14px; background: var(--panel); border: 2px solid var(--blue); border-radius: 16px; font-size: 1rem; transform-origin: 50% 0; animation: pop-out 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes pop-out { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tool-pop { animation: none; } }
