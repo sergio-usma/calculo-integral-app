@@ -67,9 +67,15 @@ export function ViewsPanel({ build, signature, name, title, facts }: Props) {
           <span>{busy ? 'Generando…' : images ? 'Generar de nuevo' : 'Generar las siete vistas'}</span>
         </button>
         {images && (
-          <button type="button" className="btn btn-with-icon" onClick={() => void sheet()} disabled={busy}>
-            <Icon name="download" />
-            <span>Descargar la hoja con todas las vistas</span>
+          <button
+            type="button"
+            className="pop-icon vp-sheet"
+            aria-label="Descargar la hoja con todas las vistas"
+            title="Descargar la hoja con todas las vistas"
+            onClick={() => void sheet()}
+            disabled={busy}
+          >
+            <Icon name="download" size={22} />
           </button>
         )}
       </div>
@@ -91,8 +97,14 @@ export function ViewsPanel({ build, signature, name, title, facts }: Props) {
                 <img src={images[v.id]} alt={`${v.name}: ${title}`} loading="lazy" />
                 <figcaption>
                   <span>{v.name}</span>
-                  <button type="button" className="btn-tiny" onClick={() => download(images[v.id]!, fileName(name, v.id))}>
-                    <Icon name="download" size={14} /> PNG
+                  <button
+                    type="button"
+                    className="pop-icon pop-icon-sm"
+                    aria-label={`Descargar ${v.name} en PNG`}
+                    title={`Descargar ${v.name} en PNG`}
+                    onClick={() => download(images[v.id]!, fileName(name, v.id))}
+                  >
+                    <Icon name="download" size={18} />
                   </button>
                 </figcaption>
               </figure>

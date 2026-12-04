@@ -200,6 +200,8 @@ export function Tool({ icon, label, caption, pressed, onClick, disabled, badge, 
 
 interface MenuProps extends Omit<ToolProps, 'onClick'> {
   title?: string
+  /** Botones de icono para la cabecera del cajón, antes de la × (por ejemplo, descargar). */
+  actions?: ReactNode
   children: ReactNode
 }
 
@@ -207,7 +209,7 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
  * Un botón que abre un cajón con controles bajo la barra: el dibujo queda entero a la vista mientras se mueve un deslizador.
  * Se cierra con «Cerrar», con Escape, al tocar fuera de la mesa o al abrir otro; solo hay uno abierto.
  */
-export function ToolMenu({ title, children, ...tool }: MenuProps) {
+export function ToolMenu({ title, actions, children, ...tool }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
@@ -271,10 +273,12 @@ export function ToolMenu({ title, children, ...tool }: MenuProps) {
                 <Icon name={tool.icon} size={20} />
                 {title ?? tool.label}
               </h3>
-              <button type="button" className="btn btn-with-icon tool-pop-close" onClick={() => close(true)}>
-                <Icon name="close" size={20} />
-                <span>Cerrar</span>
-              </button>
+              <div className="tool-pop-actions">
+                {actions}
+                <button type="button" className="pop-icon tool-pop-close" aria-label="Cerrar" title="Cerrar (Esc)" onClick={() => close(true)}>
+                  <Icon name="close" size={22} />
+                </button>
+              </div>
             </div>
             <div className="tool-pop-body">{children}</div>
           </div>,

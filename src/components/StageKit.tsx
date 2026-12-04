@@ -19,7 +19,17 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
     if (png) download(png, fileName(name, 'iso-se'))
   }
   return (
-    <ToolMenu icon="camera" label="Vistas del dibujo" caption="Vistas" title="Vistas del dibujo">
+    <ToolMenu
+      icon="camera"
+      label="Vistas del dibujo"
+      caption="Vistas"
+      title="Vistas del dibujo"
+      actions={
+        <button type="button" className="pop-icon" aria-label="Descargar esta vista (PNG)" title="Descargar esta vista (PNG)" onClick={save}>
+          <Icon name="download" size={22} />
+        </button>
+      }
+    >
       <div className="view-grid" role="group" aria-label="Elige una vista">
         {VIEWS.map((v) => (
           <button key={v.id} type="button" className="view-pick" aria-label={v.name} title={v.name} onClick={() => stage.current?.setView(v.id)}>
@@ -28,10 +38,6 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
           </button>
         ))}
       </div>
-      <button type="button" className="btn btn-with-icon" onClick={save}>
-        <Icon name="download" />
-        <span>Descargar esta vista</span>
-      </button>
     </ToolMenu>
   )
 }

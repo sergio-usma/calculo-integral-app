@@ -346,7 +346,17 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 @media (prefers-reduced-motion: reduce) { .tool-pop { animation: none; } }
 .tool-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tool-pop-title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; color: var(--blue); }
-.tool-pop-close { min-height: 48px; }
+/* Botones obvios solo con icono (cerrar, descargar): nombre accesible y tooltip, sin palabra. */
+.tool-pop-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.pop-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 2px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; touch-action: manipulation; }
+.pop-icon:hover { border-color: var(--outline); background: var(--mark); }
+.pop-icon:disabled { opacity: 0.5; cursor: default; }
+.pop-icon-sm { width: 32px; height: 32px; border-radius: 8px; }
+/* Cerrar: × blanca sobre el rojo de corrección, el mismo en los dos temas (en oscuro --red es rosado y no se leería). */
+.tool-pop-close { border-color: #a8322e; background: #a8322e; color: #fff; }
+.tool-pop-close:hover, .tool-pop-close:active { border-color: #8c2925; background: #8c2925; }
+.tool-pop-close .icon { stroke-width: 2.25; }
+@media (pointer: coarse) { .pop-icon { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } }
 .tool-pop-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; align-items: start; min-width: 0; overflow-wrap: anywhere; }
 .tool-pop-body > .gp-points, .tool-pop-body > .view-grid { grid-column: 1 / -1; }
 .tool-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }

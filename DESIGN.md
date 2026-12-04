@@ -285,6 +285,7 @@ En la pestaña «Gráfica» de las derivadas: la curva en tinta azul, la secante
 ### Iconos
 - **Origen:** SVG propios en `src/components/Icon.tsx`, un solo trazo (1.75, redondeado, `currentColor`), autoalojados: funcionan sin conexión y heredan el tema.
 - **Uso:** las acciones principales y las de la barra de práctica llevan icono y texto (`Lbl` dentro de un botón `btn-with-icon`). Solo icono, con `aria-label` y `title`, donde el espacio manda (Ajustes y Agente en pantalla angosta). Nunca un icono solo para una acción nueva o poco repetida.
+- **Acciones obvias, sin palabra:** cerrar y descargar van solo con icono (`pop-icon`, 40 px; 44 px táctil), con `aria-label` y `title`. Cerrar es una × blanca sobre rojo de corrección fijo (`#a8322e`, igual en los dos temas) en la cabecera del cajón; descargar, a su lado, con el borde de siempre.
 - **Estado:** el marcador de dominio (`MasteryMark`) usa forma: anillo punteado (sin empezar), vacío (visto), medio (intentado), lleno (sin mirar), siempre con su palabra al lado.
 
 ### La ruta
