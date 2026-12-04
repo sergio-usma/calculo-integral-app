@@ -1,4 +1,4 @@
-.links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+﻿.links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .mastery { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .mastery li { display: flex; align-items: center; gap: 8px; }
@@ -417,9 +417,15 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .els-read { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; flex: none; }
 .els-read > div { display: flex; align-items: baseline; gap: 5px; cursor: default; }
 .els-read dt { display: inline-flex; align-self: center; color: var(--muted); font: 700 1.15rem/1 'KaTeX_Main', serif; }
+/* La integral del cuerpo grande de KaTeX: la de KaTeX_Main es diminuta y un icono se confunde con una «f». */
+.els-int { padding-right: 3px; font: 400 1.05rem/1 'KaTeX_Size1', 'KaTeX_Main', serif; }
 .els-read dd { margin: 0; min-width: 7ch; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* En computador la lectura va dentro de la leyenda del dibujo, a la derecha de las curvas. */
-.graph-legend .els-read { margin-left: auto; font-size: 0.95rem; }
+/* Todo en la misma línea base que las fórmulas (no por el centro: el exponente y la raíz agrandan su caja). */
+.ws-view .graph-legend { align-items: baseline; }
+.graph-legend .els-read { margin-left: auto; align-items: baseline; font-size: 0.95rem; }
+.graph-legend .els-read dt { align-self: baseline; }
+.graph-legend .els-read dd { font-weight: 600; }
 /* El globo con el nombre de un icono: uno para toda la mesa, recortado a la ventana. */
 .ws-tip { position: fixed; z-index: 60; max-width: min(260px, calc(100vw - 16px)); padding: 5px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font: 600 0.85rem/1.25 var(--font); pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
 .ws-tip[hidden] { display: none; }

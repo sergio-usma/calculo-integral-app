@@ -551,7 +551,7 @@ export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon,
         </div>
         <div data-tip={exactLabel}>
           <dt>
-            <Icon name="integral" size={20} />
+            <span className="els-int" aria-hidden="true">∫</span>
             <span className="visually-hidden">{exactLabel}</span>
           </dt>
           <dd>{fmt(exact)}</dd>
