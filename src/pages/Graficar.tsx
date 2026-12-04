@@ -127,6 +127,12 @@ export function Graficar() {
 
 /** Qué se corta en un punto, en palabras (para el lector de pantalla y el globo) y en notación (lo que se ve). */
 type Meet = { kind: string; of: string[]; onAxis?: boolean }
+/** Un límite para mostrar: con 2 decimales si es un número simple; una expresión (pi/2) se deja tal cual. */
+const shortLimit = (text: string) => {
+  const t = text.trim().replace(/,/g, '.')
+  return /^-?\d+(\.\d+)?$/.test(t) ? num2(Number(t)) : text
+}
+
 /** La letra de la curva k (1, 2…): la que trae su fila o la que le toca en orden. */
 const letterOf = (latex: string | undefined, k: number) => nameOf(latex ?? '') ?? NAMES[k - 1] ?? `y_{${k}}`
 const meet = (p: Meet) =>
@@ -166,6 +172,8 @@ function PlaneMode() {
   const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom) ?? null)
   const a = numberFrom(from)
   const b = numberFrom(to)
+  // Qué límite se está escribiendo: ese muestra su texto completo; el otro, 2 decimales.
+  const [editing, setEditing] = useState<'a' | 'b' | null>(null)
   const areaProblem = !fTop ? 'Escribe al menos una función y = f(x).' : a === null || b === null ? 'Escribe los dos límites como números (por ejemplo 0, 2 o pi/2).' : !(b > a) ? 'El límite de arriba debe ser mayor que el de abajo.' : null
   const area = useMemo(() => {
     if (areaProblem || !fTop || a === null || b === null) return null
@@ -271,9 +279,9 @@ function PlaneMode() {
           />
         ) : undefined
       }
-      dock={
+      lead={
         <>
-          <ToolMenu icon="pin" label="Puntos de corte" badge={points.length || undefined} title="Puntos" >
+          <ToolMenu size="sm" icon="pin" label="Puntos de corte" badge={points.length || undefined} title="Puntos" >
             {points.length ? (
               <ol className="gp-points">
                 {points.map((p, i) => (
@@ -297,7 +305,7 @@ function PlaneMode() {
               <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
             )}
           </ToolMenu>
-          <ToolMenu icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área entre curvas" show={{ on: showArea, onChange: setShowArea, label: showArea ? 'Ocultar el área' : 'Mostrar el área' }}>
+          <ToolMenu size="sm" icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área entre curvas" show={{ on: showArea, onChange: setShowArea, label: showArea ? 'Ocultar el área' : 'Mostrar el área' }}>
             {/* Fila 1: qué curva va arriba y cuál abajo, por su letra y su color (la fórmula ya está en la leyenda), y ⇅. */}
             <div className="gp-pick">
               <fieldset className="gp-curves" aria-label="Arriba">
@@ -357,7 +365,15 @@ function PlaneMode() {
                     </label>
                     <div className="gp-stepper">
                       <IconButton icon="minus" label={`Bajar ${which} en ${num(step)}`} onClick={() => value !== null && moveLimit(which, stepped(value, step, -1))} />
-                      <input id={`gp-${which}`} value={text} onChange={(e) => set(e.target.value)} inputMode="decimal" />
+                      {/* Se muestra con 2 decimales; al editar, el valor completo (el guardado no se redondea). */}
+                      <input
+                        id={`gp-${which}`}
+                        value={editing === which ? text : shortLimit(text)}
+                        onFocus={() => setEditing(which)}
+                        onBlur={() => setEditing(null)}
+                        onChange={(e) => set(e.target.value)}
+                        inputMode="decimal"
+                      />
                       <IconButton icon="plus" label={`Subir ${which} en ${num(step)}`} onClick={() => value !== null && moveLimit(which, stepped(value, step, 1))} />
                     </div>
                   </div>

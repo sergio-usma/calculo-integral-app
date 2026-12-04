@@ -336,6 +336,12 @@ label.gp-handle { cursor: default; }
 .ws-corner .tool.tool-sm { width: 100%; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 9px; }
 .ws-corner .tool svg { width: 62%; height: 62%; }
 .ws-corner .tool-wrap { display: flex; }
+/* La columna de arriba a la izquierda (Plano): las herramientas que abren cajones, gemela de la esquina de zoom. */
+.ws-lead { position: absolute; left: 12px; top: 11px; display: flex; flex-direction: column; gap: 2px; width: 40px; padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-sizing: border-box; }
+.ws-lead .tool-menu { display: flex; }
+.ws-lead .tool.tool-sm { width: 100%; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 9px; }
+.ws-lead .tool svg { width: 62%; height: 62%; }
+.ws-lead .tool-badge { top: -5px; right: -7px; min-width: 16px; padding: 0 4px; font-size: 0.68rem; line-height: 16px; }
 
 /* La barra de herramientas bajo el dibujo: icono y rótulo siempre visibles, botones de 64 px (72 en táctil),
    grupos separados por un filete. En angosto se reparte en filas, sin desplazamiento lateral. */

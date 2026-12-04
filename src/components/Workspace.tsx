@@ -224,20 +224,29 @@ interface ToolsProps {
   rail?: ReactNode
   top?: ReactNode
   dock?: ReactNode
-  /** Acercar, alejar y pantalla completa: lo único que queda sobre el dibujo, en la esquina. */
+  /** Acercar, alejar y pantalla completa: sobre el dibujo, en la esquina inferior derecha. */
   corner?: ReactNode
+  /** Herramientas que abren cajones, en columna sobre el dibujo, en la esquina superior izquierda (Plano). */
+  lead?: ReactNode
 }
 
 /** Las herramientas de la mesa: la esquina sobre el dibujo y una sola barra de iconos bajo él. */
-export function Tools({ views, strip, rail, top, dock, corner }: ToolsProps) {
+export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProps) {
   const slot = useContext(Slot)
   if (slot === 'view') {
-    if (!corner) return null
+    if (!corner && !lead) return null
     return (
       <div className="ws-tools">
-        <div className="ws-corner" role="toolbar" aria-label="Acercar, alejar y pantalla completa" onKeyDown={arrows}>
-          {corner}
-        </div>
+        {lead && (
+          <div className="ws-lead" role="toolbar" aria-label="Herramientas del dibujo" onKeyDown={arrows}>
+            {lead}
+          </div>
+        )}
+        {corner && (
+          <div className="ws-corner" role="toolbar" aria-label="Acercar, alejar y pantalla completa" onKeyDown={arrows}>
+            {corner}
+          </div>
+        )}
       </div>
     )
   }
@@ -246,7 +255,7 @@ export function Tools({ views, strip, rail, top, dock, corner }: ToolsProps) {
   // Una sola barra: los elementos de integración (si hay) y luego los iconos, en grupos separados por un filete.
   return (
     <div className="ws-dock">
-      <div className="ws-toolbar" role="toolbar" aria-label="Herramientas del dibujo" onKeyDown={arrows}>
+      <div className="ws-toolbar" role="toolbar" aria-label={lead ? 'Elementos de integración' : 'Herramientas del dibujo'} onKeyDown={arrows}>
         {strip && <div className="ws-elements">{strip}</div>}
         {(views || groups.length > 0) && (
           <div className="ws-icons">
