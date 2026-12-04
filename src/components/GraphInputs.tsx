@@ -39,23 +39,23 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
         {rows.map((row, i) => (
           <li key={row.id} className="gi-row">
             <div className="gi-line">
-              {onToggle ? (
-                <button
-                  type="button"
-                  className="gi-swatch"
-                  style={{ ['--swatch' as string]: row.color }}
-                  aria-pressed={row.visible}
-                  aria-label={`${row.visible ? 'Ocultar' : 'Mostrar'}: ${row.label}`}
-                  title={row.visible ? 'Ocultar' : 'Mostrar'}
-                  onClick={() => onToggle(row.id)}
-                >
-                  <Icon name={row.visible ? 'solution' : 'eyeOff'} size={18} />
-                </button>
-              ) : (
-                <span className="gi-swatch gi-static" style={{ ['--swatch' as string]: row.color }} aria-hidden="true" />
-              )}
-              {/* Quitar flota dentro del campo, arriba a la derecha: el campo se queda con todo el ancho. */}
+              {/* El ojo y la papelera flotan dentro del campo: la pantalla mide lo mismo que el teclado. */}
               <div className={onRemove && rows.length > keep ? 'gi-field can-remove' : 'gi-field'}>
+                {onToggle ? (
+                  <button
+                    type="button"
+                    className="gi-swatch"
+                    style={{ ['--swatch' as string]: row.color }}
+                    aria-pressed={row.visible}
+                    aria-label={`${row.visible ? 'Ocultar' : 'Mostrar'}: ${row.label}`}
+                    title={row.visible ? 'Ocultar' : 'Mostrar'}
+                    onClick={() => onToggle(row.id)}
+                  >
+                    <Icon name={row.visible ? 'solution' : 'eyeOff'} size={18} />
+                  </button>
+                ) : (
+                  <span className="gi-swatch gi-static" style={{ ['--swatch' as string]: row.color }} aria-hidden="true" />
+                )}
                 <MathField
                   label={row.label}
                   value={row.latex}
@@ -67,7 +67,9 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   fit
                   standby={i === 0}
                 />
-                {onRemove && rows.length > keep && <IconButton icon="trash" className="gi-remove" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />}
+                {onRemove && rows.length > keep && (
+                  <IconButton icon="trash" className="gi-remove" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />
+                )}
               </div>
             </div>
             {row.hint && <p className="gi-hint muted">{row.hint}</p>}

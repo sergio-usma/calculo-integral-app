@@ -20,6 +20,8 @@ export interface KeypadRequest {
   focus: () => void
   /** Abierto en el sitio fijo del panel (computador, «Graficar»): no se cierra al salir del campo. */
   pinned?: boolean
+  /** El teclado completo (con las funciones siempre a la vista). */
+  full?: boolean
 }
 
 interface KeypadApi {

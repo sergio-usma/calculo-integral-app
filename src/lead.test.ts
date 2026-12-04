@@ -1,6 +1,6 @@
 // El lado izquierdo («f(x)=», «y=», «F(x)=») se escribe por defecto, nunca es obligatorio; y ningún teclado deja huecos.
 import { describe, expect, it } from 'vitest'
-import { COLUMNS, FOLDED_FUNCTIONS, MAIN_KEYS, foldedKeys, graphKeys, mathKeys, smartKeys } from './components/Keypad'
+import { COLUMNS, FOLDED_FUNCTIONS, FOLDED_ROW, MAIN_KEYS, foldedKeys, graphKeys, mathKeys, smartKeys } from './components/Keypad'
 import type { Key } from './components/Keypad'
 import { DIFF_FAMILIES_IDS, FAMILIES, LEVELS, generate } from './engine'
 import { answerExpr, latexToExpr, leadOf, stripLead } from './engine/latex'
@@ -101,9 +101,15 @@ describe('un solo teclado, sin huecos', () => {
     expect(fixed(keys)).toEqual(fixed(graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])))
   })
 
-  it('ln y log□ están en la calculadora: no se repiten en Funciones, que llena 4 columnas de 2', () => {
+  it('ln y log□ están en la calculadora: no se repiten en Funciones, que llena seis columnas de a dos', () => {
     expect(FOLDED_FUNCTIONS.map((k) => k.name)).not.toContain('ln')
-    expect(FOLDED_FUNCTIONS.length).toBe(8)
+    expect(FOLDED_FUNCTIONS.length).toBe(FOLDED_ROW)
+  })
+
+  it('el teclado completo no reserva la tecla «Funciones»: la fila de cola se llena con seis teclas', () => {
+    const keys = smartKeys({ vars: ['x', 'y'], leads: ['f(x)=', 'f(y)='], full: true })
+    expect((keys.length - MAIN_KEYS) % COLUMNS).toBe(0)
+    expect(keys.slice(MAIN_KEYS).map((k) => k.tex).slice(0, 4)).toEqual(['(', ')', '\\leftarrow', '\\rightarrow'])
   })
 
   it('Graficar · plano: las teclas donde se pidieron', () => {
@@ -135,6 +141,9 @@ describe('un solo teclado, sin huecos', () => {
     expect(keys.length - MAIN_KEYS).toBe(4)
     expect(foldedKeys(keys, extras).map((k) => k.name)).toContain('límite')
     expect(foldedKeys(keys, extras).map((k) => k.name)).not.toContain('integral')
+    // Con las de la operación, las funciones se completan de a parejas (la última fila corta se estira).
+    expect(foldedKeys(keys, extras).length % 2).toBe(0)
+    expect(foldedKeys(graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])).length).toBe(FOLDED_ROW)
   })
 
   it('la tecla del nombre muestra «g(x)» y escribe «g(x)=»', () => {

@@ -60,6 +60,9 @@ export const FUNCTIONS: Key[] = [
   fn('tan'), fn('arctan'),
   fn('ln'), { tex: '\\log_{\\square}', name: 'logaritmo en base', insert: '\\log_{#?}\\left(#0\\right)' },
   fn('sec'), fn('csc'),
+  // Dos parejas más para que las plegadas llenen la fila de seis columnas: la recíproca que faltaba y las hiperbólicas.
+  fn('cot'), fn('tanh'),
+  fn('sinh'), fn('cosh'),
 ]
 
 /** La tecla que escribe el lado izquierdo: muestra «g(x)» y escribe «g(x)=». Crea el hábito de nombrar la función. */
@@ -98,6 +101,8 @@ export interface KeyContext {
   several?: boolean
   /** Teclas propias de la operación (∫, d/dx, matriz…): si quedan huecos arriba van ahí; las demás, en Funciones. */
   extras?: Key[]
+  /** El teclado completo (fijo en el panel de Graficar): sin la tecla «Funciones», cuyas dos celdas se rellenan. */
+  full?: boolean
 }
 
 /**
@@ -106,14 +111,16 @@ export interface KeyContext {
  * a la derecha ln y log□, fracción y potencia, cuadrado y raíz; la quinta fila con π, e, las variables, |□| y eˣ.
  * Después, la fila de Funciones con los paréntesis y las flechas. Los huecos cambian con el contexto; la forma, nunca.
  */
-export function smartKeys({ vars = [], leads = [], several = false, extras = [] }: KeyContext = {}): Key[] {
+export function smartKeys({ vars = [], leads = [], several = false, extras = [], full = false }: KeyContext = {}): Key[] {
   const [names, moreNames] = two([...leads.map(leadKey), ...extras], FILL.slice(0, 2))
   const [letters, moreLetters] = two(vars.map(variableKey), FILL.slice(2))
   // Lo que no cabe (más de dos nombres o variables) sigue en filas completas tras la de Funciones;
   // las teclas de la operación que no cupieron van a Funciones (`foldedKeys`).
   const tail = [OPEN, CLOSE, BACK, NEXT, ...moreNames.filter((k) => k.command === 'lead'), ...moreLetters]
   const used = new Set([...names, ...letters, ...tail].map((k) => k.name))
-  while ((tail.length - (COLUMNS - 2)) % COLUMNS) {
+  // La tecla «Funciones» ocupa dos celdas de la primera fila de cola; en el teclado completo no está.
+  const reserved = full ? 0 : 2
+  while ((tail.length - (COLUMNS - reserved)) % COLUMNS) {
     const k = FILL.find((f) => !used.has(f.name)) ?? FILL[tail.length % FILL.length]
     used.add(k.name)
     tail.push(k)
@@ -128,10 +135,25 @@ export function smartKeys({ vars = [], leads = [], several = false, extras = [] 
   ]
 }
 
-/** Lo que se pliega en «Funciones»: las funciones y las teclas de la operación que no cupieron arriba. */
+/** Repuestos para completar la última fila de funciones (si no están ya a la vista). */
+const SPARE: Key[] = [...FILL, { tex: '\\infty', name: 'infinito', insert: '\\infty' }, OPEN, CLOSE]
+
+/** Funciones plegadas por fila: seis parejas, alineadas con las seis columnas de la calculadora. */
+export const FOLDED_ROW = COLUMNS * 2
+
+/** Lo que se pliega en «Funciones»: las funciones y las teclas de la operación que no cupieron arriba,
+    completado con repuestos hacia la fila llena (al menos la pareja completa; si aun así la última fila queda
+    corta, sus parejas se estiran: ningún teclado deja celdas vacías). */
 export const foldedKeys = (keys: Key[], extras: Key[] = []): Key[] => {
   const shown = new Set(keys.map((k) => k.name))
-  return [...FOLDED_FUNCTIONS, ...extras.filter((k) => !shown.has(k.name))]
+  const out = [...FOLDED_FUNCTIONS, ...extras.filter((k) => !shown.has(k.name))]
+  for (const k of SPARE) {
+    if (out.length % FOLDED_ROW === 0) break
+    // Sin repuestos para llenar la fila, basta con cerrar la pareja (la fila corta se estira en CSS).
+    if (out.length % 2 === 0 && SPARE.filter((s) => !shown.has(s.name) && !out.some((o) => o.name === s.name)).length < FOLDED_ROW - (out.length % FOLDED_ROW)) break
+    if (!shown.has(k.name) && !out.some((o) => o.name === k.name)) out.push(k)
+  }
+  return out
 }
 
 /** Las teclas de una respuesta: un número, varios valores, una expresión o una función con su nombre. */
@@ -151,11 +173,14 @@ interface Props {
   nudge?: boolean
   /** Teclas de la operación que no cupieron arriba: se pliegan en «Funciones», tras las funciones. */
   extras?: Key[]
+  /** Completo: las funciones siempre a la vista y sin la tecla «Funciones» (las teclas vienen de `smartKeys({ full })`). */
+  full?: boolean
 }
 
-export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false, extras = [] }: Props) {
+export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false, extras = [], full = false }: Props) {
   const id = useId()
-  const [more, setMore] = useState(false)
+  const [open, setMore] = useState(false)
+  const more = full || open
 
   const pad = useRef<HTMLDivElement>(null)
   const current = useRef<HTMLButtonElement | null>(null)
@@ -214,9 +239,11 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     <div className="keypad" role="toolbar" aria-label={label} ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
       <div className="keypad-main">{keys.slice(0, MAIN_KEYS).map(button)}</div>
       <div className="keypad-extra">
-        <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} aria-label={more ? 'Ocultar funciones' : 'Funciones'} onClick={() => setMore((m) => !m)}>
-          {more ? 'Ocultar' : 'Funciones'}
-        </button>
+        {!full && (
+          <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} aria-label={more ? 'Ocultar funciones' : 'Funciones'} onClick={() => setMore((m) => !m)}>
+            {more ? 'Ocultar' : 'Funciones'}
+          </button>
+        )}
         {keys.slice(MAIN_KEYS).map(button)}
       </div>
       <div id={id} className="keypad-functions" hidden={!more}>

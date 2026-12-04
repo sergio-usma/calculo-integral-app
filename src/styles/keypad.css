@@ -29,11 +29,15 @@
 @media (max-width: 479px) { .mathfield math-field { font-size: 30px; min-height: 84px; } .mf-screen { grid-template-rows: minmax(96px, auto) auto; } }
 
 /* ------------------------------------------------------------------ teclas */
-.keypad { display: grid; gap: 6px; }
+.keypad { display: grid; gap: 6px; container-type: inline-size; }
 .keypad-main, .keypad-extra { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-/* Funciones plegadas: cada columna es una pareja (la función arriba, su inversa abajo). Ninguna tecla baja
-   de 66 px de ancho, lo que pide «arcsin» a 18 px: si no caben todas, las parejas siguen en otro renglón. */
-.keypad-functions { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+/* Funciones plegadas: cada columna es una pareja (la función arriba, su inversa abajo). Seis parejas por fila, en las mismas seis columnas de la calculadora (las funciones se completan hasta llenar la
+   fila: `foldedKeys`). En un teclado angosto, donde un sexto bajaría de unos 60 px («arccos» quedaría apretado), tres parejas por fila. */
+.keypad-functions { --kp-gap: 6px; --kp-cols: 6; display: flex; flex-wrap: wrap; gap: var(--kp-gap); }
+@container (max-width: 380px) { .keypad-functions { --kp-cols: 3; } }
+/* Una fila llena mide justo las columnas de la calculadora; una última fila corta (teclas de la operación de más)
+   estira sus parejas hasta el borde. */
+.keypad-functions > .keypad-pair { flex: 1 1 calc((100% - (var(--kp-cols) - 1) * var(--kp-gap)) / var(--kp-cols)); }
 .keypad-pair { display: grid; grid-template-rows: repeat(2, minmax(48px, auto)); gap: 6px; min-width: 0; }
 .keypad-functions[hidden] { display: none; }
 .keypad-extra > .key-wide { grid-column: span 2; }
@@ -89,13 +93,14 @@ html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
   }
   .keypad-dock.is-sheet::after { display: none; }
   .keypad-dock.is-sheet .keypad-dock-head { min-height: 40px; margin-bottom: 2px; }
-  .keypad-dock.is-sheet .keypad { flex: 1; min-height: 0; grid-template-rows: 5fr 1fr; gap: 5px; }
-  .keypad-dock.is-sheet .keypad:has(.keypad-functions:not([hidden])) { grid-template-rows: 5fr 1fr 2fr; }
-  .keypad-dock.is-sheet :is(.keypad-main, .keypad-extra, .keypad-functions) { gap: 5px; }
-  .keypad-dock.is-sheet .keypad-functions { grid-auto-rows: 1fr; }
+  /* minmax(0, …): las filas se reparten el alto de la hoja, no el alto natural de las teclas (que no cabría). */
+  .keypad-dock.is-sheet .keypad { flex: 1; min-height: 0; grid-template-rows: minmax(0, 5fr) minmax(0, 1fr); gap: 5px; }
+  .keypad-dock.is-sheet .keypad:has(.keypad-functions:not([hidden])) { grid-template-rows: minmax(0, 5fr) minmax(0, 1fr) minmax(0, 2fr); }
+  .keypad-dock.is-sheet :is(.keypad-main, .keypad-extra, .keypad-functions) { gap: 5px; --kp-gap: 5px; }
+  .keypad-dock.is-sheet .keypad-functions { align-content: stretch; }
   .keypad-dock.is-sheet .keypad-pair { grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .keypad-dock.is-sheet .keypad-main { grid-auto-rows: 1fr; }
-  .keypad-dock.is-sheet .key-math { min-height: 0; }
+  .keypad-dock.is-sheet .key-math { min-height: 0; padding-block: 0; }
   body:has(.keypad-dock.is-sheet) main { padding-right: calc(min(50vw, 460px) + 16px); }
   /* En la mitad que queda no cabe la columna del margen: el porqué pasa encima del trabajo, como en el celular. */
   body:has(.keypad-dock.is-sheet) .solve-row { flex-direction: column; align-items: stretch; gap: 8px; }

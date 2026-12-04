@@ -137,9 +137,10 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     box.style.setProperty('--mf-size', `${size}px`)
   }
   useEffect(() => {
-    if (!fit || !root.current) return
+    if (!fit || !host.current) return
+    // Se observa la pantalla (en Graficar el envoltorio es `display: contents` y no tiene caja propia).
     const watch = new ResizeObserver(() => handlers.current.fit())
-    watch.observe(root.current)
+    watch.observe(host.current)
     return () => watch.disconnect()
   }, [fit])
 
@@ -176,13 +177,14 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
 
   // Se acepta sin él; la tecla del nombre queda marcada con el resaltador, sin interrumpir con un aviso.
   const forgot = !!lead && leadPref && !!value.trim() && !leadOf(value)
-  const keys = smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several, extras })
+  const home = kp?.home ?? null
+  // En el sitio fijo del panel el teclado va completo: las funciones siempre a la vista, sin la tecla «Funciones».
+  const keys = smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several, extras, full: !!home })
   const withPad = !disabled && keypad
 
   // Pedir el teclado compartido (o, sin proveedor, dibujar uno propio como antes).
   // En computador, «Graficar» le da al teclado un sitio fijo al pie del panel: ahí se abre y ahí se queda.
-  const home = kp?.home ?? null
-  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: home ?? slot.current, pinned: !!home, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
+  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: home ?? slot.current, pinned: !!home, full: !!home, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
   handlers.current.open = () => {
     if (kp && withPad && root.current) kp.attach(request())
   }

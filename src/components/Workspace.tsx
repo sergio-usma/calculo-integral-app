@@ -35,6 +35,7 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
   const stageRef = useRef<HTMLDivElement>(null)
   const wsRef = useRef<HTMLDivElement>(null)
   const keysRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const kp = useKeypad()
   const setHome = kp?.setHome
   const close = kp?.close
@@ -51,12 +52,22 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
       wsRef.current?.classList.toggle('ws-keyed', want)
       close()
       setHome(want ? keysRef.current : null)
+      // Las teclas se traen ya: el teclado fijo está desde que carga la página, sin esperar un rato libre.
+      if (want) void import('./Keypad')
     }
     check()
+    // Las dos columnas las decide una consulta de contenedor: al cargar los estilos (o al cambiar el ancho) el
+    // dibujo pasa a `sticky` sin cambiar de tamaño, y eso no lo ve el ResizeObserver. La transición mínima de
+    // `outline-offset` que CSS cambia en ese mismo momento avisa del cambio (`transitionrun`).
     const watch = new ResizeObserver(check)
     watch.observe(stage)
+    if (wsRef.current) watch.observe(wsRef.current)
+    stage.addEventListener('transitionrun', check)
+    window.addEventListener('resize', check)
     return () => {
       watch.disconnect()
+      stage.removeEventListener('transitionrun', check)
+      window.removeEventListener('resize', check)
       wsRef.current?.classList.remove('ws-keyed')
       if (on) {
         close()
@@ -73,17 +84,37 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
     const watch = new ResizeObserver(() => wsRef.current?.style.setProperty('--stage-h', `${Math.round(el.offsetHeight)}px`))
     watch.observe(el)
     // Tope de la mesa en computador: 90vh y lo que deja la ventana bajo el título y las pestañas, para ver todo sin
-    // desplazarse. Se mide desde el comienzo de la página (no desde donde esté el scroll).
+    // desplazarse (se mide desde el comienzo de la página, no desde donde esté el scroll). Con el teclado fijo, si
+    // el panel no cabe, las teclas se encogen (de 44 a 38 px, ocho filas); si ni así cabe bajo las pestañas, el tope
+    // pasa a ser la ventana bajo la barra superior: al desplazar, el título se va y la mesa queda entera, pegada arriba.
     const cap = () => {
       const ws = wsRef.current
-      if (!ws) return
+      const panel = panelRef.current
+      if (!ws || !panel) return
+      const vh = window.innerHeight
       const top = ws.getBoundingClientRect().top + window.scrollY
-      ws.style.setProperty('--ws-max', `${Math.round(Math.min(window.innerHeight * 0.9, window.innerHeight - top - 12))}px`)
+      let room = Math.min(vh * 0.9, vh - top - 12)
+      if (ws.classList.contains('ws-keyed')) {
+        const ROWS = 8
+        const now = parseFloat(ws.style.getPropertyValue('--key-h')) || 44
+        const size = (limit: number) => Math.max(38, Math.min(44, now - Math.ceil((panel.offsetHeight - limit) / ROWS)))
+        let key = size(room)
+        if (panel.offsetHeight - (now - key) * ROWS > room + 1) {
+          const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 64
+          room = vh - bar - 12
+          key = size(room)
+        }
+        ws.style.setProperty('--key-h', `${key}px`)
+      }
+      ws.style.setProperty('--ws-max', `${Math.round(room)}px`)
     }
     cap()
+    const fit = new ResizeObserver(cap)
+    if (panelRef.current) fit.observe(panelRef.current)
     window.addEventListener('resize', cap)
     return () => {
       watch.disconnect()
+      fit.disconnect()
       window.removeEventListener('resize', cap)
     }
   }, [])
@@ -101,7 +132,7 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
           {/* El cajón de la herramienta abierta: bajo la barra, a todo el ancho del dibujo. */}
           <div className="ws-tray" />
         </div>
-        <div className="ws-panel">
+        <div className="ws-panel" ref={panelRef}>
           {children}
           {match && <div className="ws-keys" ref={keysRef} />}
         </div>

@@ -98,8 +98,9 @@ describe('auditoría móvil: reglas que no deben volver atrás', async () => {
     expect(f).toMatch(/\.tool-pop \{[^}]*position: static/)
   })
 
-  it('las funciones plegadas van de a parejas y ninguna tecla baja de 66 px', () => {
-    expect(css('keypad.css')).toContain('repeat(auto-fill, minmax(66px, 1fr))')
+  it('las funciones plegadas van de a parejas en las seis columnas de la calculadora (tres en angosto), sin huecos', () => {
+    expect(css('keypad.css')).toContain('.keypad-functions { --kp-gap: 6px; --kp-cols: 6; display: flex; flex-wrap: wrap;')
+    expect(css('keypad.css')).toContain('@container (max-width: 380px) { .keypad-functions { --kp-cols: 3; } }')
     expect(css('keypad.css')).not.toContain('--fn-cols')
   })
 
