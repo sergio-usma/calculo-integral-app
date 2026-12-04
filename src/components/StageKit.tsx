@@ -35,8 +35,8 @@ export function ZoomCorner3D({ stage }: { stage: RefObject<Stage3DHandle | null>
   return (
     <>
       <Tool size="sm" icon="again" label="Restablecer la vista" onClick={() => stage.current?.setView('iso-se')} />
-      <Tool size="sm" icon="minus" label="Alejar" onClick={() => stage.current?.zoom(1.25)} />
       <Tool size="sm" icon="plus" label="Acercar" onClick={() => stage.current?.zoom(1 / 1.25)} />
+      <Tool size="sm" icon="minus" label="Alejar" onClick={() => stage.current?.zoom(1.25)} />
       <FullscreenTool size="sm" />
     </>
   )
@@ -48,8 +48,8 @@ export function ZoomCorner2D({ graph, onFit }: { graph: RefObject<GraphHandle | 
     <>
       {onFit && <Tool size="sm" icon="fit" label="Ajustar la vista a las funciones" onClick={onFit} />}
       <Tool size="sm" icon="again" label="Restablecer la vista" onClick={() => graph.current?.reset()} />
-      <Tool size="sm" icon="minus" label="Alejar" onClick={() => graph.current?.zoom(1.4)} />
       <Tool size="sm" icon="plus" label="Acercar" onClick={() => graph.current?.zoom(1 / 1.4)} />
+      <Tool size="sm" icon="minus" label="Alejar" onClick={() => graph.current?.zoom(1.4)} />
       <FullscreenTool size="sm" />
     </>
   )

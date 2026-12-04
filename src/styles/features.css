@@ -294,7 +294,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .res-dl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ws-view > .contour { max-width: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .ws-view > .contour svg { flex: 1; min-height: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: var(--panel); }
-.ws-view > .contour .contour-legend { flex: none; margin: 0; padding-right: calc(min(5vw, 40px) + 20px); }
+.ws-view > .contour .contour-legend { flex: none; margin: 0; padding-right: 64px; }
 .ws-section-body { display: grid; gap: 12px; padding: 4px 0 10px; }
 .ws-panel .nb-details > summary { min-height: 40px; padding: 6px 0; }
 .ws-panel .gs-buttons { margin-top: 0; }
@@ -314,10 +314,10 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .ws-tools { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .ws-tools > * { pointer-events: auto; }
 .tool.tool-sm { width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 11px; }
-/* La esquina va en vertical y crece con la ventana: el 5 % del ancho, sin pasar de 40 px. En el celular queda pequeña
-   y no se come el dibujo. Los botones son cuadrados y el icono escala con ellos. */
-.ws-corner { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; width: min(5vw, 40px); padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: min(1.5vw, 12px); box-sizing: border-box; }
-.ws-corner .tool.tool-sm { width: 100%; min-width: 0; height: auto; aspect-ratio: 1; border-radius: min(1.2vw, 9px); }
+/* La esquina va en vertical, de 40 px de ancho en todo tamaño (borde incluido), con «+» encima de «−».
+   Separada del borde 12 px a la derecha y 11 px abajo. Los botones son cuadrados y el icono escala con ellos. */
+.ws-corner { position: absolute; right: 12px; bottom: 11px; display: flex; flex-direction: column; gap: 2px; width: 40px; padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-sizing: border-box; }
+.ws-corner .tool.tool-sm { width: 100%; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 9px; }
 .ws-corner .tool svg { width: 62%; height: 62%; }
 .ws-corner .tool-wrap { display: flex; }
 
@@ -417,7 +417,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .graph svg, .ws-view .contour svg, .s3d { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .graph svg text { pointer-events: none; }
 /* La leyenda no queda bajo los botones de la esquina. */
-.ws-view .graph-legend { justify-content: flex-start; padding-right: calc(min(5vw, 40px) + 20px); }
+.ws-view .graph-legend { justify-content: flex-start; padding-right: 64px; }
 /* Celular en pantallas bajas: el dibujo cede sitio al teclado. */
 @media (max-height: 700px) and (max-width: 979px) { .ws-view { height: clamp(220px, 36vh, 300px); } }
 .ws-stage:fullscreen { padding: 12px; background: var(--bg); height: 100dvh; max-height: none; }
