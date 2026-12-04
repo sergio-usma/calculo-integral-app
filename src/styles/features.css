@@ -345,11 +345,23 @@ label.gp-handle { cursor: default; }
   .ws-stage { position: sticky; top: min(calc(var(--topbar-h) + 2px), calc(100dvh - var(--stage-h, 0px) - 8px)); z-index: 5; background: transparent; padding-top: 4px; }
   .ws-view { flex: none; height: max(420px, 70dvh); }
   .ws-panel { padding-left: 24px; border-left: 2px solid var(--border); }
-  /* Con el teclado fijo (Graficar · Plano): el panel mide lo mismo que el dibujo, como una calculadora; las
-     funciones arriba y el teclado estático al pie, del ancho del panel (no flota sobre las funciones). */
-  .ws-keyed .ws-view { height: max(420px, calc(100dvh - var(--topbar-h) - var(--ws-rest, 92px))); }
-  .ws-keyed .ws-panel { display: flex; flex-direction: column; min-height: var(--stage-h, auto); }
-  .ws-keyed .ws-keys { margin-top: auto; padding-top: 10px; }
+  /* Con el teclado fijo (Graficar · Plano): el panel manda la altura —cabecera, funciones y, justo debajo, el
+     teclado con el alto del desplegado— y el dibujo la sigue, así los dos terminan a la par. Tope: 90vh y lo que
+     queda de ventana bajo las pestañas (`--ws-max`, Workspace), para ver todo sin desplazarse; con muchas
+     funciones el dibujo se queda en el tope y la página crece. */
+  .ws-keyed { align-items: stretch; }
+  .ws-keyed .ws-stage { max-height: var(--ws-max, none); padding-bottom: 0; }
+  .ws-keyed .ws-view { flex: 1 1 0; height: auto; min-height: 420px; }
+  .ws-keyed .ws-panel { display: flex; flex-direction: column; padding-top: 4px; }
+  .ws-keyed .ws-keys { padding-top: 12px; }
+  /* Filas más bajas junto al teclado fijo (letra de hasta 30 px, que sigue achicándose sola): el panel entero cabe. */
+  .ws-keyed .ws-section { padding-bottom: 0; }
+  .ws-keyed .gi-rows { margin-bottom: 0; }
+  .ws-keyed .gi-field .mathfield { --mf-max: 30px; }
+  .ws-keyed .gi-field .mf-screen { grid-template-rows: minmax(64px, auto) auto; }
+  .ws-keyed .gi-field .mathfield math-field { min-height: 52px; }
+  /* «Funciones» plegado conserva su sitio: abrirlo o cerrarlo no mueve ni deforma nada. */
+  .ws-keys .keypad-functions[hidden] { display: grid; visibility: hidden; }
   .ws-keys .keypad-dock.is-pinned { max-width: none; margin: 0; padding: 8px; animation: none; }
   /* Teclas de 44 px (la zona táctil mínima): con «Funciones» desplegado el teclado entero cabe junto a dos filas. */
   .ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-extra, .keypad-functions, .keypad-pair) { gap: 5px; }
@@ -359,6 +371,17 @@ label.gp-handle { cursor: default; }
   .ws-keyed .mathfield.has-keypad .mf-screen { border-color: var(--mod-solid); }
 }
 .ws-keys:empty { display: none; }
+/* Ventanas bajas (portátil de 800 px): teclas de 40 px y filas de 56 para que la mesa quepa bajo las pestañas. */
+@media (max-height: 820px) {
+  .ws-keys .key-math { min-height: 40px; }
+  .ws-keys .keypad-pair { grid-template-rows: repeat(2, minmax(40px, auto)); }
+  .ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-extra, .keypad-functions, .keypad-pair) { gap: 4px; }
+  .ws-keyed .gi-field .mf-screen { grid-template-rows: minmax(56px, auto) auto; }
+  .ws-keyed .gi-field .mathfield math-field { min-height: 46px; }
+  .ws-keyed .gi-field .mathfield { --mf-max: 28px; }
+  .ws-keyed .gi-field .mf-host { padding-block: 0; }
+  .ws-keyed .ws-section { gap: 8px; }
+}
 
 /* Sobre el dibujo solo queda la esquina: acercar, alejar, restablecer y pantalla completa. */
 .ws-tools { position: absolute; inset: 0; z-index: 4; pointer-events: none; }

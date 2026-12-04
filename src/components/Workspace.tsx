@@ -72,7 +72,20 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
     // En la mesa entera: el panel también lo lee, para medir lo mismo que el dibujo.
     const watch = new ResizeObserver(() => wsRef.current?.style.setProperty('--stage-h', `${Math.round(el.offsetHeight)}px`))
     watch.observe(el)
-    return () => watch.disconnect()
+    // Tope de la mesa en computador: 90vh y lo que deja la ventana bajo el título y las pestañas, para ver todo sin
+    // desplazarse. Se mide desde el comienzo de la página (no desde donde esté el scroll).
+    const cap = () => {
+      const ws = wsRef.current
+      if (!ws) return
+      const top = ws.getBoundingClientRect().top + window.scrollY
+      ws.style.setProperty('--ws-max', `${Math.round(Math.min(window.innerHeight * 0.9, window.innerHeight - top - 12))}px`)
+    }
+    cap()
+    window.addEventListener('resize', cap)
+    return () => {
+      watch.disconnect()
+      window.removeEventListener('resize', cap)
+    }
   }, [])
   return (
     <>
