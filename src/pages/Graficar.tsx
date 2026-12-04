@@ -9,7 +9,7 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
 import type { IconName } from '../components/Icon'
-import { ElementsSelector, Switch, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { ElementsSelector, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { paint } from '../components/paint'
 import { fmtNum } from '../engine/util'
@@ -117,6 +117,19 @@ export function Graficar() {
       </div>
     </div>
   )
+}
+
+/** Qué se corta en un punto, en palabras (para el lector de pantalla y el globo) y en notación (lo que se ve). */
+type Meet = { kind: string; of: string[]; onAxis?: boolean }
+/** La letra de la curva k (1, 2…): la que trae su fila o la que le toca en orden. */
+const letterOf = (latex: string | undefined, k: number) => nameOf(latex ?? '') ?? NAMES[k - 1] ?? `y_{${k}}`
+const meet = (p: Meet) =>
+  p.kind === 'corte' ? `Corte de ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de ${p.of.join(' y ')} con el eje X`
+const meetTex = (p: Meet) => {
+  const of = p.of.join(' \\cap ')
+  if (p.kind === 'corte') return p.onAxis ? `${of} \\cap \\text{eje}` : of
+  if (p.kind === 'eje y') return p.onAxis ? `${of} \\cap \\text{ejes}` : `${of} \\cap \\text{eje } y`
+  return `${of} \\cap \\text{eje } x`
 }
 
 function PlaneMode() {
@@ -270,17 +283,18 @@ function PlaneMode() {
                 {points.map((p, i) => (
                   <li key={i}>
                     <Tex>{`P_{${i + 1}}=\\left(${num(p.x)},\\ ${num(p.y)}\\right)`}</Tex>
-                    <span className="muted">
-                      {p.kind === 'corte' ? `Corte de las funciones ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de la función ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de la función ${p.of.join(' y ')} con el eje X`}
+                    {/* Qué se corta, en notación: f ∩ g, f ∩ eje x. La frase completa queda para el lector de pantalla. */}
+                    <span className="gp-of" data-tip={meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}>
+                      <Tex>{meetTex({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}</Tex>
+                      <span className="visually-hidden">{meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}</span>
                     </span>
                     {fTop && (
                       <span className="gp-use">
-                        <button type="button" className="btn btn-sm" onClick={() => moveLimit('a', p.x)}>
-                          Usar como <i>a</i>
-                        </button>
-                        <button type="button" className="btn btn-sm" onClick={() => moveLimit('b', p.x)}>
-                          Usar como <i>b</i>
-                        </button>
+                        {(['a', 'b'] as const).map((w) => (
+                          <button key={w} type="button" className="gp-handle" aria-label={`Usar x = ${num(p.x)} como ${w}`} data-tip={`Usar como ${w}`} onClick={() => moveLimit(w, p.x)}>
+                            <i>{w}</i>
+                          </button>
+                        ))}
                       </span>
                     )}
                   </li>
@@ -290,12 +304,27 @@ function PlaneMode() {
               <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
             )}
           </ToolMenu>
-          <ToolMenu icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área">
-            <Switch checked={showArea} onChange={setShowArea}>
-              Mostrar el área
-            </Switch>
-            <fieldset className="gp-curves">
-              <legend>Arriba</legend>
+          <ToolMenu icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área entre curvas" show={{ on: showArea, onChange: setShowArea, label: showArea ? 'Ocultar el área' : 'Mostrar el área' }}>
+            {/* Arriba y abajo: dos filas de curvas marcadas con una flecha, y a su izquierda el botón que las intercambia. */}
+            <div className="gp-pick">
+              <button
+                type="button"
+                className="pop-icon gp-swap"
+                aria-label="Intercambiar arriba y abajo"
+                data-tip="Intercambiar arriba y abajo"
+                disabled={!fTop || !fBottom}
+                onClick={() => {
+                  if (!fTop || !fBottom) return
+                  setTop(fBottom.n)
+                  setBottom(fTop.n)
+                }}
+              >
+                <Icon name="swap" size={22} />
+              </button>
+            <fieldset className="gp-curves" aria-label="Arriba">
+              <span className="gp-dir" data-tip="Arriba">
+                <Icon name="up" size={18} />
+              </span>
               {funs.map(({ n, c }) => (
                 <button key={n} type="button" className="gp-curve" aria-pressed={fTop?.n === n} onClick={() => setTop(n)}>
                   <i style={{ background: paint(c.color) }} aria-hidden="true" />
@@ -303,11 +332,14 @@ function PlaneMode() {
                 </button>
               ))}
             </fieldset>
-            <fieldset className="gp-curves">
-              <legend>Abajo</legend>
+            <fieldset className="gp-curves" aria-label="Abajo">
+              <span className="gp-dir" data-tip="Abajo">
+                <Icon name="down" size={18} />
+              </span>
               <button type="button" className="gp-curve" aria-pressed={!fBottom} onClick={() => setBottom(0)}>
                 <i className="gp-axis" aria-hidden="true" />
-                El eje X
+                <Tex>{'y=0'}</Tex>
+                <span className="visually-hidden">(el eje X)</span>
               </button>
               {funs
                 .filter(({ n }) => n !== fTop?.n)
@@ -318,19 +350,7 @@ function PlaneMode() {
                   </button>
                 ))}
             </fieldset>
-            {fTop && fBottom && (
-              <button
-                type="button"
-                className="btn btn-with-icon"
-                onClick={() => {
-                  setTop(fBottom.n)
-                  setBottom(fTop.n)
-                }}
-              >
-                <Icon name="again" />
-                <span>Intercambiar arriba y abajo</span>
-              </button>
-            )}
+            </div>
             <div className="gp-limits">
               {(['a', 'b'] as const).map((which) => {
                 const value = which === 'a' ? a : b
@@ -338,7 +358,10 @@ function PlaneMode() {
                 const set = which === 'a' ? setFrom : setTo
                 return (
                   <div key={which} className="gp-limit">
-                    <label htmlFor={`gp-${which}`}>{which === 'a' ? 'Desde' : 'Hasta'} x =</label>
+                    <label htmlFor={`gp-${which}`} className="gp-handle" data-tip={which === 'a' ? 'Desde x =' : 'Hasta x ='}>
+                      <i>{which}</i>
+                      <span className="visually-hidden">{which === 'a' ? 'Desde' : 'Hasta'} x =</span>
+                    </label>
                     <div className="gp-stepper">
                       <IconButton icon="minus" label={`Bajar ${which} en ${num(step)}`} onClick={() => value !== null && moveLimit(which, stepped(value, step, -1))} />
                       <input id={`gp-${which}`} value={text} onChange={(e) => set(e.target.value)} inputMode="decimal" />
@@ -348,18 +371,19 @@ function PlaneMode() {
                 )
               })}
             </div>
-            <p className="ws-hint">Arrastra las asas <i>a</i> y <i>b</i> del dibujo o toca un punto marcado.</p>
             {pairs.length ? (
               <div className="gp-pairs" role="group" aria-label="Entre dos cortes">
-                <span className="muted">Entre los cortes:</span>
+                <span className="gp-pairs-mark" data-tip="Entre dos cortes">
+                  <Icon name="pin" size={18} />
+                </span>
                 {pairs.map(([p, q]) => (
-                  <button key={`${p}-${q}`} type="button" className="btn btn-sm" aria-pressed={a !== null && b !== null && Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6} onClick={() => setLimits(p, q)}>
-                    {num(p)} a {num(q)}
+                  <button key={`${p}-${q}`} type="button" className="btn btn-sm" aria-label={`De ${num(p)} a ${num(q)}`} aria-pressed={a !== null && b !== null && Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6} onClick={() => setLimits(p, q)}>
+                    [{num(p)}, {num(q)}]
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="muted">Estas dos curvas no se cortan dos veces en lo que se ve: mueve o aleja la vista.</p>
+              <p className="muted">No se cortan dos veces en lo que se ve: aleja la vista.</p>
             )}
             {areaProblem || area === null ? (
               <p className="muted" role="status">
@@ -367,7 +391,7 @@ function PlaneMode() {
               </p>
             ) : (
               <p className="res-value" role="status">
-                <span className="muted res-label">Área </span>
+                <span className="muted res-label">A = </span>
                 {num(area)}
               </p>
             )}

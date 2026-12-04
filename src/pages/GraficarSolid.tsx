@@ -1,5 +1,6 @@
 /* Graficar › Sólido de revolución: una región entre dos curvas cualesquiera, girada sobre el eje que se elija. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Vector2 } from 'three'
 import { Graph } from '../components/Graph'
 import type { GraphHandle } from '../components/Graph'
@@ -13,7 +14,7 @@ import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner2D, ZoomCorner3D } from '../components/StageKit'
 import { Tex } from '../components/Tex'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { ElementsSelector, Slider, StageMessage, Switch, Tool, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
+import { ElementsSelector, IconChoice, IconToggle, Slider, StageMessage, Swatch, Tool, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
@@ -33,10 +34,10 @@ const METHOD: Record<MethodName, { name: string; element: string; many: string }
   capas: { name: 'Capas cilíndricas', element: 'una capa', many: 'capas' },
 }
 
-const COLORS: [Colors, string][] = [
-  ['partes', 'Por superficie'],
-  ['fondo', 'Por distancia al eje'],
-  ['uno', 'Un color'],
+const COLORS: [Colors, string, ReactNode][] = [
+  ['partes', 'Color por superficie', <Swatch key="p" kind="parts" />],
+  ['fondo', 'Color por distancia al eje', <Swatch key="f" kind="depth" />],
+  ['uno', 'Un solo color', <Swatch key="u" kind="flat" />],
 ]
 
 const AXES: [AxisSpec['kind'], string][] = [
@@ -282,44 +283,35 @@ export function SolidMode() {
         <>
           {tab === '3d' && (
             <>
-              <ToolMenu icon="cube" label="Aspecto del sólido" pressed={view.show.solid} title="Sólido">
-                <Switch checked={view.show.solid} onChange={(on) => show({ solid: on })}>
-                  Mostrar el sólido
-                </Switch>
-                <Switch checked={view.show.region} onChange={(on) => show({ region: on })}>
-                  Mostrar la región plana dentro del dibujo
-                </Switch>
-                <div className="seg" role="group" aria-label="Colores del sólido">
-                  {COLORS.map(([mode, text]) => (
-                    <button key={mode} type="button" className={view.colors === mode ? 'seg-b on' : 'seg-b'} aria-pressed={view.colors === mode} onClick={() => set({ colors: mode })}>
-                      {text}
-                    </button>
-                  ))}
+              <ToolMenu icon="cube" label="Aspecto del sólido" pressed={view.show.solid} title="Aspecto del sólido" show={{ on: view.show.solid, onChange: (on) => show({ solid: on }), label: view.show.solid ? 'Ocultar el sólido' : 'Mostrar el sólido' }}>
+                <div className="pop-row">
+                  <IconToggle icon="shape" label="La región plana dentro del dibujo" pressed={view.show.region} onChange={(on) => show({ region: on })} />
+                  <IconChoice label="Colores del sólido" value={view.colors} options={COLORS} onChange={(mode) => set({ colors: mode })} />
+                  <IconToggle icon="axesOff" label="Solo el sólido, sin ejes" pressed={view.pure} onChange={(on) => set({ pure: on, angle: 360, show: { ...view.show, solid: true } })} />
                 </div>
-                <Switch checked={view.pure} onChange={(on) => set({ pure: on, angle: 360, show: { ...view.show, solid: true } })}>
-                  Solo el sólido, sin ejes
-                </Switch>
               </ToolMenu>
               <Tool icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
-              <ToolMenu icon="again" label="Ángulo girado" title="Ángulo del giro">
-                <Slider label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
-                <button type="button" className="btn btn-with-icon" onClick={trace}>
-                  <Icon name="again" />
-                  <span>Trazar el giro desde cero</span>
-                </button>
+              <ToolMenu
+                icon="again"
+                label="Ángulo girado"
+                title="Ángulo del giro"
+                actions={
+                  <button type="button" className="pop-icon" aria-label="Trazar el giro desde cero" data-tip="Trazar el giro desde cero" onClick={trace}>
+                    <Icon name="retrace" size={22} />
+                  </button>
+                }
+              >
+                <Slider icon="again" label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
               </ToolMenu>
               <ToolMenu icon="layers" label={`Separar las ${info!.many}`} title={`Separar las ${info!.many}`}>
-                <Slider label="Separación" value={view.gap} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+                <Slider icon="layers" label="Separación" value={view.gap} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
               </ToolMenu>
             </>
           )}
-          <ToolMenu icon="ring" label="Elemento de integración" pressed={view.show.element} title={`Un elemento: ${info!.element}`}>
-            <Switch checked={view.show.element} onChange={(on) => show({ element: on })}>
-              Mostrar {info!.element}
-            </Switch>
-            <Slider label="Posición" value={view.pos} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pos: v, pure: false, show: { ...view.show, element: true } })} />
+          <ToolMenu icon="ring" label="Elemento de integración" pressed={view.show.element} title={`Un elemento: ${info!.element}`} show={{ on: view.show.element, onChange: (on) => show({ element: on }), label: `${view.show.element ? 'Ocultar' : 'Mostrar'} ${info!.element}` }}>
+            <Slider icon="pin" label="Posición del elemento" value={view.pos} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pos: v, pure: false, show: { ...view.show, element: true } })} />
             {tab === '3d' && (
-              <Slider label="Sacarlo del sólido" value={view.pull} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pull: v, pure: false, show: { ...view.show, element: true } })} />
+              <Slider icon="expand" label="Sacarlo del sólido" value={view.pull} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pull: v, pure: false, show: { ...view.show, element: true } })} />
             )}
           </ToolMenu>
         </>

@@ -8,7 +8,7 @@ import { Stage3D } from '../components/Stage3D'
 import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { FullscreenTool, Slider, StageMessage, Switch, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
+import { FullscreenTool, IconChoice, IconToggle, Slider, StageMessage, Swatch, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { fn2, numberFrom } from '../graph/expressions'
@@ -100,29 +100,28 @@ export function SurfaceMode() {
           {tab === '3d' && (
             <>
               <ToolMenu icon="palette" label="Aspecto" title="Aspecto">
-                <div className="seg" role="group" aria-label="Color de la superficie">
-                  <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
-                    Color por altura
-                  </button>
-                  <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
-                    Un color
-                  </button>
+                <div className="pop-row">
+                  <IconChoice
+                    label="Color de la superficie"
+                    value={colors}
+                    options={[
+                      ['altura', 'Color por altura', <Swatch key="a" kind="height" />],
+                      ['uno', 'Un solo color', <Swatch key="u" kind="flat" />],
+                    ]}
+                    onChange={setColors}
+                  />
+                  <IconToggle icon="grid" label="Líneas de la rejilla" pressed={wire} onChange={setWire} />
                 </div>
-                <Switch checked={wire} onChange={setWire}>
-                  Líneas de la rejilla
-                </Switch>
               </ToolMenu>
               <ToolMenu icon="settings" label="Calidad del dibujo" title="Calidad">
-                <Slider label="Resolución" value={resolution} min={24} max={160} step={8} format={(v) => `${v} × ${v}`} onChange={setResolution} />
+                <Slider icon="grid" label="Resolución" value={resolution} min={24} max={160} step={8} format={(v) => `${v} × ${v}`} onChange={setResolution} />
               </ToolMenu>
             </>
           )}
-          <ToolMenu icon="layers" label="Plano de corte" pressed={cutOn} title="Plano de corte">
-            <Switch checked={cutOn} onChange={setCutOn}>
-              Mostrar el plano de corte
-            </Switch>
+          <ToolMenu icon="layers" label="Plano de corte" pressed={cutOn} title="Plano de corte" show={{ on: cutOn, onChange: setCutOn, label: cutOn ? 'Ocultar el plano de corte' : 'Mostrar el plano de corte' }}>
             <Slider
-              label="Altura del plano z ="
+              glyph="z"
+              label="Altura del plano de corte"
               value={level}
               min={range![0]}
               max={range![1]}

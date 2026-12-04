@@ -172,6 +172,19 @@ const PATHS = {
       <path d="m4 4 16 16" />
     </>
   ),
+  eye: (
+    <>
+      <path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  /* Intercambiar arriba y abajo. */
+  swap: <path d="M8 20V5M4 9l4-4 4 4M16 4v15m-4-4 4 4 4-4" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  /* Sin ejes: los tres ejes, tachados. */
+  axesOff: <path d="M6 18V4M6 18h14M6 18l-3.500 3.500M3 3l18 18" />,
+  /* Volver a empezar el giro: una vuelta con su punta. */
+  retrace: <path d="M4 12a8 8 0 1 0 2.300-5.600M4 4v4.500h4.500" />,
   download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
   printer: (
     <>

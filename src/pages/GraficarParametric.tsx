@@ -8,7 +8,7 @@ import { Stage3D } from '../components/Stage3D'
 import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { StageMessage, Tools, ToolMenu, Workspace, WsSection } from '../components/Workspace'
+import { IconChoice, StageMessage, Swatch, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { compileLatex, numberFrom } from '../graph/expressions'
@@ -136,14 +136,15 @@ export function ParametricMode() {
       dock={
         kind === 'superficie' ? (
           <ToolMenu icon="palette" label="Aspecto" title="Aspecto">
-            <div className="seg" role="group" aria-label="Color de la superficie">
-              <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
-                Color por altura
-              </button>
-              <button type="button" className={colors === 'uno' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'uno'} onClick={() => setColors('uno')}>
-                Un color
-              </button>
-            </div>
+            <IconChoice
+            label="Color de la superficie"
+            value={colors}
+            options={[
+              ['altura', 'Color por altura', <Swatch key="a" kind="height" />],
+              ['uno', 'Un solo color', <Swatch key="u" kind="flat" />],
+            ]}
+            onChange={setColors}
+              />
           </ToolMenu>
         ) : undefined
       }

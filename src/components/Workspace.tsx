@@ -113,7 +113,7 @@ function Tip({ host }: { host: { current: HTMLElement | null } }) {
     const target = (e: Event) => (e.target as Element | null)?.closest?.('[data-tip]') as HTMLElement | null
     const place = (on: HTMLElement) => {
       const text = on.dataset.tip
-      if (!text || on.closest('.tool-pop')) return
+      if (!text) return
       el.textContent = text
       el.hidden = false
       const r = on.getBoundingClientRect()
@@ -297,9 +297,12 @@ export function Tool({ icon, label, pressed, onClick, disabled, badge, size }: T
 }
 
 interface MenuProps extends Omit<ToolProps, 'onClick'> {
+  /** Nombre del cajón para los lectores de pantalla (no se escribe: el botón marcado en la barra ya lo dice). */
   title?: string
-  /** Botones de icono para la cabecera del cajón, antes de la × (por ejemplo, descargar). */
+  /** Botones de icono para la esquina del cajón, antes de la × (por ejemplo, descargar). */
   actions?: ReactNode
+  /** El ojo de la esquina: mostrar u ocultar en el dibujo lo que el cajón ajusta. */
+  show?: { on: boolean; onChange: (on: boolean) => void; label: string }
   children: ReactNode
 }
 
@@ -307,7 +310,7 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
  * Un botón que abre un cajón con controles bajo la barra: el dibujo queda entero a la vista mientras se mueve un deslizador.
  * Se cierra con «Cerrar», con Escape, al tocar fuera de la mesa o al abrir otro; solo hay uno abierto.
  */
-export function ToolMenu({ title, actions, children, ...tool }: MenuProps) {
+export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
@@ -366,24 +369,47 @@ export function ToolMenu({ title, actions, children, ...tool }: MenuProps) {
         host &&
         createPortal(
           <div className="tool-pop" role="group" aria-label={title ?? tool.label} ref={pop}>
-            <div className="tool-pop-head">
-              <h3 className="tool-pop-title">
-                <Icon name={tool.icon} size={20} />
-                {title ?? tool.label}
-              </h3>
-              <div className="tool-pop-actions">
-                {actions}
-                <button type="button" className="pop-icon tool-pop-close" aria-label="Cerrar" title="Cerrar (Esc)" onClick={() => close(true)}>
-                  <Icon name="close" size={22} />
-                </button>
-              </div>
-            </div>
+            {/* Sin cabecera: el contenido ocupa todo el ancho y la esquina derecha lleva el ojo, las acciones y la ×. */}
             <div className="tool-pop-body">{children}</div>
+            <div className="tool-pop-actions">
+              {show && <IconToggle icon={show.on ? 'eye' : 'eyeOff'} label={show.label} pressed={show.on} onChange={show.onChange} />}
+              {actions}
+              <button type="button" className="pop-icon tool-pop-close" aria-label="Cerrar" data-tip="Cerrar (Esc)" onClick={() => close(true)}>
+                <Icon name="close" size={22} />
+              </button>
+            </div>
           </div>,
           host,
         )}
     </span>
   )
+}
+
+/** Un interruptor de icono para un cajón: el estado se ve en el relleno, el nombre en el globo. */
+export function IconToggle({ icon, label, pressed, onChange }: { icon: IconName; label: string; pressed: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" className="pop-icon pop-toggle" aria-pressed={pressed} aria-label={label} data-tip={label} onClick={() => onChange(!pressed)}>
+      <Icon name={icon} size={22} />
+    </button>
+  )
+}
+
+/** Una elección entre pocas opciones dibujadas (muestras de color, iconos): una fila de botones, la marcada rellena. */
+export function IconChoice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, ReactNode][]; onChange: (v: T) => void }) {
+  return (
+    <div className="pop-choice" role="group" aria-label={label}>
+      {options.map(([id, text, art]) => (
+        <button key={id} type="button" className="pop-icon" aria-pressed={value === id} aria-label={text} data-tip={text} onClick={() => onChange(id)}>
+          {art}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Una muestra de color para elegir cómo se pinta: por partes, por distancia (degradado), por altura o de un color. */
+export function Swatch({ kind }: { kind: 'parts' | 'depth' | 'height' | 'flat' }) {
+  return <span className={`swatch swatch-${kind}`} aria-hidden="true" />
 }
 
 /** Un interruptor grande dentro de un cajón. */
@@ -455,12 +481,28 @@ interface SliderProps {
   onChange: (v: number) => void
   /** Cómo se escribe el valor («45°», «30 %»). */
   format?: (v: number) => string
+  /** En una sola fila con un icono (o una letra, como «z») en lugar de la etiqueta escrita, que pasa al globo. */
+  icon?: IconName
+  glyph?: string
 }
 
 /** Un deslizador con − y + a los lados: se mueve arrastrando, con un toque por paso o manteniendo pulsado. */
-export function Slider({ label, value, min, max, step = 1, onChange, format = String }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, onChange, format = String, icon, glyph }: SliderProps) {
   const id = useId()
   const move = (dir: 1 | -1) => onChange(clamp(snap(value + dir * step, step, min), min, max))
+  if (icon || glyph)
+    return (
+      <div className="ws-slider ws-slider-line">
+        <label htmlFor={id} className="ws-slider-mark" data-tip={label}>
+          {icon ? <Icon name={icon} size={22} /> : <i aria-hidden="true">{glyph}</i>}
+          <span className="visually-hidden">{label}</span>
+        </label>
+        <HoldButton icon="minus" label={`Bajar ${label.toLowerCase()}`} onStep={() => move(-1)} disabled={value <= min} />
+        <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={format(value)} onChange={(e) => onChange(Number(e.target.value))} />
+        <HoldButton icon="plus" label={`Subir ${label.toLowerCase()}`} onStep={() => move(1)} disabled={value >= max} />
+        <b className="ws-control-value">{format(value)}</b>
+      </div>
+    )
   return (
     <div className="ws-control ws-slider">
       <span className="ws-control-head">

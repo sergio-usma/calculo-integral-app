@@ -9,7 +9,7 @@ import type { Stage3DHandle } from './Stage3D'
 import { ViewGlyph } from './ViewGlyph'
 import { FullscreenTool, Tool, ToolMenu } from './Workspace'
 
-/** Rótulo corto bajo el dibujo de cada vista; el nombre completo es el que se oye. */
+/** Nombre corto de cada vista para el globo; el completo es el que se oye. El dibujo ya dice cuál es. */
 const SHORT: Record<ViewId, string> = { 'iso-ne': 'Noreste', 'iso-no': 'Noroeste', 'iso-se': 'Sureste', 'iso-so': 'Suroeste', frente: 'Frente', planta: 'Arriba', lateral: 'Lado' }
 
 /** Las siete vistas (cuatro isométricas) y la imagen actual. */
@@ -32,9 +32,8 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
     >
       <div className="view-grid" role="group" aria-label="Elige una vista">
         {VIEWS.map((v) => (
-          <button key={v.id} type="button" className="view-pick" aria-label={v.name} title={v.name} onClick={() => stage.current?.setView(v.id)}>
+          <button key={v.id} type="button" className="view-pick" aria-label={v.name} data-tip={SHORT[v.id]} onClick={() => stage.current?.setView(v.id)}>
             <ViewGlyph view={v.id} />
-            <span>{SHORT[v.id]}</span>
           </button>
         ))}
       </div>

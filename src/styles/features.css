@@ -188,24 +188,33 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi-row { scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
 .gi-error { color: var(--red); font-weight: 600; }
 .gp-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
-.gp-points li { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.gp-points li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.gp-of { color: var(--muted); font-size: 0.92rem; }
+/* Los botones a y b imitan las asas del dibujo: un círculo rojo con la letra. */
+.gp-handle { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 2px solid var(--red); border-radius: 50%; background: var(--card); color: var(--text); font: italic 700 1.1rem/1 'KaTeX_Main', serif; cursor: pointer; touch-action: manipulation; }
+.gp-handle:hover { background: var(--mark); }
+label.gp-handle { cursor: default; }
+.gp-use { margin: 0 0 0 auto; }
+.gp-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 8px; align-items: center; }
+.gp-swap { grid-row: 1 / 3; align-self: stretch; height: auto; }
+/* La flecha cuelga a la izquierda: si las curvas pasan a otra línea, quedan alineadas con la primera. */
+.gp-pick .gp-curves { padding-left: 30px; }
+.gp-dir { display: inline-grid; place-items: center; width: 24px; height: 44px; margin-left: -30px; margin-right: 0; color: var(--muted); }
 .gp-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
 /* El área del plano: las curvas como botones con su color y su fórmula, los límites con − / + y los tramos entre cortes. */
 .gp-curves { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.gp-curves legend { width: 100%; padding: 0 0 4px; font-weight: 700; }
 .gp-curve { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
 .gp-curve[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); font-weight: 700; }
 .gp-curve > i { flex: none; width: 16px; height: 4px; border-radius: 2px; }
 .gp-curve > .gp-axis { background: var(--ink); height: 2px; }
 .gp-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px 12px; }
-.gp-limit { display: grid; gap: 4px; min-width: 0; }
-.gp-limit label { font-weight: 600; }
+.gp-limit { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
 .gp-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; align-items: center; }
 .gp-stepper .btn-icon { min-width: 44px; padding: 0; }
 .gp-stepper .btn-icon svg { flex: none; }
 .gp-stepper input { min-width: 0; min-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 .gp-pairs, .gp-use { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.gp-use { margin-top: 6px; }
+.gp-pairs-mark { display: inline-grid; place-items: center; width: 24px; color: var(--muted); }
 .btn.btn-sm { min-height: 44px; padding: 4px 12px; font-size: 0.95rem; }
 .btn.btn-sm[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); }
 .gp-area label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.9rem; color: var(--muted); }
@@ -345,14 +354,13 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 
 /* El cajón de una herramienta: bajo la barra, a todo el ancho, con sus controles en columnas para que sea bajo. */
 .ws-tray:empty { display: none; }
-.tool-pop { position: static; display: grid; gap: 10px; padding: 12px 16px 16px; background: var(--panel); border: 2px solid var(--blue); border-radius: 16px; font-size: 1rem; transform-origin: 50% 0; animation: pop-out 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.tool-pop { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px 12px; padding: 10px 10px 10px 14px; background: var(--panel); border: 2px solid var(--blue); border-radius: 16px; font-size: 1rem; transform-origin: 50% 0; animation: pop-out 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes pop-out { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tool-pop { animation: none; } }
-.tool-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.tool-pop-title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; color: var(--blue); }
 /* Botones obvios solo con icono (cerrar, descargar): nombre accesible y tooltip, sin palabra. */
-.tool-pop-actions { display: flex; align-items: center; gap: 6px; flex: none; }
-.pop-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 2px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; touch-action: manipulation; }
+/* La esquina del cajón: el ojo, las acciones y la ×, en columna a la derecha; el contenido usa todo lo demás. */
+.tool-pop-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pop-icon { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; touch-action: manipulation; }
 .pop-icon:hover { border-color: var(--outline); background: var(--mark); }
 .pop-icon:disabled { opacity: 0.5; cursor: default; }
 .pop-icon-sm { width: 32px; height: 32px; border-radius: 8px; }
@@ -360,20 +368,40 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .tool-pop-close { border-color: #a8322e; background: #a8322e; color: #fff; }
 .tool-pop-close:hover, .tool-pop-close:active { border-color: #8c2925; background: #8c2925; }
 .tool-pop-close .icon { stroke-width: 2.25; }
-@media (pointer: coarse) { .pop-icon { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } }
-.tool-pop-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; align-items: start; min-width: 0; overflow-wrap: anywhere; }
-.tool-pop-body > .gp-points, .tool-pop-body > .view-grid { grid-column: 1 / -1; }
+/* Interruptores y elecciones de icono: el relleno dice el estado. */
+.pop-toggle[aria-pressed='true'], .pop-choice .pop-icon[aria-pressed='true'] { border-color: var(--blue); background: var(--mark); color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.pop-toggle[aria-pressed='false'] { color: var(--muted); }
+.pop-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.pop-choice { display: inline-flex; gap: 4px; padding-inline: 8px; border-inline: 1px solid var(--line); }
+/* Muestras de color: cómo se pinta, sin palabras. */
+.swatch { display: block; width: 24px; height: 24px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); }
+.swatch-parts { background: conic-gradient(#2f6bd8 0 33%, #f08a00 0 66%, #d6453d 0); }
+.swatch-depth { background: linear-gradient(135deg, #3b1c6b, #2f5fae, #1f9d8b, #8bc34a, #ffd54a); }
+.swatch-height { background: linear-gradient(to top, #2f5fae, #1f9d8b, #ffd54a); }
+.swatch-flat { background: #2f6bd8; }
+/* Deslizador en una fila: el icono (o la letra) en lugar de la etiqueta escrita. */
+.ws-slider-line { display: grid; grid-template-columns: 32px auto minmax(60px, 1fr) auto minmax(4.5ch, auto); align-items: center; gap: 6px; }
+.ws-slider-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--muted); cursor: default; }
+.ws-slider-mark i { font: italic 700 1.3rem/1 'KaTeX_Main', serif; color: var(--text); }
+.ws-slider-line .hold { width: 40px; height: 40px; }
+.ws-slider-line input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--blue); }
+.ws-slider-line .ws-control-value { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@media (pointer: coarse) { .pop-icon { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } .tool-pop .ws-slider-line .hold { width: 44px; height: 44px; } }
+/* Con espacio, la esquina del cajón va en fila: el cajón queda tan bajo como su contenido. */
+@container (min-width: 640px) { .tool-pop-actions { flex-direction: row; } }
+.tool-pop-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 24px; align-items: start; min-width: 0; overflow-wrap: anywhere; }
+.tool-pop-body > .gp-points, .tool-pop-body > .view-grid, .tool-pop-body > .gp-pick { grid-column: 1 / -1; }
 .tool-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
 .tool-switch input { width: 28px; height: 28px; flex: none; accent-color: var(--blue); }
 .tool-pop .ws-control-head { font-size: 1rem; }
 .tool-pop .seg-b, .tool-pop .btn { min-height: 48px; }
 .tool-pop .res-dl { font-size: 0.95rem; }
 /* Las vistas: cada botón es el dibujo de lo que se verá (un cubo con sus ejes, con la cámara de esa vista). */
-.view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-.view-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 96px; padding: 6px 4px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: 600 0.85rem/1.1 var(--font); cursor: pointer; touch-action: manipulation; }
+.view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; }
+.view-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 4px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: 600 0.85rem/1.1 var(--font); cursor: pointer; touch-action: manipulation; }
 .view-pick:hover { border-color: var(--blue); background: var(--mark); }
 .view-pick:active { background: var(--mark); border-color: var(--blue); }
-.view-glyph { display: block; width: 76px; height: 62px; overflow: visible; }
+.view-glyph { display: block; width: 64px; height: 52px; overflow: visible; }
 .vg-face { stroke: var(--text); stroke-width: 1.1; stroke-linejoin: round; }
 .vg-top { fill: color-mix(in srgb, var(--text) 8%, var(--card)); }
 .vg-back { fill: color-mix(in srgb, var(--text) 18%, var(--card)); }
