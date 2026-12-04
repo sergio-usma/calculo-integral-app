@@ -2,10 +2,15 @@
 import type { RefObject } from 'react'
 import { download } from '../graph/stage'
 import { VIEWS, fileName } from '../graph/views'
+import type { ViewId } from '../graph/views'
 import type { GraphHandle } from './Graph'
 import { Icon } from './Icon'
 import type { Stage3DHandle } from './Stage3D'
+import { ViewGlyph } from './ViewGlyph'
 import { FullscreenTool, Tool, ToolMenu } from './Workspace'
+
+/** Rótulo corto bajo el dibujo de cada vista; el nombre completo es el que se oye. */
+const SHORT: Record<ViewId, string> = { 'iso-ne': 'Noreste', 'iso-no': 'Noroeste', 'iso-se': 'Sureste', 'iso-so': 'Suroeste', frente: 'Frente', planta: 'Arriba', lateral: 'Lado' }
 
 /** Las siete vistas (cuatro isométricas) y la imagen actual. */
 export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | null>; name: string }) {
@@ -15,10 +20,11 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
   }
   return (
     <ToolMenu icon="camera" label="Vistas del dibujo" caption="Vistas" title="Vistas del dibujo">
-      <div className="view-grid">
+      <div className="view-grid" role="group" aria-label="Elige una vista">
         {VIEWS.map((v) => (
-          <button key={v.id} type="button" className="btn view-pick" onClick={() => stage.current?.setView(v.id)}>
-            {v.name}
+          <button key={v.id} type="button" className="view-pick" aria-label={v.name} title={v.name} onClick={() => stage.current?.setView(v.id)}>
+            <ViewGlyph view={v.id} />
+            <span>{SHORT[v.id]}</span>
           </button>
         ))}
       </div>

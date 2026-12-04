@@ -354,8 +354,23 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .tool-pop .ws-control-head { font-size: 1rem; }
 .tool-pop .seg-b, .tool-pop .btn { min-height: 48px; }
 .tool-pop .res-dl { font-size: 0.95rem; }
-.view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; }
-.view-pick { text-align: center; }
+/* Las vistas: cada botón es el dibujo de lo que se verá (un cubo con sus ejes, con la cámara de esa vista). */
+.view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.view-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 96px; padding: 6px 4px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: 600 0.85rem/1.1 var(--font); cursor: pointer; touch-action: manipulation; }
+.view-pick:hover { border-color: var(--blue); background: var(--mark); }
+.view-pick:active { background: var(--mark); border-color: var(--blue); }
+.view-glyph { display: block; width: 76px; height: 62px; overflow: visible; }
+.vg-face { stroke: var(--text); stroke-width: 1.1; stroke-linejoin: round; }
+.vg-top { fill: color-mix(in srgb, var(--text) 8%, var(--card)); }
+.vg-back { fill: color-mix(in srgb, var(--text) 18%, var(--card)); }
+.vg-px { fill: color-mix(in srgb, var(--blue) 55%, var(--card)); }
+.vg-pz { fill: color-mix(in srgb, var(--text) 42%, var(--card)); }
+.vg-axis line { stroke: var(--text); stroke-width: 1.4; stroke-linecap: round; }
+.vg-axis.is-hidden line { stroke-dasharray: 2 2; opacity: 0.6; }
+.vg-axis.is-hidden .vg-label { opacity: 0.6; }
+.vg-toward { fill: none; stroke: var(--text); stroke-width: 1.2; }
+.vg-dot { fill: var(--text); }
+.vg-label { fill: var(--text); font: italic 600 12px/1 'KaTeX_Main', serif; }
 
 /* Deslizador con − y + a los lados: un toque por paso o mantener pulsado. */
 .ws-slider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
