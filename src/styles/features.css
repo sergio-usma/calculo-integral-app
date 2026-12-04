@@ -323,21 +323,23 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 
 /* La barra de herramientas bajo el dibujo: icono y rótulo siempre visibles, botones de 64 px (72 en táctil),
    grupos separados por un filete. En angosto se reparte en filas, sin desplazamiento lateral. */
-.ws-dock { --tool: 60px; display: grid; gap: 6px; }
-.ws-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 8px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.ws-dock { --tool: 48px; display: grid; }
+/* Una sola barra bajo el dibujo: los elementos de integración y luego los iconos. Sin palabras: el nombre va en el globo. */
+.ws-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.ws-elements { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; flex: 1 1 520px; min-width: 0; }
+.ws-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 0 1 auto; margin-left: auto; }
 .ws-group { display: flex; flex-wrap: wrap; gap: 4px; }
 .ws-views { display: flex; }
-.ws-switch { display: flex; flex-wrap: nowrap; }
-.ws-switch .seg-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tool); padding: 6px 14px; }
+.ws-icons .ws-switch { display: flex; flex-wrap: nowrap; margin: 0; }
+.ws-switch .seg-b { display: inline-grid; place-items: center; width: var(--tool); min-height: var(--tool); padding: 0; }
 .tool-divider { flex: none; align-self: stretch; width: 1px; margin: 4px 2px; background: var(--line); }
 .tool-menu { display: inline-flex; }
-.tool { position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: var(--tool); height: var(--tool); padding: 4px 10px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tool { position: relative; flex: none; display: inline-grid; place-items: center; width: var(--tool); min-width: var(--tool); height: var(--tool); padding: 0; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tool:hover:not(:disabled) { border-color: var(--line); background: var(--bg); }
 .tool:active:not(:disabled) { background: var(--mark); }
 .tool[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
 .tool:disabled { opacity: 0.4; cursor: default; }
-.tool-caption { font-size: 0.85rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
-.tool-badge { position: absolute; top: 3px; right: 3px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-size: 0.75rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.tool-badge { position: absolute; top: 1px; right: 1px; min-width: 18px; padding: 1px 4px; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-size: 0.75rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* El cajón de una herramienta: bajo la barra, a todo el ancho, con sus controles en columnas para que sea bajo. */
 .ws-tray:empty { display: none; }
@@ -394,49 +396,56 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 
 /* Los elementos de integración: siempre a la vista bajo el dibujo. Cuántos (− n +, cantidades de un toque), si se ven
    y la suma frente al valor exacto, que cambia mientras se toca. */
-.ws-strip { min-width: 0; }
-.els { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-.els-step { display: inline-flex; align-items: center; gap: 6px; }
-.els-step .hold { width: 52px; height: 52px; }
-.els-show { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 9.5em; min-height: 52px; padding: 4px 12px; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--muted); font: 600 0.98rem/1.15 var(--font); cursor: pointer; touch-action: manipulation; }
-.els-show b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-.els-show[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
-.els-presets { display: inline-flex; gap: 4px; }
-.els-chip { min-width: 46px; min-height: 52px; padding: 0 8px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: 700 1.02rem/1 var(--font); font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; }
-.els-chip:hover:not([aria-pressed='true']) { border-color: var(--blue); }
-.els-chip[aria-pressed='true'] { background: var(--mod-solid); border-color: var(--mod-solid); color: var(--mod-on); }
-.els-read { display: flex; gap: 4px 16px; margin: 0 0 0 auto; padding-right: 4px; }
-.els-read > div { display: grid; }
-.els-read dt { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+/* Los elementos de integración: ojo, −, deslizador logarítmico con topes, + y la cantidad. */
+.els { display: flex; align-items: center; gap: 6px; flex: 1 1 300px; min-width: 0; }
+.els-eye { display: inline-grid; place-items: center; flex: none; width: var(--tool); height: var(--tool); padding: 0; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--muted); cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
+.els-eye[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
+.els .hold { flex: none; width: var(--tool); height: var(--tool); }
+.els-n { flex: none; min-width: 2ch; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
+/* La pista: alta para el dedo y el lápiz, rellena hasta el pulgar; las rayitas marcan los topes. */
+.els-track { --thumb: 30px; position: relative; flex: 1 1 120px; min-width: 56px; height: var(--tool); display: flex; align-items: center; }
+.els-track input { width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; touch-action: none; -webkit-appearance: none; appearance: none; }
+.els-track input::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(to right, var(--blue) calc(var(--p) * 100%), var(--line) 0); }
+.els-track input::-moz-range-track { height: 8px; border-radius: 999px; background: linear-gradient(to right, var(--blue) calc(var(--p) * 100%), var(--line) 0); }
+.els-track input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc(4px - var(--thumb) / 2); border: 3px solid var(--card); border-radius: 50%; background: var(--blue); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
+.els-track input::-moz-range-thumb { width: var(--thumb); height: var(--thumb); box-sizing: border-box; border: 3px solid var(--card); border-radius: 50%; background: var(--blue); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
+.els-track input { border-radius: 12px; }
+.els-track input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.els-tick { position: absolute; bottom: 4px; left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))); width: 2px; height: 7px; margin-left: -1px; border-radius: 1px; background: var(--muted); opacity: 0.55; pointer-events: none; }
+.els-tick.on { background: var(--blue); opacity: 1; }
+/* Suma, exacto y diferencia: símbolo y número; la palabra, en el globo. */
+.els-read { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; flex: none; }
+.els-read > div { display: flex; align-items: baseline; gap: 5px; cursor: default; }
+.els-read dt { display: inline-flex; align-self: center; color: var(--muted); font: 700 1.15rem/1 'KaTeX_Main', serif; }
 .els-read dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* El globo con el nombre de un icono: uno para toda la mesa, recortado a la ventana. */
+.ws-tip { position: fixed; z-index: 60; max-width: min(260px, calc(100vw - 16px)); padding: 5px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font: 600 0.85rem/1.25 var(--font); pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
+.ws-tip[hidden] { display: none; }
 
 /* En angosto la barra se reparte en filas: el conmutador a todo el ancho y los botones en una rejilla pareja. */
 @container (max-width: 639px) {
-  .ws-dock { --tool: 60px; }
-  .ws-views, .ws-switch { flex: 1 1 100%; }
-  .ws-switch .seg-b { flex: 1 1 0; min-width: 0; padding: 6px 8px; }
-  /* Todas las herramientas en una sola rejilla pareja; el conmutador de vista ocupa su fila. */
-  .ws-toolbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
-  .ws-toolbar > .tool-divider { display: none; }
-  .ws-toolbar > .ws-views { grid-column: 1 / -1; }
+  /* Fila 1: los elementos a todo el ancho; fila 2: suma, exacto y diferencia; fila 3: los iconos en rejilla pareja. */
+  .ws-elements, .ws-icons { flex: 1 1 100%; margin-left: 0; }
+  .els { flex: 1 1 100%; }
+  .els-read { flex: 1 1 100%; justify-content: space-between; padding: 0 4px; }
+  .ws-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tool), 1fr)); }
+  .ws-icons > .tool-divider { display: none; }
   .ws-group { display: contents; }
-  .ws-group .tool, .ws-group .tool-menu, .ws-group .tool-menu > .tool { width: 100%; }
-  .els-step { flex: 1 1 100%; }
-  .els-show { flex: 1 1 auto; }
-  .els-read { margin-left: 0; flex: 1 1 100%; justify-content: space-between; }
-  .els-presets { flex: 1 1 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .els-chip { min-width: 0; }
+  .ws-views { grid-column: span 2; }
+  .ws-icons .ws-switch { width: 100%; }
+  .ws-switch .seg-b { flex: 1 1 0; width: auto; min-width: 0; }
+  .ws-icons .tool, .ws-icons .tool-menu, .ws-icons .tool-menu > .tool { width: 100%; }
   .tool-pop { padding: 10px 12px 12px; }
 }
 /* Tablero digital y pantallas táctiles: todo un poco más grande, se toca de pie y con el brazo extendido. */
 @media (pointer: coarse) {
-  .ws-dock { --tool: 72px; }
+  .ws-dock { --tool: 52px; }
+  .els-track { --thumb: 38px; }
   .tool.tool-sm { width: 56px; min-width: 56px; height: 56px; }
   .hold { width: 56px; height: 56px; }
   .ws-slider input[type='range']::-webkit-slider-thumb { width: 36px; height: 36px; }
   .ws-slider input[type='range']::-moz-range-thumb { width: 36px; height: 36px; }
 }
-@container (max-width: 639px) { @media (pointer: coarse) { .ws-dock { --tool: 64px; } } }
 
 /* Los números de los ejes y las etiquetas son parte del dibujo: no se seleccionan como texto al arrastrar. */
 .graph svg, .ws-view .contour svg, .s3d { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

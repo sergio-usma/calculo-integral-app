@@ -135,7 +135,7 @@ export function ParametricMode() {
       corner={<ZoomCorner3D stage={s3} />}
       dock={
         kind === 'superficie' ? (
-          <ToolMenu icon="palette" label="Aspecto" caption="Aspecto" title="Aspecto">
+          <ToolMenu icon="palette" label="Aspecto" title="Aspecto">
             <div className="seg" role="group" aria-label="Color de la superficie">
               <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
                 Color por altura

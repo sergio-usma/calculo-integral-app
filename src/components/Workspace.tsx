@@ -2,11 +2,12 @@
    con el dibujo primero; no queda fijo arriba, para que las funciones y el teclado propio tengan la pantalla. El cambio de una a dos columnas depende del ancho de la página (no de la ventana):
    con el panel del agente abierto pasa a una columna a tiempo.
    Las herramientas van en una barra bajo el dibujo, nunca encima: sobre el dibujo solo queda la esquina de acercar y alejar.
-   Pensadas para tablero digital: rótulo siempre visible (no hay cursor que muestre un tooltip), botones grandes y cajones que no tapan
-   lo que se está cambiando. */
+   Pensadas para tablero digital: iconos grandes cuyo nombre sale en un globo propio (con el cursor, con el foco o manteniendo
+   pulsado con el dedo o el lápiz, donde el `title` del navegador no llega) y cajones que no tapan lo que se está cambiando. */
 import { Fragment, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { SPAN, STOPS, nextStop, toN, toT } from '../graph/count'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 
@@ -43,6 +44,7 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
     <>
       <div className={match ? 'ws ws-match' : 'ws'}>
         <div className="ws-stage" ref={stageRef}>
+          <Tip host={stageRef} />
           {bar && <div className="ws-bar">{bar}</div>}
           <div className="ws-view">
             {stage}
@@ -92,6 +94,105 @@ export function StageMessage({ children, tone = 'plain' }: { children: ReactNode
   )
 }
 
+// ------------------------------------------------------------------ globo con el nombre
+
+/**
+ * El nombre de un icono (`data-tip`) en un globo sobre él. Uno solo para toda la mesa. Sale al pasar el cursor (tras
+ * una pausa), con el foco del teclado o al mantener pulsado con el dedo o el lápiz; esa pulsación larga no dispara el
+ * botón. Va en `position: fixed` y se recorta a la ventana: nunca desborda.
+ */
+function Tip({ host }: { host: { current: HTMLElement | null } }) {
+  const tip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const root = host.current
+    const el = tip.current
+    if (!root || !el) return
+    let timer = 0
+    let hide = 0
+    let swallow = false
+    const target = (e: Event) => (e.target as Element | null)?.closest?.('[data-tip]') as HTMLElement | null
+    const place = (on: HTMLElement) => {
+      const text = on.dataset.tip
+      if (!text || on.closest('.tool-pop')) return
+      el.textContent = text
+      el.hidden = false
+      const r = on.getBoundingClientRect()
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      const left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2))
+      const above = r.top - h - 8
+      el.style.left = `${Math.round(left)}px`
+      el.style.top = `${Math.round(above >= 8 ? above : r.bottom + 8)}px`
+    }
+    const off = () => {
+      window.clearTimeout(timer)
+      el.hidden = true
+    }
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      const on = target(e)
+      window.clearTimeout(timer)
+      if (on) timer = window.setTimeout(() => place(on), 350)
+      else off()
+    }
+    const down = (e: PointerEvent) => {
+      off()
+      window.clearTimeout(hide)
+      if (e.pointerType === 'mouse') return
+      const on = target(e)
+      // Los − / + ya repiten al mantenerlos: ahí la pulsación larga es suya.
+      if (!on || on.classList.contains('hold')) return
+      timer = window.setTimeout(() => {
+        place(on)
+        swallow = true
+      }, 450)
+    }
+    const up = () => {
+      window.clearTimeout(timer)
+      if (!el.hidden) hide = window.setTimeout(off, 1200)
+    }
+    const click = (e: MouseEvent) => {
+      if (!swallow) return
+      swallow = false
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    const focus = (e: FocusEvent) => {
+      const on = target(e)
+      if (on && on.matches(':focus-visible')) place(on)
+    }
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && off()
+    const menu = (e: Event) => target(e) && e.preventDefault()
+    root.addEventListener('pointerover', over)
+    root.addEventListener('pointerleave', off)
+    root.addEventListener('pointerdown', down)
+    root.addEventListener('pointerup', up)
+    root.addEventListener('pointercancel', up)
+    root.addEventListener('click', click, true)
+    root.addEventListener('focusin', focus)
+    root.addEventListener('focusout', off)
+    root.addEventListener('contextmenu', menu)
+    window.addEventListener('keydown', key)
+    window.addEventListener('scroll', off, true)
+    return () => {
+      off()
+      window.clearTimeout(hide)
+      root.removeEventListener('pointerover', over)
+      root.removeEventListener('pointerleave', off)
+      root.removeEventListener('pointerdown', down)
+      root.removeEventListener('pointerup', up)
+      root.removeEventListener('pointercancel', up)
+      root.removeEventListener('click', click, true)
+      root.removeEventListener('focusin', focus)
+      root.removeEventListener('focusout', off)
+      root.removeEventListener('contextmenu', menu)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('scroll', off, true)
+    }
+  }, [host])
+  return <div className="ws-tip" ref={tip} role="tooltip" hidden />
+}
+
 // ------------------------------------------------------------------ herramientas
 
 /** Mueve el foco entre los botones de una barra con las flechas (y Inicio / Fin). */
@@ -107,9 +208,9 @@ function arrows(e: ReactKeyboardEvent<HTMLElement>) {
 }
 
 interface ToolsProps {
-  /** Conmutador de vista (por ejemplo «Sólido en 3D · Región plana»), con palabras: va primero en la barra. */
+  /** Conmutador de vista (por ejemplo «Sólido en 3D · Región plana»), con iconos: va primero entre los iconos. */
   views?: ReactNode
-  /** Un control siempre visible a todo el ancho de la barra (los elementos de integración). */
+  /** Un control siempre visible al comienzo de la barra (los elementos de integración). */
   strip?: ReactNode
   /** Los grupos de herramientas de la barra, en orden. */
   rail?: ReactNode
@@ -119,7 +220,7 @@ interface ToolsProps {
   corner?: ReactNode
 }
 
-/** Las herramientas de la mesa: la esquina sobre el dibujo y la barra con rótulos bajo él. */
+/** Las herramientas de la mesa: la esquina sobre el dibujo y una sola barra de iconos bajo él. */
 export function Tools({ views, strip, rail, top, dock, corner }: ToolsProps) {
   const slot = useContext(Slot)
   if (slot === 'view') {
@@ -134,32 +235,34 @@ export function Tools({ views, strip, rail, top, dock, corner }: ToolsProps) {
   }
   const groups = [rail, top, dock].filter(Boolean)
   if (!groups.length && !views && !strip) return null
+  // Una sola barra: los elementos de integración (si hay) y luego los iconos, en grupos separados por un filete.
   return (
     <div className="ws-dock">
-      {strip && <div className="ws-strip">{strip}</div>}
-      {(views || groups.length > 0) && (
-        <div className="ws-toolbar" role="toolbar" aria-label="Herramientas del dibujo" onKeyDown={arrows}>
-          {views && <div className="ws-views">{views}</div>}
-          {groups.map((group, i) => (
-            <Fragment key={i}>
-              {(i > 0 || views) && <span className="tool-divider" role="separator" />}
-              <div className="ws-group">{group}</div>
-            </Fragment>
-          ))}
-        </div>
-      )}
+      <div className="ws-toolbar" role="toolbar" aria-label="Herramientas del dibujo" onKeyDown={arrows}>
+        {strip && <div className="ws-elements">{strip}</div>}
+        {(views || groups.length > 0) && (
+          <div className="ws-icons">
+            {views && <div className="ws-views">{views}</div>}
+            {groups.map((group, i) => (
+              <Fragment key={i}>
+                {(i > 0 || views) && <span className="tool-divider" role="separator" />}
+                <div className="ws-group">{group}</div>
+              </Fragment>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
 
-/** Un conmutador de vista con palabras («Sólido en 3D», «Región plana»), para la barra. */
+/** Un conmutador de vista con iconos («Sólido en 3D», «Región plana» van en el nombre y en el tooltip). */
 export function ViewSwitch<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, IconName][]; onChange: (v: T) => void }) {
   return (
     <div className="seg ws-switch" role="group" aria-label={label}>
       {options.map(([id, text, icon]) => (
-        <button key={id} type="button" className={value === id ? 'seg-b on' : 'seg-b'} aria-pressed={value === id} onClick={() => onChange(id)}>
-          <Icon name={icon} size={22} />
-          <span>{text}</span>
+        <button key={id} type="button" className={value === id ? 'seg-b on' : 'seg-b'} aria-pressed={value === id} aria-label={text} data-tip={text} onClick={() => onChange(id)}>
+          <Icon name={icon} size={24} />
         </button>
       ))}
     </div>
@@ -170,8 +273,6 @@ interface ToolProps {
   icon: IconName
   /** Nombre accesible completo. */
   label: string
-  /** Palabra corta bajo el icono, siempre visible. Sin ella se usa `label`. */
-  caption?: string
   pressed?: boolean
   onClick?: (e: ReactMouseEvent<HTMLButtonElement>) => void
   disabled?: boolean
@@ -181,19 +282,16 @@ interface ToolProps {
   size?: 'sm'
 }
 
-/** Un botón con icono y rótulo: se acierta con el dedo o con el lápiz de un tablero digital y se entiende sin pasar el cursor. */
-export function Tool({ icon, label, caption, pressed, onClick, disabled, badge, size }: ToolProps) {
-  // La marca (cuántos hay) es parte del nombre, y lo que se ve va primero: «Puntos 2 — Puntos de corte».
+/** Un botón de icono: se acierta con el dedo o con el lápiz de un tablero. Su nombre sale en el tooltip (`data-tip`),
+    al pasar el cursor, con el foco o manteniéndolo pulsado, y es el nombre accesible. */
+export function Tool({ icon, label, pressed, onClick, disabled, badge, size }: ToolProps) {
+  // La marca (cuántos hay) es parte del nombre: «Puntos de corte: 2».
   const count = typeof badge === 'number' || typeof badge === 'string' ? String(badge) : ''
-  const shown = size === 'sm' ? '' : (caption ?? label)
-  const named = count ? `${shown ? `${shown} ` : ''}${count} — ${label}` : label
+  const named = count ? `${label}: ${count}` : label
   return (
-    <button type="button" className={`tool${size === 'sm' ? ' tool-sm' : ''}`} aria-label={named} title={label} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+    <button type="button" className={`tool${size === 'sm' ? ' tool-sm' : ''}`} aria-label={named} data-tip={named} aria-pressed={pressed} disabled={disabled} onClick={onClick}>
       <Icon name={icon} size={size === 'sm' ? 22 : 26} />
-      {shown && <span className="tool-caption">{shown}</span>}
-      {/* Un espacio real entre el rótulo y la marca: el texto se lee «Puntos 2», no «Puntos2». */}
-      {shown && badge !== undefined && ' '}
-      {badge !== undefined && <span className="tool-badge">{badge}</span>}
+      {badge !== undefined && <span className="tool-badge" aria-hidden="true">{badge}</span>}
     </button>
   )
 }
@@ -325,7 +423,7 @@ export function HoldButton({ icon, label, onStep, disabled }: { icon: IconName; 
       type="button"
       className="hold"
       aria-label={label}
-      title={label}
+      data-tip={label}
       disabled={disabled}
       onPointerDown={(e) => {
         if (e.button !== 0) return
@@ -378,9 +476,6 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = St
   )
 }
 
-/** Cantidades de un toque para los elementos de integración. */
-const PRESETS = [1, 4, 8, 16, 32, 64]
-
 interface ElementsProps {
   /** Cuántos elementos. */
   n: number
@@ -401,47 +496,73 @@ interface ElementsProps {
 }
 
 /**
- * Los elementos de integración, siempre a la vista bajo el dibujo: cuántos (− n + y cantidades de un toque), si se ven y
- * qué tan cerca queda la suma del valor exacto. Cambiar la cantidad los muestra.
+ * Los elementos de integración en una fila: el ojo (mostrarlos en el dibujo), − / + de a uno (mantener repite) y un
+ * deslizador logarítmico con topes en 1, 4, 8, 16, 32 y 64. Al lado, la suma, el valor exacto y la diferencia con
+ * símbolos (Σ, ∫, Δ): la palabra va en el tooltip y para los lectores de pantalla.
  */
 export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon, sum, exact, exactLabel, fmt }: ElementsProps) {
   const set = (v: number) => onN(clamp(Math.round(v), 1, max))
   const gap = Math.abs(sum - exact)
+  const t = toT(n, max)
+  const keys = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    const to: Record<string, number> = { ArrowLeft: n - 1, ArrowDown: n - 1, ArrowRight: n + 1, ArrowUp: n + 1, PageUp: nextStop(n, max, 1), PageDown: nextStop(n, max, -1), Home: 1, End: max }
+    if (!(e.key in to)) return
+    e.preventDefault()
+    e.stopPropagation()
+    set(to[e.key])
+  }
   return (
-    <div className="els" role="group" aria-label={`Elementos de integración: ${n} ${many}`}>
-      <span className="els-step">
-        <HoldButton icon="minus" label="Uno menos" onStep={() => set(n - 1)} disabled={n <= 1} />
-        {/* El número es también el interruptor: tocarlo muestra u oculta los elementos en el dibujo. */}
-        <button type="button" className="els-show" aria-pressed={shown} aria-label={`${shown ? 'Ocultar' : 'Mostrar'} los ${n} ${many}`} title={shown ? 'Ocultar en el dibujo' : 'Mostrar en el dibujo'} onClick={() => onShown(!shown)}>
+    <>
+      <div className="els" role="group" aria-label={`Elementos de integración: ${n} ${many}`}>
+        <button type="button" className="els-eye" aria-pressed={shown} aria-label={`${shown ? 'Ocultar' : 'Mostrar'} los ${n} ${many} en el dibujo`} data-tip={`${shown ? 'Ocultar' : 'Mostrar'} en el dibujo`} onClick={() => onShown(!shown)}>
           <Icon name={shown ? icon : 'eyeOff'} size={24} />
-          <span>
-            <b>{n}</b> {many}
-          </span>
         </button>
+        <HoldButton icon="minus" label="Uno menos" onStep={() => set(n - 1)} disabled={n <= 1} />
+        <span className="els-track" style={{ '--p': t / SPAN } as CSSProperties}>
+          <input
+            type="range"
+            min={0}
+            max={SPAN}
+            step={1}
+            value={t}
+            aria-label={`Cuántos ${many}`}
+            aria-valuetext={`${n} ${many}`}
+            onChange={(e) => set(toN(Number(e.target.value), max))}
+            onKeyDown={keys}
+          />
+          {STOPS.filter((st) => st <= max).map((st) => (
+            <i key={st} className={st === n ? 'els-tick on' : 'els-tick'} style={{ '--at': toT(st, max) / SPAN } as CSSProperties} aria-hidden="true" />
+          ))}
+        </span>
         <HoldButton icon="plus" label="Uno más" onStep={() => set(n + 1)} disabled={n >= max} />
-      </span>
-      <span className="els-presets" role="group" aria-label="Cantidad de un toque">
-        {PRESETS.filter((p) => p <= max).map((p) => (
-          <button key={p} type="button" className="els-chip" aria-pressed={n === p} onClick={() => set(p)}>
-            {p}
-          </button>
-        ))}
-      </span>
+        <b className="els-n" aria-hidden="true">
+          {n}
+        </b>
+      </div>
       <dl className="els-read" aria-live="polite">
-        <div>
-          <dt>Suma de {n}</dt>
+        <div data-tip={`Suma con ${n} ${many}`}>
+          <dt>
+            <span aria-hidden="true">Σ</span>
+            <span className="visually-hidden">Suma con {n} {many}</span>
+          </dt>
           <dd>{fmt(sum)}</dd>
         </div>
-        <div>
-          <dt>{exactLabel}</dt>
+        <div data-tip={exactLabel}>
+          <dt>
+            <Icon name="integral" size={20} />
+            <span className="visually-hidden">{exactLabel}</span>
+          </dt>
           <dd>{fmt(exact)}</dd>
         </div>
-        <div>
-          <dt>Diferencia</dt>
+        <div data-tip="Diferencia">
+          <dt>
+            <span aria-hidden="true">Δ</span>
+            <span className="visually-hidden">Diferencia</span>
+          </dt>
           <dd>{fmt(gap)}</dd>
         </div>
       </dl>
-    </div>
+    </>
   )
 }
 

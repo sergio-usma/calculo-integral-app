@@ -264,7 +264,7 @@ function PlaneMode() {
       }
       dock={
         <>
-          <ToolMenu icon="pin" label="Puntos de corte" caption="Puntos" badge={points.length || undefined} title="Puntos" >
+          <ToolMenu icon="pin" label="Puntos de corte" badge={points.length || undefined} title="Puntos" >
             {points.length ? (
               <ol className="gp-points">
                 {points.map((p, i) => (
@@ -290,7 +290,7 @@ function PlaneMode() {
               <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
             )}
           </ToolMenu>
-          <ToolMenu icon="integral" label="Área entre curvas" caption="Área" pressed={region.length > 0} title="Área">
+          <ToolMenu icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área">
             <Switch checked={showArea} onChange={setShowArea}>
               Mostrar el área
             </Switch>

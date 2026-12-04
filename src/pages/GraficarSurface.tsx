@@ -99,7 +99,7 @@ export function SurfaceMode() {
         <>
           {tab === '3d' && (
             <>
-              <ToolMenu icon="palette" label="Aspecto" caption="Aspecto" title="Aspecto">
+              <ToolMenu icon="palette" label="Aspecto" title="Aspecto">
                 <div className="seg" role="group" aria-label="Color de la superficie">
                   <button type="button" className={colors === 'altura' ? 'seg-b on' : 'seg-b'} aria-pressed={colors === 'altura'} onClick={() => setColors('altura')}>
                     Color por altura
@@ -112,12 +112,12 @@ export function SurfaceMode() {
                   Líneas de la rejilla
                 </Switch>
               </ToolMenu>
-              <ToolMenu icon="settings" label="Calidad del dibujo" caption="Calidad" title="Calidad">
+              <ToolMenu icon="settings" label="Calidad del dibujo" title="Calidad">
                 <Slider label="Resolución" value={resolution} min={24} max={160} step={8} format={(v) => `${v} × ${v}`} onChange={setResolution} />
               </ToolMenu>
             </>
           )}
-          <ToolMenu icon="layers" label="Plano de corte" caption="Corte" pressed={cutOn} title="Plano de corte">
+          <ToolMenu icon="layers" label="Plano de corte" pressed={cutOn} title="Plano de corte">
             <Switch checked={cutOn} onChange={setCutOn}>
               Mostrar el plano de corte
             </Switch>

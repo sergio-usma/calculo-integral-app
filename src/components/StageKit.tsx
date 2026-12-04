@@ -22,7 +22,7 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
     <ToolMenu
       icon="camera"
       label="Vistas del dibujo"
-      caption="Vistas"
+     
       title="Vistas del dibujo"
       actions={
         <button type="button" className="pop-icon" aria-label="Descargar esta vista (PNG)" title="Descargar esta vista (PNG)" onClick={save}>

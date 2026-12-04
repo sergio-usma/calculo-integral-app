@@ -282,7 +282,7 @@ export function SolidMode() {
         <>
           {tab === '3d' && (
             <>
-              <ToolMenu icon="cube" label="Aspecto del sólido" caption="Sólido" pressed={view.show.solid} title="Sólido">
+              <ToolMenu icon="cube" label="Aspecto del sólido" pressed={view.show.solid} title="Sólido">
                 <Switch checked={view.show.solid} onChange={(on) => show({ solid: on })}>
                   Mostrar el sólido
                 </Switch>
@@ -300,20 +300,20 @@ export function SolidMode() {
                   Solo el sólido, sin ejes
                 </Switch>
               </ToolMenu>
-              <Tool icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} caption={turning ? 'Detener' : 'Girar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
-              <ToolMenu icon="again" label="Ángulo girado" caption="Ángulo" title="Ángulo del giro">
+              <Tool icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
+              <ToolMenu icon="again" label="Ángulo girado" title="Ángulo del giro">
                 <Slider label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
                 <button type="button" className="btn btn-with-icon" onClick={trace}>
                   <Icon name="again" />
                   <span>Trazar el giro desde cero</span>
                 </button>
               </ToolMenu>
-              <ToolMenu icon="layers" label={`Separar las ${info!.many}`} caption="Separar" title={`Separar las ${info!.many}`}>
+              <ToolMenu icon="layers" label={`Separar las ${info!.many}`} title={`Separar las ${info!.many}`}>
                 <Slider label="Separación" value={view.gap} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
               </ToolMenu>
             </>
           )}
-          <ToolMenu icon="ring" label="Elemento de integración" caption="Elemento" pressed={view.show.element} title={`Un elemento: ${info!.element}`}>
+          <ToolMenu icon="ring" label="Elemento de integración" pressed={view.show.element} title={`Un elemento: ${info!.element}`}>
             <Switch checked={view.show.element} onChange={(on) => show({ element: on })}>
               Mostrar {info!.element}
             </Switch>
