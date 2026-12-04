@@ -10,6 +10,8 @@ import { createPortal } from 'react-dom'
 import { SPAN, STOPS, nextStop, toN, toT } from '../graph/count'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
+import { PHONE } from './keypad/KeypadDock'
+import { useKeypad } from './keypad/KeypadProvider'
 
 interface WorkspaceProps {
   /** El dibujo (gráfica plana o escenario 3D). Llena el espacio fijo. */
@@ -31,18 +33,50 @@ const Slot = createContext<'view' | 'dock'>('view')
 
 export function Workspace({ stage, bar, tools, children, below, match = false }: WorkspaceProps) {
   const stageRef = useRef<HTMLDivElement>(null)
+  const wsRef = useRef<HTMLDivElement>(null)
+  const keysRef = useRef<HTMLDivElement>(null)
+  const kp = useKeypad()
+  const setHome = kp?.setHome
+  const close = kp?.close
+  // En computador (dos columnas, sin la hoja del celular) el teclado tiene sitio fijo al pie del panel, como una
+  // calculadora: siempre a mano. Al volver a una columna se va y el teclado vuelve a abrirse bajo cada campo.
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    if (!match || !setHome || !close || !stage) return
+    let on = false
+    const check = () => {
+      const want = getComputedStyle(stage).position === 'sticky' && !matchMedia(PHONE).matches
+      if (want === on) return
+      on = want
+      wsRef.current?.classList.toggle('ws-keyed', want)
+      close()
+      setHome(want ? keysRef.current : null)
+    }
+    check()
+    const watch = new ResizeObserver(check)
+    watch.observe(stage)
+    return () => {
+      watch.disconnect()
+      wsRef.current?.classList.remove('ws-keyed')
+      if (on) {
+        close()
+        setHome(null)
+      }
+    }
+  }, [match, setHome, close])
   // Fijo junto al panel y más alto que la ventana (barra y cajón abiertos): se pega por abajo, así la barra y el cajón
   // siempre se alcanzan. La altura va a `--stage-h`, que lee el `top` de CSS.
   useLayoutEffect(() => {
     const el = stageRef.current
     if (!el) return
-    const watch = new ResizeObserver(() => el.style.setProperty('--stage-h', `${Math.round(el.offsetHeight)}px`))
+    // En la mesa entera: el panel también lo lee, para medir lo mismo que el dibujo.
+    const watch = new ResizeObserver(() => wsRef.current?.style.setProperty('--stage-h', `${Math.round(el.offsetHeight)}px`))
     watch.observe(el)
     return () => watch.disconnect()
   }, [])
   return (
     <>
-      <div className={match ? 'ws ws-match' : 'ws'}>
+      <div className={match ? 'ws ws-match' : 'ws'} ref={wsRef}>
         <div className="ws-stage" ref={stageRef}>
           <Tip host={stageRef} />
           {bar && <div className="ws-bar">{bar}</div>}
@@ -54,7 +88,10 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
           {/* El cajón de la herramienta abierta: bajo la barra, a todo el ancho del dibujo. */}
           <div className="ws-tray" />
         </div>
-        <div className="ws-panel">{children}</div>
+        <div className="ws-panel">
+          {children}
+          {match && <div className="ws-keys" ref={keysRef} />}
+        </div>
       </div>
       {below && <div className="ws-below">{below}</div>}
     </>
@@ -62,11 +99,24 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
 }
 
 /** Un bloque del panel: título en tinta azul con un filete encima, sin caja. */
-export function WsSection({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="ws-section">
+export function WsSection({ title, hint, action, children }: { title: string; hint?: ReactNode; action?: ReactNode; children: ReactNode }) {
+  const head = (
+    <>
       <h2>{title}</h2>
       {hint && <p className="ws-hint">{hint}</p>}
+    </>
+  )
+  return (
+    <section className="ws-section">
+      {/* Con una acción (añadir), el título y su nota van juntos a la izquierda y la acción a la derecha. */}
+      {action ? (
+        <div className="ws-head">
+          <div className="ws-head-text">{head}</div>
+          {action}
+        </div>
+      ) : (
+        head
+      )}
       {children}
     </section>
   )

@@ -45,12 +45,16 @@ interface Props {
   leads?: string[]
   /** Teclas propias de la operación (∫, d/dx, lim, matriz…): arriba si hay hueco y el resto en Funciones. */
   extras?: Key[]
+  /** La letra se achica (hasta 26 px) para que la fórmula entera quepa a lo ancho. */
+  fit?: boolean
+  /** Si el teclado tiene sitio fijo en el panel y nadie lo tiene, este campo lo toma sin pedir el foco. */
+  standby?: boolean
 }
 
 /** Solo el lado izquierdo, sin fórmula, cuenta como campo vacío (no como respuesta). */
 const emit = (onChange: (latex: string) => void, latex: string) => onChange(stripLead(latex) ? latex : '')
 
-export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback, keypad = true, vars, fieldRef, onFocus, lead, leads, extras }: Props) {
+export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback, keypad = true, vars, fieldRef, onFocus, lead, leads, extras, fit = false, standby = false }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const field = useRef<MathfieldElement | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -61,7 +65,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   // Lo que se ve en un campo vacío: su lado izquierdo, para crear el hábito de escribirlo.
   const prefill = lead && leadPref ? lead : ''
   // Los oyentes del campo se crean una vez; aquí siempre encuentran la versión actual.
-  const handlers = useRef({ onChange, onEnter, onFocus, open: () => {}, leave: (_to: Node | null) => {} })
+  const handlers = useRef({ onChange, onEnter, onFocus, open: () => {}, leave: (_to: Node | null) => {}, fit: () => {} })
   useEffect(() => {
     handlers.current = { ...handlers.current, onChange, onEnter, onFocus }
   })
@@ -76,6 +80,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     mf.addEventListener('input', (e) => {
       if ((e as InputEvent).inputType === 'insertLineBreak') return
       emit(handlers.current.onChange, mf.getValue('latex'))
+      requestAnimationFrame(() => handlers.current.fit())
     })
     mf.addEventListener('focusin', () => {
       handlers.current.onFocus?.()
@@ -110,7 +115,33 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     // Vacío por fuera: se deja lo que haya si es solo un lado izquierdo; si no, se escribe el de esta respuesta.
     const want = value || (now && !stripLead(now) ? now : prefill)
     if (now !== want) mf.setValue(want, { silenceNotifications: true })
+    requestAnimationFrame(() => handlers.current.fit())
   }, [value, prefill])
+
+  // La letra justa para que la fórmula quepa: el ancho del contenido en em (no cambia con la letra) contra el
+  // ancho del campo, entre 26 px (los exponentes siguen sobre los 18 px de --math-min) y el tope de la pantalla.
+  handlers.current.fit = () => {
+    const mf = field.current
+    const box = root.current
+    if (!fit || !mf || !box) return
+    const latex = mf.shadowRoot?.querySelector<HTMLElement>('.ML__latex')
+    if (!latex) return
+    const now = parseFloat(getComputedStyle(mf).fontSize) || 36
+    const em = latex.getBoundingClientRect().width / now
+    const max = parseFloat(getComputedStyle(box).getPropertyValue('--mf-max')) || 36
+    // El ancho lo da la pantalla del campo (no el math-field, que crece con lo escrito).
+    const host = box.querySelector<HTMLElement>('.mf-host')!
+    const pad = getComputedStyle(host)
+    const room = host.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight) - 8
+    const size = em > 0 ? Math.max(26, Math.min(max, Math.floor(room / em))) : max
+    box.style.setProperty('--mf-size', `${size}px`)
+  }
+  useEffect(() => {
+    if (!fit || !root.current) return
+    const watch = new ResizeObserver(() => handlers.current.fit())
+    watch.observe(root.current)
+    return () => watch.disconnect()
+  }, [fit])
 
   useEffect(() => {
     const mf = field.current
@@ -149,7 +180,9 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   const withPad = !disabled && keypad
 
   // Pedir el teclado compartido (o, sin proveedor, dibujar uno propio como antes).
-  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: slot.current, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
+  // En computador, «Graficar» le da al teclado un sitio fijo al pie del panel: ahí se abre y ahí se queda.
+  const home = kp?.home ?? null
+  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: home ?? slot.current, pinned: !!home, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
   handlers.current.open = () => {
     if (kp && withPad && root.current) kp.attach(request())
   }
@@ -165,10 +198,16 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     if (mine && withPad) kp!.attach(request())
     if (mine && !withPad) kp!.detach(owner)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mine, withPad, keyKey, forgot, label])
-  // Al desmontarse, se lleva su teclado.
-  const detach = kp?.detach
-  useEffect(() => () => detach?.(owner), [detach, owner])
+  }, [mine, withPad, keyKey, forgot, label, home])
+  // Con sitio fijo y nadie escribiendo, el campo de guardia (la primera función) se queda con el teclado.
+  const idle = !!kp && !kp.active
+  useEffect(() => {
+    if (home && standby && withPad && idle && root.current) kp!.attach(request())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [home, standby, withPad, idle])
+  // Al desmontarse, se lleva su teclado (aunque sea el fijo).
+  const release = kp?.release
+  useEffect(() => () => release?.(owner), [release, owner])
 
   useImperativeHandle(fieldRef, () => ({ press, focus: () => field.current?.focus() }))
 

@@ -431,18 +431,27 @@ function PlaneMode() {
         />
       }
     >
-      <WsSection title="Funciones" hint="Toca una fila para escribir en ella; el teclado es de todas.">
+      <WsSection
+        title="Funciones"
+        hint="Toca una fila para escribir en ella; el teclado es de todas."
+        action={
+          <IconButton
+            icon="fnAdd"
+            className="btn ws-add"
+            label="Añadir otra función"
+            onClick={() => {
+              const id = nextId.current++
+              setEntries((list) => [...list, { id, latex: '', color: COLORS[(id - 1) % COLORS.length], visible: true }])
+            }}
+          />
+        }
+      >
         <GraphInputs
           rows={rows}
           vars={['x', 'y']}
           onLatex={(id, latex) => edit(id, { latex })}
           onToggle={(id) => edit(id, { visible: !entries.find((e) => e.id === id)!.visible })}
           onRemove={(id) => setEntries((list) => list.filter((e) => e.id !== id))}
-          onAdd={() => {
-            const id = nextId.current++
-            setEntries((list) => [...list, { id, latex: '', color: COLORS[(id - 1) % COLORS.length], visible: true }])
-          }}
-          addLabel="Añadir otra función"
         />
       </WsSection>
     </Workspace>

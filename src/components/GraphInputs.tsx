@@ -36,7 +36,7 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
   return (
     <div className="gi">
       <ul className="gi-rows">
-        {rows.map((row) => (
+        {rows.map((row, i) => (
           <li key={row.id} className="gi-row">
             <div className="gi-line">
               {onToggle ? (
@@ -54,7 +54,8 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
               ) : (
                 <span className="gi-swatch gi-static" style={{ ['--swatch' as string]: row.color }} aria-hidden="true" />
               )}
-              <div className="gi-field">
+              {/* Quitar flota dentro del campo, arriba a la derecha: el campo se queda con todo el ancho. */}
+              <div className={onRemove && rows.length > keep ? 'gi-field can-remove' : 'gi-field'}>
                 <MathField
                   label={row.label}
                   value={row.latex}
@@ -63,9 +64,11 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   vars={vars}
                   lead={row.leads?.[0]}
                   leads={row.leads ?? []}
+                  fit
+                  standby={i === 0}
                 />
+                {onRemove && rows.length > keep && <IconButton icon="trash" className="gi-remove" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />}
               </div>
-              {onRemove && rows.length > keep && <IconButton icon="trash" label={`Quitar: ${row.label}`} onClick={() => onRemove(row.id)} />}
             </div>
             {row.hint && <p className="gi-hint muted">{row.hint}</p>}
             {row.error && (

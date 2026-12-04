@@ -8,7 +8,8 @@ const Keypad = lazy(() => import('../Keypad').then((m) => ({ default: m.Keypad }
 import { useKeypad } from './KeypadProvider'
 import { measureDock } from '../shell/useDock'
 
-const PHONE = '(max-width: 799px), (pointer: coarse) and (max-width: 1023px)'
+/** Pantallas donde el teclado es la hoja de abajo. */
+export const PHONE = '(max-width: 799px), (pointer: coarse) and (max-width: 1023px)'
 function usePhone() {
   return useSyncExternalStore(
     (change) => {
@@ -39,7 +40,8 @@ export function KeypadDock() {
     if (!active) return
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      kp?.close()
+      // El fijo del panel no se va: Escape solo devuelve el foco al campo.
+      if (!active.pinned) kp?.close()
       active.focus()
     }
     window.addEventListener('keydown', esc)
@@ -50,7 +52,8 @@ export function KeypadDock() {
   // en el computador, el teclado que se abre bajo el campo entra entero si cabe.
   const owner = active?.owner
   useLayoutEffect(() => {
-    if (!active || !dock.current) return
+    // El fijo del panel ya está a la vista: no hay que mover la página.
+    if (!active || !dock.current || active.pinned) return
     const field = active.field
     let frame = 0
     // Las teclas llegan en diferido la primera vez: se vuelve a encajar cuando el teclado cambia de tamaño.
@@ -114,6 +117,7 @@ export function KeypadDock() {
 
   // Si el foco sale del campo y del teclado, se cierra.
   const onBlur = (e: React.FocusEvent) => {
+    if (active.pinned) return
     const to = e.relatedTarget as Node | null
     if (to && (dock.current?.contains(to) || active.field.contains(to))) return
     kp.detach(active.owner)
@@ -128,7 +132,7 @@ export function KeypadDock() {
   if (!phone) {
     if (!active.slot) return null
     return createPortal(
-      <div ref={dock} className="keypad-dock is-inline open" onBlur={onBlur}>
+      <div ref={dock} className={`keypad-dock is-inline open${active.pinned ? ' is-pinned' : ''}`} onBlur={onBlur}>
         {pad}
       </div>,
       active.slot,

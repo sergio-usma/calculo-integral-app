@@ -40,4 +40,14 @@ describe('un solo teclado', () => {
     s = keypadReducer(s, { type: 'detach', owner: 'b' })
     expect(s).toBeNull()
   })
+
+  it('el fijo del panel no se cierra al salir del campo, solo al desmontarse', () => {
+    let s = keypadReducer(null, { type: 'attach', request: { ...req('a', ['x']), pinned: true } })
+    s = keypadReducer(s, { type: 'detach', owner: 'a' })
+    expect(s?.owner).toBe('a')
+    s = keypadReducer(s, { type: 'release', owner: 'b' })
+    expect(s?.owner).toBe('a')
+    s = keypadReducer(s, { type: 'release', owner: 'a' })
+    expect(s).toBeNull()
+  })
 })
