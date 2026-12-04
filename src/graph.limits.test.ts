@@ -1,7 +1,29 @@
 /// <reference types="node" />
 // Los controles del área en el plano: imán a los cortes, tramos entre cortes, pasos de − / + y qué límite mueve un toque.
 import { describe, expect, it } from 'vitest'
-import { cutPairs, limitFor, limitText, snapTo, stepped } from './graph/plane'
+import { cutPairs, limitFor, limitText, riemannStrips, snapTo, stepped } from './graph/plane'
+
+describe('suma de Riemann del área (rectángulos de punto medio)', () => {
+  const sq = (x: number) => x * x
+  const zero = () => 0
+  it('con n = 1 es el rectángulo central', () => {
+    const { strips, sum } = riemannStrips(sq, zero, 0, 2, 1)
+    expect(strips).toEqual([{ x0: 0, x1: 2, y0: 0, y1: 1 }])
+    expect(sum).toBe(2)
+  })
+  it('se acerca al área exacta al subir n, y entre dos curvas usa |f − g|', () => {
+    const exact = 8 / 3
+    const err = (n: number) => Math.abs(riemannStrips(sq, zero, 0, 2, n).sum - exact)
+    expect(err(64)).toBeLessThan(err(8))
+    expect(err(64)).toBeLessThan(1e-3)
+    // Entre √x y x² en [0, 1] el área es 1/3, aunque se den al revés.
+    expect(riemannStrips(sq, Math.sqrt, 0, 1, 200).sum).toBeCloseTo(1 / 3, 4)
+  })
+  it('salta los centros donde una curva no existe', () => {
+    const { strips } = riemannStrips((x) => Math.sqrt(x), zero, -1, 1, 2)
+    expect(strips).toHaveLength(1)
+  })
+})
 
 describe('límites del área a mano', () => {
   it('el imán lleva al corte más cercano dentro de la tolerancia', () => {
@@ -37,9 +59,12 @@ describe('auditoría móvil: reglas que no deben volver atrás', async () => {
   const { readFileSync } = await import('node:fs')
   const css = (f: string) => readFileSync(`src/styles/${f}`, 'utf8')
 
-  it('el riel de herramientas crece con su segunda columna y la paleta del celular va bajo el dibujo', () => {
-    expect(css('features.css')).toMatch(/\.ws-rail \{[^}]*writing-mode: vertical-lr/)
-    expect(css('features.css')).toContain('.tool-pop.is-tray {')
+  it('las herramientas van en una barra bajo el dibujo, con rótulo, y nada flota sobre él salvo la esquina', () => {
+    const f = css('features.css')
+    expect(f).toContain('.ws-dock {')
+    expect(f).not.toContain('.ws-rail')
+    expect(f).not.toMatch(/\.tool-caption \{[^}]*display: none/)
+    expect(f).toMatch(/\.tool-pop \{[^}]*position: static/)
   })
 
   it('las funciones plegadas van de a parejas y ninguna tecla baja de 66 px', () => {

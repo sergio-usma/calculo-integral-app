@@ -182,3 +182,32 @@ export function limitFor(x: number, a: number | null, b: number | null): 'a' | '
 
 /** Un número corto para un límite escrito (hasta 6 decimales, sin ceros de sobra). */
 export const limitText = (x: number) => String(Number(x.toFixed(6)))
+
+/** Un rectángulo de la suma: de x0 a x1 en x, de y0 a y1 en y. */
+export interface Strip {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
+}
+
+/**
+ * La suma de Riemann del área entre dos curvas con n rectángulos de punto medio: cada uno va de la curva de abajo a la de
+ * arriba en el centro de su franja y aporta |f − g| · ancho. Si alguna curva no existe en un centro, ese rectángulo no cuenta.
+ */
+export function riemannStrips(top: (x: number) => number, bottom: (x: number) => number, a: number, b: number, n: number): { strips: Strip[]; sum: number } {
+  const count = Math.max(1, Math.round(n))
+  const w = (b - a) / count
+  const strips: Strip[] = []
+  let sum = 0
+  for (let i = 0; i < count; i++) {
+    const x0 = a + w * i
+    const m = x0 + w / 2
+    const hi = top(m)
+    const lo = bottom(m)
+    if (!Number.isFinite(hi) || !Number.isFinite(lo)) continue
+    strips.push({ x0, x1: x0 + w, y0: lo, y1: hi })
+    sum += Math.abs(hi - lo) * w
+  }
+  return { strips, sum }
+}

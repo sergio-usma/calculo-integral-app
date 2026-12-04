@@ -247,6 +247,26 @@ const PATHS = {
       <path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500" />
     </>
   ),
+  /* Sólido de revolución: un cuerpo acostado sobre su eje, con la tapa elíptica del giro. */
+  revolve: (
+    <>
+      <ellipse cx="16" cy="12" rx="2.500" ry="6.500" />
+      <path d="M16 5.500H8.500C6.600 5.500 5 8.400 5 12s1.600 6.500 3.500 6.500H16" />
+      <path d="M2.500 12h19" strokeDasharray="2 2.500" />
+    </>
+  ),
+  /* Superficie z = f(x, y): dos ondas unidas por la rejilla. */
+  surface: <path d="M3 8.500c3-3 6-3 9 0s6 3 9 0M3 15.500c3-3 6-3 9 0s6 3 9 0M3 8.500v7M12 8.500v7M21 8.500v7" />,
+  /* Sumas de Riemann: rectángulos bajo una curva. */
+  bars: <path d="M3.500 20.500h17M4.500 20.500v-7h3.500v7M8 20.500v-10h3.500v10M11.500 20.500V8H15v12.500M15 20.500V10h3.500v10.500" />,
+  share: (
+    <>
+      <circle cx="17.500" cy="5.500" r="2.500" />
+      <circle cx="6.500" cy="12" r="2.500" />
+      <circle cx="17.500" cy="18.500" r="2.500" />
+      <path d="m8.700 10.800 6.600-4M8.700 13.200l6.600 4" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

@@ -13,7 +13,7 @@ import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner2D, ZoomCorner3D } from '../components/StageKit'
 import { Tex } from '../components/Tex'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { Control, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { ElementsSelector, Slider, StageMessage, Switch, Tool, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
@@ -247,79 +247,82 @@ export function SolidMode() {
   }, [ready, rev, view.show.slices, view.n])
 
   const message = problems[0] ?? 'Cuando la región y el eje estén bien escritos, el sólido aparece aquí.'
+  // Cambiar la cantidad muestra los elementos (en 3D, en lugar del sólido entero).
+  const setN = (n: number) => set({ n, pure: false, show: { ...view.show, slices: true, solid: tab === '3d' ? false : view.show.solid, element: false } })
   const tools = ready ? (
     <Tools
-      rail={
-        <>
-          <Tool icon="cube" label="Sólido en 3D" pressed={tab === '3d'} onClick={() => setTab('3d')} />
-          <Tool icon="shape" label="Región plana" pressed={tab === 'plano'} onClick={() => setTab('plano')} />
-        </>
+      views={
+        <ViewSwitch
+          label="Qué se ve"
+          value={tab}
+          onChange={setTab}
+          options={[
+            ['3d', 'Sólido en 3D', 'revolve'],
+            ['plano', 'Región plana', 'shape'],
+          ]}
+        />
+      }
+      strip={
+        <ElementsSelector
+          n={view.n}
+          onN={setN}
+          shown={view.show.slices}
+          onShown={(on) => show({ slices: on, solid: tab === '3d' ? !on : view.show.solid })}
+          many={view.n === 1 ? info!.element.replace(/^una? /, '') : info!.many}
+          icon={rev.method === 'capas' ? 'ring' : 'discs'}
+          sum={sum}
+          exact={rev.volume}
+          exactLabel="Volumen exacto"
+          fmt={(v) => num(v, 5)}
+        />
       }
       top={tab === '3d' ? <ViewTools3D stage={s3} name="solido-de-revolucion" /> : undefined}
       corner={tab === '3d' ? <ZoomCorner3D stage={s3} /> : <ZoomCorner2D graph={gr} />}
       dock={
-        tab === '3d' ? (
-          <>
-            <ToolMenu icon="cube" label="Sólido" caption="Sólido" pressed={view.show.solid} title="Sólido">
-              <Switch checked={view.show.solid} onChange={(on) => show({ solid: on })}>
-                Mostrar el sólido
-              </Switch>
-              <div className="seg" role="group" aria-label="Colores del sólido">
-                {COLORS.map(([mode, text]) => (
-                  <button key={mode} type="button" className={view.colors === mode ? 'seg-b on' : 'seg-b'} aria-pressed={view.colors === mode} onClick={() => set({ colors: mode })}>
-                    {text}
-                  </button>
-                ))}
-              </div>
-              <Switch checked={view.pure} onChange={(on) => set({ pure: on, angle: 360, show: { ...view.show, solid: true } })}>
-                Solo el sólido, sin ejes
-              </Switch>
-            </ToolMenu>
-            <ToolMenu icon="again" label="Giro" caption="Giro" title="Giro">
-              <Control label="Ángulo girado" value={`${view.angle}°`}>
-                <input type="range" min={0} max={360} step={5} value={view.angle} onChange={(e) => set({ angle: Number(e.target.value), pure: false })} />
-              </Control>
-              <Switch checked={turning} onChange={setTurning}>
-                Girar sin parar
-              </Switch>
-              <button type="button" className="btn btn-with-icon" onClick={trace}>
-                <Icon name="again" />
-                <span>Trazar el giro desde cero</span>
-              </button>
-            </ToolMenu>
-            <ToolMenu icon="discs" label={`Rebanadas: ${info!.many}`} caption="Rebanadas" pressed={view.show.slices} title={`Suma de ${info!.many}`}>
-              <Switch checked={view.show.slices} onChange={(on) => show({ slices: on, solid: !on })}>
-                Mostrar las {info!.many}
-              </Switch>
-              <Control label={`Cantidad de ${info!.many}`} value={view.n}>
-                <input type="range" min={1} max={80} value={view.n} onChange={(e) => set({ n: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
-              </Control>
-              <Control label="Separarlas" value={`${Math.round(view.gap * 100)} %`}>
-                <input type="range" min={0} max={1} step={0.02} value={view.gap} onChange={(e) => set({ gap: Number(e.target.value), pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
-              </Control>
-              <dl className="res-dl">
-                <dt>Suma de {view.n}</dt>
-                <dd>{num(sum, 5)}</dd>
-                <dt>Volumen exacto</dt>
-                <dd>{num(rev.volume, 5)}</dd>
-                <dt>Diferencia</dt>
-                <dd>{num(Math.abs(sum - rev.volume), 5)}</dd>
-              </dl>
-            </ToolMenu>
-            <ToolMenu icon="ring" label="Elemento de integración" caption="Elemento" pressed={view.show.element} title="Elemento de integración">
-              <Switch checked={view.show.element} onChange={(on) => show({ element: on })}>
-                Mostrar un elemento
-              </Switch>
-              <Control label="Posición" value={`${Math.round(view.pos * 100)} %`}>
-                <input type="range" min={0} max={1} step={0.01} value={view.pos} onChange={(e) => set({ pos: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
-              </Control>
-              <Control label="Sacarlo del sólido" value={`${Math.round(view.pull * 100)} %`}>
-                <input type="range" min={0} max={1} step={0.02} value={view.pull} onChange={(e) => set({ pull: Number(e.target.value), pure: false, show: { ...view.show, element: true } })} />
-              </Control>
-            </ToolMenu>
-            <Tool icon="shape" label="Región plana en el dibujo" caption="Región" pressed={view.show.region} onClick={() => show({ region: !view.show.region })} />
-          </>
-        ) : undefined
+        <>
+          {tab === '3d' && (
+            <>
+              <ToolMenu icon="cube" label="Aspecto del sólido" caption="Sólido" pressed={view.show.solid} title="Sólido">
+                <Switch checked={view.show.solid} onChange={(on) => show({ solid: on })}>
+                  Mostrar el sólido
+                </Switch>
+                <Switch checked={view.show.region} onChange={(on) => show({ region: on })}>
+                  Mostrar la región plana dentro del dibujo
+                </Switch>
+                <div className="seg" role="group" aria-label="Colores del sólido">
+                  {COLORS.map(([mode, text]) => (
+                    <button key={mode} type="button" className={view.colors === mode ? 'seg-b on' : 'seg-b'} aria-pressed={view.colors === mode} onClick={() => set({ colors: mode })}>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                <Switch checked={view.pure} onChange={(on) => set({ pure: on, angle: 360, show: { ...view.show, solid: true } })}>
+                  Solo el sólido, sin ejes
+                </Switch>
+              </ToolMenu>
+              <Tool icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} caption={turning ? 'Detener' : 'Girar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
+              <ToolMenu icon="again" label="Ángulo girado" caption="Ángulo" title="Ángulo del giro">
+                <Slider label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
+                <button type="button" className="btn btn-with-icon" onClick={trace}>
+                  <Icon name="again" />
+                  <span>Trazar el giro desde cero</span>
+                </button>
+              </ToolMenu>
+              <ToolMenu icon="layers" label={`Separar las ${info!.many}`} caption="Separar" title={`Separar las ${info!.many}`}>
+                <Slider label="Separación" value={view.gap} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+              </ToolMenu>
+            </>
+          )}
+          <ToolMenu icon="ring" label="Elemento de integración" caption="Elemento" pressed={view.show.element} title={`Un elemento: ${info!.element}`}>
+            <Switch checked={view.show.element} onChange={(on) => show({ element: on })}>
+              Mostrar {info!.element}
+            </Switch>
+            <Slider label="Posición" value={view.pos} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pos: v, pure: false, show: { ...view.show, element: true } })} />
+            {tab === '3d' && (
+              <Slider label="Sacarlo del sólido" value={view.pull} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pull: v, pure: false, show: { ...view.show, element: true } })} />
+            )}
+          </ToolMenu>
+        </>
       }
     />
   ) : undefined

@@ -8,7 +8,7 @@ import { Stage3D } from '../components/Stage3D'
 import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
-import { Control, FullscreenTool, StageMessage, Switch, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { FullscreenTool, Slider, StageMessage, Switch, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
 import { fmtNum } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { fn2, numberFrom } from '../graph/expressions'
@@ -82,11 +82,16 @@ export function SurfaceMode() {
 
   const tools = ready ? (
     <Tools
-      rail={
-        <>
-          <Tool icon="cube" label="Superficie en 3D" pressed={tab === '3d'} onClick={() => setTab('3d')} />
-          <Tool icon="grid" label="Curvas de nivel" pressed={tab === 'niveles'} onClick={() => setTab('niveles')} />
-        </>
+      views={
+        <ViewSwitch
+          label="Qué se ve"
+          value={tab}
+          onChange={setTab}
+          options={[
+            ['3d', 'Superficie en 3D', 'surface'],
+            ['niveles', 'Curvas de nivel', 'grid'],
+          ]}
+        />
       }
       top={tab === '3d' ? <ViewTools3D stage={s3} name="superficie" /> : undefined}
       corner={tab === '3d' ? <ZoomCorner3D stage={s3} /> : <FullscreenTool size="sm" />}
@@ -108,9 +113,7 @@ export function SurfaceMode() {
                 </Switch>
               </ToolMenu>
               <ToolMenu icon="settings" label="Calidad del dibujo" caption="Calidad" title="Calidad">
-                <Control label="Resolución" value={`${resolution} × ${resolution}`}>
-                  <input type="range" min={24} max={160} step={8} value={resolution} onChange={(e) => setResolution(Number(e.target.value))} />
-                </Control>
+                <Slider label="Resolución" value={resolution} min={24} max={160} step={8} format={(v) => `${v} × ${v}`} onChange={setResolution} />
               </ToolMenu>
             </>
           )}
@@ -118,9 +121,18 @@ export function SurfaceMode() {
             <Switch checked={cutOn} onChange={setCutOn}>
               Mostrar el plano de corte
             </Switch>
-            <Control label="Altura del plano z =" value={num(level)}>
-              <input type="range" min={range![0]} max={range![1]} step={(range![1] - range![0]) / 200 || 0.01} value={level} onChange={(e) => { setCutOn(true); setCut(Number(e.target.value)) }} />
-            </Control>
+            <Slider
+              label="Altura del plano z ="
+              value={level}
+              min={range![0]}
+              max={range![1]}
+              step={(range![1] - range![0]) / 200 || 0.01}
+              format={num}
+              onChange={(v) => {
+                setCutOn(true)
+                setCut(v)
+              }}
+            />
           </ToolMenu>
         </>
       }

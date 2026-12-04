@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGraphAgent } from '../components/graph-agent'
 import { Graph } from '../components/Graph'
@@ -8,7 +9,7 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
 import type { IconName } from '../components/Icon'
-import { Switch, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { ElementsSelector, Switch, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { paint } from '../components/paint'
 import { fmtNum } from '../engine/util'
@@ -19,7 +20,7 @@ import type { Mode } from '../graph/persist'
 import { ParametricMode } from './GraficarParametric'
 import { SolidMode } from './GraficarSolid'
 import { SurfaceMode } from './GraficarSurface'
-import { COLORS, DEFAULT_VIEW, autoView, compileRow, cutPairs, evaluator, limitFor, limitText, pointsOfInterest, shown, stepped } from '../graph/plane'
+import { COLORS, DEFAULT_VIEW, autoView, compileRow, cutPairs, evaluator, limitFor, limitText, pointsOfInterest, riemannStrips, shown, stepped } from '../graph/plane'
 import type { View } from '../graph/plane'
 
 interface Entry {
@@ -41,11 +42,12 @@ const nameOf = (latex: string) => latex.match(/^\s*([a-zA-Z])\s*(?:\\left)?\(/)?
 
 const num = (v: number) => fmtNum(v, 4)
 
-const MODES: [Mode, string, IconName][] = [
-  ['plano', 'Plano', 'graph'],
-  ['solido', 'Sólido de revolución', 'cube'],
-  ['superficie', 'Superficie', 'layers'],
-  ['parametricas', 'Paramétricas', 'route'],
+/** Cada modo: rótulo corto (siempre visible, bajo el icono) y nombre completo (el que se oye). */
+const MODES: [Mode, string, string, IconName][] = [
+  ['plano', 'Plano', 'Plano: funciones y área', 'graph'],
+  ['solido', 'Sólido', 'Sólido de revolución', 'revolve'],
+  ['superficie', 'Superficie', 'Superficie z = f(x, y)', 'surface'],
+  ['parametricas', 'Paramétricas', 'Curvas y superficies paramétricas', 'route'],
 ]
 
 const parseEntries = (raw: string): Entry[] => {
@@ -82,21 +84,37 @@ export function Graficar() {
       window.prompt('Copia este enlace:', link)
     }
   }
+  // Pestañas con el teclado: las flechas (e Inicio / Fin) mueven el foco y Enter o Espacio abren el modo, porque cambiar
+  // de modo monta un dibujo entero.
+  const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+    const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const at = list.indexOf(document.activeElement as HTMLButtonElement)
+    if (at < 0) return
+    const next = e.key === 'ArrowRight' ? (at + 1) % list.length : e.key === 'ArrowLeft' ? (at - 1 + list.length) % list.length : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : -1
+    if (next < 0) return
+    e.preventDefault()
+    list[next].focus()
+  }
   return (
     <div className="page graficar">
       <div className="gh">
         <h1>Graficar</h1>
-        <div className="gtabs" role="tablist" aria-label="Qué quieres graficar">
-          {MODES.map(([id, text, icon]) => (
-            <button key={id} type="button" role="tab" aria-selected={mode === id} className="gtab" onClick={() => setMode(id)}>
-              <Icon name={icon} size={18} />
-              <span>{text}</span>
+        <button type="button" className="btn btn-with-icon gh-share" aria-live="polite" onClick={() => void share()}>
+          <Icon name={copied ? 'check' : 'share'} />
+          <span>{copied ? 'Enlace copiado' : 'Compartir'}</span>
+        </button>
+        <div className="gtabs" role="tablist" aria-label="Qué quieres graficar" onKeyDown={tabKeys}>
+          {MODES.map(([id, short, full, icon]) => (
+            <button key={id} id={`gtab-${id}`} type="button" role="tab" aria-selected={mode === id} aria-controls="graficar-modo" aria-label={full} title={full} tabIndex={mode === id ? 0 : -1} className="gtab" onClick={() => setMode(id)}>
+              <Icon name={icon} size={26} />
+              <span>{short}</span>
             </button>
           ))}
         </div>
-        <IconButton icon="copy" label={copied ? 'Enlace copiado' : 'Copiar un enlace a esta gráfica'} onClick={() => void share()} />
       </div>
-      {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
+      <div id="graficar-modo" role="tabpanel" aria-labelledby={`gtab-${mode}`}>
+        {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
+      </div>
     </div>
   )
 }
@@ -128,6 +146,9 @@ function PlaneMode() {
   const [from, setFrom] = useField<string>('plano', 'from', '0')
   const [to, setTo] = useField<string>('plano', 'to', '1')
   const [showArea, setShowArea] = useField<boolean>('plano', 'show', true)
+  // Los rectángulos de la suma de Riemann bajo el área: cuántos y si se ven.
+  const [n, setN] = useField<number>('plano', 'n', 8)
+  const [showRects, setShowRects] = useField<boolean>('plano', 'rects', false)
   const fTop = funs.find((q) => q.n === top) ?? funs[0]
   const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom) ?? null)
   const a = numberFrom(from)
@@ -144,6 +165,9 @@ function PlaneMode() {
     if (!showArea || areaProblem || area === null || !fTop || !fTop.c.result.ok || a === null || b === null) return []
     return [{ a, b, top: fTop.c.result.expr, bottom: fBottom && fBottom.c.result.ok ? fBottom.c.result.expr : '0', color: '#f5b7b1', label: `A = ${num(area)}` }]
   }, [showArea, areaProblem, area, fTop, fBottom, a, b])
+
+  // A lo sumo 80 rectángulos: se calcula en cada dibujo, sin memorizar.
+  const riemann = region.length && area !== null && fTop && a !== null && b !== null ? riemannStrips(evaluator(fTop.c)!, fBottom ? evaluator(fBottom.c)! : () => 0, a, b, n) : null
 
   // Los cortes de las dos curvas del área en lo que se ve: el asa se pega a ellos y cada tramo se puede elegir.
   const cuts = useMemo(() => {
@@ -219,6 +243,25 @@ function PlaneMode() {
   const tools = (
     <Tools
       corner={<ZoomCorner2D graph={gr} onFit={fit} />}
+      strip={
+        riemann && area !== null ? (
+          <ElementsSelector
+            n={n}
+            onN={(v) => {
+              setN(v)
+              setShowRects(true)
+            }}
+            shown={showRects}
+            onShown={setShowRects}
+            many={n === 1 ? 'rectángulo' : 'rectángulos'}
+            icon="bars"
+            sum={riemann.sum}
+            exact={area}
+            exactLabel="Área exacta"
+            fmt={(v) => fmtNum(v, 5)}
+          />
+        ) : undefined
+      }
       dock={
         <>
           <ToolMenu icon="pin" label="Puntos de corte" caption="Puntos" badge={points.length || undefined} title="Puntos" >
@@ -346,6 +389,7 @@ function PlaneMode() {
           curves={plotted}
           view={fitted ?? DEFAULT_VIEW}
           regions={region}
+          rects={showRects && riemann ? riemann.strips : undefined}
           marks={points.map((p) => ({ x: p.x, y: p.y }))}
           onMark={fTop ? (i) => moveLimit(limitFor(points[i].x, a, b), points[i].x) : undefined}
           limits={region.length && a !== null && b !== null ? { a, b, snap: [...cuts, ...points.map((p) => p.x), 0], onMove: moveLimit } : undefined}

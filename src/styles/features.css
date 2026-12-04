@@ -235,23 +235,37 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .vp-grid img { display: block; width: 100%; height: auto; }
 .vp-grid figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--line); font-size: 0.9rem; }
 
-/* Graficar como mesa de trabajo: el dibujo grande y fijo, los controles al lado. Con una sola columna, el dibujo va primero y fijo arriba. */
+/* Graficar como mesa de trabajo: el dibujo grande, las herramientas en una barra debajo y los controles al lado.
+   Con una sola columna, el dibujo va primero y se va con el desplazamiento. */
 .page.graficar { max-width: 1480px; container-type: inline-size; }
-.gh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 4px; min-height: 56px; }
-.gh h1 { margin: 0; font-size: 1.6rem; flex: 1; }
-.gh > .btn-icon { order: 2; }
-.gtabs { order: 3; display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 100%; min-width: 0; }
-.gtab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-family: inherit; font-size: 0.95rem; cursor: pointer; }
-.gtab:hover { border-color: var(--blue); }
-.gtab[aria-selected='true'] { background: var(--mark); border-color: var(--blue); font-weight: 700; }
+/* Encabezado: título y «Compartir» en una fila; los cuatro modos, icono sobre rótulo, en una barra segmentada a todo el ancho.
+   En ancho cabe todo en una fila. */
+.gh { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; margin-bottom: 8px; }
+.gh h1 { margin: 0; font-size: 1.6rem; }
+.gh-share { min-height: 48px; }
+.gtabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--outline); border-radius: var(--radius-m); overflow: hidden; background: var(--card); }
+.gtab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; padding: 6px 4px; border: 0; border-right: 2px solid var(--border); background: transparent; color: var(--text); font: 600 0.92rem/1.15 var(--font); text-align: center; cursor: pointer; touch-action: manipulation; }
+.gtab:last-child { border-right: 0; }
+.gtab > span { max-width: 100%; }
+@container (max-width: 420px) { .gtab { font-size: 0.8rem; letter-spacing: -0.01em; } }
+.gtab:hover:not([aria-selected='true']) { background: var(--mark); }
+.gtab[aria-selected='true'] { background: var(--mod-solid); color: var(--mod-on); }
+.gtab:focus-visible { outline-offset: -5px; }
+@container (min-width: 900px) {
+  .gh { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .gh h1 { grid-column: 1; grid-row: 1; }
+  .gtabs { grid-column: 2; grid-row: 1; max-width: 640px; }
+  .gh-share { grid-column: 3; grid-row: 1; }
+  .gtab { flex-direction: row; gap: 8px; min-height: 56px; font-size: 0.98rem; }
+}
+
 .ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .ws > *, .ws-view, .s3d { min-width: 0; }
-/* En una columna el dibujo va primero y se va con el desplazamiento: fijo arriba taparía las funciones y el teclado propio. */
 .ws-stage { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 8px; background: var(--bg); }
 .ws-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ws-view { position: relative; height: clamp(260px, 42vh, 360px); min-height: 0; }
 .ws-view > .s3d, .ws-view > .graph, .ws-view > .ws-message, .ws-view > .contour { height: 100%; }
-/* El dibujo llena el marco de las herramientas: sin el tope de 900 px ni el centrado que tiene fuera de la mesa de trabajo. */
+/* El dibujo llena su marco: sin el tope de 900 px ni el centrado que tiene fuera de la mesa de trabajo. */
 .ws-view > .graph, .ws-view > .s3d, .ws-view > .ws-message { max-width: none; margin: 0; }
 .s3d { display: flex; flex-direction: column; gap: 6px; }
 .s3d .fb-canvas { flex: 1; height: auto; min-height: 0; }
@@ -280,85 +294,131 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .res-dl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ws-view > .contour { max-width: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .ws-view > .contour svg { flex: 1; min-height: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: var(--panel); }
-.ws-view > .contour .contour-legend { flex: none; margin: 0; padding-right: 150px; }
+.ws-view > .contour .contour-legend { flex: none; margin: 0; padding-right: 220px; }
 .ws-section-body { display: grid; gap: 12px; padding: 4px 0 10px; }
 .ws-panel .nb-details > summary { min-height: 40px; padding: 6px 0; }
 .ws-panel .gs-buttons { margin-top: 0; }
 .res-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-@container (min-width: 640px) { .ws-view { height: clamp(260px, 40vh, 420px); } }
-@container (min-width: 760px) { .gh h1 { flex: none; } .gtabs { order: 0; flex: 1 1 auto; } .gh > .btn-icon { margin-left: auto; } }
+@container (min-width: 640px) { .ws-view { height: clamp(280px, 46vh, 440px); } }
+/* Dos columnas: el dibujo mide al menos el 70 % del alto de la pantalla (es lo principal) y la barra va debajo.
+   La mesa queda fija junto al panel; si con el cajón abierto es más alta que la ventana, se pega por abajo
+   (`--stage-h` lo mide Workspace), así la barra y el cajón se alcanzan siempre. */
 @container (min-width: 980px) {
   .ws { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 0 28px; align-items: start; }
-  .ws-stage { position: sticky; top: calc(var(--topbar-h) + 2px); z-index: 5; height: calc(100dvh - var(--topbar-h) - 84px); max-height: 780px; background: transparent; padding-top: 4px; }
-  .ws-view { flex: 1; height: auto; min-height: 320px; }
+  .ws-stage { position: sticky; top: min(calc(var(--topbar-h) + 2px), calc(100dvh - var(--stage-h, 0px) - 8px)); z-index: 5; background: transparent; padding-top: 4px; }
+  .ws-view { flex: none; height: max(420px, 70dvh); }
   .ws-panel { padding-left: 24px; border-left: 2px solid var(--border); }
 }
 
-/* Herramientas dentro del dibujo, pensadas para tablero digital: iconos de 56 px, paletas grandes, sin depender del cursor encima. */
-.ws-view { --tool: 56px; }
+/* Sobre el dibujo solo queda la esquina: acercar, alejar, restablecer y pantalla completa. */
 .ws-tools { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .ws-tools > * { pointer-events: auto; }
-.ws-rail { position: absolute; display: flex; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-/* Columnas que crecen de verdad: en modo vertical la fila de flex se envuelve en columnas y la caja del riel
-   se ensancha con ellas (con flex-direction: column la segunda columna se salía del fondo del riel). */
-.ws-rail { left: 10px; top: 10px; writing-mode: vertical-lr; flex-direction: row; flex-wrap: wrap; align-content: flex-start; max-height: calc(100% - 20px); }
-.ws-rail > * { writing-mode: horizontal-tb; }
-.ws-corner { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-.tool.tool-sm { width: 40px; height: 40px; border-radius: 9px; }
-.tool-divider { flex: none; width: var(--tool); height: 1px; margin: 2px 0; background: var(--line); }
-.ws-tray:empty { display: none; }
-.tool-pop.is-tray { position: static; width: auto; transform-origin: 50% 0; }
-.tool-pop.is-tray::before { left: 28px; top: -7px; border-left: 1px solid var(--line); border-bottom: 0; border-top: 1px solid var(--line); }
+.ws-corner { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.tool.tool-sm { width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 11px; }
+.ws-corner .tool-wrap { display: inline-flex; }
+
+/* La barra de herramientas bajo el dibujo: icono y rótulo siempre visibles, botones de 64 px (72 en táctil),
+   grupos separados por un filete. En angosto se reparte en filas, sin desplazamiento lateral. */
+.ws-dock { --tool: 60px; display: grid; gap: 6px; }
+.ws-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 8px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.ws-group { display: flex; flex-wrap: wrap; gap: 4px; }
+.ws-views { display: flex; }
+.ws-switch { display: flex; flex-wrap: nowrap; }
+.ws-switch .seg-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tool); padding: 6px 14px; }
+.tool-divider { flex: none; align-self: stretch; width: 1px; margin: 4px 2px; background: var(--line); }
 .tool-menu { display: inline-flex; }
-.tool { position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: var(--tool); height: var(--tool); padding: 0; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.tool.has-caption { height: 58px; }
+.tool { position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: var(--tool); height: var(--tool); padding: 4px 10px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tool:hover:not(:disabled) { border-color: var(--line); background: var(--bg); }
 .tool:active:not(:disabled) { background: var(--mark); }
 .tool[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
 .tool:disabled { opacity: 0.4; cursor: default; }
-.tool-caption { font-size: 0.75rem; line-height: 1; letter-spacing: -0.01em; }
+.tool-caption { font-size: 0.85rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
 .tool-badge { position: absolute; top: 3px; right: 3px; min-width: 20px; padding: 1px 5px; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-size: 0.75rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
-.tool-pop { position: absolute; z-index: 6; left: var(--pop-left, 84px); top: var(--pop-top, 10px); display: flex; flex-direction: column; width: min(400px, calc(100% - var(--pop-left, 84px) - 10px)); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; font-size: 1rem; transform-origin: 0 var(--pop-oy, 28px); animation: pop-out 0.16s ease-out; }
-.tool-pop::before { content: ''; position: absolute; left: -7px; top: calc(var(--pop-oy, 28px) - 6px); width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
-.tool-pop-body { display: grid; gap: 14px; min-height: 0; overflow-wrap: anywhere; padding: 14px 16px; border-radius: inherit; }
-@keyframes pop-out { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
-.tool-pop-title { margin: 0; font-size: 1.05rem; color: var(--blue); }
+
+/* El cajón de una herramienta: bajo la barra, a todo el ancho, con sus controles en columnas para que sea bajo. */
+.ws-tray:empty { display: none; }
+.tool-pop { position: static; display: grid; gap: 10px; padding: 12px 16px 16px; background: var(--panel); border: 2px solid var(--blue); border-radius: 16px; font-size: 1rem; transform-origin: 50% 0; animation: pop-out 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pop-out { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tool-pop { animation: none; } }
+.tool-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tool-pop-title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; color: var(--blue); }
+.tool-pop-close { min-height: 48px; }
+.tool-pop-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; align-items: start; min-width: 0; overflow-wrap: anywhere; }
+.tool-pop-body > .gp-points, .tool-pop-body > .view-grid { grid-column: 1 / -1; }
 .tool-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
 .tool-switch input { width: 28px; height: 28px; flex: none; accent-color: var(--blue); }
 .tool-pop .ws-control-head { font-size: 1rem; }
-.tool-pop input[type='range'] { height: 36px; accent-color: var(--blue); }
-.tool-pop input[type='range']::-webkit-slider-thumb { width: 28px; height: 28px; }
-.tool-pop input[type='range']::-moz-range-thumb { width: 28px; height: 28px; }
 .tool-pop .seg-b, .tool-pop .btn { min-height: 48px; }
 .tool-pop .res-dl { font-size: 0.95rem; }
-.view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.view-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; }
 .view-pick { text-align: center; }
-/* En pantalla angosta las herramientas se reducen y el riel se desplaza; la paleta sigue naciendo del icono, dentro del marco. */
+
+/* Deslizador con − y + a los lados: un toque por paso o mantener pulsado. */
+.ws-slider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.ws-slider input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--blue); }
+.ws-slider input[type='range']::-webkit-slider-thumb { width: 30px; height: 30px; }
+.ws-slider input[type='range']::-moz-range-thumb { width: 30px; height: 30px; }
+.hold { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.hold:hover:not(:disabled) { background: var(--mark); }
+.hold:active:not(:disabled) { background: var(--mod-solid); color: var(--mod-on); }
+.hold:disabled { opacity: 0.4; cursor: default; }
+
+/* Los elementos de integración: siempre a la vista bajo el dibujo. Cuántos (− n +, cantidades de un toque), si se ven
+   y la suma frente al valor exacto, que cambia mientras se toca. */
+.ws-strip { min-width: 0; }
+.els { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.els-step { display: inline-flex; align-items: center; gap: 6px; }
+.els-step .hold { width: 52px; height: 52px; }
+.els-show { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 9.5em; min-height: 52px; padding: 4px 12px; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--muted); font: 600 0.98rem/1.15 var(--font); cursor: pointer; touch-action: manipulation; }
+.els-show b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.els-show[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
+.els-presets { display: inline-flex; gap: 4px; }
+.els-chip { min-width: 46px; min-height: 52px; padding: 0 8px; border: 2px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: 700 1.02rem/1 var(--font); font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; }
+.els-chip:hover:not([aria-pressed='true']) { border-color: var(--blue); }
+.els-chip[aria-pressed='true'] { background: var(--mod-solid); border-color: var(--mod-solid); color: var(--mod-on); }
+.els-read { display: flex; gap: 4px 16px; margin: 0 0 0 auto; padding-right: 4px; }
+.els-read > div { display: grid; }
+.els-read dt { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.els-read dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* En angosto la barra se reparte en filas: el conmutador a todo el ancho y los botones en una rejilla pareja. */
 @container (max-width: 639px) {
-  .ws-view { --tool: 48px; }
-  .tool.tool-sm { width: 36px; height: 36px; }
-  .tool-caption { display: none; }
-  .tool.has-caption { height: var(--tool); }
-  .ws-rail { flex-wrap: wrap; }
-  .tool-pop-body { padding: 12px; gap: 10px; }
+  .ws-dock { --tool: 60px; }
+  .ws-views, .ws-switch { flex: 1 1 100%; }
+  .ws-switch .seg-b { flex: 1 1 0; min-width: 0; padding: 6px 8px; }
+  /* Todas las herramientas en una sola rejilla pareja; el conmutador de vista ocupa su fila. */
+  .ws-toolbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+  .ws-toolbar > .tool-divider { display: none; }
+  .ws-toolbar > .ws-views { grid-column: 1 / -1; }
+  .ws-group { display: contents; }
+  .ws-group .tool, .ws-group .tool-menu, .ws-group .tool-menu > .tool { width: 100%; }
+  .els-step { flex: 1 1 100%; }
+  .els-show { flex: 1 1 auto; }
+  .els-read { margin-left: 0; flex: 1 1 100%; justify-content: space-between; }
+  .els-presets { flex: 1 1 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .els-chip { min-width: 0; }
+  .tool-pop { padding: 10px 12px 12px; }
 }
-/* Plano: con dos columnas, el dibujo es lo principal: mide al menos el 70 % del alto de la pantalla aunque el panel sea corto,
-   (los 12 px son el relleno del escenario, para que el 70 % sea del dibujo mismo), y si el panel es más alto crece con él (sin pasar del alto de la pantalla). Las funciones plegadas reservan su sitio,
-   así que abrirlas no cambia la altura y el dibujo no salta. */
-@container (min-width: 980px) {
-  .ws-match { align-items: stretch; }
-  .ws-match > .ws-stage { align-self: stretch; height: auto; min-height: max(420px, calc(70dvh + 12px)); max-height: max(calc(70dvh + 12px), min(780px, calc(100dvh - var(--topbar-h) - 84px))); }
+/* Tablero digital y pantallas táctiles: todo un poco más grande, se toca de pie y con el brazo extendido. */
+@media (pointer: coarse) {
+  .ws-dock { --tool: 72px; }
+  .tool.tool-sm { width: 56px; min-width: 56px; height: 56px; }
+  .hold { width: 56px; height: 56px; }
+  .ws-slider input[type='range']::-webkit-slider-thumb { width: 36px; height: 36px; }
+  .ws-slider input[type='range']::-moz-range-thumb { width: 36px; height: 36px; }
 }
+@container (max-width: 639px) { @media (pointer: coarse) { .ws-dock { --tool: 64px; } } }
+
 /* Los números de los ejes y las etiquetas son parte del dibujo: no se seleccionan como texto al arrastrar. */
 .graph svg, .ws-view .contour svg, .s3d { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .graph svg text { pointer-events: none; }
 /* La leyenda no queda bajo los botones de la esquina. */
-.ws-view .graph-legend { justify-content: flex-start; padding-right: 220px; }
-@container (max-width: 639px) { .ws-view .graph-legend { padding-right: 200px; } }
+.ws-view .graph-legend { justify-content: flex-start; padding-right: 270px; }
+@container (max-width: 639px) { .ws-view .graph-legend { padding-right: 0; padding-bottom: 60px; } }
 /* Celular en pantallas bajas: el dibujo cede sitio al teclado. */
 @media (max-height: 700px) and (max-width: 979px) { .ws-view { height: clamp(220px, 36vh, 300px); } }
 .ws-stage:fullscreen { padding: 12px; background: var(--bg); height: 100dvh; max-height: none; }
-.ws-stage:fullscreen .ws-view { flex: 1; height: auto; }
+.ws-stage:fullscreen .ws-view { flex: 1; height: auto; min-height: 0; }
 
 /* La ruta: unidades del temario como filas del cuaderno. */
 .path-module { margin: 16px 0 0; }
