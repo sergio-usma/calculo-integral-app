@@ -18,6 +18,7 @@ const ALLOWED = [
   '.bar-menu-pop', // el menú de la barra de pasos, dentro de la barra
   '.pv', // la vista previa del PDF (pantalla completa)
   '.print-preview',
+  '.ws-tip', // el globo con el nombre de un icono de Graficar: no se toca (pointer-events: none) ni tapa botones
 ]
 
 describe('flotantes', () => {

@@ -15,6 +15,7 @@ const EXCEPTIONS = [
   '.pc-drawer', // el panel del glosario
   '.pv-stage', // la vista previa del PDF (las hojas)
   '.pv-bar', // las opciones de la vista previa en computador
+  'math-field::part(content)', // una fórmula de Graficar más ancha que el campo aun a 26 px se corre con el cursor, sin barra
 ]
 
 function rulesWith(css: string, re: RegExp) {
