@@ -45,7 +45,7 @@ export const REGION_STEPS: BossStep[] = [
     [r`\begin{array}{c|ccccc}x&0&0.5&1&1.5&2\\\hline y&4&3.75&3&1.75&0\end{array}`, r`**La tabla:** arriba los valores de $x$ elegidos y debajo la altura de la parábola en cada uno.`],
     [r`x=0.5:\quad y=4-(0.5)^{2}=4-0.25=3.75`, r`**Cómo se llena una casilla:** primero el cuadrado y después la resta.`],
     [r`x=1:\quad y=4-(1)^{2}=4-1=3`, r`**El punto** $(1,\,3)$, que servirá también para probar qué curva va arriba.`],
-    [r`x=1.5:\quad y=4-(1.5)^{2}=4-2.25=1.75`, r`**La curva baja cada vez más rápido** a medida que $x$ crece.`],
+    [r`x=\tfrac{3}{2}:\quad y=4-\left(\tfrac{3}{2}\right)^{2}=4-\tfrac{9}{4}=\tfrac{7}{4}`, r`**La curva baja cada vez más rápido** a medida que $x$ crece.`],
   ]),
   S('Trazar la gráfica', 'region', 'Con los puntos ya calculados el dibujo sale en cuatro trazos. Usa la misma escala en los dos ejes.', [
     [r`\text{Ejes }X,\,Y\text{ con la misma escala}`, r`**Escala igual:** si no, las distancias (que serán los radios) se deforman.`],
@@ -344,8 +344,8 @@ export const COMPARE_STEPS: BossStep[] = [
   ], { vars: { 'A': r`\dfrac{8}{3}` } }),
   S('Teorema de Pappus', 'solido', 'El volumen es el área de la región por el camino que recorre su centroide en una vuelta. El área no cambia: solo cambia la distancia al eje.', [
     [r`V=2\pi\,d\,A`, r`**La distancia** $d$ va del centroide al eje; $2\pi d$ es el recorrido.`],
-    [r`V_{x}=2\pi\cdot\dfrac{14}{5}\cdot\dfrac{8}{3}=\dfrac{224\pi}{15}\ \checkmark`, r`**Al eje** $X$ la distancia es $\bar{y}=2.8$.`],
-    [r`V_{y}=2\pi\cdot\dfrac{3}{2}\cdot\dfrac{8}{3}=8\pi\ \checkmark`, r`**Al eje** $Y$ la distancia es $\bar{x}=1.5$.`],
+    [r`V_{x}=2\pi\cdot\dfrac{14}{5}\cdot\dfrac{8}{3}=\dfrac{224\pi}{15}\ \checkmark`, r`**Al eje** $X$ la distancia es $\bar{y}=\frac{14}{5}$.`],
+    [r`V_{y}=2\pi\cdot\dfrac{3}{2}\cdot\dfrac{8}{3}=8\pi\ \checkmark`, r`**Al eje** $Y$ la distancia es $\bar{x}=\frac{3}{2}$.`],
     [r`\dfrac{\bar{y}}{\bar{x}}=\dfrac{14}{5}\cdot\dfrac{2}{3}=\dfrac{28}{15}\ \checkmark`, r`**La razón de las distancias** es la razón de los volúmenes.`],
   ]),
 ]
@@ -361,7 +361,7 @@ export const COMPARE_ROWS: { label: string; x: string; y: string }[] = [
 
 export const CONCLUSIONS: string[] = [
   '**La misma región da dos sólidos distintos.** Al girar sobre el eje $X$ el volumen es $\\dfrac{224\\pi}{15}$ y sobre el eje $Y$ es $8\\pi$: el primero es cerca de un $87\\%$ más grande.',
-  '**Manda la distancia al eje.** El centro de la región está a $2.8$ unidades del eje $X$ y a $1.5$ del eje $Y$. Cuanto más lejos está, más largo es el recorrido y mayor el volumen.',
+  '**Manda la distancia al eje.** El centro de la región está a $\\frac{14}{5}$ unidades del eje $X$ y a $\\frac{3}{2}$ del eje $Y$. Cuanto más lejos está, más largo es el recorrido y mayor el volumen.',
   '**Las formas son diferentes.** Sobre el eje $X$ sale un tambor corto y ancho, de radio $4$, con un hueco en forma de campana. Sobre el eje $Y$ sale un cuerpo alto y angosto, de radio $2$, con un cuenco tallado por la parábola.',
   '**El elemento se elige según el eje.** Perpendicular al eje forma arandelas; paralelo al eje forma capas cilíndricas. Los dos caminos dan el mismo número, y eso comprueba el resultado.',
   '**Un camino puede ser más corto.** Sobre el eje $X$ las arandelas llevan a un polinomio, mientras que las capas obligan a integrar una raíz. Conviene mirar el integrando antes de escoger.',

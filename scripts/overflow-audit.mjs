@@ -22,7 +22,7 @@ const STATIC = [
   '/calculo-1/practica', '/calculo-2/practica', '/calculo-1/examen', '/calculo-2/examen', '/no-existe',
 ]
 /** Paneles de alto completo: su desplazamiento interno es la excepción permitida. */
-const EXCEPT = ['.agent-body', '.agent-hist', '.menu-sheet', '.pc-drawer', '.pv-stage', '.pv-bar', '.ws-canvas', 'math-field']
+const EXCEPT = ['.agent-body', '.agent-hist', '.menu-sheet', '.pc-drawer', '.pv-stage', '.pv-bar', '.ws-canvas', '.ws-keyed .gi', 'math-field']
 
 const browser = await chromium.launch({ channel: 'chrome' })
 

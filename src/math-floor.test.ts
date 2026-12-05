@@ -29,4 +29,12 @@ describe('piso de la matemática', () => {
   it('las teclas del teclado no bajan del mínimo', () => {
     expect(readFileSync('src/styles/keypad.css', 'utf8')).toMatch(/\.key-math \.katex \{ font-size: max\(var\(--math-min\)/)
   })
+
+  it('los pasos de una operación van numerados en círculo, nunca con el marcador «1.»', () => {
+    const css = readFileSync('src/styles/features.css', 'utf8')
+    expect(css).toMatch(/\.pc-steps \{ list-style: none; counter-reset: pc-step;/)
+    expect(css).toMatch(/\.pc-steps > li::before \{\s*content: counter\(pc-step\)[\s\S]*?border-radius: 999px/)
+    const page = readFileSync('src/pages/Precalculo.tsx', 'utf8')
+    expect(page.match(/<ol className="pc-steps"[^>]*>/g)?.every((t) => t.includes('role="list"'))).toBe(true)
+  })
 })

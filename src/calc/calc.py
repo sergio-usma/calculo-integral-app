@@ -5,14 +5,16 @@
 import json
 import random
 import re
+from decimal import ROUND_HALF_UP, Decimal
 
 from sympy import (
     Abs, Add, Derivative, Dummy, E, Eq, I, Integral, Matrix, Mul, N, Pow, S, Symbol, acos, acot, asin, atan, cos, cosh,
     cot, csc, diff, exp, eye, factor, factorial, fraction, integrate, latex, limit, log, nan, nsimplify, oo, pi,
     preorder_traversal, sec, simplify, sin, sinh, solve, solveset, sqrt, symbols, sympify, tan, tanh, together, zoo, cancel,
-    expand, Poly, degree, S as Sing, Interval, FiniteSet, Lambda,
+    expand, Poly, degree, S as Sing, Interval, FiniteSet, Lambda, Float,
 )
 from sympy.parsing.sympy_parser import convert_xor, parse_expr, standard_transformations
+from sympy.printing.latex import LatexPrinter
 from sympy.integrals.manualintegrate import integral_steps
 
 TR = standard_transformations + (convert_xor,)
@@ -43,8 +45,24 @@ def P(s):
         raise CalcError('No pude leer la fórmula: ' + s)
 
 
-def L(e):
+def Lraw(e):
+    """LaTeX tal cual: para repetir lo que la persona escribió (sus decimales no se tocan)."""
     return latex(e, ln_notation=True, inv_trig_style='full')
+
+
+class _ReadPrinter(LatexPrinter):
+    """LaTeX para leer: cada decimal calculado sale con 2 cifras fijas («0.10»), como fmtRead de la app."""
+
+    def _print_Float(self, expr):
+        return r2(expr)
+
+
+def L(e):
+    """LaTeX para leer: los decimales calculados van con 2 cifras fijas (como fmtRead de la app)."""
+    try:
+        return _ReadPrinter({'ln_notation': True, 'inv_trig_style': 'full'}).doprint(e)
+    except Exception:
+        return latex(e, ln_notation=True, inv_trig_style='full', full_prec=False)
 
 
 def V(name):
@@ -62,13 +80,35 @@ def is_num(e):
         return False
 
 
+def r2(x):
+    """Un número para leer, como fmtRead de la app: un entero va tal cual; si no, SIEMPRE 2 decimales («0.10»),
+    redondeando la mitad hacia arriba (1.005 → 1.01) y sin «-0.00»."""
+    v = float(x)
+    if v != v or v in (float('inf'), float('-inf')):
+        return str(v)
+    if abs(v - round(v)) < 1e-9:
+        return str(int(round(v)))
+    d = Decimal(repr(abs(v))).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+    t = '%s' % d
+    return t if v > 0 or t == '0.00' else '-' + t
+
+
+def rnum(e):
+    """Un número de SymPy para leer: real con 2 decimales; complejo, cada parte con 2."""
+    v = N(e, 15)
+    if v.is_real:
+        return r2(v)
+    re_, im_ = v.as_real_imag()
+    im = float(im_)
+    return '%s %s %si' % (r2(re_), '-' if im < 0 else '+', r2(abs(im)))
+
+
 def decimal(e):
+    """El decimal de un resultado numérico exacto, para leerlo al lado («≈ 1.33»); None si es entero, si ya es un decimal
+    o si el resultado es una función."""
     try:
-        if is_num(e) and not e.is_Integer:
-            v = N(e, 12)
-            if v.is_real:
-                return '{:.10g}'.format(float(v))
-            return L(N(e, 8))
+        if is_num(e) and not e.is_Integer and not e.is_Float:
+            return rnum(e)
     except Exception:
         pass
     return None
@@ -238,7 +278,7 @@ def check_derivative(f, v, d, others=()):
         if len(pts) == 3:
             x0, num, dv = pts[0]
             return {'ok': ok == 3, 'text': 'Pendiente numérica (diferencias centradas, h = 0.00001) contra la derivada, en tres puntos al azar.',
-                    'lines': [r'x_0=%.4f:\ \frac{f(x_0+h)-f(x_0-h)}{2h}\approx %.6f,\quad f^\prime(x_0)=%.6f' % p for p in pts]}
+                    'lines': [r'x_0=%s:\ \frac{f(x_0+h)-f(x_0-h)}{2h}\approx %s,\quad f^\prime(x_0)=%s' % tuple(r2(q) for q in p) for p in pts]}
     return {'ok': True, 'text': 'No se pudo evaluar la función en puntos al azar para comprobarla.', 'lines': []}
 
 
@@ -438,7 +478,7 @@ def op_integral(req):
         steps.append(step('Resultado', 'Se suma la constante de integración: hay infinitas antiderivadas, que difieren en una constante.',
                           [L(Integral(f, v)) + ' = ' + L(F) + ' + C'], ['La familia de todas las antiderivadas.']))
         return {
-            'title': 'Integral indefinida', 'input_tex': L(Integral(f, v)), 'result_tex': L(F) + ' + C', 'alt': alts(F), 'steps': steps,
+            'title': 'Integral indefinida', 'input_tex': Lraw(Integral(f, v)), 'result_tex': L(F) + ' + C', 'alt': alts(F), 'steps': steps,
             'check': check_antiderivative(f, F, v),
             'plot': plot_of([(f, 'f'), (F, 'F')], v, dashed=[1]),
             'python': py(f'f = {f}', f'print(integrate(f, {v}))', [v]),
@@ -464,14 +504,14 @@ def op_integral(req):
         num = numeric_integral(f, v, A, B)
         exact = float(N(value))
         check = {'ok': abs(num - exact) <= 1e-6 * max(1, abs(exact)), 'text': 'Integración numérica (cuadratura) del integrando, sin usar la antiderivada.',
-                 'lines': [r'\int_{%s}^{%s} %s\,d%s \approx %.10g' % (L(A), L(B), L(f), L(v), num)]}
+                 'lines': [r'\int_{%s}^{%s} %s\,d%s \approx %s' % (L(A), L(B), L(f), L(v), r2(num))]}
     except Exception:
         pass
     region = None
     if A.is_finite and B.is_finite:
         region = {'top': MJ(f, str(v)), 'bottom': '0', 'a': float(N(A)), 'b': float(N(B))}
     return {
-        'title': 'Integral definida', 'input_tex': L(Integral(f, (v, A, B))), 'result_tex': L(simplify(value)), 'decimal': decimal(value), 'alt': [], 'steps': steps,
+        'title': 'Integral definida', 'input_tex': Lraw(Integral(f, (v, A, B))), 'result_tex': L(simplify(value)), 'decimal': decimal(value), 'alt': [], 'steps': steps,
         'check': check, 'plot': plot_of([(f, 'f')], v, region=region),
         'python': py(f'f = {f}', f'print(integrate(f, ({v}, {A}, {B})))', [v]),
     }
@@ -499,7 +539,7 @@ def op_double(req):
     steps.append(step('Exterior: Barrow', 'Se evalúa la integral exterior.', [r'\left[' + L(Fo) + r'\right]_{' + L(ao) + '}^{' + L(bo) + '}', '= ' + L(value)], ['Arriba menos abajo.', 'El valor de la integral doble.']))
     truth = simplify(integrate(f, (vi, ai, bi), (vo, ao, bo)))
     return {
-        'title': 'Integral doble', 'input_tex': L(Integral(f, (vi, ai, bi), (vo, ao, bo))), 'result_tex': L(value), 'decimal': decimal(value), 'alt': [], 'steps': steps,
+        'title': 'Integral doble', 'input_tex': Lraw(Integral(f, (vi, ai, bi), (vo, ao, bo))), 'result_tex': L(value), 'decimal': decimal(value), 'alt': [], 'steps': steps,
         'check': {'ok': simplify(truth - value) == 0, 'text': 'SymPy calcula la integral doble de una vez y se compara.', 'lines': [r'\iint=' + L(truth)]},
         'plot': None, 'python': py(f'f = {f}', f'print(integrate(f, ({vi}, {ai}, {bi}), ({vo}, {ao}, {bo})))', [vi, vo]),
     }
@@ -586,7 +626,7 @@ def op_limit(req):
         else:
             pts = [1e6 if a == oo else -1e6]
         vals = [float(N(f.subs(v, p))) for p in pts]
-        check['lines'] = [r'f(%.6g)\approx %.8g' % (p, y) for p, y in zip(pts, vals)]
+        check['lines'] = [r'f(%.6g)\approx %s' % (p, r2(y)) for p, y in zip(pts, vals)]
         if truth is not None and is_num(truth):
             check['ok'] = all(abs(y - float(N(truth))) < 1e-3 * max(1, abs(float(N(truth)))) for y in vals)
     except Exception:
@@ -656,22 +696,25 @@ def op_solve(req):
                         found.append(r)
                 except Exception:
                     pass
-            sols = sorted(found, key=lambda s: float(N(s)))
+            # Una raíz hallada con números puede ser exacta (π/4, √2…): se reconoce y se comprueba antes de leerla con ≈.
+            sols = [exact_of(s, g, v) for s in sorted(found, key=lambda s: float(N(s)))]
             if sols:
-                steps.append(step('Solución numérica', 'Sin fórmula cerrada: se buscan las raíces con el método de Newton desde varios puntos.', [v.name + r'\approx ' + L(N(s, 10)) for s in sols], ['Una raíz.'] * len(sols)))
+                steps.append(step('Solución numérica', 'Sin fórmula cerrada a la vista: se buscan las raíces con el método de Newton desde varios puntos.',
+                                  [v.name + (r'\approx ' + rnum(s) if s.is_Float else '=' + with_approx(s)) for s in sols], ['Una raíz.'] * len(sols)))
     sols = sols or []
-    res = ', '.join(L(Eq(v, s)) for s in sols) if sols else r'\text{sin soluciones}'
+    # Cada solución exacta, con su decimal en el mismo renglón; una que solo se conoce con números, con ≈.
+    res = r',\quad '.join((L(v) + r'\approx ' + rnum(s)) if getattr(s, 'is_Float', False) else L(v) + '=' + with_approx(s) for s in sols) if sols else r'\text{sin soluciones}'
     lines = []
     ok = True
     for s in sols:
         try:
             r = complex(N(g.subs(v, s)))
-            lines.append(r'%s=%s:\ \text{residuo}\approx %.2g' % (L(v), L(s), abs(r)))
+            lines.append(r'%s=%s:\ \text{residuo}\approx %s' % (L(v), L(s), r2(abs(r))))
             ok = ok and abs(r) < 1e-8
         except Exception:
             pass
     return {
-        'title': 'Ecuación', 'input_tex': L(Eq(lhs, rhs)), 'result_tex': res, 'alt': [', '.join(L(Eq(v, N(s, 10))) for s in sols)] if sols and any(not s.is_Integer for s in sols) else [],
+        'title': 'Ecuación', 'input_tex': Lraw(Eq(lhs, rhs)), 'result_tex': res, 'decimal': None, 'alt': [],
         'steps': steps, 'check': {'ok': ok, 'text': 'Cada solución se reemplaza en la ecuación: el residuo debe ser cero.', 'lines': lines},
         'plot': plot_of([(g, 'lado izquierdo − lado derecho')], v, zeros=[float(N(s)) for s in sols if N(s).is_real]),
         'python': py(f'eq = Eq({lhs}, {rhs})', f'print(solve(eq, {v}))', [v]),
@@ -693,7 +736,7 @@ def solve_system(parsed, want):
         rhs_.append(-g.subs({w: 0 for w in want}))
     if not linear:
         sols = solve([l - r for l, r in parsed], want, dict=True)
-        res = r' \quad '.join(', '.join(L(Eq(k, v)) for k, v in s.items()) for s in sols) or r'\text{sin soluciones}'
+        res = r' \quad '.join(', '.join(L(k) + '=' + with_approx(v) for k, v in s.items()) for s in sols) or r'\text{sin soluciones}'
         return {'title': 'Sistema de ecuaciones', 'input_tex': r'\begin{cases}' + r'\\'.join(L(Eq(l, r)) for l, r in parsed) + r'\end{cases}', 'result_tex': res, 'alt': [],
                 'steps': [step('Sistema no lineal', 'SymPy lo resuelve por sustitución y eliminación.', [res], ['Las soluciones.'])],
                 'check': {'ok': True, 'text': '', 'lines': []}, 'plot': None, 'python': py('', f"print(solve([{', '.join(str(l - r) for l, r in parsed)}], {want}))", want)}
@@ -956,7 +999,7 @@ def op_taylor(req):
     T = Add(*terms)
     steps = [step('Derivadas en el punto', 'La serie usa el valor de cada derivada en el punto de desarrollo.', lines, notes),
              step('Polinomio de Taylor', '$\\sum_k \\frac{f^{(k)}(a)}{k!}(x-a)^k$.', [r'T_{%d}(%s) = %s' % (n, L(v), L(T))], ['Cada término divide entre $k!$.'])]
-    return {'title': 'Serie de Taylor' if a != 0 else 'Serie de Maclaurin', 'input_tex': L(f) + r'\ \text{alrededor de}\ ' + L(v) + '=' + L(a), 'result_tex': L(T) + r' + \cdots', 'alt': [], 'steps': steps,
+    return {'title': 'Serie de Taylor' if a != 0 else 'Serie de Maclaurin', 'input_tex': Lraw(f) + r'\ \text{alrededor de}\ ' + L(v) + '=' + L(a), 'result_tex': L(T) + r' + \cdots', 'alt': [], 'steps': steps,
             'check': {'ok': simplify(T - f.series(v, a, n + 1).removeO()) == 0, 'text': 'SymPy calcula la serie por su cuenta.', 'lines': [L(f.series(v, a, n + 1))]},
             'plot': plot_of([(f, 'f'), (T, 'T_{%d}' % n)], v, dashed=[1]), 'python': py(f'f = {f}', f'print(series(f, {v}, {a}, {n + 1}))', [v])}
 
@@ -977,7 +1020,7 @@ def op_simplify(req):
             notes.append(f'**{name}.** {why}')
     best = tidy(f)
     steps.append(step('Formas equivalentes', 'La misma expresión escrita de varias maneras.', lines, notes))
-    out = {'title': 'Simplificar' if not is_num(f) else 'Evaluar', 'input_tex': L(f), 'result_tex': L(best), 'decimal': decimal(best), 'alt': alts(best), 'steps': steps,
+    out = {'title': 'Simplificar' if not is_num(f) else 'Evaluar', 'input_tex': Lraw(f), 'result_tex': L(best), 'decimal': decimal(best), 'alt': alts(best), 'steps': steps,
            'check': {'ok': simplify(best - f) == 0, 'text': 'La diferencia con lo escrito es cero.', 'lines': []}, 'plot': None, 'python': py(f'f = {f}', 'print(simplify(f))', sorted(f.free_symbols, key=str))}
     syms = sorted(f.free_symbols, key=str)
     if len(syms) == 1:
@@ -996,10 +1039,32 @@ def alts(e):
                 out.append(L(g))
         except Exception:
             pass
-    d = decimal(e)
-    if d:
-        out.append(r'\approx ' + d)
+    # El decimal no va aquí: la app lo escribe en el mismo renglón del resultado («\frac{4}{3}\approx 1.33»).
     return out[:3]
+
+
+def exact_of(r, g=None, v=None):
+    """La forma exacta de una raíz hallada con números (π, e, raíces, fracciones), si la hay y se comprueba; si no, r."""
+    try:
+        q = nsimplify(r, [pi, E], tolerance=1e-12, rational=False)
+        if q.is_Float or q == r:
+            return r
+        if abs(complex(N(q - r, 30))) > 1e-10:
+            return r
+        if g is not None and v is not None and abs(complex(N(g.subs(v, q), 30))) > 1e-9:
+            return r
+        return q
+    except Exception:
+        return r
+
+
+def with_approx(e):
+    """«exacto \\approx d.dd» para un número no entero; un entero o un decimal, tal cual."""
+    tex = L(e)
+    d = decimal(e)
+    if not d or e.is_Float:
+        return tex
+    return tex + r'\approx ' + d
 
 
 def plot_of(pairs, v, dashed=(), region=None, mark=None, zeros=None):

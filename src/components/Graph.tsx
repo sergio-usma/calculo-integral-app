@@ -7,6 +7,7 @@ import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSt
 import type { Ref } from 'react'
 import type { Region } from '../engine/types'
 import { snapTo } from '../graph/plane'
+import { placeLabels } from '../graph/labels'
 
 type View = [number, number, number, number]
 type Rect = { x0: number; x1: number; y0: number; y1: number }
@@ -110,6 +111,56 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
     watch.observe(el)
     return () => watch.disconnect()
   }, [fill])
+  // La leyenda de la mesa es solo una clave: a lo más el 15 % del alto del dibujo. Las curvas llenan columnas de arriba
+  // abajo (cada columna, del ancho de su fórmula más larga); se usan las menos filas que quepan a lo ancho, y si aun
+  // así pasa del 15 %, la letra se compacta. Se mide otra vez si cambia el tamaño o lo que hay en ella.
+  const legend = useRef<HTMLDivElement>(null)
+  const legendKey = curves.map((c) => `${c.label}|${c.color}`).join('·')
+  useLayoutEffect(() => {
+    if (!fill) return
+    const box = legend.current
+    const plot = frame.current
+    if (!box || !plot) return
+    const keys = box.querySelector<HTMLElement>('.graph-keys')
+    if (!keys) return
+    const arrange = () => {
+      const n = keys.children.length
+      // La lectura del área (Σ · ∫ · Δ) va en un renglón si así las curvas caben en una fila sin desbordar; si no
+      // (muchas funciones o fórmulas largas), se apila en su tablita de tres renglones.
+      if (box.querySelector('.els-read')) {
+        box.classList.add('is-flat')
+        box.classList.remove('is-dense')
+        keys.style.setProperty('--rows', '1')
+        if (keys.scrollWidth <= keys.clientWidth + 1 && box.scrollWidth <= box.clientWidth + 1) return
+      }
+      box.classList.remove('is-flat')
+      for (const dense of [false, true]) {
+        box.classList.toggle('is-dense', dense)
+        let rows = 1
+        for (; rows < n; rows++) {
+          keys.style.setProperty('--rows', String(rows))
+          if (keys.scrollWidth <= keys.clientWidth + 1) break
+        }
+        keys.style.setProperty('--rows', String(Math.max(1, Math.min(rows, n))))
+        if (box.offsetHeight <= 0.15 * plot.offsetHeight + 1) break
+      }
+    }
+    arrange()
+    let busy = false
+    const watch = new ResizeObserver(() => {
+      if (busy) return
+      busy = true
+      arrange()
+      requestAnimationFrame(() => (busy = false))
+    })
+    watch.observe(box.parentElement ?? box)
+    const kids = new MutationObserver(arrange)
+    kids.observe(box, { childList: true })
+    return () => {
+      watch.disconnect()
+      kids.disconnect()
+    }
+  }, [fill, legendKey])
   const H = fill ? fillH : height
   // Unidades del dibujo por píxel de pantalla: los blancos táctiles y los textos se miden en píxeles reales.
   const svgEl = useRef<SVGSVGElement>(null)
@@ -369,20 +420,29 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
               </g>
             )
           })}
-        {marks.map((m, i) => (
-          <g
-            key={`m${i}`}
-            className={onMark ? 'g-mark-hit' : undefined}
-            onPointerDown={onMark ? (e) => e.stopPropagation() : undefined}
-            onClick={onMark ? () => onMark(i) : undefined}
-          >
-            {onMark && <circle cx={sx(m.x)} cy={sy(m.y)} r={22 * unit} className="g-hit" />}
-            <circle cx={sx(m.x)} cy={sy(m.y)} r={7 * Math.max(1, unit * 0.8)} className="g-mark" />
-            <text x={sx(m.x) + 10 * unit} y={sy(m.y) + 4 * unit} className="g-label">
-              {i + 1}
-            </text>
-          </g>
-        ))}
+        {/* Marcas y números a tamaño fijo de pantalla (5 px de radio, letra de 11 px) en computador y en celular; un
+            número que pisaría a otro, a otra marca o al borde se omite: la marca sigue y está en la lista de puntos. */}
+        {(() => {
+          const at = marks.map((m) => ({ x: sx(m.x), y: sy(m.y) }))
+          const spots = placeLabels(at, W, H, 11 * unit, 5 * unit, 3 * unit)
+          return marks.map((_, i) => (
+            <g
+              key={`m${i}`}
+              className={onMark ? 'g-mark-hit' : undefined}
+              onPointerDown={onMark ? (e) => e.stopPropagation() : undefined}
+              onClick={onMark ? () => onMark(i) : undefined}
+            >
+              <title>{`Punto ${i + 1}`}</title>
+              {onMark && <circle cx={at[i].x} cy={at[i].y} r={22 * unit} className="g-hit" />}
+              <circle cx={at[i].x} cy={at[i].y} r={5 * unit} className="g-mark" style={{ strokeWidth: 1.5 * unit }} />
+              {spots[i] && (
+                <text x={spots[i]!.x} y={spots[i]!.y} textAnchor={spots[i]!.anchor} className="g-mark-label" style={{ fontSize: 11 * unit, strokeWidth: 3 * unit }}>
+                  {i + 1}
+                </text>
+              )}
+            </g>
+          ))
+        })()}
         {points.map((p, i) => (
           <g key={i}>
             <circle cx={sx(p.x)} cy={sy(p.y)} r={5} className="g-pt" />
@@ -402,14 +462,17 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
           </div>
         )}
       </div>
-      <div className="graph-legend">
-        {curves
-          .filter((c) => c.label)
-          .map((c, i) => (
-            <span key={i}>
-              <i style={{ background: paint(c.color ?? '') }} /> <Inline>{c.label ?? ''}</Inline>
-            </span>
-          ))}
+      <div className="graph-legend" ref={legend}>
+        {/* Las curvas, en su propia rejilla: la lectura del área (Graficar, computador) entra como hermana, aparte. */}
+        <div className="graph-keys">
+          {curves
+            .filter((c) => c.label)
+            .map((c, i) => (
+              <span key={i} className="graph-key">
+                <i style={{ background: paint(c.color ?? '') }} /> <Inline>{c.label ?? ''}</Inline>
+              </span>
+            ))}
+        </div>
       </div>
     </div>
   )

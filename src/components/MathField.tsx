@@ -45,7 +45,7 @@ interface Props {
   leads?: string[]
   /** Teclas propias de la operación (∫, d/dx, lim, matriz…): arriba si hay hueco y el resto en Funciones. */
   extras?: Key[]
-  /** La letra se achica (hasta 26 px) para que la fórmula entera quepa a lo ancho. */
+  /** La letra se achica (hasta 20 px) para que la fórmula entera quepa a lo ancho. Activo por defecto. */
   fit?: boolean
   /** Si el teclado tiene sitio fijo en el panel y nadie lo tiene, este campo lo toma sin pedir el foco. */
   standby?: boolean
@@ -54,7 +54,7 @@ interface Props {
 /** Solo el lado izquierdo, sin fórmula, cuenta como campo vacío (no como respuesta). */
 const emit = (onChange: (latex: string) => void, latex: string) => onChange(stripLead(latex) ? latex : '')
 
-export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback, keypad = true, vars, fieldRef, onFocus, lead, leads, extras, fit = false, standby = false }: Props) {
+export function MathField({ label, value, onChange, variable = 'x', several = false, disabled = false, onEnter, describedBy, invalid, feedback, keypad = true, vars, fieldRef, onFocus, lead, leads, extras, fit = true, standby = false }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const field = useRef<MathfieldElement | null>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -119,7 +119,8 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   }, [value, prefill])
 
   // La letra justa para que la fórmula quepa: el ancho del contenido en em (no cambia con la letra) contra el
-  // ancho del campo, entre 26 px (los exponentes siguen sobre los 18 px de --math-min) y el tope de la pantalla.
+  // ancho del campo, entre 20 px y el tope de la pantalla (--mf-max). Excepción pedida por el usuario (2026-12-05):
+  // en los campos de escritura los exponentes bajan a ~14 px, para que una fórmula larga no se salga a lo ancho.
   handlers.current.fit = () => {
     const mf = field.current
     const box = root.current
@@ -133,7 +134,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
     const host = box.querySelector<HTMLElement>('.mf-host')!
     const pad = getComputedStyle(host)
     const room = host.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight) - 8
-    const size = em > 0 ? Math.max(26, Math.min(max, Math.floor(room / em))) : max
+    const size = em > 0 ? Math.max(20, Math.min(max, Math.floor(room / em))) : max
     box.style.setProperty('--mf-size', `${size}px`)
   }
   useEffect(() => {
@@ -178,7 +179,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
   // Se acepta sin él; la tecla del nombre queda marcada con el resaltador, sin interrumpir con un aviso.
   const forgot = !!lead && leadPref && !!value.trim() && !leadOf(value)
   const home = kp?.home ?? null
-  // En el sitio fijo del panel el teclado va completo: las funciones siempre a la vista, sin la tecla «Funciones».
+  // En el sitio fijo del panel el teclado va completo: las funciones arrancan a la vista (▽ las oculta).
   const keys = smartKeys({ vars: vars ?? (variable ? [variable] : []), leads: leads ?? (lead ? [lead] : []), several, extras, full: !!home })
   const withPad = !disabled && keypad
 

@@ -1,7 +1,7 @@
 import type { Draft } from './integrals'
 import type { Curve, Level, PyMeta, Region, Step } from './types'
 import type { Frac, Rng } from './util'
-import { add, fl, fn, fr, mul, neg, term, val } from './util'
+import { add, exactOr, exactTex, fl, fn, fr, mul, neg, readText, term, val, fmtRead, withApprox } from './util'
 
 const BLUE = '#1f5fa8'
 const RED = '#c0392b'
@@ -79,11 +79,8 @@ const factorLine = (r: number) => (r === 0 ? 'x=0' : `x${r < 0 ? '+' : '-'}${Mat
 const eqView = (x0: number, x1: number, ymin: number): [number, number, number, number] => [x0, x1, ymin, ymin + ((x1 - x0) * 440) / 760]
 
 // ------------------------------------------------------------------ tablas de valores
-const fmtN = (v: number) => {
-  const r = Math.round(v * 100) / 100
-  return Object.is(r, -0) ? '0' : String(r)
-}
-const isRound = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-9
+/** Un número de una tabla o un punto: exacto (\frac{1}{2}, \sqrt{3}) si se reconoce; si no, con 2 decimales. */
+const fmtN = (v: number) => exactOr(v)
 
 /** Valores de x para la tabla: paso "bonito" que dé entre 5 y 13 columnas dentro de [lo, hi]. */
 export function tableXs(lo: number, hi: number): number[] {
@@ -293,12 +290,12 @@ function build(s: Spec): Draft {
   const xs = tableXs(a, b)
   const cols = xs.map((x) => ({ x, label: fmtN(x) }))
   const rows = s.curves.map((c) => ({ name: c.label === 'f' || c.label === 'g' ? `${c.label}(x)` : 'y', expr: c.expr }))
-  const approx = s.curves.some((c) => cols.some((k) => { const y = fn(c.expr)(k.x); return Number.isFinite(y) && !isRound(y) }))
+  const approx = s.curves.some((c) => cols.some((k) => { const y = fn(c.expr)(k.x); return Number.isFinite(y) && !exactTex(y) }))
   const mid = xs[Math.floor(xs.length / 2)]
   const exLines = s.curves.map((c, i) => {
     const tx = i === 0 ? s.outer.tex : s.inner?.tex ?? s.outer.tex
     const f = fn(c.expr)
-    return `${rows[i].name.replace('(x)', '')}\\left(${mid}\\right)=${subTex(tx, mid)}=${fmtN(f(mid))}${isRound(f(mid)) ? '' : '\\ (\\text{aprox.})'}`
+    return `${rows[i].name.replace('(x)', '')}\\left(${fmtN(mid)}\\right)=${subTex(tx, fmtN(mid))}${exactTex(f(mid)) ? `=${withApprox(exactTex(f(mid))!, f(mid))}` : `\\approx ${fmtRead(f(mid))}`}`
   })
   const pointsTxt = s.curves.map((c, i) => {
     const f = fn(c.expr)
@@ -307,8 +304,8 @@ function build(s: Spec): Draft {
 
   const table: Step = S(
     'Tabla de valores (para poder dibujar)',
-    `Sin calculadora gráfica, una curva se dibuja con una **tabla de valores**: eliges varios valores de $x$ **entre los límites** ($${a}\\le x\\le ${b}$), sustituyes cada uno en la función y obtienes la altura $y$. Cada columna es un **punto** $(x,y)$ de la gráfica.${approx ? ' Los valores con decimales están **aproximados** a dos cifras.' : ''}`,
-    [tableLine(rows, cols), `\\text{Ejemplo con }x=${mid}:`, ...exLines],
+    `Sin calculadora gráfica, una curva se dibuja con una **tabla de valores**: eliges varios valores de $x$ **entre los límites** ($${a}\\le x\\le ${b}$), sustituyes cada uno en la función y obtienes la altura $y$. Cada columna es un **punto** $(x,y)$ de la gráfica.${approx ? ' Los valores que no tienen forma exacta sencilla están **aproximados** a dos cifras.' : ''}`,
+    [tableLine(rows, cols), `\\text{Ejemplo con }x=${fmtN(mid)}:`, ...exLines],
     undefined,
     { tip: 'Usa los extremos (los límites) y varios puntos en medio. Con 5 puntos ya se ve la forma de la curva.' },
   )
@@ -412,7 +409,7 @@ function build(s: Spec): Draft {
       ...(D > 1 && (Fb.d !== D || Fa.d !== D) ? [`V=\\pi\\left[${fracOver(Fb.n * (D / Fb.d), D)}-\\left(${fracOver(Fa.n * (D / Fa.d), D)}\\right)\\right]\\quad\\text{(denominador común }${D}\\text{)}`] : []),
       `V=\\pi\\cdot ${fl(V)}`,
       `V=${piTex(V)}`,
-      `V\\approx ${value.toFixed(3)}`,
+      `V\\approx ${fmtRead(value)}`,
     ],
     { V: piTex(V) },
   )
@@ -422,7 +419,7 @@ function build(s: Spec): Draft {
   const sanity: Step = S(
     '¿Tiene sentido el resultado? (comprobación)',
     'Antes de entregar, hazte dos preguntas: ¿es **positivo**? (un volumen nunca es negativo) y ¿es **razonable**? Una cota: el sólido cabe dentro de un cilindro de radio $R_{\\max}$ y largo $b-a$, así que su volumen debe ser menor que el de ese cilindro.',
-    [`V\\approx ${value.toFixed(3)}>0\\ \\checkmark`, `R_{\\max}\\approx ${fmtN(Rmax)},\\quad b-a=${b - a}`, `\\pi R_{\\max}^{2}(b-a)\\approx ${cyl.toFixed(3)}`, `${value.toFixed(3)}<${cyl.toFixed(3)}\\ \\checkmark`, ...s.verification],
+    [`V\\approx ${fmtRead(value)}>0\\ \\checkmark`, `R_{\\max}\\approx ${fmtRead(Rmax)},\\quad b-a=${b - a}`, `\\pi R_{\\max}^{2}(b-a)\\approx ${fmtRead(cyl)}`, `${fmtRead(value)}<${fmtRead(cyl)}\\ \\checkmark`, ...s.verification],
     undefined,
     { tip: 'Si te sale negativo, revisa cuál radio es el exterior y el signo al restar $F(b)-F(a)$.' },
   )
@@ -436,10 +433,10 @@ function build(s: Spec): Draft {
     methodWhy: s.methodWhy + (washer ? ' ' + WHY_WASHER : ' ' + WHY_DISK),
     steps: [
       understand(s.statement), s.recon, s.cuts, table, trace, regionStep, rect, spin, slice, riemann, sqOuter, ...(sqInner ? [sqInner] : []), diff, anti, evB, evA, fin, sanity,
-      S('Respuesta final', 'Escribe la respuesta **con unidades**: un volumen se mide en unidades cúbicas.', [`V=${piTex(V)}\\ \\text{unidades}^{3}`, `V\\approx ${value.toFixed(3)}\\ \\text{unidades}^{3}`]),
+      S('Respuesta final', 'Escribe la respuesta **con unidades**: un volumen se mide en unidades cúbicas.', [`V=${piTex(V)}\\ \\text{unidades}^{3}`, `V\\approx ${fmtRead(value)}\\ \\text{unidades}^{3}`]),
     ],
-    answer: `${piTex(V)}\\ \\text{unidades}^{3}\\approx ${value.toFixed(3)}`,
-    verification: [...s.verification, `\\text{Casio (pestaña Casio): }\\pi\\int${intLim}\\ldots\\approx ${value.toFixed(4)}`],
+    answer: `${piTex(V)}\\ \\text{unidades}^{3}\\approx ${fmtRead(value)}`,
+    verification: [...s.verification, `\\text{Casio (pestaña Casio): }\\pi\\int${intLim}\\ldots\\approx ${fmtRead(value)}`],
     hints: s.hints,
     py: s.py,
     area: { curves: s.curves, regions, points: s.points, view: s.view, value, vline: s.vline, note: s.note, table: cols },
@@ -461,7 +458,7 @@ function sphere(r: number, mode: SphereMode, h = 0): Draft {
   const title = mode === 'full' ? 'Esfera: semicírculo girando sobre el eje X' : mode === 'half' ? 'Hemisferio: cuarto de círculo girando' : 'Casquete esférico: parte de la esfera'
   const pts = [{ x: r, y: 0, label: `(${r}, 0)` }, { x: 0, y: r, label: `(0, ${r})` }]
   if (mode === 'full') pts.push({ x: -r, y: 0, label: `(-${r}, 0)` })
-  if (mode === 'cap') pts.push({ x: h, y: Math.sqrt(r2 - h * h), label: `(${h}, ${Number(Math.sqrt(r2 - h * h).toFixed(2))})` })
+  if (mode === 'cap') pts.push({ x: h, y: Math.sqrt(r2 - h * h), label: `(${h}, ${readText(Math.sqrt(r2 - h * h))})` })
   const known = mode === 'full' ? `\\text{Fórmula de la esfera: }\\frac{4}{3}\\pi r^{3}=\\frac{4}{3}\\pi\\cdot ${r ** 3}=${fl(fr(4 * r ** 3, 3))}\\pi\\ \\checkmark` : mode === 'half' ? `\\text{Mitad de la esfera: }\\frac{1}{2}\\cdot\\frac{4}{3}\\pi\\cdot ${r ** 3}=${fl(fr(2 * r ** 3, 3))}\\pi\\ \\checkmark` : `\\text{Debe ser menor que la media esfera }\\left(${fl(fr(2 * r ** 3, 3))}\\pi\\right)`
   return build({
     title,
@@ -501,7 +498,7 @@ function sphere(r: number, mode: SphereMode, h = 0): Draft {
 function sphereSymbolic(): Draft {
   const r0 = 3
   const symTable = arrayTex(['-r', '-\\frac{r}{2}', '0', '\\frac{r}{2}', 'r'], [['y', ['0', '\\frac{\\sqrt{3}}{2}r', 'r', '\\frac{\\sqrt{3}}{2}r', '0']]])
-  const numTable = arrayTex(['-3', '-1.5', '0', '1.5', '3'], [['y\\ (r=3)', ['0', '2.6', '3', '2.6', '0']]])
+  const numTable = arrayTex(['-3', '-\\frac{3}{2}', '0', '\\frac{3}{2}', '3'], [['y\\ (r=3)', ['0', '\\frac{3\\sqrt{3}}{2}', '3', '\\frac{3\\sqrt{3}}{2}', '0']]])
   return {
     title: 'Volumen de la esfera (r general)',
     statement: 'y=\\sqrt{r^{2}-x^{2}},\\quad y=0',
@@ -526,7 +523,7 @@ function sphereSymbolic(): Draft {
       S(
         '1c. Tabla de valores',
         'Para dibujar el arco calculamos algunos puntos. Elegimos $x$ entre $-r$ y $r$ y sustituimos en $y=\\sqrt{r^{2}-x^{2}}$. Ejemplo con $x=\\frac{r}{2}$: $y=\\sqrt{r^{2}-\\frac{r^{2}}{4}}=\\sqrt{\\frac{3r^{2}}{4}}=\\frac{\\sqrt{3}}{2}r$. Con un radio concreto ($r=3$) los valores son números que puedes marcar en la hoja.',
-        [symTable, '\\text{Ejemplo con }x=\\tfrac{r}{2}:\\ y=\\sqrt{r^{2}-\\left(\\tfrac{r}{2}\\right)^{2}}=\\sqrt{\\tfrac{3r^{2}}{4}}=\\tfrac{\\sqrt{3}}{2}r', numTable, '\\text{Con }r=3,\\ x=1.5:\\ y=\\sqrt{9-2.25}=\\sqrt{6.75}\\approx 2.6'],
+        [symTable, '\\text{Ejemplo con }x=\\tfrac{r}{2}:\\ y=\\sqrt{r^{2}-\\left(\\tfrac{r}{2}\\right)^{2}}=\\sqrt{\\tfrac{3r^{2}}{4}}=\\tfrac{\\sqrt{3}}{2}r', numTable, '\\text{Con }r=3,\\ x=\\tfrac{3}{2}:\\ y=\\sqrt{9-\\tfrac{9}{4}}=\\sqrt{\\tfrac{27}{4}}=\\tfrac{3\\sqrt{3}}{2}\\approx 2.60'],
         undefined,
         { tip: 'Para la hoja de examen basta con los 3 puntos clave: $(-r,0)$, $(0,r)$ y $(r,0)$, más el redondeo del arco.' },
       ),
@@ -648,8 +645,8 @@ function sinDisk(): Draft {
       understand('y=\\sin x,\\quad y=0,\\quad 0\\le x\\le\\pi'),
       S('Reconocer la curva', 'La gráfica de $y=\\sin x$ es una onda: sube desde $0$ hasta $1$ (en $x=\\frac{\\pi}{2}$), baja hasta $0$ (en $x=\\pi$) y luego sigue hacia valores negativos. Entre $0$ y $\\pi$ forma un único "arco" **por encima** del eje $X$.', ['\\sin 0=0,\\quad \\sin\\tfrac{\\pi}{2}=1,\\quad\\sin\\pi=0', '0\\le\\sin x\\le 1\\ \\text{ si }\\ 0\\le x\\le\\pi'], undefined, { warn: 'Calculadora en RADIANES: $\\pi\\approx 3.1416$ radianes, no grados.' }),
       S('Límites de integración', 'El enunciado da el intervalo $0\\le x\\le\\pi$. Coincide con los puntos donde el seno toca el eje $X$ ($\\sin x=0$), así que el arco queda completo.', ['\\sin x=0\\ \\Rightarrow\\ x=0,\\ \\pi,\\ 2\\pi,\\dots', 'a=0,\\qquad b=\\pi'], { a: '0', b: '\\pi' }),
-      S('Tabla de valores', 'Usamos los ángulos notables del círculo unidad entre $0$ y $\\pi$ (en radianes) y sus senos. Se muestran el valor exacto y el decimal para ubicar el punto.', [arrayTex(labs, [['y=\\sin x', ['0', '\\frac{1}{2}', '\\frac{\\sqrt2}{2}', '\\frac{\\sqrt3}{2}', '1', '\\frac{\\sqrt3}{2}', '\\frac{\\sqrt2}{2}', '\\frac12', '0']], ['\\text{decimal}', cols.map((x) => fmtN(Math.sin(x)))]]), '\\text{Ejemplo: }\\sin\\tfrac{\\pi}{4}=\\tfrac{\\sqrt{2}}{2}\\approx 0.71'], undefined, { tip: 'Marca en el eje X los múltiplos de $\\pi$: $\\pi/2\\approx 1.57$ y $\\pi\\approx 3.14$.' }),
-      S('Cómo trazar la gráfica, paso a paso', ['1. **Ejes:** en $X$ marca $\\frac{\\pi}{2}\\approx1.57$ y $\\pi\\approx 3.14$; en $Y$ marca $1$.', '2. **Puntos:** marca $(0,0)$, $(\\frac{\\pi}{6},0.5)$, $(\\frac{\\pi}{2},1)$, $(\\frac{5\\pi}{6},0.5)$ y $(\\pi,0)$.', '3. **Unir:** traza una "montaña" suave que sube de $(0,0)$ al máximo $(\\frac{\\pi}{2},1)$ y baja a $(\\pi,0)$.', '4. **Sombrear:** pinta la región bajo la montaña, encima del eje $X$.', '5. **Eje de giro:** resalta el eje $X$.'].join('\n\n'), ['\\text{puntos clave: }(0,0),\\ (\\tfrac{\\pi}{2},1),\\ (\\pi,0)'], { a: '0', b: '\\pi' }),
+      S('Tabla de valores', 'Usamos los ángulos notables del círculo unidad entre $0$ y $\\pi$ (en radianes) y sus senos. Se muestran el valor exacto y el decimal para ubicar el punto.', [arrayTex(labs, [['y=\\sin x', ['0', '\\frac{1}{2}', '\\frac{\\sqrt2}{2}', '\\frac{\\sqrt3}{2}', '1', '\\frac{\\sqrt3}{2}', '\\frac{\\sqrt2}{2}', '\\frac12', '0']], ['\\text{decimal}', cols.map((x) => fmtRead(Math.sin(x)))]]), '\\text{Ejemplo: }\\sin\\tfrac{\\pi}{4}=\\tfrac{\\sqrt{2}}{2}\\approx 0.71'], undefined, { tip: 'Marca en el eje X los múltiplos de $\\pi$: $\\pi/2\\approx 1.57$ y $\\pi\\approx 3.14$.' }),
+      S('Cómo trazar la gráfica, paso a paso', ['1. **Ejes:** en $X$ marca $\\frac{\\pi}{2}\\approx1.57$ y $\\pi\\approx 3.14$; en $Y$ marca $1$.', '2. **Puntos:** marca $(0,0)$, $(\\frac{\\pi}{6},\\frac{1}{2})$, $(\\frac{\\pi}{2},1)$, $(\\frac{5\\pi}{6},\\frac{1}{2})$ y $(\\pi,0)$.', '3. **Unir:** traza una "montaña" suave que sube de $(0,0)$ al máximo $(\\frac{\\pi}{2},1)$ y baja a $(\\pi,0)$.', '4. **Sombrear:** pinta la región bajo la montaña, encima del eje $X$.', '5. **Eje de giro:** resalta el eje $X$.'].join('\n\n'), ['\\text{puntos clave: }(0,0),\\ (\\tfrac{\\pi}{2},1),\\ (\\pi,0)'], { a: '0', b: '\\pi' }),
       S('¿Hay hueco? La región toca el eje de giro', 'La región está **pegada al eje $X$** (su borde inferior es $y=0$): al girar no queda hueco, el elemento es un **disco**.', ['\\text{borde inferior: }y=0\\ (\\text{eje de giro})\\ \\Rightarrow\\ \\text{DISCO}']),
       S('Dibujar el elemento de integración (el rectángulo)', 'Rectángulo vertical de ancho $dx$ con base en el eje $X$ y altura hasta la curva: mide $\\sin x$.', ['x\\in[0,\\pi]', '\\text{ancho}=dx', '\\text{altura}=\\sin x'], { R: '\\sin x' }),
       S('Girar el rectángulo: ¿qué figura se forma?', 'Al girar alrededor del eje $X$ se forma un **disco** de radio $\\sin x$ y espesor $dx$. Los discos apilados forman un sólido con forma de "huevo" alargado.', ['\\text{radio del disco: }R(x)=\\sin x', '\\text{espesor}=dx']),
@@ -790,7 +787,7 @@ function rootVs(kind: 'line' | 'sq', k = 2): Draft {
     radii: S(
       'Dibujar la región y decidir: ¿cuál es el radio exterior?',
       'Probamos un punto **en medio** de los límites: la curva que da el valor mayor está más lejos del eje $X$ y es el **radio exterior $R$**; la otra es el **radio interior $r$**.',
-      [`\\text{puntos de corte: }(0,0)\\text{ y }(${end},${yEnd})`, line ? `\\text{prueba en }x=1:\\ \\sqrt{1}=1,\\quad\\frac{1}{${k}}\\approx ${(1 / k).toFixed(2)}` : '\\text{prueba en }x=0.5:\\ \\sqrt{0.5}\\approx 0.71,\\quad 0.5^{2}=0.25', line ? `1>\\frac{1}{${k}}\\ \\Rightarrow\\ R(x)=\\sqrt{x},\\quad r(x)=\\frac{x}{${k}}` : '0.71>0.25\\ \\Rightarrow\\ R(x)=\\sqrt{x},\\quad r(x)=x^{2}'],
+      [`\\text{puntos de corte: }(0,0)\\text{ y }(${end},${yEnd})`, line ? `\\text{prueba en }x=1:\\ \\sqrt{1}=1,\\quad\\frac{1}{${k}}\\approx ${fmtRead((1 / k))}` : '\\text{prueba en }x=\\tfrac{1}{2}:\\ \\sqrt{\\tfrac{1}{2}}=\\tfrac{\\sqrt{2}}{2}\\approx 0.71,\\quad \\left(\\tfrac{1}{2}\\right)^{2}=\\tfrac{1}{4}=0.25', line ? `1>\\frac{1}{${k}}\\ \\Rightarrow\\ R(x)=\\sqrt{x},\\quad r(x)=\\frac{x}{${k}}` : '\\tfrac{\\sqrt{2}}{2}>\\tfrac{1}{4}\\ \\Rightarrow\\ R(x)=\\sqrt{x},\\quad r(x)=x^{2}'],
       { R: '\\sqrt{x}', r: innerTex },
     ),
     curves: [
@@ -866,7 +863,7 @@ function trigWasher(): Draft {
       S('Reconocer cada curva', '**$\\cos x$** arranca en $1$ (cuando $x=0$) y baja; **$\\sin x$** arranca en $0$ y sube. Las dos son ondas del mismo tamaño, una desplazada respecto a la otra, así que se cruzan.', ['\\cos 0=1,\\quad \\sin 0=0', '\\text{cos baja y sen sube }\\Rightarrow\\ \\text{se cruzan}'], undefined, { warn: 'Calculadora en RADIANES.' }),
       S('Puntos de corte (límites de integración)', 'Igualamos seno y coseno. Dividimos ambos lados entre $\\cos x$ (que no es 0 aquí) para obtener la tangente. El otro límite es la recta $x=0$ (el eje $Y$), que da el enunciado.', ['\\sin x=\\cos x', '\\frac{\\sin x}{\\cos x}=1\\quad\\text{(divido entre }\\cos x\\text{)}', '\\tan x=1', 'x=\\frac{\\pi}{4}\\quad\\text{(primer corte con }x>0\\text{)}', '\\text{Comprobación: }\\sin\\tfrac{\\pi}{4}=\\cos\\tfrac{\\pi}{4}=\\tfrac{\\sqrt{2}}{2}\\ \\checkmark', 'a=0,\\qquad b=\\frac{\\pi}{4}'], { a: '0', b: '\\frac{\\pi}{4}' }),
       S('Tabla de valores', 'Entre $0$ y $\\frac{\\pi}{4}\\approx0.785$ tomamos varios ángulos (múltiplos de $\\frac{\\pi}{16}$) y calculamos coseno y seno con la calculadora en radianes. Valores aproximados a 2 cifras.', [arrayTex(labs, [['\\cos x', xs.map((x) => fmtN(Math.cos(x)))], ['\\sin x', xs.map((x) => fmtN(Math.sin(x)))]]), '\\text{Ejemplo: }x=\\tfrac{\\pi}{8}:\\ \\cos\\tfrac{\\pi}{8}\\approx 0.92,\\quad\\sin\\tfrac{\\pi}{8}\\approx 0.38']),
-      S('Cómo trazar la gráfica, paso a paso', ['1. **Ejes:** en $X$ marca $\\frac{\\pi}{4}\\approx0.79$ y $\\frac{\\pi}{2}\\approx1.57$; en $Y$ marca $1$ y $\\frac{\\sqrt2}{2}\\approx0.71$.', '2. **Puntos:** marca los puntos de la tabla del coseno (baja de $1$ a $0.71$) y los del seno (sube de $0$ a $0.71$).', '3. **Unir:** une cada grupo con un trazo suave; las curvas se encuentran en $(\\frac{\\pi}{4},\\frac{\\sqrt2}{2})$.', '4. **Rotular:** marca $(0,1)$, $(0,0)$ y el corte $(\\frac{\\pi}{4},\\frac{\\sqrt2}{2})$.', '5. **Sombrear:** pinta la región entre las dos curvas, desde el eje $Y$ hasta el corte.', '6. **Eje de giro:** resalta el eje $X$.'].join('\n\n'), ['\\text{cos: }(0,1)\\to(\\tfrac{\\pi}{4},\\tfrac{\\sqrt2}{2})', '\\text{sen: }(0,0)\\to(\\tfrac{\\pi}{4},\\tfrac{\\sqrt2}{2})'], { a: '0', b: '\\frac{\\pi}{4}' }),
+      S('Cómo trazar la gráfica, paso a paso', ['1. **Ejes:** en $X$ marca $\\frac{\\pi}{4}\\approx0.79$ y $\\frac{\\pi}{2}\\approx1.57$; en $Y$ marca $1$ y $\\frac{\\sqrt2}{2}\\approx0.71$.', '2. **Puntos:** marca los puntos de la tabla del coseno (baja de $1$ a $\\frac{\\sqrt2}{2}$) y los del seno (sube de $0$ a $\\frac{\\sqrt2}{2}$).', '3. **Unir:** une cada grupo con un trazo suave; las curvas se encuentran en $(\\frac{\\pi}{4},\\frac{\\sqrt2}{2})$.', '4. **Rotular:** marca $(0,1)$, $(0,0)$ y el corte $(\\frac{\\pi}{4},\\frac{\\sqrt2}{2})$.', '5. **Sombrear:** pinta la región entre las dos curvas, desde el eje $Y$ hasta el corte.', '6. **Eje de giro:** resalta el eje $X$.'].join('\n\n'), ['\\text{cos: }(0,1)\\to(\\tfrac{\\pi}{4},\\tfrac{\\sqrt2}{2})', '\\text{sen: }(0,0)\\to(\\tfrac{\\pi}{4},\\tfrac{\\sqrt2}{2})'], { a: '0', b: '\\frac{\\pi}{4}' }),
       S('Dibujar la región y decidir: ¿cuál es el radio exterior?', 'Probamos dos puntos entre los límites. La curva que da el valor mayor está más lejos del eje $X$ y es el **radio exterior $R$**.', ['x=0:\\ \\cos 0=1>\\sin 0=0', 'x=\\tfrac{\\pi}{8}:\\ \\cos\\tfrac{\\pi}{8}\\approx 0.92>\\sin\\tfrac{\\pi}{8}\\approx 0.38', 'R(x)=\\cos x,\\quad r(x)=\\sin x'], { R: '\\cos x', r: '\\sin x' }),
       S('Dibujar el elemento de integración (el rectángulo)', 'Rectángulo vertical de ancho $dx$ que va **del seno (abajo) al coseno (arriba)**; no toca el eje $X$ (salvo en $x=0$).', ['x\\in\\left[0,\\tfrac{\\pi}{4}\\right]', '\\text{ancho}=dx', '\\text{borde de arriba: }R(x)=\\cos x', '\\text{borde de abajo: }r(x)=\\sin x']),
       S('Girar el rectángulo: ¿qué figura se forma?', 'Al girar alrededor del eje $X$ se forma una **arandela**: disco de radio $\\cos x$ con un agujero de radio $\\sin x$.', ['\\text{radio exterior }R=\\cos x', '\\text{radio interior }r=\\sin x', '\\text{espesor}=dx']),

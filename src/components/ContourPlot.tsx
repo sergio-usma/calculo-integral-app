@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { contourSegments, levelsBetween } from '../graph/contours'
 import type { Segment } from '../graph/contours'
 import { ticks } from '../graph/views'
+import { fmtRead } from '../engine/util'
 
 interface Props {
   f: (x: number, y: number) => number
@@ -65,7 +66,7 @@ export function ContourPlot({ f, x, y, zRange, cut }: Props) {
         ))}
         {cut !== null && (
           <li>
-            <i className="contour-cut-swatch" /> corte z = {Number(cut.toFixed(4))}
+            <i className="contour-cut-swatch" /> corte z = {fmtRead(cut)}
           </li>
         )}
       </ul>

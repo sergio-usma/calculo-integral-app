@@ -2,7 +2,7 @@
    potencias de seno y coseno, integrales impropias, longitud de arco y trabajo. */
 import type { Draft } from '../integrals'
 import type { Ask, Plot } from '../types'
-import { add, fr, mul, val } from '../util'
+import { add, exactOf, fmtRead, fr, mul, val, withApprox } from '../util'
 import type { Frac } from '../util'
 import { S, draft, fit, ftex } from './common'
 import type { DiffFamily } from './common'
@@ -353,7 +353,9 @@ function ftcDraft(q: FtcSpec): Draft {
   const body = /[+-]/.test(q.hTex) ? `\\left(${q.hTex}\\right)` : q.hTex
   const integral = q.lower ? `\\int_{${q.gTex}}^{${q.c}}${body}\\,dt` : `\\int_{${q.c}}^{${q.gTex}}${body}\\,dt`
   const value = fn(q.ans)(q.x0)
-  const valueText = Number.isInteger(Number(value.toFixed(4))) ? `=${Number(value.toFixed(4))}` : `\\approx ${dec(value, 4)}`
+  // Exacto con su decimal en el mismo renglón (2e\approx 5.44); si no tiene forma exacta sencilla, con ≈.
+  const valueExact = exactOf(value)
+  const valueText = valueExact ? `=${withApprox(valueExact.tex, value)}` : `\\approx ${fmtRead(value)}`
   const chain = q.gTex !== 'x'
   return draft({
     title: 'Teorema Fundamental del Cálculo',

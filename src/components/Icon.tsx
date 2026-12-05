@@ -275,6 +275,25 @@ const PATHS = {
   surface: <path d="M3 8.500c3-3 6-3 9 0s6 3 9 0M3 15.500c3-3 6-3 9 0s6 3 9 0M3 8.500v7M12 8.500v7M21 8.500v7" />,
   /* Sumas de Riemann: rectángulos bajo una curva. */
   bars: <path d="M3.500 20.500h17M4.500 20.500v-7h3.500v7M8 20.500v-10h3.500v10M11.500 20.500V8H15v12.500M15 20.500V10h3.500v10.500" />,
+  /* Σ: encender o apagar el área entre las curvas. Es la misma Σ de la lectura de la leyenda (letra de KaTeX), más grande. */
+  sigma: (
+    <text x="12" y="19" textAnchor="middle" fontSize="22" fontFamily="KaTeX_Main, 'Times New Roman', serif" fill="currentColor" stroke="none">
+      Σ
+    </text>
+  ),
+  /* El rótulo del área: la A del dibujo («A ≈ …»), en la cursiva matemática de KaTeX. */
+  areaRead: (
+    <text x="11.5" y="18.5" textAnchor="middle" fontSize="21" fontStyle="italic" fontFamily="KaTeX_Math, 'Times New Roman', serif" fill="currentColor" stroke="none">
+      A
+    </text>
+  ),
+  /* Área por sumas de Riemann: la curva pasa por el centro del techo de cada rectángulo (punto medio). */
+  riemann: (
+    <>
+      <path d="M3 20.500h18M4 20.500V12h4v8.500M8 20.500V7.500h4v13M12 20.500V5.500h4v15M16 20.500V4.500h4v16" strokeWidth="1.5" />
+      <path d="M3 18Q8 4 21 4.500" />
+    </>
+  ),
   share: (
     <>
       <circle cx="17.500" cy="5.500" r="2.500" />

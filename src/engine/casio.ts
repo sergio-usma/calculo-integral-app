@@ -1,5 +1,5 @@
 import type { CasioKeys, Problem } from './types'
-import { fmtNum, fn, simpson, toCasio } from './util'
+import { fmtNum, fmtRead, fn, simpson, toCasio } from './util'
 
 const PREP = (trig: boolean): CasioKeys => ({
   title: 'Preparar la calculadora',
@@ -20,14 +20,14 @@ export function casioForIntegral(p: Omit<Problem, 'casio'>): CasioKeys[] {
     {
       title: 'Comprobar tu antiderivada derivándola',
       keys: ['SHIFT', '∫ (d/dx)', toCasio(p.FExpr!), '▶', fmtNum(pt, 4), '='],
-      expect: `$\\approx ${fmtNum(f(pt))}$`,
-      note: `Escribe tu respuesta $F(X)$ dentro de $\\frac{d}{dx}$ y evalúa en $X=${fmtNum(pt, 4)}$. Debe darte el mismo número que el integrando evaluado ahí: $f(${fmtNum(pt, 4)})\\approx ${fmtNum(f(pt))}$. Si coincide, tu antiderivada es correcta (salvo la constante $C$).`,
+      expect: `$\\approx ${fmtRead(f(pt))}$`,
+      note: `Escribe tu respuesta $F(X)$ dentro de $\\frac{d}{dx}$ y evalúa en $X=${fmtNum(pt, 4)}$. Debe darte el mismo número que el integrando evaluado ahí: $f(${fmtNum(pt, 4)})\\approx ${fmtRead(f(pt))}$. Si coincide, tu antiderivada es correcta (salvo la constante $C$).`,
     },
     {
       title: `Comprobar el valor de la integral definida de ${fmtNum(lo, 4)} a ${fmtNum(hi, 4)}`,
       keys: ['∫', toCasio(p.fExpr!), '▶', fmtNum(lo, 4), '▶', fmtNum(hi, 4), '='],
-      expect: `$\\approx ${fmtNum(num)}$`,
-      note: `La calculadora integra numéricamente. Compárala con $F(${fmtNum(hi, 4)})-F(${fmtNum(lo, 4)})=${fmtNum(F(hi) - F(lo))}$. Si tu pantalla pide primero otra casilla, muévete con las flechas: lo importante es que queden el integrando y los dos límites.`,
+      expect: `$\\approx ${fmtRead(num)}$`,
+      note: `La calculadora integra numéricamente. Compárala con $F(${fmtNum(hi, 4)})-F(${fmtNum(lo, 4)})=${fmtRead(F(hi) - F(lo))}$. Si tu pantalla pide primero otra casilla, muévete con las flechas: lo importante es que queden el integrando y los dos límites.`,
     },
     {
       title: 'Evaluar $F(X)$ en varios puntos sin reescribir (CALC)',
@@ -51,7 +51,7 @@ export function casioForArea(p: Omit<Problem, 'casio'>): CasioKeys[] {
     items.push({
       title: 'Encontrar un punto de corte con SOLVE',
       keys: [diff, 'SHIFT', 'CALC (SOLVE)', fmtNum(c.x + 0.2, 3), '=', '='],
-      expect: `$X\\approx ${fmtNum(c.x)}$`,
+      expect: `$X\\approx ${fmtRead(c.x)}$`,
       note: 'Escribe $f(X)-g(X)$ (la calculadora lo iguala a $0$). Te pide un valor inicial de $X$: pon uno cercano al corte que buscas; con otro valor inicial encontrarás otro corte. SOLVE da solo UNA solución a la vez.',
     })
   }
@@ -63,7 +63,7 @@ export function casioForArea(p: Omit<Problem, 'casio'>): CasioKeys[] {
   items.push({
     title: 'Comprobar el área total',
     keys: ['MODE', '1 (COMP)', '∫', `Abs(${diff})`, '▶', fmtNum(lo, 4), '▶', fmtNum(hi, 4), '='],
-    expect: `$\\approx ${fmtNum(a.value)}$`,
+    expect: `$\\approx ${fmtRead(a.value)}$`,
     note: 'La función Abs vuelve positiva la diferencia, así que suma las áreas aunque las curvas se crucen. Con cruces la calculadora puede perder precisión: mejor integra cada región por separado (de corte a corte) y suma.',
   })
   return items
@@ -78,8 +78,8 @@ function casioForParcial(p: Omit<Problem, 'casio'>): CasioKeys[] {
     const reg = a.regions[0]
     const diff = `${toCasio(reg.top)}-(${toCasio(reg.bottom)})`
     items.push(
-      { title: 'Encontrar los cortes con SOLVE', keys: [diff, 'SHIFT', 'CALC (SOLVE)', fmtNum(reg.b + 0.2, 3), '=', '='], expect: `$X\\approx ${lim(reg.b)}$`, note: `Para el otro corte repite con un valor inicial cercano a ${fmtNum(reg.a, 3)}.` },
-      { title: 'Comprobar el área', keys: ['∫', diff, '▶', lim(reg.a), '▶', lim(reg.b), '='], expect: `$\\approx ${fmtNum(a.areaValue)}$`, note: 'Integra arriba $-$ abajo. Si el corte es una raíz, escríbelo con $\\sqrt{\\ }$ en el límite.' },
+      { title: 'Encontrar los cortes con SOLVE', keys: [diff, 'SHIFT', 'CALC (SOLVE)', fmtNum(reg.b + 0.2, 3), '=', '='], expect: `$X\\approx ${fmtRead(reg.b)}$`, note: `Para el otro corte repite con un valor inicial cercano a ${fmtNum(reg.a, 3)}.` },
+      { title: 'Comprobar el área', keys: ['∫', diff, '▶', lim(reg.a), '▶', lim(reg.b), '='], expect: `$\\approx ${fmtRead(a.areaValue)}$`, note: 'Integra arriba $-$ abajo. Si el corte es una raíz, escríbelo con $\\sqrt{\\ }$ en el límite.' },
     )
   }
   a.regions.forEach((reg, i) => {
@@ -92,11 +92,11 @@ function casioForParcial(p: Omit<Problem, 'casio'>): CasioKeys[] {
     items.push({
       title: a.regions.length > 1 ? `Volumen del tramo ${i + 1} (${washer ? 'arandela' : 'disco'})` : 'Comprobar el volumen: $\\pi$ por la integral',
       keys: ['SHIFT', '×10ˣ (π)', '×', '∫', part, '▶', lim(reg.a), '▶', lim(reg.b), '='],
-      expect: `$\\approx ${fmtNum(v, 4)}$`,
+      expect: `$\\approx ${fmtRead(v)}$`,
       note: a.regions.length > 1 ? 'Anota el resultado: al final se suman todos los tramos.' : 'Cada radio se eleva al cuadrado por separado.',
     })
   })
-  items.push({ title: 'Comparar con tu respuesta exacta', keys: ['Tu respuesta exacta', 'S⇔D'], expect: `$\\approx ${fmtNum(a.value)}$`, note: 'El volumen total (suma de los tramos) debe coincidir con este decimal.' })
+  items.push({ title: 'Comparar con tu respuesta exacta', keys: ['Tu respuesta exacta', 'S⇔D'], expect: `$\\approx ${fmtRead(a.value)}$`, note: 'El volumen total (suma de los tramos) debe coincidir con este decimal.' })
   return items
 }
 
@@ -118,20 +118,20 @@ export function casioForVolume(p: Omit<Problem, 'casio'>): CasioKeys[] {
     items.push({
       title: 'Encontrar un punto de corte con SOLVE',
       keys: [diff, 'SHIFT', 'CALC (SOLVE)', fmtNum(cut.x + 0.2, 3), '=', '='],
-      expect: `$X\\approx ${fmtNum(cut.x)}$`,
+      expect: `$X\\approx ${fmtRead(cut.x)}$`,
       note: 'Escribe $R(X)-r(X)$ (la calculadora lo iguala a $0$) y un valor inicial cercano al corte que buscas. SOLVE da UNA solución a la vez: cambia el valor inicial para encontrar la otra.',
     })
   }
   items.push({
     title: 'Comprobar el volumen: $\\pi$ por la integral',
     keys: ['SHIFT', '×10ˣ (π)', '×', '∫', integrand, '▶', fmtNum(lo, 4), '▶', fmtNum(hi, 4), '='],
-    expect: `$\\approx ${fmtNum(a.value)}$`,
+    expect: `$\\approx ${fmtRead(a.value)}$`,
     note: `Es $V=\\pi\\int ${washer ? '(R^{2}-r^{2})' : 'R^{2}'}\\,dx$. Escribe $\\pi$, multiplica y abre la integral $\\int$ con el integrando${washer ? ' (cada radio al cuadrado y restados)' : ''}. ${a.note ? a.note + ' ' : ''}Si la pantalla pide los límites en otra casilla, muévete con las flechas.`,
   })
   items.push({
     title: 'Comparar con tu respuesta exacta',
     keys: ['Tu respuesta exacta', 'S⇔D'],
-    expect: `$\\approx ${fmtNum(a.value)}$`,
+    expect: `$\\approx ${fmtRead(a.value)}$`,
     note: 'Escribe tu resultado en forma exacta (por ejemplo una fracción por $\\pi$) y pulsa S⇔D para verlo en decimal. Debe coincidir con el valor anterior.',
   })
   return items

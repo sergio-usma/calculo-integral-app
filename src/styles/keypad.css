@@ -1,6 +1,6 @@
 /* El campo de fórmulas como la pantalla grande de una calculadora (112 px de alto, letra de 36 px) y el
    único teclado de la app: hoja que sube desde abajo en el celular, bajo el campo en el computador. */
-.mathfield { max-width: 760px; min-width: 0; scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
+.mathfield { --mf-max: 36px; max-width: 760px; min-width: 0; scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
 .mf-screen {
   display: grid; grid-template-rows: minmax(112px, auto) auto;
   background: var(--card);
@@ -13,7 +13,10 @@
 .mf-host { display: grid; align-items: center; min-width: 0; padding: max(1%, 6px) 16px; }
 .mathfield math-field {
   display: block; width: 100%; min-height: 96px;
-  padding: max(1%, 0.2em) 0; font-size: 36px; line-height: normal;
+  padding: max(1%, 0.2em) 0; line-height: normal;
+  /* La letra justa para que la fórmula quepa a lo ancho (MathField `fit`): de --mf-max hasta 20 px. */
+  font-size: var(--mf-size, var(--mf-max)); transition: font-size 0.12s ease-out;
+  min-width: 0; max-width: 100%;
   background: transparent; color: var(--text); border: 0; outline: none;
   --caret-color: var(--mod-solid); --selection-background-color: var(--mod-tint); --selection-color: var(--text);
   --contains-highlight-background-color: transparent; --placeholder-color: var(--mod-text);
@@ -22,25 +25,29 @@
 .mathfield math-field[read-only] { color: var(--text-muted); }
 .mathfield math-field::part(menu-toggle), .mathfield math-field::part(virtual-keyboard-toggle) { display: none; }
 .mathfield math-field::part(content) { padding-block: max(1%, 0.2em); overflow: visible; }
+/* La pantalla no crece con lo escrito. Bajo el piso de 20 px, la fórmula se corre dentro siguiendo el cursor (sin
+   barra): nunca sale del borde. */
+.mf-screen { grid-template-columns: minmax(0, 1fr); }
+.mathfield math-field::part(content) { overflow-x: auto; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { .mathfield math-field { transition: none; } }
 /* La línea de estado de la pantalla: la corrección o el aviso. Vacía, no ocupa sitio. */
 .mf-feedback { min-width: 0; padding: 0 16px; scroll-margin: calc(var(--topbar-h) + 90px) 0 calc(var(--dock-h) + 90px); }
 /* Un aviso vacío por dentro (el mensaje de error sin texto) tampoco dibuja la raya. */
 .mf-feedback:not(:empty):not(:has(> :only-child:empty)) { padding: 8px 16px 12px; border-top: 2px dashed var(--border); }
-@media (max-width: 479px) { .mathfield math-field { font-size: 30px; min-height: 84px; } .mf-screen { grid-template-rows: minmax(96px, auto) auto; } }
+@media (max-width: 479px) { .mathfield { --mf-max: 30px; } .mathfield math-field { min-height: 84px; } .mf-screen { grid-template-rows: minmax(96px, auto) auto; } }
 
 /* ------------------------------------------------------------------ teclas */
 .keypad { display: grid; gap: 6px; container-type: inline-size; }
-.keypad-main, .keypad-extra { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-/* Funciones plegadas: cada columna es una pareja (la función arriba, su inversa abajo). Seis parejas por fila, en las mismas seis columnas de la calculadora (las funciones se completan hasta llenar la
-   fila: `foldedKeys`). En un teclado angosto, donde un sexto bajaría de unos 60 px («arccos» quedaría apretado), tres parejas por fila. */
+.keypad-main { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+/* Funciones plegadas (bajo ▽): filas de seis en las mismas columnas de la calculadora, cada inversa bajo su función
+   (las teclas se completan hasta llenar la fila: `foldedKeys`). En un teclado angosto, donde un sexto bajaría de unos
+   60 px («arccos» quedaría apretado), tres por fila: sin cos tan · sec csc cot · arcsin arccos arctan · sinh cosh tanh. */
 .keypad-functions { --kp-gap: 6px; --kp-cols: 6; display: flex; flex-wrap: wrap; gap: var(--kp-gap); }
 @container (max-width: 380px) { .keypad-functions { --kp-cols: 3; } }
 /* Una fila llena mide justo las columnas de la calculadora; una última fila corta (teclas de la operación de más)
-   estira sus parejas hasta el borde. */
-.keypad-functions > .keypad-pair { flex: 1 1 calc((100% - (var(--kp-cols) - 1) * var(--kp-gap)) / var(--kp-cols)); }
-.keypad-pair { display: grid; grid-template-rows: repeat(2, minmax(48px, auto)); gap: 6px; min-width: 0; }
+   estira sus teclas hasta el borde. */
+.keypad-functions > .key-math { flex: 1 1 calc((100% - (var(--kp-cols) - 1) * var(--kp-gap)) / var(--kp-cols)); }
 .keypad-functions[hidden] { display: none; }
-.keypad-extra > .key-wide { grid-column: span 2; }
 .key-math {
   display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px;
   padding: max(1%, 4px) 2px;
@@ -54,16 +61,37 @@
 html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
 .key-math.key-op { background: color-mix(in srgb, var(--mod-solid) 9%, var(--card)); }
 .key-math.key-edit:not(.key-del) { color: var(--text-muted); }
-.key-math.key-del { color: var(--warn-line); }
+.key-math.key-del { color: var(--warn-line); background: color-mix(in srgb, var(--warn-line) 11%, var(--card)); border-color: color-mix(in srgb, var(--warn-line) 32%, var(--border)); }
+.key-math.key-del:active { background: color-mix(in srgb, var(--warn-line) 20%, var(--card)); }
+/* «*» (multiplicar): un 10 % más grande que los demás rótulos, porque el asterisco se ve diminuto. */
+html .key-math.key-times .katex { font-size: calc(max(var(--math-min), 1.1em) * 1.1); }
 /* El lado izquierdo («f(x)=»): es el hábito de nombrar la función, en el color del módulo. */
 .key-math.key-lead { color: var(--mod-text); border-color: var(--mod-solid); }
 .key-math.key-lead.is-due { background: var(--mod-tint); box-shadow: inset 0 -4px 0 var(--mod-solid); }
-/* Un nombre largo («x(u,v)=») ocupa dos teclas en vez de achicarse. */
-.key-math.key-long { grid-column: span 2; }
+/* ▽ / △: mostrar u ocultar las funciones. */
+/* Mostrar / ocultar las funciones: una onda (las funciones) sobre un chevron. Se ve como un control del color del
+   módulo; abierta, más marcada y con el chevron hacia arriba. */
+.key-math.key-fold { color: var(--mod-text); background: color-mix(in srgb, var(--mod-solid) 7%, var(--card)); border-color: color-mix(in srgb, var(--mod-solid) 45%, var(--border)); }
+.key-math.key-fold[aria-expanded='true'] { background: var(--mod-tint); border-color: var(--mod-solid); }
+.key-fold-face { display: inline-flex; align-items: center; gap: 3px; }
+.key-fold-chev { flex: none; transition: transform 0.18s ease; }
+.key-fold[aria-expanded='true'] .key-fold-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .key-fold-chev { transition: none; } }
+/* Teclado ancho (computador, bajo un campo): las funciones no se pliegan; van en un bloque a la derecha, en columnas de
+   seis filas alineadas con la calculadora (cada inversa junto a su función: sin | arcsin). Las columnas, en línea. */
+.keypad.is-wide { column-gap: 12px; align-items: stretch; }
+.keypad.is-wide .keypad-main { grid-auto-rows: 1fr; }
+.keypad.is-wide .keypad-functions {
+  display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(6, 1fr); grid-template-columns: repeat(var(--side-cols, 2), minmax(0, 1fr));
+  padding-left: 12px; border-left: 2px dashed var(--border);
+}
 
 /* ------------------------------------------------------------------ dónde aparece */
 .keypad-slot:empty { display: none; }
+/* Bajo un campo toma su ancho (hasta 760 px): con sitio, las funciones pasan a la derecha (`.keypad.is-wide`). */
 .keypad-dock.is-inline { max-width: 620px; margin-top: 10px; padding: 10px; background: var(--surface-2); border: 2px solid var(--outline); border-radius: var(--radius-l); animation: kp-drop 0.16s ease-out; }
+.keypad-dock.is-inline:not(.is-pinned) { max-width: none; }
 @keyframes kp-drop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
 .keypad-dock.is-sheet {
   position: fixed; z-index: 55; left: 0; right: 0; bottom: var(--vv-bottom, 0px);
@@ -94,11 +122,10 @@ html .key-math .katex { font-size: max(var(--math-min), 1.1em); }
   .keypad-dock.is-sheet::after { display: none; }
   .keypad-dock.is-sheet .keypad-dock-head { min-height: 40px; margin-bottom: 2px; }
   /* minmax(0, …): las filas se reparten el alto de la hoja, no el alto natural de las teclas (que no cabría). */
-  .keypad-dock.is-sheet .keypad { flex: 1; min-height: 0; grid-template-rows: minmax(0, 5fr) minmax(0, 1fr); gap: 5px; }
-  .keypad-dock.is-sheet .keypad:has(.keypad-functions:not([hidden])) { grid-template-rows: minmax(0, 5fr) minmax(0, 1fr) minmax(0, 2fr); }
-  .keypad-dock.is-sheet :is(.keypad-main, .keypad-extra, .keypad-functions) { gap: 5px; --kp-gap: 5px; }
+  .keypad-dock.is-sheet .keypad { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); gap: 5px; }
+  .keypad-dock.is-sheet .keypad:has(.keypad-functions:not([hidden])) { grid-template-rows: minmax(0, 6fr) minmax(0, 2fr); }
+  .keypad-dock.is-sheet :is(.keypad-main, .keypad-functions) { gap: 5px; --kp-gap: 5px; }
   .keypad-dock.is-sheet .keypad-functions { align-content: stretch; }
-  .keypad-dock.is-sheet .keypad-pair { grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .keypad-dock.is-sheet .keypad-main { grid-auto-rows: 1fr; }
   .keypad-dock.is-sheet .key-math { min-height: 0; padding-block: 0; }
   body:has(.keypad-dock.is-sheet) main { padding-right: calc(min(50vw, 460px) + 16px); }

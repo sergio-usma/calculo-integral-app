@@ -9,7 +9,7 @@ import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { IconChoice, StageMessage, Swatch, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
-import { fmtNum } from '../engine/util'
+import { fmtRead } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { compileLatex, numberFrom } from '../graph/expressions'
 import { useField } from '../graph/persist'
@@ -41,7 +41,7 @@ const PRESETS: Preset[] = [
   { name: 'Cinta de Möbius', kind: 'superficie', x: '\\left(1+\\frac{v}{2}\\cos\\frac{u}{2}\\right)\\cos u', y: '\\left(1+\\frac{v}{2}\\cos\\frac{u}{2}\\right)\\sin u', z: '\\frac{v}{2}\\sin\\frac{u}{2}', a: ['0', '2*pi'], b: ['-1', '1'] },
 ]
 
-const num = (v: number) => fmtNum(v, 4)
+const num = (v: number) => fmtRead(v)
 const rhsOf = (latex: string) => stripLead(latex)
 /** El lado izquierdo de cada coordenada: «x(t)=» en una curva, «x(u,v)=» en una superficie. */
 const leadOf = (letter: string, kind: Kind) => `${letter}(${kind === 'curva' ? 't' : 'u,v'})=`

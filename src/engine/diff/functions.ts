@@ -3,7 +3,7 @@ import type { Draft } from '../integrals'
 import type { Ask, Step } from '../types'
 import { S, draft, ex, fexpr, fit, frac, ftex, line, minus, other, square, tx } from './common'
 import type { DiffFamily } from './common'
-import { fmtNum, fn } from '../util'
+import { eqTex, exactOr, fmtNum, fn, fmtRead } from '../util'
 import type { Frac } from '../util'
 
 const num = (id: string, label: string, prompt: string, answer: string, hints: string[], explain: string, lesson = 'funciones', final = true): Ask => ({ id, label, prompt, type: 'num', answer, hints, explain, lesson, final })
@@ -290,13 +290,13 @@ function applied(q: Problem_): Draft {
     steps: [
       S('El modelo', 'Se escribe como $ax^{2}+bx+c$.', q.expand),
       S('Vértice', '$x_{v}=-\\frac{b}{2a}$.', [
-        [`x_{v}=${fmtNum(h, 4)}`, q.meanX],
-        [`y_{v}=f\\left(${fmtNum(h, 4)}\\right)=${fmtNum(k, 4)}`, q.meanY],
+        [eqTex('x_{v}', h), q.meanX],
+        [eqTex(`y_{v}=f\\left(${exactOr(h)}\\right)`, k), q.meanY],
       ]),
-      ...(q.zero !== undefined ? [S('Cuándo vale cero', 'Se resuelve la ecuación y se toma la solución que tiene sentido.', [[`f(x)=0\\ \\Rightarrow\\ x=${fmtNum(q.zero, 4)}`, 'La otra solución es negativa y en el problema no existe.']])] : []),
+      ...(q.zero !== undefined ? [S('Cuándo vale cero', 'Se resuelve la ecuación y se toma la solución que tiene sentido.', [[eqTex('f(x)=0\\ \\Rightarrow\\ x', q.zero!), 'La otra solución es negativa y en el problema no existe.']])] : []),
     ],
-    answer: `x=${fmtNum(h, 4)},\\quad f_{\\text{máx}}=${fmtNum(k, 4)}${q.zero !== undefined ? `,\\quad f=0\\ \\text{en }x=${fmtNum(q.zero, 4)}` : ''}`,
-    verification: [`f\\left(${fmtNum(h, 4)}\\right)=${fmtNum(k, 4)}`],
+    answer: `${eqTex('x', h)},\\quad ${eqTex('f_{\\text{máx}}', k)}${q.zero !== undefined ? `,\\quad f=0\\ \\text{en }${eqTex('x', q.zero)}` : ''}`,
+    verification: [eqTex(`f\\left(${exactOr(h)}\\right)`, k)],
     hints: ['Escribe la función en la forma $ax^{2}+bx+c$.', 'Usa $-\\frac{b}{2a}$.', 'La pregunta puede pedir $x$, el valor máximo o ambos.'],
     diff: { kind: 'function', f: q.f, zeros: q.zero !== undefined ? [q.zero] : [], y0: fn(q.f)(0), vertex: q.vertex },
     asks: [
@@ -402,7 +402,7 @@ function rootFunction(q: { statement: string; fTex: string; f: string; h: number
       ]),
       S('Rango', 'La raíz empieza en $0$ y solo crece.', [[`\\text{Ran}=[${k},\\ \\infty)`, 'El número que se suma fuera de la raíz sube o baja toda la gráfica.']]),
       S('Cortes', 'Se hace $x=0$ y después $y=0$.', [
-        [has0 ? `f(0)\\approx ${fmtNum(y0, 4)}` : `0\\notin\\text{Dom}`, has0 ? 'Corte con el eje $Y$.' : 'No hay corte con el eje $Y$ porque $x=0$ no está en el dominio.'],
+        [has0 ? eqTex('f(0)', y0) : `0\\notin\\text{Dom}`, has0 ? 'Corte con el eje $Y$.' : 'No hay corte con el eje $Y$ porque $x=0$ no está en el dominio.'],
         [q.zero !== undefined ? `f(x)=0\\ \\Rightarrow\\ x=${q.zero}` : `${q.fTex}>0\\ \\text{o no llega a }0`, q.zero !== undefined ? 'Se aísla la raíz y se eleva al cuadrado.' : 'La raíz sola no alcanza ese valor: no hay corte con el eje $X$.'],
       ]),
     ],
@@ -460,7 +460,7 @@ function rational(a: number, b: number, c: number): Draft {
       ]),
     ],
     answer: `x=${c}\\ \\text{(vertical)},\\quad y=${a}\\ \\text{(horizontal)}`,
-    verification: [`f(1000)\\approx ${fn(f)(1000).toFixed(3)}`],
+    verification: [`f(1000)\\approx ${fmtRead(fn(f)(1000))}`],
     hints: ['¿Cuándo es cero el denominador?', '¿Qué pasa con $x$ enorme?', 'El numerador decide el corte con $X$.'],
     diff: { kind: 'function', f, zeros: zero ? [zero.n / zero.d] : [], y0: y0 ? y0.n / y0.d : null, vertical: c, horizontal: a },
     asks: [

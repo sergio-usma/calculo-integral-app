@@ -8,6 +8,9 @@ import { Fragment, createContext, useContext, useEffect, useId, useLayoutEffect,
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { SPAN, STOPS, nextStop, toN, toT } from '../graph/count'
+import { fmtNum, fmtRead, withApprox } from '../engine/util'
+import { Tex } from './Tex'
+import type { RiemannRule } from '../graph/plane'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { PHONE } from './keypad/KeypadDock'
@@ -97,9 +100,15 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
       if (ws.classList.contains('ws-keyed')) {
         const ROWS = 8
         const now = parseFloat(ws.style.getPropertyValue('--key-h')) || 44
-        const size = (limit: number) => Math.max(38, Math.min(44, now - Math.ceil((panel.offsetHeight - limit) / ROWS)))
+        // Lo que el panel necesita: todo menos la lista de funciones, que se desplaza y cuenta solo con su piso.
+        const gi = panel.querySelector<HTMLElement>('.gi')
+        const pad = parseFloat(getComputedStyle(panel).paddingTop) || 0
+        let need = pad
+        for (const c of panel.children) need += (c as HTMLElement).offsetHeight
+        if (gi) need -= gi.offsetHeight - Math.min(gi.scrollHeight, 88)
+        const size = (limit: number) => Math.max(38, Math.min(44, now - Math.ceil((need - limit) / ROWS)))
         let key = size(room)
-        if (panel.offsetHeight - (now - key) * ROWS > room + 1) {
+        if (need - (now - key) * ROWS > room + 1) {
           const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 64
           room = vh - bar - 12
           key = size(room)
@@ -110,7 +119,12 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
     }
     cap()
     const fit = new ResizeObserver(cap)
-    if (panelRef.current) fit.observe(panelRef.current)
+    if (panelRef.current) {
+      fit.observe(panelRef.current)
+      // La lista de funciones crece por dentro (se desplaza): sus filas también cuentan para el piso.
+      const rows = panelRef.current.querySelector('.gi-rows')
+      if (rows) fit.observe(rows)
+    }
     window.addEventListener('resize', cap)
     return () => {
       watch.disconnect()
@@ -705,7 +719,65 @@ interface ElementsProps {
   exact: number
   /** Cómo se llama el valor exacto: «Volumen exacto», «Área exacta». */
   exactLabel: string
-  fmt: (v: number) => string
+  /** El valor exacto en LaTeX (\frac{4}{3}, 8\pi…), si se conoce: se lee con su decimal al lado. */
+  exactTex?: string | null
+  /** Dónde se mide la altura de cada elemento (se nombra en el globo de la suma). */
+  rule?: RiemannRule
+  /** Decimales fijos de las tres lecturas (el Plano usa 4, pedido del usuario 2026-12-05): solo decimales, sin exacto. */
+  decimals?: number
+}
+
+const RULES: { id: RiemannRule; short: string; tiny: string; name: string }[] = [
+  { id: 'left', short: 'Izq.', tiny: 'I', name: 'extremo izquierdo' },
+  { id: 'mid', short: 'Med.', tiny: 'M', name: 'punto medio' },
+  { id: 'right', short: 'Der.', tiny: 'D', name: 'extremo derecho' },
+]
+
+/** Dónde se mide la altura de cada rectángulo: un segmentado (extremo izquierdo, punto medio, extremo derecho). */
+export function RuleSelector({ rule, onRule }: { rule: RiemannRule; onRule: (rule: RiemannRule) => void }) {
+  return (
+    <span className="els-rule" role="radiogroup" aria-label="Altura de cada rectángulo">
+      {RULES.map((r) => (
+        <button key={r.id} type="button" role="radio" aria-checked={rule === r.id} aria-label={r.name} data-tip={r.name[0].toUpperCase() + r.name.slice(1)} onClick={() => onRule(r.id)}>
+          <span className="els-rule-long" aria-hidden="true">{r.short}</span>
+          <span className="els-rule-tiny" aria-hidden="true">{r.tiny}</span>
+        </button>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * La diferencia para leer. Excepción a los 2 decimales (pedida por el usuario, 2026-12-05): usa tantos decimales como
+ * quepan en el ancho del valor exacto, para que se vea bajar sin ensanchar la leyenda. El ruido de la coma flotante
+ * (p. ej. 3·10⁻¹⁴ cuando el punto medio es exacto en una recta) es 0; lo que no es cero pero no cabe, «< 0.0…1».
+ */
+const atLeast2 = (t: string) => (t.includes('.') ? t.padEnd(t.indexOf('.') + 3, '0') : t)
+
+/** Un valor con `d` decimales fijos (para leerlos alineados mientras cambian), sin «-0». */
+export const fixedRead = (v: number, d: number) => {
+  const t = v.toFixed(d)
+  return /^-0\.?0*$/.test(t) ? t.slice(1) : t
+}
+
+export function readGap(gap: number, exact: number, decimals?: number): string {
+  const g = Math.abs(gap)
+  if (!(g > 1e-9 * Math.max(1, Math.abs(exact)))) return '0'
+  // Con decimales fijos: el valor con esos decimales, o «< 0.0001» si no es cero pero redondea a 0.
+  if (decimals !== undefined) {
+    const t = fixedRead(g, decimals)
+    return Number(t) === 0 ? `< 0.${'0'.repeat(decimals - 1)}1` : t
+  }
+  const room = Math.max(4, fmtRead(exact).length)
+  for (let d = 2; ; d++) {
+    // Al menos 2 decimales («0.10», no «0.1»).
+    const t = atLeast2(fmtNum(g, d))
+    if (d > 2 && t.length > room) break
+    if (t !== '0') return t
+  }
+  // No cabe: el umbral más fino que entra en el ancho (como mínimo «< 0.01»).
+  const k = Math.max(2, room - 4)
+  return `< 0.${'0'.repeat(k - 1)}1`
 }
 
 /**
@@ -713,7 +785,10 @@ interface ElementsProps {
  * deslizador logarítmico con topes en 1, 4, 8, 16, 32 y 64. Al lado, la suma, el valor exacto y la diferencia con
  * símbolos (Σ, ∫, Δ): la palabra va en el tooltip y para los lectores de pantalla.
  */
-export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon, sum, exact, exactLabel, fmt }: ElementsProps) {
+export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon, sum, exact, exactLabel, exactTex: tex, rule, decimals }: ElementsProps) {
+  // Con decimales fijos, solo decimales: sin fracciones, π ni raíces.
+  const exactTex = decimals === undefined ? tex : null
+  const read = (v: number) => (decimals === undefined ? fmtRead(v) : fixedRead(v, decimals))
   const set = (v: number) => onN(clamp(Math.round(v), 1, max))
   const gap = Math.abs(sum - exact)
   const t = toT(n, max)
@@ -755,26 +830,31 @@ export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon,
       </div>
       <ReadHost into={legend}>
       <dl className="els-read" aria-live="polite">
-        <div data-tip={`Suma con ${n} ${many}`}>
+        {/* Cada lectura lleva su nombre a la vista, encima del número: no se confunde con una curva de la leyenda. */}
+        <div data-tip={`Suma con ${n} ${many}${rule ? ` (${RULES.find((r) => r.id === rule)?.name ?? 'punto medio'})` : ''}`}>
           <dt>
-            <span aria-hidden="true">Σ</span>
+            <span className="els-sym" aria-hidden="true">Σ</span>
+            <span className="els-cap" aria-hidden="true">Suma</span>
             <span className="visually-hidden">Suma con {n} {many}</span>
           </dt>
-          <dd>{fmt(sum)}</dd>
+          <dd>{read(sum)}</dd>
         </div>
         <div data-tip={exactLabel}>
           <dt>
-            <span className="els-int" aria-hidden="true">∫</span>
+            <span className="els-sym els-int" aria-hidden="true">∫</span>
+            <span className="els-cap" aria-hidden="true">{exactLabel}</span>
             <span className="visually-hidden">{exactLabel}</span>
           </dt>
-          <dd>{fmt(exact)}</dd>
+          {/* Exacto primero y su decimal en el mismo renglón; mientras no se conoce el exacto, el decimal. */}
+          <dd className={exactTex ? 'els-tex' : undefined}>{exactTex ? <Tex>{withApprox(exactTex, exact)}</Tex> : read(exact)}</dd>
         </div>
-        <div data-tip="Diferencia">
+        <div data-tip={`Diferencia entre la suma y el ${exactLabel.toLowerCase()}`}>
           <dt>
-            <span aria-hidden="true">Δ</span>
+            <span className="els-sym" aria-hidden="true">Δ</span>
+            <span className="els-cap" aria-hidden="true">Diferencia</span>
             <span className="visually-hidden">Diferencia</span>
           </dt>
-          <dd>{fmt(gap)}</dd>
+          <dd>{readGap(gap, exact, decimals)}</dd>
         </div>
       </dl>
       </ReadHost>

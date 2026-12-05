@@ -1,6 +1,6 @@
 import { compile, derivative, parse } from 'mathjs/number'
 import type { Ask, Problem } from './types'
-import { fmtNum, fn, rng } from './util'
+import { exactOr, fmtNum, fn, rng, fmtRead } from './util'
 
 /* ---------- entrada del alumno: texto plano → función evaluable ---------- */
 export function normalizeInput(s: string): string {
@@ -334,7 +334,7 @@ function ordered(p: Problem): Question[] {
       qs.push({
         id: labels[i], label: `Hallar ${labels[i]}`, prompt: `En la descomposición, ${labels[i]} es el número sobre $\\dfrac{${labels[i]}}{${den}}$. Usa el valor $x=${r}$ que anula los otros factores. Escribe ${labels[i]} (puede ser una fracción, como $-\\tfrac32$).`,
         kind: 'num', expected: fmtNum(m.coefs[i], 6),
-        hints: [`Sustituye $x=${r}$ en la ecuación sin denominadores: solo sobrevive un término.`, 'Despeja la letra: queda una ecuación de primer grado.', `El resultado vale ${fmtNum(m.coefs[i], 3)}… (verifica el signo).`],
+        hints: [`Sustituye $x=${r}$ en la ecuación sin denominadores: solo sobrevive un término.`, 'Despeja la letra: queda una ecuación de primer grado.', `El resultado vale ${fmtRead(m.coefs[i])}… (verifica el signo).`],
         explain: 'Cada raíz anula todos los términos menos uno.',
         check: (a) => { const n = numberOf(a); return n !== null && Math.abs(n - m.coefs[i]) < 1e-6 },
       })
@@ -347,13 +347,13 @@ function ordered(p: Problem): Question[] {
     const h0 = `(${a.regions[0].top})-(${a.regions[0].bottom})`
     qs.push(
       {
-        id: 'cuts', label: 'Límites de integración', prompt: `Halla los **puntos de corte / límites** (valores de $x$) de la región${bs.length > 2 ? ' (hay varias regiones)' : ''}. Escríbelos de menor a mayor **separados por punto y coma**: p. ej. $0;\\ \\frac{\\pi}{2}$.`, kind: 'nums', expected: bs.map((b) => fmtNum(b, 4)).join('; '),
+        id: 'cuts', label: 'Límites de integración', prompt: `Halla los **puntos de corte / límites** (valores de $x$) de la región${bs.length > 2 ? ' (hay varias regiones)' : ''}. Escríbelos de menor a mayor **separados por punto y coma**: p. ej. $0;\\ \\frac{\\pi}{2}$.`, kind: 'nums', expected: bs.map((b) => fmtNum(b, 6)).join('; '),
         hints: ['Iguala $f(x)=g(x)$ y despeja $x$.', 'Si el enunciado trae una recta vertical o el eje y ($x=0$), también es un límite.', `Hay ${bs.length} valores.`],
         explain: 'Los cortes son los límites a y b de la integral.',
         check: (s) => { const v = s.split(';').map(numberOf); return v.length === bs.length && v.every((n, i) => n !== null && Math.abs(n - bs[i]) < 1e-3) },
       },
       {
-        id: 'top', label: '¿Quién está arriba?', prompt: `En la **primera región** (de $x=${fmtNum(a.regions[0].a, 3)}$ a $x=${fmtNum(a.regions[0].b, 3)}$), ¿cuál curva queda **arriba**? (usa un punto de prueba en el medio)`, kind: 'choice',
+        id: 'top', label: '¿Quién está arriba?', prompt: `En la **primera región** (de $x=${exactOr(a.regions[0].a)}$ a $x=${exactOr(a.regions[0].b)}$), ¿cuál curva queda **arriba**? (usa un punto de prueba en el medio)`, kind: 'choice',
         choices: a.curves.map((c) => `$${c.tex}$`), correct: top0, expected: a.curves[top0].label,
         hints: ['Evalúa ambas funciones en el punto medio de la región.', 'La que da el número mayor está arriba.', 'Sin graficar: sustituye y compara.'],
         explain: 'Arriba $-$ abajo siempre da una altura positiva.', check: (_a, c) => c === top0,
@@ -366,7 +366,7 @@ function ordered(p: Problem): Question[] {
       },
       {
         id: 'area', label: 'Área total', prompt: `Calcula el **área total**. Puedes escribir un número o una expresión. Verifica con tu Casio.`, kind: 'num', expected: fmtNum(a.value, 6),
-        hints: ['Evalúa $F(b)-F(a)$ con paréntesis.', 'Si hay varias regiones, suma las áreas (todas positivas).', `El área es aproximadamente ${fmtNum(a.value, 2)}.`],
+        hints: ['Evalúa $F(b)-F(a)$ con paréntesis.', 'Si hay varias regiones, suma las áreas (todas positivas).', `El área es aproximadamente ${fmtRead(a.value)}.`],
         explain: 'Comprueba con la Casio: $\\int(\\text{arriba}-\\text{abajo})\\,dx$ entre los límites.',
         check: (s) => { const n = numberOf(s); return n !== null && Math.abs(n - a.value) < 1e-3 * Math.max(1, Math.abs(a.value)) },
       },
@@ -392,7 +392,7 @@ function ordered(p: Problem): Question[] {
         explain: 'Disco: $\\pi R^{2}\\,dx$. Arandela: $\\pi(R^{2}-r^{2})\\,dx$.', check: (_a, c) => c === (mixed ? 2 : 1),
       },
       {
-        id: 'cuts', label: 'Límites', prompt: 'Escribe **todos** los límites de integración, de menor a mayor, separados por punto y coma.', kind: 'nums', expected: bs.map((v) => fmtNum(v, 4)).join('; '),
+        id: 'cuts', label: 'Límites', prompt: 'Escribe **todos** los límites de integración, de menor a mayor, separados por punto y coma.', kind: 'nums', expected: bs.map((v) => fmtNum(v, 6)).join('; '),
         hints: [area !== undefined ? 'Iguala $f(x)=G(x)$.' : 'Busca dónde cada curva corta al eje X.', 'Si sale una raíz, recuerda el ±.', `Son ${bs.length} valores.`],
         explain: 'Cada cambio de frontera es un límite.',
         check: (t) => { const v = t.split(';').map(numberOf); return v.length === bs.length && v.every((n, i) => n !== null && Math.abs(n - bs[i]) < 1e-3) },
@@ -401,7 +401,7 @@ function ordered(p: Problem): Question[] {
     if (area !== undefined)
       qs.push({
         id: 'area', label: 'Área', prompt: 'Calcula el **área** entre las curvas (número o expresión).', kind: 'num', expected: fmtNum(area, 6),
-        hints: ['$A=\\int(\\text{arriba}-\\text{abajo})\\,dx$.', 'Evalúa entre los cortes.', `Aproximadamente ${fmtNum(area, 2)}.`],
+        hints: ['$A=\\int(\\text{arriba}-\\text{abajo})\\,dx$.', 'Evalúa entre los cortes.', `Aproximadamente ${fmtRead(area)}.`],
         explain: '$dA=(G-f)\\,dx$.', check: (t) => near(t, area),
       })
     qs.push(
@@ -410,7 +410,7 @@ function ordered(p: Problem): Question[] {
       expr('dV', 'Integrando $R^{2}-r^{2}$', 'Escribe $R^{2}-r^{2}$ para ese tramo (sin el $\\pi$).', `(${ring.top})^2-(${ring.bottom})^2`, ['Eleva cada radio por separado.', 'La raíz al cuadrado desaparece.', 'Resta con paréntesis.'], '$dV=\\pi(R^{2}-r^{2})\\,dx$.'),
       {
         id: 'vol', label: 'Volumen total', prompt: 'Calcula el **volumen total** (número o expresión).', kind: 'num', expected: fmtNum(a.value, 6),
-        hints: [mixed ? 'Suma el volumen de todos los tramos.' : '$V=\\pi\\int(R^{2}-r^{2})\\,dx$.', 'No olvides el $\\pi$.', `Aproximadamente ${fmtNum(a.value, 2)}.`],
+        hints: [mixed ? 'Suma el volumen de todos los tramos.' : '$V=\\pi\\int(R^{2}-r^{2})\\,dx$.', 'No olvides el $\\pi$.', `Aproximadamente ${fmtRead(a.value)}.`],
         explain: 'Comprueba con la Casio.', check: (t) => near(t, a.value),
       },
     )
@@ -430,7 +430,7 @@ function ordered(p: Problem): Question[] {
         explain: 'Disco: $dV=\\pi R^{2}\\,dx$. Arandela: $dV=\\pi(R^{2}-r^{2})\\,dx$.', check: (_a, c) => c === (washer ? 1 : 0),
       },
       {
-        id: 'cuts', label: 'Límites de integración', prompt: `Escribe los **límites** $a$ y $b$ (valores de $x$), de menor a mayor **separados por punto y coma**: p. ej. $0;\\ \\frac{\\pi}{2}$.${note}`, kind: 'nums', expected: `${fmtNum(reg.a, 4)}; ${fmtNum(reg.b, 4)}`,
+        id: 'cuts', label: 'Límites de integración', prompt: `Escribe los **límites** $a$ y $b$ (valores de $x$), de menor a mayor **separados por punto y coma**: p. ej. $0;\\ \\frac{\\pi}{2}$.${note}`, kind: 'nums', expected: `${fmtNum(reg.a, 6)}; ${fmtNum(reg.b, 6)}`,
         hints: [washer ? 'Iguala las dos funciones y despeja x.' : 'Mira dónde la curva corta al eje X (y = 0) y si el enunciado trae otra frontera (x = número).', 'Si sale una raíz cuadrada, recuerda las dos soluciones ±.', 'Para ángulos usa $\\pi$.'],
         explain: 'Los límites marcan dónde empieza y dónde termina la región.',
         check: (t) => { const v = t.split(';').map(numberOf); return v.length === 2 && v.every((n, i) => n !== null && Math.abs(n - (i ? reg.b : reg.a)) < 1e-3) },
@@ -458,7 +458,7 @@ function ordered(p: Problem): Question[] {
       },
       {
         id: 'vol', label: 'Volumen', prompt: `Calcula el **volumen** $V=\\pi\\int_{a}^{b}\\ldots\\,dx$. Puedes escribir un número o una expresión. Verifica con tu Casio.${note}`, kind: 'num', expected: fmtNum(a.value, 6),
-        hints: ['Evalúa $F(b)-F(a)$ con paréntesis y multiplica por $\\pi$ al final.', 'Comprueba con la Casio: $\\pi\\times\\int(\\dots)$ entre los límites.', `El volumen es aproximadamente ${fmtNum(a.value, 2)}.`],
+        hints: ['Evalúa $F(b)-F(a)$ con paréntesis y multiplica por $\\pi$ al final.', 'Comprueba con la Casio: $\\pi\\times\\int(\\dots)$ entre los límites.', `El volumen es aproximadamente ${fmtRead(a.value)}.`],
         explain: 'Comprueba con la Casio: $\\pi\\times\\int(R^{2}-r^{2})\\,dx$.',
         check: (t) => { const n = numberOf(t); return n !== null && Math.abs(n - a.value) < 1e-3 * Math.max(1, Math.abs(a.value)) },
       },

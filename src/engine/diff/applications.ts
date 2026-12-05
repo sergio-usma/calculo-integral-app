@@ -3,7 +3,7 @@ import type { Draft } from '../integrals'
 import type { Ask, Plot, Step } from '../types'
 import { S, draft, dTerms, evalTerms, ex, fit, frac, ftex, fexpr, line, minus, par, r, square, tx } from './common'
 import type { DiffFamily, Term } from './common'
-import { fmtNum, fn } from '../util'
+import { exactOr, fmtNum, fn, fmtRead, withApprox } from '../util'
 
 const numAsk = (id: string, label: string, prompt: string, answer: string, hints: string[], explain: string, final = true, lesson = 'despejar'): Ask => ({ id, label, prompt, type: 'num', answer, hints, explain, final, lesson })
 
@@ -32,7 +32,7 @@ function cubic(k: number, p: number, q: number, d: number): Draft {
     ]),
     S('Signo de la derivada', 'Se prueba un valor en cada intervalo.', [
       [`f'(${lo - 1})=${evalTerms(df, lo - 1)}\\quad(${sign(lo - 1)})`, `A la izquierda de $${lo}$ la función ${sign(lo - 1) === '+' ? 'sube' : 'baja'}.`],
-      [`f'(${fmtNum(inflection, 2)})=${fmtNum(evalTerms(df, inflection), 3)}\\quad(${sign(inflection)})`, `Entre los dos puntos críticos la función ${sign(inflection) === '+' ? 'sube' : 'baja'}.`],
+      [`f'(${exactOr(inflection)})=${exactOr(evalTerms(df, inflection))}\\quad(${sign(inflection)})`, `Entre los dos puntos críticos la función ${sign(inflection) === '+' ? 'sube' : 'baja'}.`],
       [`f'(${hi + 1})=${evalTerms(df, hi + 1)}\\quad(${sign(hi + 1)})`, `A la derecha de $${hi}$ la función ${sign(hi + 1) === '+' ? 'sube' : 'baja'}.`],
     ], { tip: 'Sube y luego baja: máximo. Baja y luego sube: mínimo.' }),
     S('Máximo y mínimo', 'Se evalúa la función original.', [
@@ -121,11 +121,11 @@ function optimize(q: Optim): Draft {
       S('Derivar e igualar a cero', 'Se busca dónde la función deja de subir.', q.derivative),
       S('Comprobar que es máximo', 'Un punto crítico puede ser máximo o mínimo: hay que confirmarlo.', [q.second]),
       S('Responder', 'La respuesta debe decir qué significa el número.', [
-        [`f\\left(${q.atTex}\\right)=${q.bestTex}`, q.meaning],
+        [`f\\left(${q.atTex}\\right)=${withApprox(q.bestTex, q.best)}`, q.meaning],
       ]),
     ],
-    answer: `x=${q.atTex},\\quad f_{\\text{máx}}=${q.bestTex}`,
-    verification: [`f\\left(${fmtNum(q.at - 0.1, 2)}\\right)=${fmtNum(fn(q.f)(q.at - 0.1), 2)},\\quad f\\left(${fmtNum(q.at + 0.1, 2)}\\right)=${fmtNum(fn(q.f)(q.at + 0.1), 2)}`],
+    answer: `x=${withApprox(q.atTex, q.at)},\\quad f_{\\text{máx}}=${withApprox(q.bestTex, q.best)}`,
+    verification: [`f\\left(${fmtRead(q.at - 0.1)}\\right)\\approx ${fmtRead(fn(q.f)(q.at - 0.1))},\\quad f\\left(${fmtRead(q.at + 0.1)}\\right)\\approx ${fmtRead(fn(q.f)(q.at + 0.1))}`],
     hints: ['Escribe la cantidad que quieres maximizar usando solo $x$.', 'Deriva esa función e iguala a cero.', 'Descarta soluciones que no tengan sentido en el problema.'],
     diff: { kind: 'optim', f: q.f, a: q.a, b: q.b, goal: 'max', at: q.at },
     asks: [
@@ -143,12 +143,12 @@ function rectangle(P: number): Draft {
   return optimize({
     short: `\\text{Rectángulo con }${P}\\text{ m de borde}`,
     statement: `Con $${P}$ metros de cuerda se marca el borde de un rectángulo. ¿Cuál es el mayor **área** posible?`,
-    variable: 'un lado del rectángulo', fTex: `x\\left(${half}-x\\right)`, f: `x*(${half}-x)`, a: 0, b: half, at, atTex: fmtNum(at, 4), best: at * at, bestTex: fmtNum(at * at, 4),
+    variable: 'un lado del rectángulo', fTex: `x\\left(${half}-x\\right)`, f: `x*(${half}-x)`, a: 0, b: half, at, atTex: exactOr(at), best: at * at, bestTex: exactOr(at * at),
     model: [
       [`2x+2y=${P}\\ \\Rightarrow\\ y=${half}-x`, 'El perímetro es fijo: permite escribir el otro lado.'],
       [`f(x)=x\\left(${half}-x\\right)=${half}x-x^{2}`, 'El área es lado por lado.'],
     ],
-    derivative: [[`f'(x)=${half}-2x`, 'Regla de la potencia.'], [`${half}-2x=0\\ \\Rightarrow\\ x=${fmtNum(at, 4)}`, 'Se despeja $x$.']],
+    derivative: [[`f'(x)=${half}-2x`, 'Regla de la potencia.'], [`${half}-2x=0\\ \\Rightarrow\\ x=${exactOr(at)}`, 'Se despeja $x$.']],
     second: [`f''(x)=-2<0`, 'La curva es cóncava hacia abajo: es un máximo.'],
     meaning: 'El área máxima se logra cuando el rectángulo es un cuadrado.',
   })
@@ -159,12 +159,12 @@ function wallFence(L: number): Draft {
   return optimize({
     short: `\\text{Cerca junto a un muro: }${L}\\text{ m}`,
     statement: `Se cercan tres lados de un terreno rectangular que da a un muro (ese lado no se cerca). Hay $${L}$ metros de cerca. ¿Cuál es el mayor **área** posible?`,
-    variable: 'cada uno de los dos lados perpendiculares al muro', fTex: `x\\left(${L}-2x\\right)`, f: `x*(${L}-2*x)`, a: 0, b: L / 2, at, atTex: fmtNum(at, 4), best: at * (L - 2 * at), bestTex: fmtNum(at * (L - 2 * at), 4),
+    variable: 'cada uno de los dos lados perpendiculares al muro', fTex: `x\\left(${L}-2x\\right)`, f: `x*(${L}-2*x)`, a: 0, b: L / 2, at, atTex: exactOr(at), best: at * (L - 2 * at), bestTex: exactOr(at * (L - 2 * at)),
     model: [
       [`2x+y=${L}\\ \\Rightarrow\\ y=${L}-2x`, 'La cerca cubre dos lados cortos y uno largo.'],
       [`f(x)=x\\left(${L}-2x\\right)=${L}x-2x^{2}`, 'Área del rectángulo.'],
     ],
-    derivative: [[`f'(x)=${L}-4x`, 'Regla de la potencia.'], [`${L}-4x=0\\ \\Rightarrow\\ x=${fmtNum(at, 4)}`, 'Se despeja $x$.']],
+    derivative: [[`f'(x)=${L}-4x`, 'Regla de la potencia.'], [`${L}-4x=0\\ \\Rightarrow\\ x=${exactOr(at)}`, 'Se despeja $x$.']],
     second: [`f''(x)=-4<0`, 'Segunda derivada negativa: máximo.'],
     meaning: 'El lado largo mide el doble que cada lado corto.',
   })
@@ -177,9 +177,9 @@ function revenue(a: number, b: number): Draft {
   return optimize({
     short: `I(x)=-${A}x^{2}+${b}x`,
     statement: `El ingreso por vender $x$ unidades de un producto es $I(x)=-${A}x^{2}+${b}x$. ¿Cuál es el **ingreso máximo**?`,
-    variable: 'el número de unidades', fTex: `-${A}x^{2}+${b}x`, f: `-${a}*x^2+${b}*x`, a: 0, b: b / a, at, atTex: fmtNum(at, 4), best, bestTex: fmtNum(best, 4),
+    variable: 'el número de unidades', fTex: `-${A}x^{2}+${b}x`, f: `-${a}*x^2+${b}*x`, a: 0, b: b / a, at, atTex: exactOr(at), best, bestTex: exactOr(best),
     model: [[`f(x)=-${A}x^{2}+${b}x`, 'El enunciado ya entrega la función en una sola variable.']],
-    derivative: [[`f'(x)=-${2 * a}x+${b}`, 'Regla de la potencia.'], [`-${2 * a}x+${b}=0\\ \\Rightarrow\\ x=${fmtNum(at, 4)}`, 'Es el vértice de la parábola.']],
+    derivative: [[`f'(x)=-${2 * a}x+${b}`, 'Regla de la potencia.'], [`-${2 * a}x+${b}=0\\ \\Rightarrow\\ x=${exactOr(at)}`, 'Es el vértice de la parábola.']],
     second: [`f''(x)=-${2 * a}<0`, 'Parábola hacia abajo: el crítico es un máximo.'],
     meaning: 'Vender más que esa cantidad hace bajar el ingreso total.',
   })
@@ -191,7 +191,7 @@ function openBox(L: number): Draft {
   return optimize({
     short: `\\text{Caja sin tapa de un cartón de }${L}\\text{ cm}`,
     statement: `De un cartón cuadrado de $${L}$ cm de lado se recortan cuadrados iguales en las esquinas y se doblan los bordes para armar una caja sin tapa. ¿Cuál es el mayor **volumen** posible?`,
-    variable: 'el lado de cada cuadrado recortado', fTex: `x\\left(${L}-2x\\right)^{2}`, f: `x*(${L}-2*x)^2`, a: 0, b: L / 2, at, atTex: fmtNum(at, 4), best, bestTex: fmtNum(best, 4),
+    variable: 'el lado de cada cuadrado recortado', fTex: `x\\left(${L}-2x\\right)^{2}`, f: `x*(${L}-2*x)^2`, a: 0, b: L / 2, at, atTex: exactOr(at), best, bestTex: exactOr(best),
     model: [
       [`\\text{base}=${L}-2x,\\quad\\text{altura}=x`, 'Cada lado pierde dos recortes; lo doblado forma la altura.'],
       [`f(x)=x\\left(${L}-2x\\right)^{2}`, 'Volumen: área de la base por altura.'],
@@ -199,9 +199,9 @@ function openBox(L: number): Draft {
     derivative: [
       [`f'(x)=\\left(${L}-2x\\right)^{2}-4x\\left(${L}-2x\\right)`, 'Regla del producto y de la cadena.'],
       [`f'(x)=\\left(${L}-2x\\right)\\left(${L}-6x\\right)`, 'Se saca el paréntesis como factor común.'],
-      [`x=${fmtNum(at, 4)}\\quad\\text{o}\\quad x=${fmtNum(L / 2, 4)}`, 'La segunda solución deja la caja sin base: se descarta.'],
+      [`x=${exactOr(at)}\\quad\\text{o}\\quad x=${exactOr(L / 2)}`, 'La segunda solución deja la caja sin base: se descarta.'],
     ],
-    second: [`f'(${fmtNum(at * 0.5, 3)})>0,\\quad f'(${fmtNum(at * 1.5, 3)})<0`, 'La derivada pasa de positiva a negativa: máximo.'],
+    second: [`f'(${exactOr(at * 0.5)})>0,\\quad f'(${exactOr(at * 1.5)})<0`, 'La derivada pasa de positiva a negativa: máximo.'],
     meaning: 'Ese recorte, la sexta parte del lado, da la caja más grande.',
   })
 }
@@ -212,7 +212,7 @@ function numbers(sum: number): Draft {
   return optimize({
     short: `\\text{Dos números que suman }${sum}`,
     statement: `Dos números positivos suman $${sum}$. ¿Cuál es el mayor valor posible del producto del **cuadrado** de uno por el otro?`,
-    variable: 'el número que va al cuadrado', fTex: `x^{2}\\left(${sum}-x\\right)`, f: `x^2*(${sum}-x)`, a: 0, b: sum, at, atTex: fmtNum(at, 4), best, bestTex: fmtNum(best, 4),
+    variable: 'el número que va al cuadrado', fTex: `x^{2}\\left(${sum}-x\\right)`, f: `x^2*(${sum}-x)`, a: 0, b: sum, at, atTex: exactOr(at), best, bestTex: exactOr(best),
     model: [
       [`x+y=${sum}\\ \\Rightarrow\\ y=${sum}-x`, 'La suma fija permite eliminar una variable.'],
       [`f(x)=x^{2}\\left(${sum}-x\\right)=${sum}x^{2}-x^{3}`, 'Cuadrado del primero por el segundo.'],
@@ -220,9 +220,9 @@ function numbers(sum: number): Draft {
     derivative: [
       [`f'(x)=${2 * sum}x-3x^{2}`, 'Regla de la potencia.'],
       [`x\\left(${2 * sum}-3x\\right)=0`, 'Se saca factor común.'],
-      [`x=${fmtNum(at, 4)}`, 'La otra solución, $x=0$, da producto cero.'],
+      [`x=${exactOr(at)}`, 'La otra solución, $x=0$, da producto cero.'],
     ],
-    second: [`f''(${fmtNum(at, 3)})=${2 * sum}-6\\cdot ${fmtNum(at, 3)}<0`, 'Segunda derivada negativa en el crítico: máximo.'],
+    second: [`f''(${exactOr(at)})=${2 * sum}-6\\cdot ${exactOr(at)}<0`, 'Segunda derivada negativa en el crítico: máximo.'],
     meaning: 'El número al cuadrado se lleva dos tercios de la suma.',
   })
 }
@@ -365,7 +365,7 @@ function rates(q: Rates): Draft {
       S('Reemplazar el instante', 'Ahora sí entran los números.', q.evaluated),
     ],
     answer: `${q.rateTex}\\ ${q.unit}`,
-    verification: [`\\text{Cambio en una milésima de segundo}\\approx ${fmtNum((fn(q.f)(q.t0 + 0.001) - fn(q.f)(q.t0)) / 0.001, 3)}`],
+    verification: [`\\text{Cambio en una milésima de segundo}\\approx ${fmtRead((fn(q.f)(q.t0 + 0.001) - fn(q.f)(q.t0)) / 0.001)}`],
     hints: ['¿Qué ecuación relaciona las cantidades?', 'Deriva los dos lados respecto a $t$.', 'Después reemplaza los datos del instante.'],
     diff: { kind: 'rates', f: q.f, t0: q.t0, rate: q.rate },
     asks: [

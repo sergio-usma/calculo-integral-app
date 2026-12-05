@@ -1,6 +1,6 @@
 // El modo Plano: filas, ventana automática y puntos de interés.
 import { describe, expect, it } from 'vitest'
-import { COLORS, autoView, compileRow, evaluator, kindOf, pointsOfInterest, shown } from './graph/plane'
+import { COLORS, autoView, compileRow, elementsView, riemannStrips, distinctColors, evaluator, freeColor, kindOf, plotInk, pointsOfInterest, shown } from './graph/plane'
 
 const rows = (...latex: string[]) => latex.map((l, i) => compileRow(i + 1, l, COLORS[i]))
 
@@ -118,5 +118,68 @@ describe('puntos de interés', () => {
 
   it('las curvas x = g(y) no cuentan para los cortes', () => {
     expect(pointsOfInterest(rows('x=y^{2}', 'x'), [-6, 6, -4, 4]).filter((p) => p.kind === 'corte')).toEqual([])
+  })
+})
+
+describe('colores de las funciones', () => {
+  it('los diez colores son distintos', () => {
+    expect(new Set(COLORS.map((c) => c.toLowerCase())).size).toBe(COLORS.length)
+    expect(COLORS.length).toBeGreaterThanOrEqual(10)
+  })
+  it('una función nueva toma el primer color libre, aunque se hayan borrado filas', () => {
+    expect(freeColor([COLORS[0], COLORS[1]])).toBe(COLORS[2])
+    expect(freeColor([COLORS[1], COLORS[2]])).toBe(COLORS[0])
+    expect(freeColor([...COLORS, COLORS[0]])).toBe(COLORS[1])
+  })
+  it('lo guardado con colores repetidos se corrige al cargar', () => {
+    const fixed = distinctColors([COLORS[0], COLORS[1], COLORS[0], COLORS[1], COLORS[2]].map((color, id) => ({ id, color })))
+    expect(new Set(fixed.map((e) => e.color)).size).toBe(5)
+    expect(fixed[0].color).toBe(COLORS[0])
+    expect(fixed[1].color).toBe(COLORS[1])
+  })
+  it('en Graficar cada color se pinta con su ficha de tema', () => {
+    expect(plotInk(COLORS[0])).toBe('var(--plot-1)')
+    expect(plotInk('#123456')).toBe('#123456')
+  })
+
+  it('con los elementos de integración a la vista, encuadra los rectángulos y los límites a y b', () => {
+    const { strips } = riemannStrips((x) => x * x, () => 0, 1, 3, 8)
+    const [x0, x1, y0, y1] = elementsView(strips, 1, 3, 760 / 440)
+    // a y b dentro, con aire para las asas.
+    expect(x0).toBeLessThan(1 - 0.3)
+    expect(x1).toBeGreaterThan(3 + 0.3)
+    // Todos los rectángulos (y el eje X) a la vista.
+    expect(y0).toBeLessThan(0)
+    expect(y1).toBeGreaterThan(Math.max(...strips.map((s) => s.y1)))
+    // Centrada en los elementos, no en los cortes (x = 0).
+    expect((x0 + x1) / 2).toBeCloseTo(2)
+  })
+})
+
+describe('lectura de los elementos de integración', () => {
+  it('2 decimales; una diferencia que no es cero pero redondea a 0 se lee «< 0.01»', async () => {
+    const { readGap } = await import('./components/Workspace')
+    const { fmtRead } = await import('./engine/util')
+    expect(fmtRead(0.33331928)).toBe('0.33')
+    expect(fmtRead(0.25)).toBe('0.25')
+    expect(fmtRead(-0.001)).toBe('0.00')
+    expect(fmtRead(0.1)).toBe('0.10')
+    // Ruido de la coma flotante (punto medio exacto en una recta): 0, no «< 0.01».
+    expect(readGap(3e-14, 171.31)).toBe('0')
+    expect(readGap(0, 1)).toBe('0')
+    // Tantos decimales como quepan en el ancho del valor exacto («171.31»: 6 caracteres).
+    expect(readGap(0.0833, 171.31)).toBe('0.08')
+    expect(readGap(0.00042, 171.31)).toBe('0.0004')
+    expect(readGap(0.00001406, 171.31)).toBe('< 0.01')
+    expect(readGap(0.0003, 0.33)).toBe('< 0.01')
+    expect(readGap(0.004, 0.33)).toBe('< 0.01')
+    expect(readGap(0.0003, 1234.56)).toBe('0.0003')
+    // Plano: 4 decimales fijos (pedido del usuario 2026-12-05).
+    expect(readGap(3e-14, 0.3333, 4)).toBe('0')
+    expect(readGap(0.00001, 0.33, 4)).toBe('< 0.0001')
+    expect(readGap(0.0104, 0.33, 4)).toBe('0.0104')
+    const { fixedRead } = await import('./components/Workspace')
+    expect(fixedRead(1 / 3, 4)).toBe('0.3333')
+    expect(fixedRead(-0.00001, 4)).toBe('0.0000')
   })
 })

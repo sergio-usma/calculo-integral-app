@@ -1,6 +1,6 @@
 // El lado izquierdo («f(x)=», «y=», «F(x)=») se escribe por defecto, nunca es obligatorio; y ningún teclado deja huecos.
 import { describe, expect, it } from 'vitest'
-import { COLUMNS, FOLDED_FUNCTIONS, FOLDED_ROW, MAIN_KEYS, foldedKeys, graphKeys, mathKeys, smartKeys } from './components/Keypad'
+import { COLUMNS, FOLDED_FUNCTIONS, FOLDED_ROW, MAIN_KEYS, foldedKeys, graphKeys, mathKeys, sideKeys, smartKeys } from './components/Keypad'
 import type { Key } from './components/Keypad'
 import { DIFF_FAMILIES_IDS, FAMILIES, LEVELS, generate } from './engine'
 import { answerExpr, latexToExpr, leadOf, stripLead } from './engine/latex'
@@ -73,7 +73,7 @@ describe('lado izquierdo', () => {
 describe('un solo teclado, sin huecos', () => {
   const rows = (keys: Key[]) => Array.from({ length: Math.ceil(keys.length / COLUMNS) }, (_, r) => keys.slice(r * COLUMNS, r * COLUMNS + COLUMNS).map((k) => k.tex))
   const all: [string, Key[]][] = [
-    ['plano', graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])],
+    ['plano', graphKeys(['x', 'y'], ['f(x)='])],
     ['sólido', graphKeys(['x'], ['f(x)='])],
     ['sólido en y', graphKeys(['y'], ['g(y)='])],
     ['superficie', graphKeys(['x', 'y'], ['z='])],
@@ -87,69 +87,101 @@ describe('un solo teclado, sin huecos', () => {
     ['examen F(x)', mathKeys('x', false, 'F(x)=')],
   ]
 
-  it.each(all)('%s: la misma calculadora de Graficar, con la fila de Funciones llena', (_, keys) => {
-    expect(keys.length - MAIN_KEYS).toBe(4)
+  it.each(all)('%s: la misma calculadora de 6 × 6 (más ▽), sin teclas repetidas', (_, keys) => {
+    expect(keys).toHaveLength(MAIN_KEYS)
+    expect(MAIN_KEYS + 1).toBe(COLUMNS * COLUMNS)
     expect(new Set(keys.map((k) => k.name)).size).toBe(keys.length)
     const names = keys.map((k) => k.name)
-    for (const n of ['Borrar', 'Mover el cursor a la izquierda', 'Mover el cursor a la derecha', 'abrir paréntesis', 'cerrar paréntesis', 'ln', 'logaritmo en base', 'pi', 'número e', 'valor absoluto', 'exponencial', 'fracción'])
+    for (const n of ['Borrar', 'Mover el cursor a la izquierda', 'Mover el cursor a la derecha', 'abrir paréntesis', 'cerrar paréntesis', 'ln', 'logaritmo en base', 'pi', 'número e', 'valor absoluto', 'exponencial', 'fracción', 'igual'])
       expect(names, n).toContain(n)
     // Sin ÷ (la fracción divide) y un solo punto: multiplicar es «×», nunca «·».
     expect(keys.some((k) => k.tex === '\\div')).toBe(false)
     expect(keys.filter((k) => k.tex === '.' || k.tex === '\\cdot')).toHaveLength(1)
-    // Lo fijo no se mueve: solo cambian los huecos (nombres, variables y ★).
-    const fixed = (ks: Key[]) => rows(ks.slice(0, MAIN_KEYS)).map((r, i) => (i === 0 ? r.slice(0, 4) : i === 3 ? [r[0], r[1], r[3], r[4], r[5]] : i === 4 ? [r[0], r[1], r[4], r[5]] : r))
-    expect(fixed(keys)).toEqual(fixed(graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])))
+    // Lo fijo no se mueve: solo cambian los huecos (×10□ o «;», y las dos variables).
+    const fixed = (ks: Key[]) => rows(ks).map((r, i) => (i === 3 ? [r[0], r[1], r[3], r[4], r[5]] : i === 4 ? [r[0], r[1], r[4], r[5]] : r))
+    expect(fixed(keys)).toEqual(fixed(graphKeys(['x', 'y'], ['f(x)='])))
+    // Las funciones plegadas llenan filas de seis.
+    expect(foldedKeys(keys).length % FOLDED_ROW).toBe(0)
   })
 
-  it('ln y log□ están en la calculadora: no se repiten en Funciones, que llena seis columnas de a dos', () => {
-    expect(FOLDED_FUNCTIONS.map((k) => k.name)).not.toContain('ln')
-    expect(FOLDED_FUNCTIONS.length).toBe(FOLDED_ROW)
-  })
-
-  it('el teclado completo no reserva la tecla «Funciones»: la fila de cola se llena con seis teclas', () => {
-    const keys = smartKeys({ vars: ['x', 'y'], leads: ['f(x)=', 'f(y)='], full: true })
-    expect((keys.length - MAIN_KEYS) % COLUMNS).toBe(0)
-    expect(keys.slice(MAIN_KEYS).map((k) => k.tex).slice(0, 4)).toEqual(['(', ')', '\\leftarrow', '\\rightarrow'])
-  })
-
-  it('Graficar · plano: las teclas donde se pidieron', () => {
-    const keys = graphKeys(['x', 'y'], ['g(x)=', 'g(y)='])
-    expect(rows(keys.slice(0, MAIN_KEYS))).toEqual([
-      ['7', '8', '9', '\\text{DEL}', 'g(x)', 'g(y)'],
-      ['4', '5', '6', '\\times', '\\ln', '\\log_{\\square}'],
-      ['1', '2', '3', '-', '\\frac{\\square}{\\square}', '\\square^{\\square}'],
-      ['0', '.', '\\times10^{\\square}', '+', '\\square^{2}', '\\sqrt{\\square}'],
-      ['\\pi', 'e', 'x', 'y', '|\\square|', 'e^{\\square}'],
+  it('la distribución de la imagen: Graficar · Plano', () => {
+    const keys = graphKeys(['x', 'y'], ['g(x)='])
+    expect(rows(keys)).toEqual([
+      ['7', '8', '9', '=', 'f(\\,)', '\\text{DEL}'],
+      ['4', '5', '6', '\\ast', '\\frac{\\square}{\\square}', '|\\square|'],
+      ['1', '2', '3', '-', '\\sqrt{\\square}', '\\sqrt[\\square]{\\square}'],
+      ['0', '.', '\\times10^{\\square}', '+', '\\square^{2}', '\\square^{\\square}'],
+      ['\\pi', 'e', 'x', 'y', '\\log_{\\square}', 'e^{\\square}'],
+      ['(', ')', '\\leftarrow', '\\rightarrow', '\\ln'],
     ])
-    expect(keys.slice(MAIN_KEYS).map((k) => k.tex)).toEqual(['(', ')', '\\leftarrow', '\\rightarrow'])
+    // «=» lleva el tinte de las operaciones; «*» se ve como asterisco pero escribe «×».
+    expect(keys.filter((k) => k.group === 'op').map((k) => k.name)).toEqual(['igual', 'por', 'menos', 'más'])
+    expect(keys[9].insert).toBe('\\times')
+    expect(foldedKeys(keys).map((k) => k.name)).toEqual(['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh'])
   })
 
-  it('los huecos se adaptan: «F(x)» arriba en el examen, «;» con varios valores, θ junto a π', () => {
-    expect(mathKeys('x', false, 'F(x)=')[4].tex).toBe('F(x)')
+  it('ln y log□ están en la calculadora: no se repiten plegadas', () => {
+    expect(FOLDED_FUNCTIONS.map((k) => k.name)).not.toContain('ln')
+    expect(FOLDED_FUNCTIONS.length).toBe(2 * FOLDED_ROW)
+  })
+
+  it('el teclado completo tiene la misma forma: solo arranca con las funciones abiertas', () => {
+    expect(smartKeys({ vars: ['x', 'y'], leads: ['f(x)='], full: true })).toEqual(smartKeys({ vars: ['x', 'y'], leads: ['f(x)='] }))
+  })
+
+  it('los huecos se adaptan: «;» con varios valores, θ junto a π, relleno sin variables', () => {
     expect(mathKeys(null, true)[20].tex).toBe(';')
     expect(mathKeys('theta', false)[26].tex).toBe('\\theta')
+    expect(mathKeys(null, false).slice(26, 28).map((k) => k.name)).toEqual(['inverso', 'infinito'])
   })
 
-  it('las teclas de la operación llenan los huecos de arriba y el resto va a Funciones', () => {
+  it('una tercera variable (z) va a la derecha de la y y log□ baja a las funciones', () => {
+    const keys = smartKeys({ vars: ['x', 'y', 'z'] })
+    expect(keys.slice(26, 29).map((k) => k.tex)).toEqual(['x', 'y', 'z'])
+    expect(keys.map((k) => k.name)).not.toContain('logaritmo en base')
+    expect(foldedKeys(keys).map((k) => k.name)).toContain('logaritmo en base')
+    expect(foldedKeys(keys).length % FOLDED_ROW).toBe(0)
+  })
+
+  it('las teclas de la operación van plegadas tras las funciones; «z» va con las variables y «=» no se repite', () => {
     const extras: Key[] = [
       { tex: '\\int', name: 'integral', insert: '\\int #0\\,dx' },
       { tex: '\\frac{d}{dx}', name: 'derivada', insert: '\\frac{d}{dx}\\left(#0\\right)' },
       { tex: '\\lim', name: 'límite', insert: '\\lim_{x\\to #?}' },
+      { tex: '=', name: 'igual', insert: '=' },
+      { tex: 'z', name: 'variable z', insert: 'z' },
     ]
-    const keys = smartKeys({ vars: ['x'], extras })
-    expect(keys.slice(4, 6).map((k) => k.name)).toEqual(['integral', 'derivada'])
-    expect(keys.length - MAIN_KEYS).toBe(4)
-    expect(foldedKeys(keys, extras).map((k) => k.name)).toContain('límite')
-    expect(foldedKeys(keys, extras).map((k) => k.name)).not.toContain('integral')
-    // Con las de la operación, las funciones se completan de a parejas (la última fila corta se estira).
-    expect(foldedKeys(keys, extras).length % 2).toBe(0)
-    expect(foldedKeys(graphKeys(['x', 'y'], ['f(x)=', 'f(y)='])).length).toBe(FOLDED_ROW)
+    const keys = smartKeys({ vars: ['x', 'y'], extras })
+    expect(keys).toHaveLength(MAIN_KEYS)
+    expect(keys[28].tex).toBe('z')
+    const folded = foldedKeys(keys, extras).map((k) => k.name)
+    expect(folded.slice(0, 12)).toEqual(FOLDED_FUNCTIONS.map((k) => k.name))
+    expect(folded).toEqual(expect.arrayContaining(['integral', 'derivada', 'límite', 'logaritmo en base']))
+    expect(folded.filter((n) => n === 'igual' || n === 'variable z')).toHaveLength(0)
+    expect(folded.length % FOLDED_ROW).toBe(0)
+    expect(new Set(folded).size).toBe(folded.length)
   })
 
-  it('la tecla del nombre muestra «g(x)» y escribe «g(x)=»', () => {
-    const lead = graphKeys(['x', 'y'], ['g(x)=', 'g(y)=']).filter((k) => k.command === 'lead')
-    expect(lead.map((k) => k.tex)).toEqual(['g(x)', 'g(y)'])
-    expect(lead.map((k) => k.insert)).toEqual(['g(x)=', 'g(y)='])
+  it('teclado ancho: las funciones a la derecha y, en la casilla de ▽, un repuesto que no esté a la vista', () => {
+    for (const keys of [mathKeys('x', false), mathKeys(null, false), smartKeys({ vars: ['x', 'y', 'z'] })]) {
+      const { corner, functions } = sideKeys(keys)
+      const shown = keys.slice(0, MAIN_KEYS).map((k) => k.name)
+      expect(shown).not.toContain(corner.name)
+      const names = functions.map((k) => k.name)
+      expect(names.slice(0, 12)).toEqual(FOLDED_FUNCTIONS.map((k) => k.name))
+      expect(names).not.toContain(corner.name)
+      expect(names.length % COLUMNS).toBe(0)
+      expect(new Set(names).size).toBe(names.length)
+    }
+    expect(sideKeys(smartKeys({ vars: ['x', 'y', 'z'] })).functions.map((k) => k.name)).toContain('logaritmo en base')
+  })
+
+  it('la tecla del nombre siempre dice «f()» y escribe el lado izquierdo del contexto', () => {
+    const lead = graphKeys(['x', 'y'], ['g(x)=']).filter((k) => k.command === 'lead')
+    expect(lead.map((k) => k.tex)).toEqual(['f(\\,)'])
+    expect(lead.map((k) => k.insert)).toEqual(['g(x)='])
+    expect(mathKeys('x', false, 'F(x)=')[4]).toMatchObject({ tex: 'f(\\,)', insert: 'F(x)=', command: 'lead' })
+    expect(mathKeys(null, false)[4]).toMatchObject({ tex: 'f(\\,)', insert: 'f\\left(#?\\right)' })
   })
 
   it('logaritmo en base, como en la Casio', () => {

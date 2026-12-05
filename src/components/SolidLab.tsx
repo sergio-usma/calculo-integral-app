@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { METHOD_NAME, SETUPS, STEPS, VOLUME, riemann } from '../engine/finalboss'
 import type { Axis, Method, Stage } from '../engine/finalboss'
-import { fmtNum } from '../engine/util'
+import { eqTex, fmtRead } from '../engine/util'
+import { Tex } from './Tex'
 import type { ColorMode, SolidConfig } from '../solid/scene'
 import { useBossContext, useLineActions } from './boss-agent'
 import { RegionFigure } from './RegionFigure'
@@ -186,11 +187,11 @@ export function SolidLab({ axis, method }: { axis: Axis; method: Method }) {
               <input type="range" min={0} max={1} step={0.02} value={pull} onChange={(e) => { in3D(); setPure(false); setPull(Number(e.target.value)); setParts({ ...parts, element: true }) }} />
             </label>
             <p className="calc">
-              Suma de {n} {n === 1 ? one : many}: <b>{fmtNum(sum, 3)}</b>
+              Suma de {n} {n === 1 ? one : many}: <b>{fmtRead(sum)}</b>
               <br />
-              Volumen exacto: <b>{fmtNum(VOLUME[axis], 3)}</b>
+              Volumen exacto: <Tex>{eqTex('V', VOLUME[axis])}</Tex>
               <br />
-              Diferencia: <b>{fmtNum(Math.abs(sum - VOLUME[axis]), 3)}</b>
+              Diferencia: <b>{fmtRead(Math.abs(sum - VOLUME[axis]))}</b>
             </p>
             <div className="fb-toggles">
               {toggle('solid', 'Sólido')}

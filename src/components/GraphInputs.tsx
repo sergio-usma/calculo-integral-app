@@ -64,7 +64,6 @@ export function GraphInputs({ rows, vars, onLatex, onToggle, onRemove, onAdd, ad
                   vars={vars}
                   lead={row.leads?.[0]}
                   leads={row.leads ?? []}
-                  fit
                   standby={i === 0}
                 />
                 {onRemove && rows.length > keep && (

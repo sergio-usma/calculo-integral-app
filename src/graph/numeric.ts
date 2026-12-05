@@ -52,17 +52,25 @@ export function integral(f: F1, a: number, b: number, tol = 1e-10, depth = 0): n
   return total
 }
 
-/** Ceros de f en [a, b]: cambios de signo en una rejilla, afinados por bisección. No ve las tangencias (raíz doble). */
+/**
+ * Ceros de f en [a, b]: cambios de signo en una rejilla, afinados por bisección. No ve las tangencias (raíz doble).
+ * Una racha de muestras exactamente en 0 es UNA raíz (la de su inicio); si la función es 0 en buena parte del tramo
+ * (dos curvas iguales: f − f), no hay cortes que mostrar y devuelve [] (antes salían miles).
+ */
 export function roots(f: F1, a: number, b: number, samples = 2400): number[] {
   const out: number[] = []
   const step = (b - a) / samples
   let x0 = a
   let y0 = f(x0)
+  let zeros = 0
+  let prevZero = false
   for (let i = 1; i <= samples; i++) {
     const x1 = a + step * i
     const y1 = f(x1)
-    if (y0 === 0) out.push(x0)
-    else if (Number.isFinite(y0) && Number.isFinite(y1) && y0 * y1 < 0) {
+    if (y0 === 0) {
+      zeros++
+      if (!prevZero) out.push(x0)
+    } else if (Number.isFinite(y0) && Number.isFinite(y1) && y0 * y1 < 0) {
       let lo = x0
       let hi = x1
       let flo = y0
@@ -79,11 +87,28 @@ export function roots(f: F1, a: number, b: number, samples = 2400): number[] {
       const root = (lo + hi) / 2
       // Un salto (1/x en 0) también cambia de signo: solo cuenta si ahí el valor es pequeño.
       if (Math.abs(f(root)) < 1e-6 * Math.max(1, Math.abs(y0), Math.abs(y1))) out.push(root)
+    } else if (Number.isFinite(y0) !== Number.isFinite(y1)) {
+      // Borde del dominio (√x en 0): se busca el borde y cuenta como corte si ahí la función llega a 0.
+      let inside = Number.isFinite(y0) ? x0 : x1
+      let outside = Number.isFinite(y0) ? x1 : x0
+      for (let k = 0; k < 80; k++) {
+        const mid = (inside + outside) / 2
+        if (Number.isFinite(f(mid))) inside = mid
+        else outside = mid
+      }
+      const edge = Math.abs(inside) < 1e-9 ? 0 : inside
+      const fe = f(edge)
+      if (Number.isFinite(fe) && Math.abs(fe) < 1e-6 * Math.max(1, Math.abs(Number.isFinite(y0) ? y0 : y1)) && !(out.length && Math.abs(out[out.length - 1] - edge) < 1e-9)) out.push(edge)
     }
+    prevZero = y0 === 0
     x0 = x1
     y0 = y1
   }
-  if (Number.isFinite(y0) && y0 === 0) out.push(x0)
+  if (y0 === 0) {
+    zeros++
+    if (!prevZero) out.push(x0)
+  }
+  if (zeros > (samples + 1) * 0.05) return []
   return out.filter((r, i) => i === 0 || Math.abs(r - out[i - 1]) > 1e-9)
 }
 

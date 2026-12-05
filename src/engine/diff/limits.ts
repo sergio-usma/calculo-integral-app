@@ -3,7 +3,7 @@ import type { Draft } from '../integrals'
 import type { Ask } from '../types'
 import { S, draft, ex, fexpr, fit, frac, ftex, minus, other, par, tx } from './common'
 import type { DiffFamily } from './common'
-import { fn } from '../util'
+import { fn, fmtRead } from '../util'
 
 const WHAT_HAPPENS = (at: string): Ask => ({
   id: 'forma',
@@ -78,7 +78,7 @@ function factored(q: Quot): Draft {
       ]),
     ],
     answer: q.valueTex,
-    verification: [`f\\left(${(at + 0.001).toFixed(3)}\\right)\\approx ${(fn(`(${q.numExpr})/(${q.denExpr})`)(at + 0.001)).toFixed(3)}`],
+    verification: [`f\\left(${(at + 0.001).toFixed(3)}\\right)\\approx ${fmtRead((fn(`(${q.numExpr})/(${q.denExpr})`)(at + 0.001)))}`],
     hints: [`Sustituye $x=${at}$: ¿qué forma sale?`, `Factoriza para que aparezca $\\left(${minus(at)}\\right)$.`, 'Cancela el factor común y vuelve a sustituir.'],
     diff: { kind: 'limit', f: `(${q.numExpr})/(${q.denExpr})`, at, value: q.value },
     asks: [
@@ -222,7 +222,7 @@ function rationalized(q: {
       ]),
     ],
     answer: q.valueTex,
-    verification: [`f\\left(${(q.at + 0.001).toFixed(3)}\\right)\\approx ${fn(q.f)(q.at + 0.001).toFixed(4)}`],
+    verification: [`f\\left(${(q.at + 0.001).toFixed(3)}\\right)\\approx ${fmtRead(fn(q.f)(q.at + 0.001))}`],
     hints: ['Sale $\\frac{0}{0}$ y hay una raíz: piensa en el conjugado.', `El conjugado de $a-b$ es $a+b$.`, 'Desarrolla solo la parte con el conjugado y cancela.'],
     diff: { kind: 'limit', f: q.f, at: q.at, value: q.value },
     asks: [
@@ -284,7 +284,7 @@ function rationalAtInfinity(num: [number, number][], den: [number, number][]): D
       ], { tip: q.top === q.bottom ? 'Grados iguales: el límite es el cociente de los coeficientes principales.' : 'Si el grado de abajo es mayor, el límite es $0$.' }),
     ],
     answer: ftex(value),
-    verification: [`f(1000)\\approx ${fn(q.f)(1000).toFixed(4)}`],
+    verification: [`f(1000)\\approx ${fmtRead(fn(q.f)(1000))}`],
     hints: ['Mira cuál es la mayor potencia de $x$ abajo.', `Divide cada término entre $x^{${m}}$.`, '$\\frac{1}{x}$ tiende a $0$ cuando $x$ crece.'],
     diff: { kind: 'limit', f: q.f, at: 'inf', value: value.n / value.d },
     asks: [
@@ -327,7 +327,7 @@ function rootAtInfinity(b: number): Draft {
       ]),
     ],
     answer: ftex(value),
-    verification: [`\\sqrt{1000^{2}+${par(b)}\\cdot 1000}-1000\\approx ${(Math.sqrt(1e6 + b * 1000) - 1000).toFixed(3)}`],
+    verification: [`\\sqrt{1000^{2}+${par(b)}\\cdot 1000}-1000\\approx ${fmtRead((Math.sqrt(1e6 + b * 1000) - 1000))}`],
     hints: ['$\\infty-\\infty$ no es $0$.', 'Multiplica por el conjugado.', 'Después divide todo entre $x$.'],
     diff: { kind: 'limit', f: `sqrt(${ex([1, 2], [b, 1])})-x`, at: 'inf', value: value.n / value.d },
     asks: [valueAsk(fexpr(value), `$${statement}$`, 'potencias')],
@@ -492,7 +492,7 @@ function hopital(q: Hopital): Draft {
       ]),
     ],
     answer: q.valueTex,
-    verification: [q.at === 'inf' ? `f(50)\\approx ${fn(q.f)(50).toFixed(5)}` : `f(0.001)\\approx ${fn(q.f)(q.at + 0.001).toFixed(4)}`],
+    verification: [q.at === 'inf' ? `f(50)\\approx ${fmtRead(fn(q.f)(50))}` : `f(0.001)\\approx ${fmtRead(fn(q.f)(q.at + 0.001))}`],
     hints: ['Sustituye: ¿qué forma sale?', 'Deriva el numerador y el denominador por separado.', 'Si vuelve a salir una forma indeterminada, repite.'],
     diff: { kind: 'limit', f: q.f, at: q.at, value: q.value, lhopital: true },
     usesTrig: q.trig,

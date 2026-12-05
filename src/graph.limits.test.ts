@@ -2,7 +2,85 @@
 // Los controles del área en el plano: imán a los cortes, tramos entre cortes, pasos de − / + y qué límite mueve un toque.
 import { describe, expect, it } from 'vitest'
 import { STOPS, nextStop, toN, toT } from './graph/count'
-import { cutPairs, limitFor, limitText, riemannStrips, snapTo, stepped } from './graph/plane'
+import { areaBetween, intersections, roots } from './graph/numeric'
+import { autoRegion, cutPairs, limitFor, limitText, riemannStrips, snapTo, stepped } from './graph/plane'
+
+describe('cortes de curvas iguales y elección automática del área', () => {
+  const sq = (x: number) => x * x
+  it('una función idénticamente 0 (f − f) no tiene cortes que mostrar', () => {
+    expect(roots(() => 0, -5, 5)).toEqual([])
+    expect(intersections(sq, sq, -6.65, 6.65)).toEqual([])
+  })
+  it('una racha de ceros cuenta como una sola raíz', () => {
+    const r = roots((x) => (x < 0 ? 0 : x), -0.01, 5)
+    expect(r.length).toBeLessThanOrEqual(1)
+  })
+  it('los tramos no repiten cortes', () => {
+    expect(cutPairs([1, 1, 1 + 1e-12, 3])).toEqual([[1, 3]])
+  })
+  it('Σ con x² y 5x+√2: arriba la recta, de un corte al otro', () => {
+    const h = (x: number) => 5 * x + Math.SQRT2
+    const pick = autoRegion([{ n: 1, f: sq }, { n: 2, f: h }], -20, 20)!
+    expect(pick.top).toBe(2)
+    expect(pick.bottom).toBe(1)
+    expect(pick.range![0]).toBeCloseTo((5 - Math.sqrt(25 + 4 * Math.SQRT2)) / 2, 6)
+    expect(pick.range![1]).toBeCloseTo((5 + Math.sqrt(25 + 4 * Math.SQRT2)) / 2, 6)
+  })
+  it('Σ: x² − 2 y √(x + 2) van de corte a corte, (−1 − √5)/2 a 2 (el borde x = −2 no es corte)', () => {
+    const pick = autoRegion([{ n: 1, f: (x) => x * x - 2 }, { n: 2, f: (x) => Math.sqrt(x + 2) }], -10, 10)!
+    expect(pick.top).toBe(2)
+    expect(pick.bottom).toBe(1)
+    expect(pick.range![0]).toBeCloseTo((-1 - Math.sqrt(5)) / 2, 6)
+    expect(pick.range![1]).toBeCloseTo(2, 6)
+  })
+  it('Σ: el tramo más cercano al origen; sin cortes, las dos primeras sin tramo; con una sola, nada', () => {
+    const pick = autoRegion([{ n: 1, f: Math.sin }, { n: 2, f: () => 0 }], -10, 10)!
+    expect(Math.abs(pick.range![0] + pick.range![1])).toBeLessThan(Math.PI + 1e-6)
+    expect(autoRegion([{ n: 1, f: sq }, { n: 3, f: (x) => sq(x) + 5 }], -10, 10)).toEqual({ top: 1, bottom: 3, range: null })
+    expect(autoRegion([{ n: 1, f: sq }], -10, 10)).toBeNull()
+  })
+})
+
+describe('regla de la suma de Riemann', () => {
+  const line = (x: number) => 5 * x + Math.SQRT2
+  const zero = () => 0
+  const exact = 160 + 8 * Math.SQRT2
+  it('punto medio: exacto en una recta con cualquier n', () => {
+    for (const n of [1, 2, 7, 80]) expect(riemannStrips(line, zero, 0, 8, n).sum).toBeCloseTo(exact, 9)
+  })
+  it('extremos: no exactos en una recta, y el error baja con n', () => {
+    const err = (n: number, r: 'left' | 'right') => Math.abs(riemannStrips(line, zero, 0, 8, n, r).sum - exact)
+    expect(err(1, 'left')).toBeCloseTo(160, 9)
+    expect(err(1, 'right')).toBeCloseTo(160, 9)
+    expect(err(16, 'left')).toBeLessThan(err(4, 'left'))
+    expect(riemannStrips(line, zero, 0, 8, 4, 'left').sum).toBeLessThan(exact)
+    expect(riemannStrips(line, zero, 0, 8, 4, 'right').sum).toBeGreaterThan(exact)
+  })
+  it('la altura se mide en el extremo elegido', () => {
+    const { strips } = riemannStrips((x) => x, zero, 0, 2, 2, 'right')
+    expect(strips.map((s) => s.y1)).toEqual([1, 2])
+    expect(riemannStrips((x) => x, zero, 0, 2, 2, 'left').strips.map((s) => s.y1)).toEqual([0, 1])
+  })
+})
+
+describe('arriba y abajo: el área es la misma y siempre positiva', () => {
+  const zero = () => 0
+  it('intercambiar la curva de arriba y la de abajo no cambia la suma', () => {
+    const f = (x: number) => x * x
+    const h = (x: number) => 5 * x + Math.SQRT2
+    for (const r of ['left', 'mid', 'right'] as const) expect(riemannStrips(f, h, 0, 5, 16, r).sum).toBeCloseTo(riemannStrips(h, f, 0, 5, 16, r).sum, 12)
+  })
+  it('curvas que se cruzan (sen y cos en [0, π]): la suma tiende al área entre ellas, 2√2', () => {
+    expect(areaBetween(Math.sin, Math.cos, 0, Math.PI)).toBeCloseTo(2 * Math.SQRT2, 8)
+    expect(riemannStrips(Math.sin, Math.cos, 0, Math.PI, 400).sum).toBeCloseTo(2 * Math.SQRT2, 3)
+    expect(riemannStrips(Math.cos, Math.sin, 0, Math.PI, 400).sum).toBeCloseTo(2 * Math.SQRT2, 3)
+  })
+  it('una curva bajo el eje da área positiva', () => {
+    const neg = (x: number) => -x * x
+    expect(areaBetween(neg, zero, 0, 1)).toBeCloseTo(1 / 3, 9)
+    expect(riemannStrips(neg, zero, 0, 1, 200).sum).toBeCloseTo(1 / 3, 4)
+  })
+})
 
 describe('suma de Riemann del área (rectángulos de punto medio)', () => {
   const sq = (x: number) => x * x
@@ -112,5 +190,17 @@ describe('auditoría móvil: reglas que no deben volver atrás', async () => {
 
   it('la pestaña de cada módulo no se monta sobre la tarjeta de arriba', () => {
     expect(css('home.css')).toMatch(/\.mod-grid \{[^}]*gap: calc\(var\(--mod-tab\) \+ 16px\)/)
+  })
+})
+
+describe('borde del dominio', () => {
+  it('√x y x² se cortan en 0 aunque la muestra no caiga justo en 0', () => {
+    const r = roots((x) => Math.sqrt(x) - x * x, -0.3337, 1.3291)
+    expect(r.length).toBe(2)
+    expect(r[0]).toBeCloseTo(0, 6)
+    expect(r[1]).toBeCloseTo(1, 6)
+  })
+  it('ln x no cuenta su borde (allí se va a −∞)', () => {
+    expect(roots((x) => Math.log(x), -1.0013, 3).map((x) => +x.toFixed(6))).toEqual([1])
   })
 })

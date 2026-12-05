@@ -9,7 +9,7 @@ import type { Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner3D } from '../components/StageKit'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { FullscreenTool, IconChoice, IconToggle, Slider, StageMessage, Swatch, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
-import { fmtNum } from '../engine/util'
+import { fmtRead } from '../engine/util'
 import { stripLead } from '../engine/latex'
 import { fn2, numberFrom } from '../graph/expressions'
 import { useField } from '../graph/persist'
@@ -26,7 +26,7 @@ const EXAMPLES: [string, string][] = [
   ['Campana', 'e^{-x^{2}-y^{2}}'],
 ]
 
-const num = (v: number) => fmtNum(v, 4)
+const num = (v: number) => fmtRead(v)
 
 export function SurfaceMode() {
   const [latex, setLatex] = useField<string>('superficie', 'latex', 'z=\\sin x\\cos y')

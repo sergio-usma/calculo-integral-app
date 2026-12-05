@@ -373,8 +373,8 @@ export function Calculadora() {
 
           <Row rule margin={<h2>Resultado</h2>}>
             <div className="cx-result">
-              <Tex block>{result.result_tex}</Tex>
-              {result.decimal && <p className="cx-decimal"><Tex>{`\\approx ${result.decimal}`}</Tex></p>}
+              {/* El exacto primero y su decimal en el mismo renglón («\frac{4}{3}\approx 1.33»); una función no lleva decimal. */}
+              <Tex block>{result.decimal ? `${result.result_tex}\\approx ${result.decimal}` : result.result_tex}</Tex>
             </div>
             {result.alt.length > 0 && (
               <div className="cx-alt">

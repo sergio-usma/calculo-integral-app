@@ -3,6 +3,7 @@
    (franjas verticales si t es x, horizontales si t es y). El eje puede ser cualquier recta horizontal o vertical. */
 import { integral, roots } from './numeric'
 import type { F1 } from './numeric'
+import { exactTex, fmtRead } from '../engine/util'
 
 export type Variable = 'x' | 'y'
 export type AxisSpec = { kind: 'x' } | { kind: 'y' } | { kind: 'h'; k: number } | { kind: 'v'; k: number }
@@ -54,7 +55,9 @@ export interface Revolution {
 export const axisLine = (a: AxisSpec): { horizontal: boolean; c: number } =>
   a.kind === 'x' ? { horizontal: true, c: 0 } : a.kind === 'y' ? { horizontal: false, c: 0 } : { horizontal: a.kind === 'h', c: a.k }
 
-const num = (v: number) => String(Number(v.toFixed(4)))
+/** Para leer: 2 decimales (`fmtRead`). */
+/** Un límite o un eje en la integral que se lee: exacto (√2, \frac{\pi}{2}) si se reconoce; si no, con 2 decimales. */
+const num = (v: number) => exactTex(v) ?? fmtRead(v)
 const shifted = (tex: string, c: number) => (c === 0 ? tex : c > 0 ? `\\left(${tex}\\right)-${num(c)}` : `\\left(${tex}\\right)+${num(-c)}`)
 const SAMPLES = 400
 
@@ -72,7 +75,7 @@ export function revolve(region: Region, axisSpec: AxisSpec): Revolution {
   // La región debe tener valores en todo el intervalo.
   for (let i = 0; i <= SAMPLES; i++) {
     const t = from + ((to - from) * i) / SAMPLES
-    if (!Number.isFinite(region.hi(t)) || !Number.isFinite(region.lo(t))) return failed(axis, region, `Alguna de las curvas no tiene valor en ${variable} = ${num(t)}: acorta el intervalo.`)
+    if (!Number.isFinite(region.hi(t)) || !Number.isFinite(region.lo(t))) return failed(axis, region, `Alguna de las curvas no tiene valor en ${variable} = ${fmtRead(t)}: acorta el intervalo.`)
   }
   const notes: string[] = []
   const swaps = roots((t) => region.hi(t) - region.lo(t), from, to).filter((t) => t > from + 1e-9 && t < to - 1e-9)

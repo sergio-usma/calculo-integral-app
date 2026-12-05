@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { fn, fmtNum, simpson } from '../engine/util'
+import { eqTex, fn, simpson, fmtRead } from '../engine/util'
 import type { Problem } from '../engine/types'
 import { Graph } from './Graph'
 import { paint } from './paint'
@@ -57,16 +57,16 @@ export function AreaViz({ p }: { p: Problem }) {
           ))}
         </div>
         <label>
-          Posición del rectángulo: <b>x = {fmtNum(x, 3)}</b>
+          Posición del rectángulo: <b>x = {fmtRead(x)}</b>
           <input type="range" min={lo} max={hi} step={span / 200} value={x} onChange={(e) => setX(Number(e.target.value))} />
         </label>
         <label>
-          Ancho <Tex>{'dx'}</Tex>: <b>{fmtNum(dx, 3)}</b>
+          Ancho <Tex>{'dx'}</Tex>: <b>{fmtRead(dx)}</b>
           <input type="range" min={0.005} max={0.2} step={0.005} value={dxf} onChange={(e) => setDxf(Number(e.target.value))} />
         </label>
         {rect && (
           <p className="calc">
-            Altura <Tex>{'h=f(x)-g(x)'}</Tex> = <b>{fmtNum(rect.y1 - rect.y0, 4)}</b> · Área de este rectángulo <Tex>{'dA=h\\,dx'}</Tex> ≈ <b>{fmtNum((rect.y1 - rect.y0) * dx, 5)}</b>
+            Altura <Tex>{'h=f(x)-g(x)'}</Tex> = <b>{fmtRead(rect.y1 - rect.y0)}</b> · Área de este rectángulo <Tex>{'dA=h\\,dx'}</Tex> ≈ <b>{fmtRead((rect.y1 - rect.y0) * dx)}</b>
           </p>
         )}
         <label className="check">
@@ -79,7 +79,7 @@ export function AreaViz({ p }: { p: Problem }) {
               <input type="range" min={2} max={80} value={n} onChange={(e) => setN(Number(e.target.value))} />
             </label>
             <p className="calc">
-              Suma de rectángulos ≈ <b>{fmtNum(riemann, 4)}</b> · Área exacta = <b>{fmtNum(a.value, 4)}</b> · Más rectángulos ⇒ más cerca: eso es integrar.
+              Suma de rectángulos ≈ <b>{fmtRead(riemann)}</b> · Área exacta <Tex>{eqTex('A', a.value)}</Tex> · Más rectángulos ⇒ más cerca: eso es integrar.
             </p>
           </>
         )}
@@ -131,18 +131,18 @@ export function IntegralViz({ p }: { p: Problem }) {
       />
       <div className="panel controls">
         <label>
-          Límite inferior <Tex>{'a'}</Tex>: <b>{fmtNum(lo, 3)}</b>
+          Límite inferior <Tex>{'a'}</Tex>: <b>{fmtRead(lo)}</b>
           <input type="range" min={b0} max={b1} step={span / 200} value={lo} onChange={(e) => setLo(Number(e.target.value))} />
         </label>
         <label>
-          Límite superior <Tex>{'b'}</Tex>: <b>{fmtNum(hi, 3)}</b>
+          Límite superior <Tex>{'b'}</Tex>: <b>{fmtRead(hi)}</b>
           <input type="range" min={b0} max={b1} step={span / 200} value={hi} onChange={(e) => setHi(Number(e.target.value))} />
         </label>
         <p className="calc">
-          Área sombreada (con signo) <Tex>{'\\int_a^b f(x)\\,dx'}</Tex> ≈ <b>{fmtNum(area, 5)}</b>
+          Área sombreada (con signo) <Tex>{'\\int_a^b f(x)\\,dx'}</Tex> ≈ <b>{fmtRead(area)}</b>
         </p>
         <p className="calc">
-          Con la antiderivada: <Tex>{'F(b)-F(a)'}</Tex> = <b>{fmtNum(diff, 5)}</b> {Math.abs(area - diff) < 1e-4 ? '(coinciden)' : '(distintos: revisa el dominio)'}
+          Con la antiderivada: <Tex>{'F(b)-F(a)'}</Tex> ≈ <b>{fmtRead(diff)}</b> {Math.abs(area - diff) < 1e-4 ? '(coinciden)' : '(distintos: revisa el dominio)'}
         </p>
         <p className="muted">Lo sombreado por debajo del eje x cuenta como negativo. La curva punteada es F: su pendiente en cada punto es el valor de f.</p>
       </div>
@@ -315,7 +315,7 @@ export function VolumeViz({ p }: { p: Problem }) {
                     <th style={{ color: paint(c.color) }}>{c.label === 'f' || c.label === 'g' ? `${c.label}(x)` : 'y'}</th>
                     {table.map((t) => {
                       const y = fns[i](t.x)
-                      return <td key={t.x}>{Number.isFinite(y) ? fmtNum(y, 2) : '—'}</td>
+                      return <td key={t.x}>{Number.isFinite(y) ? fmtRead(y) : '—'}</td>
                     })}
                   </tr>
                 ))}
@@ -337,11 +337,11 @@ export function VolumeViz({ p }: { p: Problem }) {
         {g(6) && (
           <>
             <label>
-              Posición del elemento: <b>x = {fmtNum(x, 3)}</b>
+              Posición del elemento: <b>x = {fmtRead(x)}</b>
               <input type="range" min={lo} max={hi} step={span / 200} value={x} onChange={(e) => setX(Number(e.target.value))} />
             </label>
             <label>
-              Grosor <Tex>{'dx'}</Tex>: <b>{fmtNum(dx, 3)}</b>
+              Grosor <Tex>{'dx'}</Tex>: <b>{fmtRead(dx)}</b>
               <input type="range" min={0.01} max={0.25} step={0.01} value={dxf} onChange={(e) => setDxf(Number(e.target.value))} />
             </label>
           </>
@@ -350,11 +350,11 @@ export function VolumeViz({ p }: { p: Problem }) {
           <p className="calc">
             {washer ? (
               <>
-                Radio exterior <Tex>{'R'}</Tex> = <b>{fmtNum(Rx, 4)}</b> · radio interior <Tex>{'r'}</Tex> = <b>{fmtNum(rx, 4)}</b> · <Tex>{'dV=\\pi\\,(R^{2}-r^{2})\\,dx'}</Tex> ≈ <b>{fmtNum(dV, 5)}</b>
+                Radio exterior <Tex>{'R'}</Tex> = <b>{fmtRead(Rx)}</b> · radio interior <Tex>{'r'}</Tex> = <b>{fmtRead(rx)}</b> · <Tex>{'dV=\\pi\\,(R^{2}-r^{2})\\,dx'}</Tex> ≈ <b>{fmtRead(dV)}</b>
               </>
             ) : (
               <>
-                Radio del disco <Tex>{'R'}</Tex> = <b>{fmtNum(Rx, 4)}</b> · <Tex>{'dV=\\pi\\,R^{2}\\,dx'}</Tex> ≈ <b>{fmtNum(dV, 5)}</b>
+                Radio del disco <Tex>{'R'}</Tex> = <b>{fmtRead(Rx)}</b> · <Tex>{'dV=\\pi\\,R^{2}\\,dx'}</Tex> ≈ <b>{fmtRead(dV)}</b>
               </>
             )}
           </p>
@@ -371,7 +371,7 @@ export function VolumeViz({ p }: { p: Problem }) {
               <input type="range" min={2} max={60} value={n} onChange={(e) => setN(Number(e.target.value))} />
             </label>
             <p className="calc">
-              Suma de {mixed ? 'rebanadas' : washer ? 'arandelas' : 'discos'} ≈ <b>{fmtNum(sum, 4)}</b> · Volumen exacto = <b>{fmtNum(a.value, 4)}</b> · Más rebanadas ⇒ más cerca: eso es integrar.
+              Suma de {mixed ? 'rebanadas' : washer ? 'arandelas' : 'discos'} ≈ <b>{fmtRead(sum)}</b> · Volumen exacto <Tex>{eqTex('V', a.value)}</Tex> · Más rebanadas ⇒ más cerca: eso es integrar.
             </p>
           </>
         )}

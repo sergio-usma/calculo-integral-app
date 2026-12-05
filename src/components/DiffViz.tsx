@@ -1,6 +1,6 @@
 /* La gráfica de un ejercicio de Cálculo I y, cuando aplica, la secante que se vuelve tangente. */
 import { useMemo, useState } from 'react'
-import { fmtNum, fn } from '../engine/util'
+import { fn, fmtRead } from '../engine/util'
 import type { Plot } from '../engine/types'
 import { Graph } from './Graph'
 import type { GraphProps } from './Graph'
@@ -66,8 +66,8 @@ function Secant({ secant }: { secant: NonNullable<Plot['secant']> }) {
       </label>
       <div className="secant-values" role="status">
         <Tex>{`h=${h}`}</Tex>
-        <Tex>{`m_{PQ}=\\frac{f(x_{0}+h)-f(x_{0})}{h}\\approx ${fmtNum(m, 4)}`}</Tex>
-        {tangent && <Tex>{`f'(${x0})\\approx ${fmtNum(secant.slope, 4)}`}</Tex>}
+        <Tex>{`m_{PQ}=\\frac{f(x_{0}+h)-f(x_{0})}{h}\\approx ${fmtRead(m)}`}</Tex>
+        {tangent && <Tex>{`f'(${x0})\\approx ${fmtRead(secant.slope)}`}</Tex>}
       </div>
       <button className="btn" aria-pressed={tangent} onClick={() => setTangent(!tangent)}>
         {tangent ? 'Ocultar la tangente' : 'Mostrar la tangente'}

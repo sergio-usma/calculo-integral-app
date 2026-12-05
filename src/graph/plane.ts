@@ -99,6 +99,24 @@ export function autoView(curves: Curve[], aspect = ASPECT): View {
   return shape((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 2 * padX, y1 - y0 + 2 * padY, aspect)
 }
 
+/**
+ * La ventana con los elementos de integración a la vista: centrada en los rectángulos (y el eje X), con aire para las
+ * asas a y b y sus rótulos. Es la vista por defecto mientras los elementos se muestran; sin ellos, la de los cortes.
+ */
+export function elementsView(strips: Strip[], a: number, b: number, aspect = ASPECT, curves: ((x: number) => number)[] = []): View {
+  // Las franjas usan el punto medio: las curvas del área (de a a b) dicen hasta dónde llega de verdad la región.
+  const along = Array.from({ length: 41 }, (_, i) => a + ((b - a) * i) / 40)
+  const ys = [0, ...strips.flatMap((s) => [s.y0, s.y1]), ...curves.flatMap((f) => along.map(f))].filter(Number.isFinite)
+  const lo = Math.min(...ys)
+  const hi = Math.max(...ys)
+  const span = Math.max(b - a, 1e-6)
+  const tall = Math.max(hi - lo, span * 0.2, 0.4)
+  // 18 % de aire a cada lado en x; arriba un 15 % y abajo un 25 % (ahí van las asas a y b, sobre el borde del dibujo).
+  const y0 = lo - tall * 0.25
+  const y1 = hi + tall * 0.15
+  return shape((a + b) / 2, (y0 + y1) / 2, span * 1.36, y1 - y0, aspect)
+}
+
 export interface Point {
   x: number
   y: number
@@ -136,7 +154,31 @@ export function pointsOfInterest(curves: Curve[], [x0, x1]: View, cap = 30): Poi
 }
 
 /** Colores de las curvas: los dos primeros son los de la identidad (tinta azul y margen rojo). */
-export const COLORS = ['#1f5fa8', '#c0392b', '#2e8b57', '#8e44ad', '#c77700', '#0f8b8d']
+/** Colores de las funciones (lo que se guarda y se comparte). Diez, todos distintos: tinta, rojo, verde, morado, ámbar,
+ *  turquesa, magenta, oliva, café y pizarra. */
+export const COLORS = ['#1f5fa8', '#c0392b', '#2e8b57', '#8e44ad', '#c77700', '#0f8b8d', '#c2255c', '#5c7a00', '#8d5524', '#4b5563']
+
+/** Cómo se pinta un color de `COLORS` en Graficar: su ficha `--plot-n`, que tiene versión nocturna. Otro color, tal cual. */
+export const plotInk = (color: string) => {
+  const i = COLORS.indexOf(color.toLowerCase())
+  return i < 0 ? color : `var(--plot-${i + 1})`
+}
+
+/** El primer color que no usa ninguna función; con las diez ocupadas, el menos usado. */
+export function freeColor(used: string[]): string {
+  const count = (c: string) => used.filter((u) => u.toLowerCase() === c).length
+  return COLORS.find((c) => count(c) === 0) ?? COLORS.reduce((a, b) => (count(b) < count(a) ? b : a))
+}
+
+/** Cada función con su propio color: una repetida (guardada antes de esta regla) toma el siguiente libre. */
+export function distinctColors<T extends { color: string }>(list: T[]): T[] {
+  const used: string[] = []
+  return list.map((e) => {
+    const color = used.includes(e.color.toLowerCase()) ? freeColor(used) : e.color
+    used.push(color.toLowerCase())
+    return color === e.color ? e : { ...e, color }
+  })
+}
 
 /** Texto de una fórmula tal como se muestra en la leyenda (con «y =» si no lo trae). */
 export const shown = (latex: string, kind: RowKind) => (/=/.test(latex) ? latex : `${kind === 'inv' ? 'x' : 'y'}=${latex}`)
@@ -159,8 +201,36 @@ export function snapTo(x: number, candidates: number[], tol: number): number {
 
 /** Los tramos entre cortes consecutivos: cada uno es una región que se puede elegir. */
 export const cutPairs = (cuts: number[]): [number, number][] => {
-  const s = [...cuts].sort((p, q) => p - q)
+  // Sin repetidos (dos cortes casi en el mismo x no forman un tramo).
+  const s = [...cuts].sort((p, q) => p - q).filter((x, i, all) => i === 0 || x - all[i - 1] > 1e-9)
   return s.slice(1).map((b, i) => [s[i], b])
+}
+
+/** Lo que el botón Σ elige solo: qué curva va arriba, cuál abajo y el tramo [a, b] entre dos cortes (o null si no hay). */
+export interface AutoRegion {
+  top: number
+  bottom: number
+  range: [number, number] | null
+}
+
+/**
+ * Al encender el área: entre las funciones (en orden), la primera pareja que se corta al menos dos veces en [x0, x1].
+ * De sus tramos entre cortes, el más cercano al origen; arriba va la que da más en el centro del tramo. Si ninguna
+ * pareja se corta dos veces, las dos primeras sin tramo. `fs` trae la posición de la fila (n) y su evaluador.
+ */
+export function autoRegion(fs: { n: number; f: (x: number) => number }[], x0: number, x1: number): AutoRegion | null {
+  if (fs.length < 2) return null
+  for (let i = 0; i < fs.length; i++) {
+    for (let j = i + 1; j < fs.length; j++) {
+      const pairs = cutPairs(intersections(fs[i].f, fs[j].f, x0, x1))
+      if (!pairs.length) continue
+      const [a, b] = pairs.reduce((best, p) => (Math.abs(p[0] + p[1]) < Math.abs(best[0] + best[1]) ? p : best))
+      const mid = (a + b) / 2
+      const iUp = fs[i].f(mid) >= fs[j].f(mid)
+      return { top: (iUp ? fs[i] : fs[j]).n, bottom: (iUp ? fs[j] : fs[i]).n, range: [a, b] }
+    }
+  }
+  return { top: fs[0].n, bottom: fs[1].n, range: null }
 }
 
 /** Un paso de los botones − / +: el múltiplo siguiente del paso, sin restos de coma flotante. */
@@ -191,18 +261,22 @@ export interface Strip {
   y1: number
 }
 
+/** Dónde se mide la altura de cada rectángulo: extremo izquierdo, punto medio o extremo derecho de su franja. */
+export type RiemannRule = 'left' | 'mid' | 'right'
+
 /**
- * La suma de Riemann del área entre dos curvas con n rectángulos de punto medio: cada uno va de la curva de abajo a la de
- * arriba en el centro de su franja y aporta |f − g| · ancho. Si alguna curva no existe en un centro, ese rectángulo no cuenta.
+ * La suma de Riemann del área entre dos curvas con n rectángulos: cada uno va de la curva de abajo a la de arriba en el
+ * punto de muestra de su franja (según `rule`) y aporta |f − g| · ancho. Si alguna curva no existe ahí, ese rectángulo
+ * no cuenta. Ojo: con una recta, el punto medio da el área exacta con cualquier n; los extremos no.
  */
-export function riemannStrips(top: (x: number) => number, bottom: (x: number) => number, a: number, b: number, n: number): { strips: Strip[]; sum: number } {
+export function riemannStrips(top: (x: number) => number, bottom: (x: number) => number, a: number, b: number, n: number, rule: RiemannRule = 'mid'): { strips: Strip[]; sum: number } {
   const count = Math.max(1, Math.round(n))
   const w = (b - a) / count
   const strips: Strip[] = []
   let sum = 0
   for (let i = 0; i < count; i++) {
     const x0 = a + w * i
-    const m = x0 + w / 2
+    const m = rule === 'left' ? x0 : rule === 'right' ? x0 + w : x0 + w / 2
     const hi = top(m)
     const lo = bottom(m)
     if (!Number.isFinite(hi) || !Number.isFinite(lo)) continue

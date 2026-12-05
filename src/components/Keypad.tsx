@@ -1,9 +1,11 @@
-/* El teclado matemático: una sola distribución de calculadora de seis columnas en toda la app (respuestas, Graficar, Calculadora).
-   Números a la izquierda, × − + en una columna, DEL arriba; ln, log□, fracción, potencias y raíces a la derecha; π, e, |□| y eˣ abajo.
-   Lo que cambia con el contexto son los huecos: los nombres («f(x)»), las variables, «;» y las teclas de la operación.
+/* El teclado matemático: una sola distribución de calculadora de 6 × 6 en toda la app (respuestas, Graficar, Calculadora).
+   Números a la izquierda, = × − + en una columna, f() y DEL arriba a la derecha; fracción, raíces y potencias a la derecha;
+   π, e y las variables en la quinta fila; paréntesis, flechas, ln y la tecla ▽ que muestra u oculta las funciones.
+   Las funciones van plegadas debajo (abiertas de entrada solo en el teclado fijo de Graficar · Plano).
+   Lo que cambia con el contexto son los huecos: las variables, «;» y las teclas de la operación.
    Una sola parada de Tab; dentro se recorre con las flechas. */
-import { useEffect, useId, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { Tex } from './Tex'
 
 export interface Key {
@@ -25,164 +27,186 @@ export const COLUMNS = 6
 const digit = (d: string): Key => ({ tex: d, name: d, insert: d })
 export const BACK: Key = { tex: '\\leftarrow', name: 'Mover el cursor a la izquierda', command: 'moveToPreviousChar', group: 'edit' }
 export const NEXT: Key = { tex: '\\rightarrow', name: 'Mover el cursor a la derecha', command: 'moveToNextChar', group: 'edit' }
+/** DEL, como en una calculadora: arriba a la derecha. */
+export const DEL: Key = { tex: '\\text{DEL}', name: 'Borrar', command: 'deleteBackward', group: 'edit' }
 // Números
 const DOT: Key = { tex: '.', name: 'punto decimal', insert: '.' }
 const SEPARATOR: Key = { tex: ';', name: 'separar valores', insert: ';' }
 const TEN: Key = { tex: '\\times10^{\\square}', name: 'por diez a la', insert: '\\times10^{#?}' }
-// Operaciones: × − + (nunca «·», que se confunde con el punto decimal; la fracción divide)
-const TIMES: Key = { tex: '\\times', name: 'por', insert: '\\times', group: 'op' }
+// Operaciones: = × − + en una columna (nunca «·», que se confunde con el punto decimal; la fracción divide)
+// La tecla de multiplicar se rotula «*» para no confundirla con la variable x; escribe «×».
+const EQUALS: Key = { tex: '=', name: 'igual', insert: '=', group: 'op' }
+const TIMES: Key = { tex: '\\ast', name: 'por', insert: '\\times', group: 'op' }
 const MINUS: Key = { tex: '-', name: 'menos', insert: '-', group: 'op' }
 const PLUS: Key = { tex: '+', name: 'más', insert: '+', group: 'op' }
-// Agrupar, fracción, potencias, raíces y constantes
+// Agrupar, fracción, valor absoluto, raíces, potencias y constantes
 const OPEN: Key = { tex: '(', name: 'abrir paréntesis', insert: '(' }
 const CLOSE: Key = { tex: ')', name: 'cerrar paréntesis', insert: ')' }
 const FRACTION: Key = { tex: '\\frac{\\square}{\\square}', name: 'fracción', insert: '\\frac{#@}{#?}' }
-const POWER: Key = { tex: '\\square^{\\square}', name: 'potencia', insert: '#@^{#?}' }
-const SQUARE: Key = { tex: '\\square^{2}', name: 'al cuadrado', insert: '#@^{2}' }
+const ABS: Key = { tex: '|\\square|', name: 'valor absoluto', insert: '\\left|#0\\right|' }
 const ROOT: Key = { tex: '\\sqrt{\\square}', name: 'raíz cuadrada', insert: '\\sqrt{#0}' }
+const NTH_ROOT: Key = { tex: '\\sqrt[\\square]{\\square}', name: 'raíz enésima', insert: '\\sqrt[#?]{#0}' }
+const SQUARE: Key = { tex: '\\square^{2}', name: 'al cuadrado', insert: '#@^{2}' }
+const POWER: Key = { tex: '\\square^{\\square}', name: 'potencia', insert: '#@^{#?}' }
 const PI: Key = { tex: '\\pi', name: 'pi', insert: '\\pi' }
 const EULER: Key = { tex: 'e', name: 'número e', insert: 'e' }
-// Fila de contexto: siempre |□| y eˣ, y después el relleno
-const ABS: Key = { tex: '|\\square|', name: 'valor absoluto', insert: '\\left|#0\\right|' }
 const EXP: Key = { tex: 'e^{\\square}', name: 'exponencial', insert: 'e^{#?}' }
+const fn = (name: string, tex = `\\${name}`): Key => ({ tex, name, insert: `${tex}\\left(#0\\right)` })
+const LN = fn('ln')
+const LOG_BASE: Key = { tex: '\\log_{\\square}', name: 'logaritmo en base', insert: '\\log_{#?}\\left(#0\\right)' }
+/** Relleno: lo que ocupa los huecos que el contexto deja libres (sin variables, por ejemplo). */
 const FILL: Key[] = [
-  { tex: '\\sqrt[\\square]{\\square}', name: 'raíz enésima', insert: '\\sqrt[#?]{#0}' },
   { tex: '\\square^{-1}', name: 'inverso', insert: '#@^{-1}' },
+  { tex: '\\infty', name: 'infinito', insert: '\\infty' },
   { tex: '\\square^{3}', name: 'al cubo', insert: '#@^{3}' },
   { tex: '\\sqrt[3]{\\square}', name: 'raíz cúbica', insert: '\\sqrt[3]{#0}' },
 ]
-const fn = (name: string, tex = `\\${name}`): Key => ({ tex, name, insert: `${tex}\\left(#0\\right)` })
 
-/** Las funciones, cada una junto a su inversa (o su pareja). */
+/** Las funciones plegadas, en dos filas de seis: las trigonométricas y sus recíprocas; las inversas y las hiperbólicas.
+    Cada inversa queda bajo su función (sin/arcsin, cos/arccos, tan/arctan). */
 export const FUNCTIONS: Key[] = [
-  fn('sin'), fn('arcsin'),
-  fn('cos'), fn('arccos'),
-  fn('tan'), fn('arctan'),
-  fn('ln'), { tex: '\\log_{\\square}', name: 'logaritmo en base', insert: '\\log_{#?}\\left(#0\\right)' },
-  fn('sec'), fn('csc'),
-  // Dos parejas más para que las plegadas llenen la fila de seis columnas: la recíproca que faltaba y las hiperbólicas.
-  fn('cot'), fn('tanh'),
-  fn('sinh'), fn('cosh'),
+  fn('sin'), fn('cos'), fn('tan'), fn('sec'), fn('csc'), fn('cot'),
+  fn('arcsin'), fn('arccos'), fn('arctan'), fn('sinh'), fn('cosh'), fn('tanh'),
 ]
+/** ln y log□ están en la calculadora: las plegadas son solo las de `FUNCTIONS`. */
+export const FOLDED_FUNCTIONS: Key[] = FUNCTIONS
 
-/** La tecla que escribe el lado izquierdo: muestra «g(x)» y escribe «g(x)=». Crea el hábito de nombrar la función. */
-export const leadKey = (lead: string): Key => ({
-  tex: lead.replace(/=\s*$/, ''),
-  name: `Empezar con ${lead.replace(/\\frac\{(\w+)\}\{(\w+)\}/, '$1/$2').replace(/\\left|\\right|\\/g, '')}`,
-  insert: lead,
-  command: 'lead',
-})
+/** La tecla del nombre: siempre se ve «f()»; escribe el lado izquierdo del contexto («g(x)=», «F(x)=», «z=»).
+    Crea el hábito de nombrar la función. Sin lado izquierdo en el contexto, escribe «f(□)». */
+export const leadKey = (lead?: string): Key =>
+  lead
+    ? { tex: 'f(\\,)', name: `Empezar con ${lead.replace(/\\frac\{(\w+)\}\{(\w+)\}/, '$1/$2').replace(/\\left|\\right|\\/g, '')}`, insert: lead, command: 'lead' }
+    : { tex: 'f(\\,)', name: 'función f', insert: 'f\\left(#?\\right)' }
 
 const variableKey = (v: string): Key => ({ tex: v === 'theta' ? '\\theta' : v, name: `variable ${v}`, insert: v === 'theta' ? '\\theta' : v })
 
-/** DEL, como en una calculadora: arriba, junto a los nombres. */
-export const DEL: Key = { tex: '\\text{DEL}', name: 'Borrar', command: 'deleteBackward', group: 'edit' }
-const LN = fn('ln')
-const LOG_BASE = FUNCTIONS.find((k) => k.name === 'logaritmo en base')!
-
-/** Teclas del bloque de calculadora (5 filas); después van las de la fila de Funciones. */
-export const MAIN_KEYS = 30
-
-/** Las funciones plegables: ln y log□ ya están en la calculadora. */
-export const FOLDED_FUNCTIONS: Key[] = FUNCTIONS.filter((k) => k.name !== 'ln' && k !== LOG_BASE)
-
-/** Dos celdas para un grupo (nombres o variables); si el contexto trae menos, se llenan con `fill`. */
-const two = (keys: Key[], fill: Key[]): [Key[], Key[]] => {
-  const cells = [...keys.slice(0, 2), ...fill].slice(0, 2)
-  return [cells, keys.slice(2)]
-}
+/** Teclas del bloque de calculadora (6 × 6 menos la tecla ▽, que pone el componente); después van las plegadas. */
+export const MAIN_KEYS = COLUMNS * COLUMNS - 1
 
 export interface KeyContext {
-  /** Variables de lo que se escribe (x, y, θ, u…): van junto a π y e. */
+  /** Variables de lo que se escribe (x, y, θ, u…): van junto a π y e; una tercera (z) toma el sitio de log□. */
   vars?: string[]
-  /** Nombres de la fila («f(x)=», «F(x)=»…): van arriba, junto a DEL. */
+  /** Lados izquierdos de la fila («f(x)=», «F(x)=»…): la tecla «f()» escribe el primero. */
   leads?: string[]
   /** La respuesta lleva varios valores: «;» en lugar de ×10ˣ. */
   several?: boolean
-  /** Teclas propias de la operación (∫, d/dx, matriz…): si quedan huecos arriba van ahí; las demás, en Funciones. */
+  /** Teclas propias de la operación (∫, d/dx, matriz…): van plegadas, tras las funciones; las variables, con las otras. */
   extras?: Key[]
-  /** El teclado completo (fijo en el panel de Graficar): sin la tecla «Funciones», cuyas dos celdas se rellenan. */
+  /** El teclado completo (fijo en el panel de Graficar): las funciones arrancan abiertas. La forma es la misma. */
   full?: boolean
 }
 
+const isVariable = (k: Key) => k.name.startsWith('variable ')
+
 /**
- * El único teclado de la app, en orden de calculadora:
- * arriba DEL y los nombres («f(x)», «F(x)»); números a la izquierda y × − + en una columna;
- * a la derecha ln y log□, fracción y potencia, cuadrado y raíz; la quinta fila con π, e, las variables, |□| y eˣ.
- * Después, la fila de Funciones con los paréntesis y las flechas. Los huecos cambian con el contexto; la forma, nunca.
+ * El único teclado de la app, en orden de calculadora (6 × 6):
+ *   7 8 9 = f() DEL · 4 5 6 × □/□ |□| · 1 2 3 − √□ ⁿ√□ · 0 . ×10□ + □² □□ · π e x y log□ e□ · ( ) ← → ln ▽
+ * Los huecos cambian con el contexto (variables, «;»); la forma, nunca.
  */
-export function smartKeys({ vars = [], leads = [], several = false, extras = [], full = false }: KeyContext = {}): Key[] {
-  const [names, moreNames] = two([...leads.map(leadKey), ...extras], FILL.slice(0, 2))
-  const [letters, moreLetters] = two(vars.map(variableKey), FILL.slice(2))
-  // Lo que no cabe (más de dos nombres o variables) sigue en filas completas tras la de Funciones;
-  // las teclas de la operación que no cupieron van a Funciones (`foldedKeys`).
-  const tail = [OPEN, CLOSE, BACK, NEXT, ...moreNames.filter((k) => k.command === 'lead'), ...moreLetters]
-  const used = new Set([...names, ...letters, ...tail].map((k) => k.name))
-  // La tecla «Funciones» ocupa dos celdas de la primera fila de cola; en el teclado completo no está.
-  const reserved = full ? 0 : 2
-  while ((tail.length - (COLUMNS - reserved)) % COLUMNS) {
-    const k = FILL.find((f) => !used.has(f.name)) ?? FILL[tail.length % FILL.length]
-    used.add(k.name)
-    tail.push(k)
-  }
+export function smartKeys({ vars = [], leads = [], several = false, extras = [] }: KeyContext = {}): Key[] {
+  const letters = [...vars.map(variableKey), ...extras.filter(isVariable)].filter((k, i, all) => all.findIndex((o) => o.name === k.name) === i)
+  const slots = letters.slice(0, 2)
+  for (const f of FILL) if (slots.length < 2) slots.push(f)
+  // Una tercera variable (z) va a la derecha de la y, en el sitio de log□ (que baja a las funciones).
+  const third = letters[2] ?? LOG_BASE
   return [
-    digit('7'), digit('8'), digit('9'), DEL, ...names,
-    digit('4'), digit('5'), digit('6'), TIMES, LN, LOG_BASE,
-    digit('1'), digit('2'), digit('3'), MINUS, FRACTION, POWER,
-    digit('0'), DOT, several ? SEPARATOR : TEN, PLUS, SQUARE, ROOT,
-    PI, EULER, ...letters, ABS, EXP,
-    ...tail,
+    digit('7'), digit('8'), digit('9'), EQUALS, leadKey(leads[0]), DEL,
+    digit('4'), digit('5'), digit('6'), TIMES, FRACTION, ABS,
+    digit('1'), digit('2'), digit('3'), MINUS, ROOT, NTH_ROOT,
+    digit('0'), DOT, several ? SEPARATOR : TEN, PLUS, SQUARE, POWER,
+    PI, EULER, ...slots, third, EXP,
+    OPEN, CLOSE, BACK, NEXT, LN,
+    // Variables de más (rara vez): después del bloque; el teclado las pliega con las funciones.
+    ...letters.slice(3),
   ]
 }
 
-/** Repuestos para completar la última fila de funciones (si no están ya a la vista). */
-const SPARE: Key[] = [...FILL, { tex: '\\infty', name: 'infinito', insert: '\\infty' }, OPEN, CLOSE]
+/** Repuestos para completar la última fila plegada (si no están ya a la vista). */
+const SPARE: Key[] = [...FILL, LOG_BASE, { tex: ',', name: 'coma', insert: ',' }, SEPARATOR, TEN]
 
-/** Funciones plegadas por fila: seis parejas, alineadas con las seis columnas de la calculadora. */
-export const FOLDED_ROW = COLUMNS * 2
+/** Teclas plegadas por fila: las seis columnas de la calculadora. */
+export const FOLDED_ROW = COLUMNS
 
-/** Lo que se pliega en «Funciones»: las funciones y las teclas de la operación que no cupieron arriba,
-    completado con repuestos hacia la fila llena (al menos la pareja completa; si aun así la última fila queda
-    corta, sus parejas se estiran: ningún teclado deja celdas vacías). */
-export const foldedKeys = (keys: Key[], extras: Key[] = []): Key[] => {
-  const shown = new Set(keys.map((k) => k.name))
-  const out = [...FOLDED_FUNCTIONS, ...extras.filter((k) => !shown.has(k.name))]
+/** Lo que se pliega bajo ▽: las funciones y, después, lo que no cupo arriba (log□ desplazado por z, variables de más,
+    las teclas de la operación), completado con repuestos hasta la fila llena. Si aun así la última fila queda corta,
+    sus teclas se estiran (CSS): ningún teclado deja celdas vacías. */
+export const foldedKeys = (keys: Key[], extras: Key[] = [], corner?: Key): Key[] => {
+  const shown = new Set(keys.slice(0, MAIN_KEYS).map((k) => k.name))
+  if (corner) shown.add(corner.name)
+  const out: Key[] = []
+  const add = (k: Key) => {
+    if (!shown.has(k.name) && !out.some((o) => o.name === k.name)) out.push(k)
+  }
+  FOLDED_FUNCTIONS.forEach(add)
+  if (!shown.has(LOG_BASE.name)) add(LOG_BASE)
+  keys.slice(MAIN_KEYS).forEach(add)
+  extras.forEach(add)
   for (const k of SPARE) {
     if (out.length % FOLDED_ROW === 0) break
-    // Sin repuestos para llenar la fila, basta con cerrar la pareja (la fila corta se estira en CSS).
-    if (out.length % 2 === 0 && SPARE.filter((s) => !shown.has(s.name) && !out.some((o) => o.name === s.name)).length < FOLDED_ROW - (out.length % FOLDED_ROW)) break
-    if (!shown.has(k.name) && !out.some((o) => o.name === k.name)) out.push(k)
+    add(k)
   }
   return out
 }
+
+/** El teclado ancho (computador): las funciones salen del pliegue a un bloque a la derecha, y la casilla de ▽
+    (fila 6, columna 6) recibe el primer repuesto que no esté a la vista. */
+export const sideKeys = (keys: Key[], extras: Key[] = []): { corner: Key; functions: Key[] } => {
+  const shown = new Set(keys.slice(0, MAIN_KEYS).map((k) => k.name))
+  const corner = SPARE.find((k) => !shown.has(k.name)) ?? SPARE[SPARE.length - 1]
+  return { corner, functions: foldedKeys(keys, extras, corner) }
+}
+
+/** Ancho desde el que el teclado pone las funciones a su derecha (con menos, «arccos» quedaría apretado). */
+export const SIDE_MIN = 620
 
 /** Las teclas de una respuesta: un número, varios valores, una expresión o una función con su nombre. */
 export function mathKeys(variable: string | null, several: boolean, lead?: string): Key[] {
   return smartKeys({ vars: variable ? [variable] : [], leads: lead ? [lead] : [], several })
 }
 
-/** Las teclas de «Graficar»: las variables y los nombres de cada modo. */
+/** Las teclas de «Graficar»: las variables y el nombre de cada modo. */
 export const graphKeys = (vars: string[], leads: string[] = []): Key[] => smartKeys({ vars, leads })
+
+/** Seis columnas de calculadora y, a la derecha, las de funciones (dos con las doce; más con las teclas de la operación). */
+const sideStyle = (cols: number) => ({ '--side-cols': cols, gridTemplateColumns: `minmax(0, ${COLUMNS}fr) minmax(0, ${cols}fr)` }) as CSSProperties
 
 interface Props {
   keys: Key[]
   onPress: (key: Key) => void
   /** Nombre del teclado para lectores de pantalla. */
   label?: string
-  /** A la fórmula le falta su nombre: la tecla «f(x)=» se marca con el resaltador (sin avisos). */
+  /** A la fórmula le falta su nombre: la tecla «f()» se marca con el resaltador (sin avisos). */
   nudge?: boolean
-  /** Teclas de la operación que no cupieron arriba: se pliegan en «Funciones», tras las funciones. */
+  /** Teclas de la operación: se pliegan bajo ▽, tras las funciones. */
   extras?: Key[]
-  /** Completo: las funciones siempre a la vista y sin la tecla «Funciones» (las teclas vienen de `smartKeys({ full })`). */
+  /** Completo (Graficar · Plano): las funciones arrancan a la vista; ▽ las sigue ocultando a pedido. */
   full?: boolean
+  /** Puede ponerse ancho (bajo un campo, en el computador): con sitio, las funciones van a la derecha, sin pliegue. */
+  side?: boolean
 }
 
-export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false, extras = [], full = false }: Props) {
+export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete con las flechas', nudge = false, extras = [], full = false, side = false }: Props) {
   const id = useId()
-  const [open, setMore] = useState(false)
-  const more = full || open
+  // Las funciones van ocultas por defecto (ahorran alto); en el teclado completo, a la vista.
+  const [more, setMore] = useState(full)
+  const [wasFull, setWasFull] = useState(full)
+  if (wasFull !== full) {
+    setWasFull(full)
+    setMore(full)
+  }
 
   const pad = useRef<HTMLDivElement>(null)
+  // Ancho: con sitio, las funciones a la derecha. Se mide el contenedor (el teclado ocupa todo su ancho).
+  const [wide, setWide] = useState(false)
+  useLayoutEffect(() => {
+    const el = pad.current
+    if (!side || !el) return
+    const check = () => setWide(el.clientWidth >= SIDE_MIN)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [side])
   const current = useRef<HTMLButtonElement | null>(null)
   const visible = () => [...(pad.current?.querySelectorAll('button') ?? [])].filter((b) => !b.closest('[hidden]'))
   const roam = (to: HTMLButtonElement) => {
@@ -224,7 +248,7 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     <button
       type="button"
       key={k.name}
-      className={k.command !== 'lead' ? `key-math${k.group ? ` key-${k.group}` : ''}${k === DEL ? ' key-del' : ''}` : `key-math key-lead${k.tex.replace(/\\[a-z]+|[{}]/g, '').length > 6 ? ' key-long' : ''}${nudge ? ' is-due' : ''}`}
+      className={k.command !== 'lead' ? `key-math${k.group ? ` key-${k.group}` : ''}${k === DEL ? ' key-del' : ''}${k === TIMES ? ' key-times' : ''}` : `key-math key-lead${nudge ? ' is-due' : ''}`}
       aria-label={k.command === 'lead' && nudge ? `${k.name} (tu fórmula aún no lo tiene)` : k.name}
       // No quitar el foco (ni el cursor) del campo al tocar una tecla.
       onPointerDown={(e) => e.preventDefault()}
@@ -234,25 +258,42 @@ export function Keypad({ keys, onPress, label = 'Teclado matemático: muévete c
     </button>
   )
 
-  const functions = foldedKeys(keys, extras)
+  const aside = side && wide ? sideKeys(keys, extras) : null
+  const functions = aside ? aside.functions : foldedKeys(keys, extras)
   return (
-    <div className="keypad" role="toolbar" aria-label={label} ref={pad} onKeyDown={move} onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}>
-      <div className="keypad-main">{keys.slice(0, MAIN_KEYS).map(button)}</div>
-      <div className="keypad-extra">
-        {!full && (
-          <button type="button" className="key-math key-wide" aria-expanded={more} aria-controls={id} aria-label={more ? 'Ocultar funciones' : 'Funciones'} onClick={() => setMore((m) => !m)}>
-            {more ? 'Ocultar' : 'Funciones'}
-          </button>
-        )}
-        {keys.slice(MAIN_KEYS).map(button)}
+    <div
+      className={`keypad${aside ? ' is-wide' : ''}`}
+      style={aside ? sideStyle(Math.max(1, Math.ceil(functions.length / COLUMNS))) : undefined}
+      role="toolbar"
+      aria-label={label}
+      ref={pad}
+      onKeyDown={move}
+      onFocus={(e) => e.target instanceof HTMLButtonElement && roam(e.target)}
+    >
+      <div className="keypad-main">
+        {keys.slice(0, MAIN_KEYS).map(button)}
+        {/* Fila 6, columna 6: muestra u oculta las funciones; en el teclado ancho (funciones a la vista), un repuesto. */}
+        {aside ? button(aside.corner) : <button
+          type="button"
+          className="key-math key-fold"
+          aria-expanded={more}
+          aria-controls={id}
+          aria-label={more ? 'Ocultar funciones' : 'Mostrar funciones'}
+          title={more ? 'Ocultar funciones' : 'Mostrar funciones'}
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => setMore((m) => !m)}
+        >
+          {/* «fn» en letra matemática y un chevron al lado que se da vuelta al abrir: ahí hay más teclas. */}
+          <span className="key-fold-face" aria-hidden="true">
+            <Tex>{'\\mathit{fn}'}</Tex>
+            <svg className="key-fold-chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+              <path d="M2.5 4.5 6 8l3.5-3.5" />
+            </svg>
+          </span>
+        </button>}
       </div>
-      <div id={id} className="keypad-functions" hidden={!more}>
-        {/* De a parejas (la función arriba, su inversa abajo); las parejas que no caben bajan de renglón. */}
-        {Array.from({ length: Math.ceil(functions.length / 2) }, (_, i) => (
-          <div key={functions[2 * i].name} className="keypad-pair">
-            {functions.slice(2 * i, 2 * i + 2).map(button)}
-          </div>
-        ))}
+      <div id={id} className="keypad-functions" hidden={!aside && !more}>
+        {functions.map(button)}
       </div>
     </div>
   )

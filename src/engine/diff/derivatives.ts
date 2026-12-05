@@ -3,7 +3,7 @@ import type { Draft } from '../integrals'
 import type { Ask, Step } from '../types'
 import { S, draft, dTerms, evalTerms, ex, fexpr, fit, frac, ftex, line, minus, other, par, r, square, tx } from './common'
 import type { DiffFamily, Term } from './common'
-import { fn } from '../util'
+import { fn, fmtRead } from '../util'
 
 /** La derivada como pregunta de resultado. */
 const dfAsk = (answer: string, pts: number[], prompt = 'Escribe la **derivada** $f\'(x)$.', lesson = 'potencias'): Ask => ({
@@ -77,7 +77,7 @@ function definition(q: {
       ]),
     ],
     answer: `f'(x)=${q.dfTex},\\quad f'(${q.x0})=${q.valueTex}`,
-    verification: [`\\frac{f(${q.x0}+0.001)-f(${q.x0})}{0.001}\\approx ${((fn(q.f)(q.x0 + 0.001) - y0) / 0.001).toFixed(3)}\\approx ${q.valueTex}`],
+    verification: [`\\frac{f(${q.x0}+0.001)-f(${q.x0})}{0.001}\\approx ${fmtRead(((fn(q.f)(q.x0 + 0.001) - y0) / 0.001))}\\approx ${q.valueTex}`],
     hints: ['Escribe $f(x+h)$ cambiando **cada** $x$ por $\\left(x+h\\right)$.', 'Resta $f(x)$: deben desaparecer los términos sin $h$.', 'Saca $h$ como factor, cancela y después haz $h=0$.'],
     diff: { kind: 'deriv', f: q.f, df: q.df, x0: q.x0, byDefinition: true },
     asks: [
@@ -344,7 +344,7 @@ function rule(q: {
       ]),
     ],
     answer: `f'(x)=${q.dfTex},\\quad f'(${q.x0})=${q.valueTex}`,
-    verification: [`\\frac{f(${q.x0}+0.001)-f(${q.x0}-0.001)}{0.002}\\approx ${((fn(q.f)(q.x0 + 0.001) - fn(q.f)(q.x0 - 0.001)) / 0.002).toFixed(3)}`],
+    verification: [`\\frac{f(${q.x0}+0.001)-f(${q.x0}-0.001)}{0.002}\\approx ${fmtRead(((fn(q.f)(q.x0 + 0.001) - fn(q.f)(q.x0 - 0.001)) / 0.002))}`],
     hints: q.hints,
     diff: { kind: 'deriv', f: q.f, df: q.df, x0: q.x0 },
     usesTrig: q.trig,

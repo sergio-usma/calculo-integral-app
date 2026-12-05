@@ -15,7 +15,7 @@ import { ViewTools3D, ZoomCorner2D, ZoomCorner3D } from '../components/StageKit'
 import { Tex } from '../components/Tex'
 import { ViewsPanel } from '../components/ViewsPanel'
 import { ElementsSelector, IconChoice, IconToggle, Slider, StageMessage, Swatch, Tool, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
-import { fmtNum } from '../engine/util'
+import { exactOf, fmtRead, withApprox } from '../engine/util'
 import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
 import { useField } from '../graph/persist'
@@ -48,7 +48,7 @@ const AXES: [AxisSpec['kind'], string][] = [
 ]
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const num = (v: number, d = 4) => fmtNum(v, d)
+const num = (v: number) => fmtRead(v)
 
 /** Una ventana del plano que muestra la región y el eje, con la forma del dibujo. */
 function viewOf(region: Region | null, axis: { horizontal: boolean; c: number } | null): View {
@@ -175,7 +175,13 @@ export function SolidMode() {
   const edit = (id: number, latex: string) => (id === 1 ? setTop(latex) : setBottom(latex))
 
   const sum = ready ? riemannVolume(rev, view.n) : NaN
-  const pi = ready ? rev.volume / Math.PI : NaN
+  // El volumen y el área exactos: los de SymPy si ya llegaron; si no, los que reconoce JS (8π/15, 4/3…).
+  const quickV = ready ? exactOf(rev.volume) : null
+  const quickA = ready ? exactOf(rev.area) : null
+  const volTex = (exact.state === 'done' && exact.volume) || quickV?.tex || null
+  const areaTex = (exact.state === 'done' && exact.area) || quickA?.tex || null
+  const volPlain = quickV?.plain ?? null
+  const areaPlain = quickA?.plain ?? null
   const axisText = axisKind === 'x' ? 'el eje X' : axisKind === 'y' ? 'el eje Y' : axisKind === 'h' ? `la recta y = ${k}` : `la recta x = ${k}`
   const plain = (latex: string, f: typeof ft) => (f.ok ? f.expr.replace(/\*/g, '·') : rhs(latex))
   const facts = ready
@@ -184,8 +190,8 @@ export function SolidMode() {
         `${variable} de ${num(rev.from)} a ${num(rev.to)}`,
         `Giro sobre ${axisText}`,
         `Método: ${info!.name}`,
-        `Volumen: ${num(rev.volume, 6)}  (= ${num(pi, 6)} π)`,
-        `Área de la región: ${num(rev.area, 6)}`,
+        `Volumen: ${volPlain ?? `≈ ${num(rev.volume)}`}${volPlain ? ` ≈ ${num(rev.volume)}` : ''}`,
+        `Área de la región: ${areaPlain ?? `≈ ${num(rev.area)}`}${areaPlain ? ` ≈ ${num(rev.area)}` : ''}`,
       ]
     : []
   const signature = `${fitKey}|${view.colors}`
@@ -211,6 +217,14 @@ export function SolidMode() {
       setExact({ state: 'error', text: String((e as Error).message ?? e) })
     }
   }
+  // Si JS no reconoce el volumen o el área, se piden a SymPy solos, cuando se deja de escribir.
+  const needExact = ready && !(quickV && quickA) && exact.state === 'idle'
+  useEffect(() => {
+    if (!needExact || typeof Worker === 'undefined') return
+    const timer = window.setTimeout(() => void runExact(), 900)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needExact, exactKey])
   useGraphAgent({
     id: 'graficar-solido',
     title: 'Graficar: sólido de revolución',
@@ -274,7 +288,7 @@ export function SolidMode() {
           sum={sum}
           exact={rev.volume}
           exactLabel="Volumen exacto"
-          fmt={(v) => num(v)}
+            exactTex={volTex}
         />
       }
       top={tab === '3d' ? <ViewTools3D stage={s3} name="solido-de-revolucion" /> : undefined}
@@ -391,15 +405,17 @@ export function SolidMode() {
         ) : (
           ready && (
             <>
-              <p className="res-value" role="status" aria-label={`Volumen ${num(rev.volume, 6)}`}>
-                V = {num(rev.volume, 6)}
+              {/* El volumen y el área, exactos (8π/15, 2√2…) con su decimal en el mismo renglón; sin forma exacta, con ≈. */}
+              <p className="res-value res-tex" role="status" aria-label={`Volumen ${num(rev.volume)}`}>
+                <Tex>{volTex ? `V=${withApprox(volTex, rev.volume)}` : `V\\approx ${num(rev.volume)}`}</Tex>
               </p>
-              <p className="res-pi">= {num(pi, 6)} π</p>
               <dl className="res-dl">
                 <dt>Método</dt>
                 <dd>{info!.name}</dd>
                 <dt>Área de la región</dt>
-                <dd>{num(rev.area, 6)}</dd>
+                <dd className="res-tex">
+                  <Tex>{areaTex ? withApprox(areaTex, rev.area) : `\\approx ${num(rev.area)}`}</Tex>
+                </dd>
               </dl>
               {rev.integralTex && <Tex block>{rev.integralTex}</Tex>}
               {rev.notes.map((n) => (
@@ -407,6 +423,8 @@ export function SolidMode() {
                   {n}
                 </p>
               ))}
+              {/* Con el volumen y el área ya exactos, el botón sobra. */}
+              {!(volTex && areaTex && exact.state !== 'running') && (
               <div className="res-actions">
                 <button type="button" className="btn btn-with-icon" onClick={() => void runExact()} disabled={exact.state === 'running'}>
                   <Icon name="check" />
@@ -414,11 +432,6 @@ export function SolidMode() {
                 </button>
                 {exact.state === 'running' && <span className="muted">{exact.text}</span>}
               </div>
-              {exact.state === 'done' && exact.volume && exact.area && (
-                <div role="status" className="gs-exact">
-                  <Tex block>{`V=${exact.volume}`}</Tex>
-                  <Tex block>{`A=${exact.area}`}</Tex>
-                </div>
               )}
               {exact.state === 'error' && (
                 <p className="note warn" role="status">

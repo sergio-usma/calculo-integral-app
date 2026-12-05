@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGraphAgent } from '../components/graph-agent'
@@ -9,10 +10,13 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
 import type { IconName } from '../components/Icon'
-import { ElementsSelector, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { ElementsSelector, RuleSelector, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { paint } from '../components/paint'
-import { fmtNum } from '../engine/util'
+import { exactOf, fmtRead } from '../engine/util'
+import type { Exact } from '../engine/util'
+import { useExactPoints } from '../graph/exactPoints'
+import type { CutAsk } from '../graph/exactPoints'
 import { numberFrom } from '../graph/expressions'
 import { areaBetween, intersections } from '../graph/numeric'
 import { MODES as MODE_IDS, decodeShare, encodeShare, isMode, seed, snapshot, useField } from '../graph/persist'
@@ -20,7 +24,8 @@ import type { Mode } from '../graph/persist'
 import { ParametricMode } from './GraficarParametric'
 import { SolidMode } from './GraficarSolid'
 import { SurfaceMode } from './GraficarSurface'
-import { COLORS, DEFAULT_VIEW, autoView, compileRow, cutPairs, evaluator, limitFor, limitText, pointsOfInterest, riemannStrips, shown, stepped } from '../graph/plane'
+import { COLORS, DEFAULT_VIEW, autoRegion, autoView, compileRow, elementsView, cutPairs, distinctColors, evaluator, freeColor, limitFor, limitText, plotInk, pointsOfInterest, riemannStrips, shown, stepped } from '../graph/plane'
+import type { RiemannRule } from '../graph/plane'
 import type { View } from '../graph/plane'
 
 interface Entry {
@@ -40,13 +45,10 @@ const NAMES = ['f', 'g', 'h', 'p', 'q', 'r', 's', 'k', 'm', 'n']
 /** El nombre que ya trae una fila («g» en «g(x)=…»), o null. */
 const nameOf = (latex: string) => latex.match(/^\s*([a-zA-Z])\s*(?:\\left)?\(/)?.[1] ?? null
 
-const num = (v: number) => fmtNum(v, 4)
-/** Las coordenadas de los puntos: 2 decimales bastan para ubicarlos y ocupan menos. */
-const num2 = (v: number) => {
-  const t = fmtNum(v, 2)
-  // −0,001 redondea a «-0»: se escribe 0.
-  return t === '-0' ? '0' : t
-}
+/** Todo decimal que se lee: 2 cifras fijas (`fmtRead`). Las coordenadas y el área se leen exactas (exactPoints.ts). */
+const num = fmtRead
+const num2 = fmtRead
+const isWhole = (v: number) => Math.abs(v - Math.round(v)) < 1e-9
 
 /** Cada modo: rótulo corto (siempre visible, bajo el icono) y nombre completo (el que se oye). */
 const MODES: [Mode, string, string, IconName][] = [
@@ -60,7 +62,7 @@ const parseEntries = (raw: string): Entry[] => {
   try {
     const list = JSON.parse(raw)
     const ok = Array.isArray(list) && list.length > 0 && list.every((e) => e && typeof e.id === 'number' && typeof e.latex === 'string' && typeof e.color === 'string' && typeof e.visible === 'boolean')
-    return ok ? (list as Entry[]) : START
+    return ok ? distinctColors(list as Entry[]) : START
   } catch {
     return START
   }
@@ -138,6 +140,87 @@ const letterOf = (latex: string | undefined, k: number) => nameOf(latex ?? '') ?
 const meet = (p: Meet) =>
   p.kind === 'corte' ? `Corte de ${p.of.join(' y ')}${p.onAxis ? ', también sobre un eje' : ''}` : p.kind === 'eje y' ? `Corte de ${p.of.join(' y ')} con ${p.onAxis ? 'los dos ejes' : 'el eje Y'}` : `Corte de ${p.of.join(' y ')} con el eje X`
 
+/** La letra más chica de las coordenadas que se acepta para tener dos columnas (pedido del usuario). */
+const POINT_FS_MIN = 15
+
+/**
+ * Los puntos de corte en dos columnas. Sobre el dibujo (computador) el cajón se ciñe a su contenido. Bajo el dibujo
+ * (celular) las columnas reparten el ancho y la letra de las coordenadas se achica hasta que la más larga quepa; si
+ * tendría que bajar de 15 px, queda una sola columna.
+ */
+function PointsList({ count, children }: { count: number; children: ReactNode }) {
+  const ref = useRef<HTMLOListElement>(null)
+  useLayoutEffect(() => {
+    const ol = ref.current
+    if (!ol) return
+    const fit = () => {
+      const set = (cols: '1' | '2', fs: number | null) => {
+        if (ol.dataset.cols !== cols) ol.dataset.cols = cols
+        const now = ol.style.getPropertyValue('--gp-fs')
+        const want = fs === null ? '' : `${fs}px`
+        if (now !== want) want ? ol.style.setProperty('--gp-fs', want) : ol.style.removeProperty('--gp-fs')
+      }
+      if (ol.closest('.ws-tray-over') || count < 2) return set(count > 1 ? '2' : '1', null)
+      const rows = [...ol.querySelectorAll<HTMLElement>(':scope > li')]
+      const coords = rows.map((li) => li.querySelector<HTMLElement>('.gp-coord')).filter((c): c is HTMLElement => !!c)
+      // Sin fórmulas dibujadas todavía no hay qué medir: se deja como está.
+      if (!coords.length || !coords[0].querySelector('.katex')) return
+      // Ancho de cada fórmula con la letra de siempre (1.3rem), calculado desde la letra que tiene ahora: sin quitarla
+      // y volver a medir, que con otros redibujos en medio dejaba la letra grande.
+      const base = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.3
+      const now = parseFloat(getComputedStyle(coords[0]).fontSize) || base
+      // Cada ficha mide su nombre más sus coordenadas (dos fórmulas seguidas).
+      const width = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.katex')].reduce((w, k) => w + k.offsetWidth, 0)
+      const need = Math.max(...coords.map(width)) * (base / now)
+      // El ancho de una columna: la lista en dos, menos las asas, el espacio entre ellas y el relleno.
+      const li = rows[0]
+      const cs = getComputedStyle(li)
+      const colGap = parseFloat(getComputedStyle(ol).columnGap) || 0
+      const col = (ol.clientWidth - colGap) / 2
+      const room = col - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.columnGap) - (li.querySelector<HTMLElement>('.gp-use')?.offsetWidth ?? 0) - 2
+      if (!(need > 0) || !(room > 0)) return
+      const fs = Math.floor(base * Math.min(1, (room * 0.97) / need) * 2) / 2
+      if (fs < POINT_FS_MIN) set('1', null)
+      else set('2', fs < base ? fs : null)
+    }
+    fit()
+    // Medidas sin transformaciones (el cajón entra con una escala). Las letras de KaTeX pueden llegar después.
+    document.fonts?.ready.then(fit)
+    // Se vuelve a medir si cambia el ancho del cajón o si una fórmula termina de dibujarse (KaTeX llega después).
+    // Al cambiar solo la letra, el ancho de cada fórmula ya no vuelve a disparar: se compara con lo último medido.
+    let last = ''
+    const watch = new ResizeObserver(() => {
+      const key = `${ol.clientWidth}|${[...ol.querySelectorAll<HTMLElement>('.katex')].length}`
+      if (key === last) return
+      last = key
+      fit()
+    })
+    watch.observe(ol.parentElement ?? ol)
+    ol.querySelectorAll<HTMLElement>(':scope > li > :first-child').forEach((el) => watch.observe(el))
+    const drawn = new MutationObserver(() => {
+      last = ''
+      fit()
+    })
+    drawn.observe(ol, { childList: true, subtree: true })
+    // El cajón entra con una animación y se acomoda en la bandeja después del primer cuadro: se mide de nuevo entonces.
+    const pop = ol.closest('.tool-pop')
+    const settle = () => fit()
+    pop?.addEventListener('animationend', settle)
+    const frame = requestAnimationFrame(() => requestAnimationFrame(settle))
+    return () => {
+      watch.disconnect()
+      drawn.disconnect()
+      pop?.removeEventListener('animationend', settle)
+      cancelAnimationFrame(frame)
+    }
+  }, [count, children])
+  return (
+    <ol ref={ref} className="gp-points" data-cols={count > 1 ? 2 : 1}>
+      {children}
+    </ol>
+  )
+}
+
 function PlaneMode() {
   const gr = useRef<GraphHandle>(null)
   const [rawEntries, setRawEntries] = useField<string>('plano', 'entries', JSON.stringify(START))
@@ -153,7 +236,7 @@ function PlaneMode() {
     () =>
       curves
         .filter((c) => c.visible && c.result.ok)
-        .map((c) => ({ expr: c.result.ok ? c.result.expr : '', color: c.color, label: `$${shown(c.latex, c.kind)}$`, inverse: c.kind === 'inv' })),
+        .map((c) => ({ expr: c.result.ok ? c.result.expr : '', color: plotInk(c.color), label: `$${shown(c.latex, c.kind)}$`, inverse: c.kind === 'inv' })),
     [curves],
   )
   const points = useMemo(() => pointsOfInterest(curves, seen), [curves, seen])
@@ -164,12 +247,19 @@ function PlaneMode() {
   const [bottom, setBottom] = useField<number>('plano', 'bottom', 0) // 0 es el eje X
   const [from, setFrom] = useField<string>('plano', 'from', '0')
   const [to, setTo] = useField<string>('plano', 'to', '1')
-  const [showArea, setShowArea] = useField<boolean>('plano', 'show', true)
+  // El área entre dos curvas se enciende con Σ (apagada por defecto; clave nueva para que todos arranquen apagados).
+  // Con una sola función el plano es solo el dibujo: sin área, sin barra de elementos ni lecturas.
+  const [showArea, setShowArea] = useField<boolean>('plano', 'area', false)
+  const areaOn = showArea && funs.length >= 2
   // Los rectángulos de la suma de Riemann bajo el área: cuántos y si se ven.
   const [n, setN] = useField<number>('plano', 'n', 8)
   const [showRects, setShowRects] = useField<boolean>('plano', 'rects', false)
+  // Dónde se mide cada rectángulo; con el punto medio, una recta da el área exacta con cualquier n.
+  // Siempre arranca en el punto medio (pedido del usuario): no se guarda entre visitas.
+  const [rule, setRule] = useState<RiemannRule>('mid')
   const fTop = funs.find((q) => q.n === top) ?? funs[0]
-  const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom) ?? null)
+  // La de abajo nunca es la misma de arriba (un estado guardado de otras funciones lo permitía: f − f = 0 daba miles de «cortes»).
+  const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom && q.n !== fTop?.n) ?? null)
   const a = numberFrom(from)
   const b = numberFrom(to)
   // Qué límite se está escribiendo: ese muestra su texto completo; el otro, 2 decimales.
@@ -183,12 +273,21 @@ function PlaneMode() {
     return Number.isFinite(value) ? value : null
   }, [areaProblem, fTop, fBottom, a, b])
   const region = useMemo(() => {
-    if (!showArea || areaProblem || area === null || !fTop || !fTop.c.result.ok || a === null || b === null) return []
-    return [{ a, b, top: fTop.c.result.expr, bottom: fBottom && fBottom.c.result.ok ? fBottom.c.result.expr : '0', color: '#f5b7b1', label: `A = ${num(area)}` }]
-  }, [showArea, areaProblem, area, fTop, fBottom, a, b])
+    if (!areaOn || areaProblem || area === null || !fTop || !fTop.c.result.ok || a === null || b === null) return []
+    // En el dibujo, el decimal (el exacto está en la lectura de la leyenda): «A ≈ 1.33», o «A = 2» si es entero.
+    return [{ a, b, top: fTop.c.result.expr, bottom: fBottom && fBottom.c.result.ok ? fBottom.c.result.expr : '0', color: '#f5b7b1', label: `A ${isWhole(area) ? '=' : '≈'} ${num(area)}` }]
+  }, [areaOn, areaProblem, area, fTop, fBottom, a, b])
 
   // A lo sumo 80 rectángulos: se calcula en cada dibujo, sin memorizar.
-  const riemann = region.length && area !== null && fTop && a !== null && b !== null ? riemannStrips(evaluator(fTop.c)!, fBottom ? evaluator(fBottom.c)! : () => 0, a, b, n) : null
+  const riemann = region.length && area !== null && fTop && a !== null && b !== null ? riemannStrips(evaluator(fTop.c)!, fBottom ? evaluator(fBottom.c)! : () => 0, a, b, n, rule) : null
+
+  // Qué dice el rótulo del área en el dibujo (4 decimales, pedido del usuario 2026-12-05): el área completa (fija) o
+  // la suma de los rectángulos a la vista, que cambia con n y con la regla.
+  const [areaRead, setAreaRead] = useField<string>('plano', 'read', 'exact')
+  const readSum = areaRead === 'sum' && showRects && !!riemann
+  const regionShown = region.length && area !== null
+    ? [{ ...region[0], label: readSum ? `Σ ≈ ${riemann!.sum.toFixed(4)}` : `A ${isWhole(area) ? '=' : '≈'} ${isWhole(area) ? Math.round(area) : area.toFixed(4)}` }]
+    : region
 
   // Los cortes de las dos curvas del área en lo que se ve: el asa se pega a ellos y cada tramo se puede elegir.
   const cuts = useMemo(() => {
@@ -196,7 +295,83 @@ function PlaneMode() {
     const g = fBottom ? evaluator(fBottom.c)! : () => 0
     return intersections(evaluator(fTop.c)!, g, seen[0], seen[1])
   }, [fTop, fBottom, seen])
-  const pairs = cutPairs(cuts)
+  // A lo más 12 tramos, los más cercanos al centro de lo que se ve.
+  const pairs = useMemo(() => {
+    const mid = (seen[0] + seen[1]) / 2
+    return cutPairs(cuts)
+      .map((p) => ({ p, d: Math.abs((p[0] + p[1]) / 2 - mid) }))
+      .sort((u, v) => u.d - v.d)
+      .slice(0, 12)
+      .map(({ p }) => p)
+      .sort((u, v) => u[0] - v[0])
+  }, [cuts, seen])
+
+  /**
+   * Σ: encender el área. Elige sola las dos curvas (las primeras que se cortan dos veces en una ventana amplia), cuál va
+   * arriba, el tramo [a, b] entre cortes más cercano al origen y 4 rectángulos a la vista. Después todo se puede cambiar.
+   */
+  // Apagar el área lleva consigo el rótulo dinámico: al volver a encenderla, el rótulo dice el área completa.
+  const areaOff = () => {
+    setShowArea(false)
+    setAreaRead('exact')
+  }
+  /** Elige solas las dos curvas, cuál va arriba y el tramo [a, b] entre sus cortes reales (sin tocar n ni los rectángulos). */
+  const autoPick = () => {
+    const w = seen[1] - seen[0]
+    const pick = autoRegion(
+      funs.map(({ n, c }) => ({ n, f: evaluator(c)! })),
+      seen[0] - w,
+      seen[1] + w,
+    )
+    if (pick) {
+      setTop(pick.top)
+      setBottom(pick.bottom)
+      if (pick.range) {
+        setFrom(limitText(pick.range[0]))
+        setTo(limitText(pick.range[1]))
+      }
+    }
+  }
+  // Con Σ encendida, al añadir o cambiar una función los límites vuelven a los cortes reales de las curvas (antes se
+  // quedaban con los de las funciones anteriores). Al abrir la página no se pisan los límites guardados; moverlos a
+  // mano tampoco cambia la firma.
+  const funSig = funs.map(({ n, c }) => `${n}:${c.result.ok ? c.result.expr : ''}`).join('|')
+  const lastSig = useRef(funSig)
+  useEffect(() => {
+    if (funSig === lastSig.current) return
+    lastSig.current = funSig
+    if (areaOn) autoPick()
+  }, [funSig, areaOn]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleArea = () => {
+    if (showArea) return areaOff()
+    if (funs.length < 2) return
+    autoPick()
+    setN(4)
+    setShowRects(true)
+    setShowArea(true)
+  }
+
+  // Los valores exactos (√2, π/4, 4/3…): al instante los que reconoce JS; los demás llegan de SymPy en segundo plano.
+  const exprOf = (k: number | undefined) => {
+    const c = k ? curves[k - 1] : undefined
+    return c && c.kind === 'fun' && c.result.ok ? c.result.expr : null
+  }
+  const asks = points.map((p): CutAsk | null => {
+    const f = exprOf(p.of[0])
+    if (!f) return null
+    if (p.kind === 'eje y') return { f, g: '0', x: 0, y: p.y, at: '0' }
+    const g = p.kind === 'corte' ? exprOf(p.of[1]) : '0'
+    return g ? { f, g, x: p.x, y: p.y } : null
+  })
+  const exactPts = useExactPoints(points, asks)
+  /** La forma exacta de un corte en x (de la lista de puntos si está; si no, la que reconoce JS). */
+  const exactX = (x: number): Exact | null => {
+    const i = points.findIndex((p) => Math.abs(p.x - x) < 1e-6 * Math.max(1, Math.abs(x)))
+    return (i >= 0 ? exactPts[i].x : null) ?? exactOf(x)
+  }
+  // El área de la leyenda y del rótulo va solo en decimales (4 cifras, pedido del usuario 2026-12-05): sin exacto.
+  /** Una coordenada exacta, o «≈ 0.74» si no tiene forma cerrada. */
+  const coord = (e: Exact | null, v: number) => e?.tex ?? `\\approx ${num(v)}`
   const setLimits = (p: number, q: number) => {
     setFrom(limitText(Math.min(p, q)))
     setTo(limitText(Math.max(p, q)))
@@ -225,17 +400,17 @@ function PlaneMode() {
     extra: `LA PERSONA ESTÁ EN LA CALCULADORA «GRAFICAR», modo plano. ${points.length ? `Puntos visibles: ${points.slice(0, 8).map((p) => `(${num(p.x)}, ${num(p.y)})`).join('; ')}.` : 'No hay cortes visibles.'}${area !== null ? ` Área calculada: ${num(area)}.` : ''}`,
   })
 
-  // Cada fila tiene su nombre: el que ya trae o el siguiente libre. La tecla ofrece «f(x)=» y «f(y)=» (x en función de y).
+  // Cada fila tiene su nombre: el que ya trae o el siguiente libre. La tecla «f()» escribe «f(x)=» (x en función de y se escribe a mano: «f(y)=»).
   const taken = new Set(entries.map((e) => nameOf(e.latex)))
   const free = NAMES.filter((n) => !taken.has(n))
   const rows: InputRow[] = entries.map((e, i) => {
     const c = curves[i]
     const name = nameOf(e.latex) ?? free.shift() ?? 'f'
     return {
-      leads: [`${name}(x)=`, `${name}(y)=`],
+      leads: [`${name}(x)=`],
       id: e.id,
       latex: e.latex,
-      color: e.color,
+      color: plotInk(e.color),
       visible: e.visible,
       label: `Función ${i + 1}`,
       error: !e.latex.trim() || c.result.ok ? undefined : c.result.error,
@@ -245,11 +420,25 @@ function PlaneMode() {
   const edit = (id: number, change: Partial<Entry>) => setEntries((list) => list.map((e) => (e.id === id ? { ...e, ...change } : e)))
   // La proporción real del dibujo: con ella, la vista inicial encuadra los cortes sin deformarse.
   const aspect = useRef<number | undefined>(undefined)
+  // Por defecto la vista encuadra los cortes; con los elementos de integración a la vista, encuadra los rectángulos
+  // y los límites a y b.
+  // El encuadre sigue a la región del área mientras esté encendida, se vean o no los rectángulos: el ojo de los
+  // rectángulos no mueve la vista (pedido del usuario). Solo Σ (encender o apagar el área) cambia el foco.
+  const onElements = !!(riemann && riemann.strips.length && a !== null && b !== null)
   const fit = () => {
-    const v = autoView(curves, aspect.current)
+    const v = onElements ? elementsView(riemann!.strips, a!, b!, aspect.current, [evaluator(fTop!.c)!, fBottom ? evaluator(fBottom.c)! : () => 0]) : autoView(curves, aspect.current)
     setFitted(v)
     setSeen(v)
   }
+  // Al mostrar u ocultar los elementos, la vista cambia de encuadre (no al arrastrar las asas ni al cambiar n).
+  const firstFrame = useRef(true)
+  useEffect(() => {
+    if (firstFrame.current) {
+      firstFrame.current = false
+      return
+    }
+    fit()
+  }, [onElements]) // eslint-disable-line react-hooks/exhaustive-deps
   const onAspect = (a: number) => {
     if (aspect.current && Math.abs(a - aspect.current) / aspect.current < 0.04) return
     aspect.current = a
@@ -269,25 +458,38 @@ function PlaneMode() {
               setShowRects(true)
             }}
             shown={showRects}
-            onShown={setShowRects}
+            onShown={(on) => {
+              setShowRects(on)
+              // Sin rectángulos a la vista no hay suma que leer: el rótulo vuelve al área completa.
+              if (!on) setAreaRead('exact')
+            }}
             many={n === 1 ? 'rectángulo' : 'rectángulos'}
             icon="bars"
             sum={riemann.sum}
             exact={area}
-            exactLabel="Área exacta"
-            fmt={num}
+            decimals={4}
+            exactLabel="Área"
+            rule={rule}
           />
         ) : undefined
       }
       lead={
         <>
           <ToolMenu size="sm" icon="pin" label="Puntos de corte" badge={points.length || undefined} title="Puntos" >
+            {points.length ? <p className="gp-points-head">Puntos de corte</p> : null}
             {points.length ? (
-              <ol className="gp-points">
+              <PointsList count={points.length}>
                 {points.map((p, i) => (
                   <li key={i} data-tip={meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}>
-                    {/* La ficha: el punto con 2 decimales y las asas a y b. Qué se corta va en el globo y para el lector de pantalla. */}
-                    <Tex>{`P_{${i + 1}}(${num2(p.x)},\ ${num2(p.y)})`}</Tex>
+                    {/* La ficha: solo el punto EXACTO (√2, π/4, 4/3…), sin su decimal (ocupaba espacio, pedido del usuario 2026-12-05); las asas a y b.
+                        Qué se corta va en el globo y para el lector de pantalla. */}
+                    {/* El nombre P₁ al 70 % de las coordenadas y su número como subíndice: lo que importa son las coordenadas. */}
+                    <span className="gp-coord">
+                      <span className="gp-pt">
+                        <Tex>{`P_{${i + 1}}`}</Tex>
+                      </span>
+                      <Tex>{`\\left(${coord(exactPts[i].x, p.x)},\\ ${coord(exactPts[i].y, p.y)}\\right)`}</Tex>
+                    </span>
                     <span className="visually-hidden">{meet({ ...p, of: p.of.map((k) => letterOf(curves[k - 1]?.latex, k)) })}</span>
                     {fTop && (
                       <span className="gp-use">
@@ -300,13 +502,19 @@ function PlaneMode() {
                     )}
                   </li>
                 ))}
-              </ol>
+              </PointsList>
             ) : (
               <p className="muted">No hay cortes dentro de la ventana. Acércate, aléjate o ajusta la vista.</p>
             )}
           </ToolMenu>
-          <ToolMenu size="sm" icon="integral" label="Área entre curvas" pressed={region.length > 0} title="Área entre curvas" show={{ on: showArea, onChange: setShowArea, label: showArea ? 'Ocultar el área' : 'Mostrar el área' }}>
-            {/* Fila 1: qué curva va arriba y cuál abajo, por su letra y su color (la fórmula ya está en la leyenda), y ⇅. */}
+          <span>
+            <Tool size="sm" icon="sigma" label={funs.length < 2 ? 'Escribe dos funciones para ver el área' : showArea ? 'Apagar el área entre las curvas' : 'Encender el área entre las curvas'} pressed={areaOn} disabled={funs.length < 2} onClick={toggleArea} />
+          </span>
+          {/* Sin Σ, la columna solo lleva los puntos y Σ: el área y su rótulo aparecen al encenderla. */}
+          {areaOn && (
+            <>
+          <ToolMenu size="sm" icon="riemann" label="Área entre curvas" pressed={region.length > 0} disabled={funs.length < 2} title="Área entre curvas" show={{ on: areaOn, onChange: (on) => (on ? toggleArea() : areaOff()), label: areaOn ? 'Ocultar el área' : 'Mostrar el área' }}>
+            {/* Fila 1: qué curva va arriba y cuál abajo (por su letra y su color), ⇅ y la regla de los rectángulos. */}
             <div className="gp-pick">
               <fieldset className="gp-curves" aria-label="Arriba">
                 <span className="gp-dir" data-tip="Arriba">
@@ -314,7 +522,7 @@ function PlaneMode() {
                 </span>
                 {funs.map(({ n, c }) => (
                   <button key={n} type="button" className="gp-curve" aria-pressed={fTop?.n === n} aria-label={`Arriba: ${letterOf(c.latex, n)}`} data-tip={`Arriba: ${letterOf(c.latex, n)}`} onClick={() => setTop(n)}>
-                    <i style={{ background: paint(c.color) }} aria-hidden="true" />
+                    <i style={{ background: paint(plotInk(c.color)) }} aria-hidden="true" />
                     <Tex>{letterOf(c.latex, n)}</Tex>
                   </button>
                 ))}
@@ -331,7 +539,7 @@ function PlaneMode() {
                   .filter(({ n }) => n !== fTop?.n)
                   .map(({ n, c }) => (
                     <button key={n} type="button" className="gp-curve" aria-pressed={fBottom?.n === n} aria-label={`Abajo: ${letterOf(c.latex, n)}`} data-tip={`Abajo: ${letterOf(c.latex, n)}`} onClick={() => setBottom(n)}>
-                      <i style={{ background: paint(c.color) }} aria-hidden="true" />
+                      <i style={{ background: paint(plotInk(c.color)) }} aria-hidden="true" />
                       <Tex>{letterOf(c.latex, n)}</Tex>
                     </button>
                   ))}
@@ -350,9 +558,24 @@ function PlaneMode() {
               >
                 <Icon name="swap" size={22} />
               </button>
+              {/* En la misma fila: dónde se mide la altura de cada rectángulo (punto medio por defecto). */}
+              <div className="gp-rule">
+                <span className="gp-pairs-mark" data-tip="Altura de cada rectángulo">
+                  <Icon name="bars" size={18} />
+                </span>
+                <RuleSelector
+                  rule={rule}
+                  onRule={(r) => {
+                    setRule(r)
+                    setShowRects(true)
+                  }}
+                />
+              </div>
             </div>
             {/* Fila 2: los límites a y b y, al lado, los tramos entre cortes que los fijan de un toque. */}
             <div className="gp-range">
+              {/* a y b van juntos: si no caben al lado de los tramos, bajan los dos a la fila siguiente. */}
+              <div className="gp-ab">
               {(['a', 'b'] as const).map((which) => {
                 const value = which === 'a' ? a : b
                 const text = which === 'a' ? from : to
@@ -379,6 +602,7 @@ function PlaneMode() {
                   </div>
                 )
               })}
+              </div>
               {pairs.length ? (
                 <div className="gp-pairs" role="group" aria-label="Entre dos cortes">
                   <span className="gp-pairs-mark" data-tip="Entre dos cortes">
@@ -386,7 +610,8 @@ function PlaneMode() {
                   </span>
                   {pairs.map(([p, q]) => (
                     <button key={`${p}-${q}`} type="button" className="btn btn-sm" aria-label={`De ${num2(p)} a ${num2(q)}`} aria-pressed={a !== null && b !== null && Math.abs(a - p) < 1e-6 && Math.abs(b - q) < 1e-6} onClick={() => setLimits(p, q)}>
-                      [{num2(p)}, {num2(q)}]
+                      {/* Los tramos se leen exactos: son cortes. Los campos a y b, que se teclean, van en decimal. */}
+                      <Tex>{`[${coord(exactX(p), p)},\\ ${coord(exactX(q), q)}]`}</Tex>
                     </button>
                   ))}
                 </div>
@@ -405,6 +630,29 @@ function PlaneMode() {
               </p>
             )}
           </ToolMenu>
+          <ToolMenu size="sm" icon="areaRead" label="Área" pressed={areaOn && areaRead === 'sum'} disabled={!areaOn} title="Rótulo del área">
+            <p className="gp-points-head">Rótulo del área en el dibujo</p>
+            <span className="els-rule gp-read" role="radiogroup" aria-label="Qué dice el rótulo del área">
+              <button type="button" role="radio" aria-checked={areaRead !== 'sum'} onClick={() => setAreaRead('exact')}>
+                <Icon name="integral" size={18} />
+                <span>Área completa</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={areaRead === 'sum'}
+                onClick={() => {
+                  setAreaRead('sum')
+                  setShowRects(true)
+                }}
+              >
+                <Icon name="bars" size={18} />
+                <span>Suma de rectángulos</span>
+              </button>
+            </span>
+          </ToolMenu>
+            </>
+          )}
         </>
       }
     />
@@ -421,7 +669,7 @@ function PlaneMode() {
           handle={gr}
           curves={plotted}
           view={fitted ?? DEFAULT_VIEW}
-          regions={region}
+          regions={regionShown}
           rects={showRects && riemann ? riemann.strips : undefined}
           marks={points.map((p) => ({ x: p.x, y: p.y }))}
           onMark={fTop ? (i) => moveLimit(limitFor(points[i].x, a, b), points[i].x) : undefined}
@@ -441,7 +689,7 @@ function PlaneMode() {
             label="Añadir otra función"
             onClick={() => {
               const id = nextId.current++
-              setEntries((list) => [...list, { id, latex: '', color: COLORS[(id - 1) % COLORS.length], visible: true }])
+              setEntries((list) => [...list, { id, latex: '', color: freeColor(list.map((e) => e.color)), visible: true }])
             }}
           />
         }

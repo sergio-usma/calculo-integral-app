@@ -147,6 +147,8 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .g-mark-hit { cursor: pointer; }
 .g-area-label { font-size: 13px; }
 .g-label { fill: var(--ink); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--code-bg); stroke-width: 3px; }
+/* Número de un punto marcado: tamaño de pantalla fijo (Graph lo da en línea, según la escala del dibujo). */
+.g-mark-label { fill: var(--ink); font-weight: 700; paint-order: stroke; stroke: var(--code-bg); stroke-linejoin: round; pointer-events: none; font-variant-numeric: tabular-nums; }
 @container (max-width: 520px) { .g-tick { font-size: 23px; stroke-width: 6px; } .g-label { font-size: 25px; stroke-width: 6px; } .g-limit-text { font-size: 28px; } .g-area-label { font-size: 26px; } }
 .g-pt { fill: var(--ink); stroke: var(--panel); stroke-width: 1.5; }
 .g-rect { fill: color-mix(in srgb, var(--blue) 28%, transparent); stroke: var(--blue); stroke-width: 0.8; }
@@ -162,6 +164,9 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .plot-pop { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; gap: 6px; min-width: 170px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.14); }
 .graph-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 6px 4px 2px; font-size: 0.88rem; }
 .graph-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; }
+.graph-keys { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; min-width: 0; }
+.graph-keys:empty { display: none; }
+.graph-key { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
 .controls label { display: block; margin: 8px 0; font-size: 0.95rem; }
 .controls input[type='range'] { width: 100%; accent-color: var(--blue); }
 .calc { background: var(--bg); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
@@ -185,23 +190,17 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi-field .gi-swatch { grid-area: 1 / 1; align-self: center; justify-self: start; margin-left: 10px; position: relative; z-index: 1; }
 .gi-field .mf-host { padding-left: 62px; }
 /* Quitar flota dentro del campo, arriba a la derecha (36 px a la vista, 44 de zona táctil); la fórmula le deja sitio. */
-.gi-field .gi-remove { grid-area: 1 / 1; align-self: start; justify-self: end; margin: 6px 6px 0 0; position: relative; z-index: 1; min-width: 36px; min-height: 36px; width: 36px; height: 36px; padding: 0; border-color: transparent; background: transparent; color: var(--text-muted); }
+.gi-field .gi-remove { grid-area: 1 / 1; align-self: center; justify-self: end; margin: 0 6px 0 0; position: relative; z-index: 1; min-width: 36px; min-height: 36px; width: 36px; height: 36px; padding: 0; border-color: transparent; background: transparent; color: var(--text-muted); }
 .gi-field .gi-remove::before { content: ''; position: absolute; inset: -4px; }
 .gi-field .gi-remove:hover, .gi-field .gi-remove:focus-visible { color: var(--warn-line); background: var(--surface-2); }
 .gi-field.can-remove .mf-host { padding-right: 46px; }
-/* La letra se achica sola (MathField `fit`) para que la fórmula quepa: de --mf-max a 26 px. */
+/* Tope de letra de las filas de Graficar (el ajuste que achica la letra hasta 20 px es de todos los campos: keypad.css). */
 .gi-field .mathfield { --mf-max: 36px; }
-/* La pantalla no crece con lo escrito: la letra se achica y, en el piso, MathLive corre la fórmula con el cursor. */
-.gi-field .mf-screen { grid-template-columns: minmax(0, 1fr); }
-.gi-field .mathfield math-field { min-width: 0; max-width: 100%; }
-/* En el piso de 26 px la fórmula se corre dentro de la pantalla siguiendo el cursor (sin barra): nunca sale del borde. */
-.gi-field .mathfield math-field::part(content) { overflow-x: auto; scrollbar-width: none; }
-.gi-field .mathfield math-field { font-size: var(--mf-size, var(--mf-max)); transition: font-size 0.12s ease-out; }
 @media (max-width: 479px) { .gi-field .mathfield { --mf-max: 30px; } }
-@media (prefers-reduced-motion: reduce) { .gi-field .mathfield math-field { transition: none; } }
 .gi-field .mathfield { max-width: none; }
 .gi-swatch { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--swatch); background: transparent; color: var(--swatch); cursor: pointer; }
-.gi-swatch[aria-pressed='true'] { background: var(--swatch); color: #fff; }
+/* El ojo, del color de la tarjeta: blanco sobre los tonos del día, oscuro sobre los claros de la noche. */
+.gi-swatch[aria-pressed='true'] { background: var(--swatch); color: var(--card); }
 .gi-static { cursor: default; background: var(--swatch); }
 .gi-hint, .gi-error { margin: 4px 0 0; font-size: 0.9rem; }
 /* Una fórmula de un renglón: la pantalla de la fila no necesita el alto de la calculadora. Una fracción la agranda. */
@@ -209,12 +208,39 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi-field .mathfield math-field { min-height: 60px; }
 .gi-row { scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
 .gi-error { color: var(--red); font-weight: 600; }
-.gp-points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; }
-/* Cada punto, una ficha: P₁(0, 0) y sus asas a la derecha. */
-.gp-points li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.gp-points .gp-handle { width: 36px; height: 36px; font-size: 1rem; }
-.gp-points .gp-use { margin: 0; gap: 4px; }
-@media (pointer: coarse) { .gp-points .gp-handle { width: 44px; height: 44px; } }
+/* Los puntos en dos columnas (PointsList decide si caben), las asas a y b alineadas en vertical y cifras de igual ancho.
+   Bajo el dibujo (celular) las columnas reparten el ancho y la letra de las coordenadas baja hasta 15 px (--gp-fs, pedido
+   del usuario 2026-12-05); sobre el dibujo (computador) el cajón se ciñe al contenido. */
+.gp-points { --gp-h: 32px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 10px; }
+.gp-points[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ws-tray-over .gp-points[data-cols='2'] { grid-template-columns: repeat(2, auto); }
+.gp-points li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: calc(var(--gp-h) + 6px); padding: 0 3px 0 6px; border-radius: 10px; font-variant-numeric: tabular-nums; transition: background-color 120ms ease-out; }
+.gp-points li:hover { background: var(--mark); }
+.gp-points li > :first-child { min-width: 0; white-space: nowrap; }
+.gp-coord { font-size: var(--gp-fs, 1.3rem); }
+.gp-coord .katex { font-size: 1em; }
+/* Las coordenadas exactas pueden llevar fracciones (π/4, √2/2): la ficha crece con ellas, sin recortarlas. */
+.gp-points li > .gp-coord { display: flex; align-items: center; flex-wrap: wrap; column-gap: 0.35em; white-space: normal; padding-block: max(1%, 0.2em); line-height: 1.4; }
+.gp-coord > * { white-space: nowrap; }
+/* El decimal de un punto exacto, en gris: en el mismo renglón si cabe; si no, debajo del exacto (nunca bajo las asas). */
+.gp-pairs .btn-sm { height: auto; padding-block: max(4px, 0.2em); line-height: 1.4; }
+.els-read dd.els-tex { line-height: 1.4; padding-block: max(1%, 0.2em); }
+/* El nombre del punto, P₁, al 70 % de las coordenadas (pedido del usuario 2026-12-05): su subíndice puede bajar de los
+   18 px de la regla general, hasta 10 px. */
+.gp-pt { --math-min: 10px; }
+.gp-pt .katex { font-size: 0.7em; }
+.gp-points .gp-handle { width: var(--gp-h); height: var(--gp-h); font-size: 0.95rem; border-width: 2px; }
+.gp-points .gp-use { margin: 0; gap: 4px; flex-wrap: nowrap; }
+@media (pointer: coarse) { .gp-points { --gp-h: 36px; } }
+@media (prefers-reduced-motion: reduce) { .gp-points li { transition: none; } }
+/* Bajo el dibujo (celular) la × va en la fila del título y la lista usa el ancho entero: caben dos columnas. */
+.gp-points-head { margin: 0; min-height: 34px; display: flex; align-items: center; padding-right: 44px; font: 700 0.95rem/1.2 var(--font); color: var(--text-muted); }
+.ws-tray-over .gp-points-head { display: none; }
+.ws-tray:not(.ws-tray-over) .tool-pop:has(> .tool-pop-body > .gp-points) > .tool-pop-body { grid-column: 1 / -1; grid-row: 1; }
+.ws-tray:not(.ws-tray-over) .tool-pop:has(> .tool-pop-body > .gp-points) > .tool-pop-actions { grid-column: 2; grid-row: 1; z-index: 1; }
+.tool-pop-body > .gp-points-head { grid-column: 1 / -1; }
+/* Sobre el dibujo, el cajón de los puntos mide lo que su contenido (no el ancho entero de la bandeja). */
+.ws-tray-over .tool-pop:has(> .tool-pop-body > :is(.gp-points, .gp-read)) { width: fit-content; max-width: 100%; }
 /* Los botones a y b imitan las asas del dibujo: un círculo rojo con la letra. */
 .gp-handle { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 2px solid var(--red); border-radius: 50%; background: var(--card); color: var(--text); font: italic 700 1.1rem/1 'KaTeX_Main', serif; cursor: pointer; touch-action: manipulation; }
 .gp-handle:hover { background: var(--mark); }
@@ -333,6 +359,9 @@ label.gp-handle { cursor: default; }
 .ws-below .ws-section:first-child { padding-top: 16px; border-top: 0; }
 .res-value { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--blue); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .res-pi { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Un resultado exacto puede llevar fracciones: alto suficiente y sin recorte arriba ni abajo. */
+.res-value.res-tex { line-height: 1.4; padding-block: max(1%, 0.2em); font-size: 1.6rem; }
+.res-dl .res-tex { line-height: 1.4; padding-block: max(1%, 0.2em); }
 .res-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; align-items: baseline; }
 .res-dl dt { color: var(--muted); }
 .res-dl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -357,19 +386,43 @@ label.gp-handle { cursor: default; }
      teclado con el alto del desplegado— y el dibujo la sigue, así los dos terminan a la par. Tope: 90vh y lo que
      queda de ventana bajo las pestañas (`--ws-max`, Workspace), para ver todo sin desplazarse; con muchas
      funciones el dibujo se queda en el tope y la página crece. */
-  .ws-keyed { align-items: stretch; }
+  /* La mesa mide siempre el alto disponible (`--ws-max`): llena la pantalla con pocas o muchas funciones. */
+  .ws-keyed { align-items: stretch; height: var(--ws-max, auto); }
   .ws-keyed .ws-stage { max-height: var(--ws-max, none); padding-bottom: 0; }
   .ws-keyed .ws-view { flex: 1 1 0; height: auto; min-height: 420px; }
   /* El panel queda pegado arriba junto al dibujo, con la misma regla: bajo la barra superior o, si es más alto que
      la ventana, por abajo. */
   .ws-keyed .ws-panel { display: flex; flex-direction: column; padding-top: 4px; position: sticky; top: min(calc(var(--topbar-h) + 2px), calc(100dvh - var(--stage-h, 0px) - 8px)); }
-  .ws-keyed .ws-keys { padding-top: 12px; }
+  .ws-keyed .ws-panel { min-height: 0; }
+  /* El teclado va justo debajo de las funciones, sin hueco; si las funciones no caben, se desplazan dentro de su
+     lista (excepción a «sin barras»: el alto de la mesa no cambia). */
+  .ws-keyed .ws-keys { padding-top: 12px; flex: none; }
+  .ws-keyed .ws-section:has(> .gi) { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
+  .ws-keyed .ws-section:has(> .gi) > :not(.gi) { flex: none; }
+  .ws-keyed .gi {
+    flex: 0 1 auto; min-height: min(88px, 100%); overflow-y: auto; overscroll-behavior: contain;
+    margin-right: -12px; padding: 2px 12px 2px 0; scrollbar-gutter: stable;
+    --gi-thumb: color-mix(in srgb, var(--text-muted) 45%, transparent);
+    scrollbar-width: auto; scrollbar-color: auto;
+  }
+  .ws-keyed .gi:hover { --gi-thumb: var(--text-muted); }
+  /* Barra fina en píldora, sin flechas. Chrome ignora ::-webkit-scrollbar si hay scrollbar-width: las propiedades
+     estándar quedan solo para Firefox. */
+  .ws-keyed .gi::-webkit-scrollbar { width: 6px; }
+  .ws-keyed .gi::-webkit-scrollbar-button { display: none; height: 0; }
+  .ws-keyed .gi::-webkit-scrollbar-track { background: transparent; }
+  .ws-keyed .gi::-webkit-scrollbar-thumb { background: var(--gi-thumb); border-radius: 999px; }
+  @supports not selector(::-webkit-scrollbar) {
+    .ws-keyed .gi { scrollbar-width: thin; scrollbar-color: var(--gi-thumb) transparent; }
+  }
   /* Filas más bajas junto al teclado fijo (letra de hasta 30 px, que sigue achicándose sola): el panel entero cabe. */
   .ws-keyed .ws-section { padding-bottom: 0; }
   .ws-keyed .gi-rows { margin-bottom: 0; }
   .ws-keyed .gi-field .mathfield { --mf-max: 30px; }
   .ws-keyed .gi-field .mf-screen { grid-template-rows: minmax(64px, auto) auto; }
   .ws-keyed .gi-field .mathfield math-field { min-height: 52px; }
+  /* Filas un 10 % más bajas (83 → 75 px): el marco ciñe la fórmula; su propio margen (0,2em) no se toca. */
+  .ws-keyed .gi-field .mf-host { padding-block: 2px; }
   /* La fila que recibe las teclas lleva el borde del módulo aunque el foco esté en el teclado. */
   .ws-keyed .mathfield.has-keypad .mf-screen { border-color: var(--mod-solid); }
 }
@@ -381,13 +434,12 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
    contenedor, esa consulta se mediría contra el teclado y no contra la página. */
 .ws-keys .keypad-dock.is-pinned { max-width: none; margin: 0; padding: 8px; animation: none; }
 /* Teclas de 44 px (la zona táctil mínima): con «Funciones» desplegado el teclado entero cabe junto a dos filas. */
-.ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-extra, .keypad-functions, .keypad-pair) { gap: 5px; --kp-gap: 5px; }
+.ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-functions) { gap: 5px; --kp-gap: 5px; }
 /* Alto de tecla: 44 px, o menos (hasta 38) si la ventana es baja (`--key-h`, Workspace). */
 .ws-keys .key-math { min-height: var(--key-h, 44px); padding-block: 0; }
-.ws-keys .keypad-pair { grid-template-rows: repeat(2, minmax(var(--key-h, 44px), auto)); }
 /* Ventanas bajas (portátil de 800 px): filas de 56 px y separaciones de 4 para que la mesa quepa bajo las pestañas. */
 @media (max-height: 820px) {
-  .ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-extra, .keypad-functions, .keypad-pair) { gap: 4px; --kp-gap: 4px; }
+  .ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-functions) { gap: 4px; --kp-gap: 4px; }
   .ws-keyed .gi-field .mf-screen { grid-template-rows: minmax(56px, auto) auto; }
   .ws-keyed .gi-field .mathfield math-field { min-height: 46px; }
   .ws-keyed .gi-field .mathfield { --mf-max: 28px; }
@@ -450,7 +502,9 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .pop-icon:disabled { opacity: 0.5; cursor: default; }
 .pop-icon-sm { width: 32px; height: 32px; border-radius: 8px; }
 /* Cerrar: × blanca sobre el rojo de corrección, el mismo en los dos temas (en oscuro --red es rosado y no se leería). */
-.tool-pop-close { border-color: #a8322e; background: #a8322e; color: #fff; }
+.tool-pop-close { position: relative; width: 34px; height: 34px; border-radius: 9px; border-color: #a8322e; background: #a8322e; color: #fff; }
+/* Del tamaño de los botones de la columna del dibujo; al tacto, la zona que se puede tocar sigue siendo de 44 px. */
+.tool-pop-close::after { content: ''; position: absolute; inset: -5px; }
 .tool-pop-close:hover, .tool-pop-close:active { border-color: #8c2925; background: #8c2925; }
 .tool-pop-close .icon { stroke-width: 2.25; }
 /* Interruptores y elecciones de icono: el relleno dice el estado. */
@@ -471,11 +525,11 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .ws-slider-line .hold { width: 40px; height: 40px; }
 .ws-slider-line input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--blue); }
 .ws-slider-line .ws-control-value { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-@media (pointer: coarse) { .pop-icon { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } .tool-pop .ws-slider-line .hold { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .pop-icon:not(.tool-pop-close) { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } .tool-pop .ws-slider-line .hold { width: 44px; height: 44px; } }
 /* Con espacio, la esquina del cajón va en fila: el cajón queda tan bajo como su contenido. */
 @container (min-width: 640px) { .tool-pop-actions { flex-direction: row; } }
 .tool-pop-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 24px; align-items: start; min-width: 0; overflow-wrap: anywhere; }
-.tool-pop-body > .gp-points, .tool-pop-body > .view-grid, .tool-pop-body > .gp-pick, .tool-pop-body > .gp-range, .tool-pop-body > .gp-note { grid-column: 1 / -1; }
+.tool-pop-body > .gp-points, .tool-pop-body > .view-grid, .tool-pop-body > .gp-pick, .tool-pop-body > .gp-range, .tool-pop-body > .gp-rule, .tool-pop-body > .gp-note { grid-column: 1 / -1; }
 .tool-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
 .tool-switch input { width: 28px; height: 28px; flex: none; accent-color: var(--blue); }
 .tool-pop .ws-control-head { font-size: 1rem; }
@@ -516,7 +570,64 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .els-eye { display: inline-grid; place-items: center; flex: none; width: var(--tool); height: var(--tool); padding: 0; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--muted); cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
 .els-eye[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
 .els .hold { flex: none; width: var(--tool); height: var(--tool); }
-.els-n { flex: none; width: 2ch; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
+/* La regla de la suma (extremo izquierdo, punto medio, extremo derecho): un segmentado del alto de los botones. */
+.gp-rule { display: flex; align-items: center; gap: 8px; }
+/* Rótulo del área: dos opciones con ícono y nombre, del mismo segmentado que la regla. */
+.els-rule.gp-read { height: auto; }
+.gp-read button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; font-size: 0.9rem; }
+.tool-pop-body > .gp-read { grid-column: 1 / -1; justify-self: start; }
+/* Área entre curvas, compacta (pedido del usuario 2026-12-05): dos filas en computador (curvas, ⇅ y regla; a, b y
+   tramos), un solo alto de control para todo (--gp-ctl: el de la columna del dibujo; al tacto, 40 px) y el aire justo
+   entre grupos. En celular las mismas piezas se reparten solas en las filas que hagan falta. */
+.tool-pop:has(> .tool-pop-body > .gp-pick) { --gp-ctl: 34px; gap: 10px 12px; padding: 10px 10px 10px 12px; }
+@media (pointer: coarse) { .tool-pop:has(> .tool-pop-body > .gp-pick) { --gp-ctl: 40px; } }
+/* Todas las piezas en un solo flujo: curvas y ⇅, la regla, los tramos y a, b. Así se llenan las filas sin huecos
+   (en celular la regla y los tramos comparten fila; en computador caben en dos filas). */
+/* Cada fila llega al mismo borde derecho (el del cuerpo, junto al ojo y la ×): las piezas crecen para cerrarla. */
+.tool-pop-body:has(> .gp-pick) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tool-pop-body > .gp-pick, .tool-pop-body > .gp-range { display: contents; }
+.gp-range .gp-pairs, .gp-range > .gp-note { order: 1; }
+.gp-range .gp-ab { order: 2; flex: 1 1 auto; display: flex; gap: 12px; min-width: min-content; }
+.tool-pop-body:has(> .gp-pick) > .gp-note { flex-basis: 100%; }
+.gp-pick .gp-curves { flex: 1 1 auto; padding-left: 0; gap: 4px; align-items: center; flex-wrap: nowrap; }
+.gp-pick .gp-dir, .gp-pick .gp-pairs-mark, .gp-range .gp-pairs-mark { width: 18px; height: var(--gp-ctl); margin: 0; }
+.gp-pick .gp-curve { flex: 1 1 auto; justify-content: center; min-height: var(--gp-ctl); height: var(--gp-ctl); min-width: var(--gp-ctl); padding: 0 9px; gap: 6px; border-radius: 9px; }
+.gp-pick .gp-curve > i { width: 12px; }
+.gp-pick .pop-icon, .tool-pop:has(> .tool-pop-body > .gp-pick) .tool-pop-actions .pop-icon { width: var(--gp-ctl); height: var(--gp-ctl); border-radius: 9px; }
+.gp-pick .pop-icon .icon { width: 20px; height: 20px; }
+/* La regla ocupa lo que le toca; con 150 px o más se lee «Izq. Med. Der.», si no, I M D (el nombre completo va en el
+   globo). */
+.gp-pick .gp-rule { flex: 1 1 150px; min-width: 0; gap: 4px; }
+.gp-pick .gp-rule .els-rule { flex: 1 1 0; min-width: 0; container-type: inline-size; }
+.gp-pick .gp-rule .els-rule button { flex: 1 1 0; padding: 0 3px; }
+.gp-pick .gp-rule .els-rule-long { display: inline; }
+.gp-pick .gp-rule .els-rule-tiny { display: none; }
+@container (max-width: 129px) {
+  .gp-pick .gp-rule .els-rule-long { display: none; }
+  .gp-pick .gp-rule .els-rule-tiny { display: inline; }
+}
+.gp-pick .els-rule { height: var(--gp-ctl); padding: 2px; border-radius: 10px; }
+.gp-pick .els-rule button { min-width: var(--gp-ctl); border-radius: 7px; }
+.gp-range .gp-limit { flex: 1 1 0; min-width: min-content; gap: 6px; }
+.gp-range .gp-handle { width: var(--gp-ctl); height: var(--gp-ctl); }
+.gp-range .gp-stepper { flex: 1 1 auto; grid-template-columns: var(--gp-ctl) minmax(6.5ch, 1fr) var(--gp-ctl); gap: 3px; }
+.gp-range .gp-stepper .btn-icon { min-width: var(--gp-ctl); width: var(--gp-ctl); min-height: var(--gp-ctl); height: var(--gp-ctl); border-radius: 9px; }
+.gp-range .gp-stepper input { min-height: var(--gp-ctl); height: var(--gp-ctl); padding: 0 4px; border-radius: 9px; }
+.gp-range .gp-pairs { flex: 1 1 auto; gap: 4px; }
+/* Los tramos son matemática: crecen en alto si llevan fracciones (nunca se salen del botón). */
+.tool-pop .gp-range .gp-pairs .btn-sm { min-height: var(--gp-ctl); height: auto; padding: 1px 10px; line-height: 1.2; border-radius: 9px; }
+.els-rule { display: inline-flex; flex: none; height: 40px; padding: 3px; gap: 2px; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); }
+.els-rule button { min-width: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: 700 0.82rem/1 var(--font); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.els-rule button:hover { color: var(--text); }
+.els-rule button[aria-checked='true'] { background: var(--mark); color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.els-rule button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.els-rule-tiny { display: none; }
+@media (max-width: 560px) {
+  .els-rule button { min-width: 36px; padding: 0 4px; font-size: 0.95rem; }
+  .els-rule-long { display: none; }
+  .els-rule-tiny { display: inline; }
+}
+.els-n { flex: none; min-width: 2ch; white-space: nowrap; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
 /* La pista: alta para el dedo y el lápiz, rellena hasta el pulgar; las rayitas marcan los topes. */
 .els-track { --thumb: 30px; position: relative; flex: 1 1 120px; min-width: 56px; height: var(--tool); display: flex; align-items: center; }
 .els-track input { width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; touch-action: none; -webkit-appearance: none; appearance: none; }
@@ -528,19 +639,58 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .els-track input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .els-tick { position: absolute; bottom: 4px; left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))); width: 2px; height: 7px; margin-left: -1px; border-radius: 1px; background: var(--muted); opacity: 0.55; pointer-events: none; }
 .els-tick.on { background: var(--blue); opacity: 1; }
-/* Suma, exacto y diferencia: símbolo y número; la palabra, en el globo. */
-.els-read { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; flex: none; }
-.els-read > div { display: flex; align-items: baseline; gap: 5px; cursor: default; }
-.els-read dt { display: inline-flex; align-self: center; color: var(--muted); font: 700 1.15rem/1 'KaTeX_Main', serif; }
+/* Suma, exacto y diferencia: cada lectura es una pila (nombre pequeño arriba; símbolo y número abajo), una forma
+   distinta del trazo de color + fórmula de la leyenda, así no se lee como otra curva. */
+.els-read { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; flex: none; }
+.els-read > div { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 6px; align-items: baseline; cursor: default; }
+.els-read dt { display: contents; }
+.els-cap { grid-column: 1 / -1; grid-row: 1; font: 600 0.75rem/1.2 var(--font); letter-spacing: 0.02em; color: var(--text-muted); white-space: nowrap; }
+.els-sym { grid-row: 2; color: var(--muted); font: 700 1.15rem/1 'KaTeX_Main', serif; }
 /* La integral del cuerpo grande de KaTeX: la de KaTeX_Main es diminuta y un icono se confunde con una «f». */
 .els-int { padding-right: 3px; font: 400 1.05rem/1 'KaTeX_Size1', 'KaTeX_Main', serif; }
-.els-read dd { margin: 0; min-width: 7ch; font-weight: 700; font-variant-numeric: tabular-nums; }
-/* En computador la lectura va dentro de la leyenda del dibujo, a la derecha de las curvas. */
-/* Todo en la misma línea base que las fórmulas (no por el centro: el exponente y la raíz agrandan su caja). */
-.ws-view .graph-legend { align-items: baseline; }
-.graph-legend .els-read { margin-left: auto; align-items: baseline; font-size: 0.95rem; }
-.graph-legend .els-read dt { align-self: baseline; }
+.els-read dd { grid-row: 2; margin: 0; min-width: 7ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* En computador la lectura va dentro de la leyenda del dibujo: a la derecha de las curvas y separada de ellas por un
+   filete, como otra columna del cuaderno. */
+/* La leyenda del dibujo en Graficar: una rejilla centrada en las dos direcciones. Las curvas, en columnas parejas que
+   se reparten solas según el ancho (2–3 en computador, 2 en el celular); la lectura, a la derecha tras un filete. */
+.ws-view .graph-legend { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; justify-items: center; gap: 6px 16px; padding: 6px 64px 4px 12px; }
+.ws-view .graph-legend:has(> .els-read) { grid-template-columns: minmax(0, 1fr) auto; }
+/* Las curvas llenan columnas de arriba abajo (`--rows`, lo elige Graph midiendo): cada columna mide lo que su fórmula
+   más ancha, el bloque va centrado y nunca pasa del 15 % del alto del dibujo. */
+.ws-view .graph-keys {
+  display: grid; width: 100%; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 1), auto);
+  grid-auto-columns: max-content; justify-content: center; align-content: center; gap: 0 22px;
+}
+.ws-view .graph-key { justify-self: start; }
+/* Es una leyenda: letra menor que la de las cuentas (16 px, exponentes ~11 px), con el trazo de color al lado. */
+html .ws-view .graph-key .katex { font-size: 16px; }
+.ws-view .graph-key { --math-min: 11px; gap: 7px; line-height: 1.45; }
+.ws-view .graph-key i { width: 16px; height: 3px; }
+/* Compacta: si aun con las menos filas pasa del 15 %, letra de 14 px y renglones más juntos. */
+html .ws-view .graph-legend.is-dense .graph-key .katex { font-size: 14px; }
+.ws-view .graph-legend.is-dense .graph-key { --math-min: 10px; line-height: 1.3; }
+.ws-view .graph-legend.is-dense .els-read { font-size: 0.82rem; }
+/* En la leyenda la lectura es una tablita angosta (símbolo · nombre · valor, un renglón cada una), para dejar a las
+   curvas el ancho de dos o tres columnas. */
+.graph-legend .els-read { display: grid; grid-template-columns: auto auto auto; gap: 0 8px; line-height: 1.25; align-items: baseline; padding-left: 16px; border-left: 1px solid var(--line); font-size: 0.9rem; }
+.graph-legend .els-read > div { display: contents; }
+.graph-legend .els-read :is(.els-sym, .els-cap, dd) { grid-row: auto; }
+.graph-legend .els-read .els-sym { grid-column: 1; justify-self: center; font-size: 1rem; }
+.graph-legend .els-read .els-cap { grid-column: 2; font-size: 0.78rem; }
+.graph-legend .els-read dd { grid-column: 3; min-width: 6ch; text-align: right; }
+/* Los nombres (Suma, Área exacta, Diferencia) solo con espacio de sobra: los símbolos Σ, ∫, Δ bastan (el nombre va en el
+   globo y para el lector de pantalla). */
+@container (max-width: 879px) {
+  .graph-legend .els-read { grid-template-columns: auto auto; }
+  .graph-legend .els-read .els-cap { display: none; }
+  .graph-legend .els-read dd { grid-column: 2; }
+}
 .graph-legend .els-read dd { font-weight: 600; }
+/* En un renglón (Graph la pone así cuando cabe): Σ Suma 160 · ∫ Área exacta 160 · Δ Diferencia 0. */
+.ws-view .graph-legend.is-flat .els-read { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; gap: 0 6px; }
+.ws-view .graph-legend.is-flat .els-read :is(.els-sym, .els-cap, dd) { grid-row: 1; grid-column: auto; }
+.ws-view .graph-legend.is-flat .els-read dd { text-align: left; }
+.ws-view .graph-legend.is-flat .els-read > div + div .els-sym { margin-left: 14px; }
 /* El globo con el nombre de un icono: uno para toda la mesa, recortado a la ventana. */
 .ws-tip { position: fixed; z-index: 60; max-width: min(260px, calc(100vw - 16px)); padding: 5px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font: 600 0.85rem/1.25 var(--font); pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
 .ws-tip[hidden] { display: none; }
@@ -550,7 +700,12 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
   /* Fila 1: los elementos a todo el ancho; fila 2: suma, exacto y diferencia; fila 3: los iconos en rejilla pareja. */
   .ws-elements, .ws-icons { flex: 1 1 100%; margin-left: 0; }
   .els { flex: 1 1 100%; }
-  .els-read { flex: 1 1 100%; justify-content: space-between; padding: 0 4px; }
+  .els-read { flex: 1 1 100%; justify-content: space-between; padding: 8px 4px 0; border-top: 1px solid var(--line); }
+  /* Leyenda en angosto: columnas más juntas y letra de 15 px (14 si es compacta), para que el dibujo conserve su alto. */
+  .ws-view .graph-legend { padding: 4px 56px 2px 8px; }
+  .ws-view .graph-keys { gap: 0 14px; }
+  html .ws-view .graph-key .katex { font-size: 15px; }
+  .ws-view .graph-key { gap: 6px; }
   .ws-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tool), 1fr)); }
   .ws-icons > .tool-divider { display: none; }
   .ws-group { display: contents; }
@@ -574,7 +729,7 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .graph svg, .ws-view .contour svg, .s3d { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .graph svg text { pointer-events: none; }
 /* La leyenda no queda bajo los botones de la esquina. */
-.ws-view .graph-legend { justify-content: flex-start; padding-right: 64px; }
+
 /* Celular en pantallas bajas: el dibujo cede sitio al teclado. */
 @media (max-height: 700px) and (max-width: 979px) { .ws-view { height: clamp(220px, 36vh, 300px); } }
 .ws-stage:fullscreen { padding: 12px; background: var(--bg); height: 100dvh; max-height: none; }
@@ -1002,7 +1157,6 @@ details.fb-statement > summary { min-height: 44px; padding: 10px 0; cursor: poin
 .cx-results { scroll-margin-top: calc(var(--topbar-h) + 8px); }
 .cx-kind { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .cx-result .katex-display, .cx-result .tex-block { font-size: 1.7rem; color: var(--blue); }
-.cx-decimal { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
 .cx-alt { display: grid; gap: 0; margin: 4px 0 12px; }
 .cx-alt > .muted { font-size: 0.9rem; }
 .cx-open { margin-top: 10px; }
@@ -1060,8 +1214,17 @@ pre.cx-py { background: #0f1720; color: #e6edf3; border-radius: var(--radius-m);
 .pc-why { margin-top: 10px; }
 .pc-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .pc-rule { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-m); padding: max(1%, 6px) 14px; background: var(--card); }
-.pc-steps { padding-left: 1.4em; }
-.pc-steps li { margin-bottom: 10px; }
+/* Los pasos de una operación van numerados en círculo (como `.line-no`): el número nunca se lee como parte de la cuenta. */
+.pc-steps { list-style: none; counter-reset: pc-step; margin: 0; padding-left: 0; }
+.pc-steps > li { counter-increment: pc-step; display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; align-items: start; margin-bottom: 10px; }
+.pc-steps > li > * { grid-column: 2; min-width: 0; }
+.pc-steps > li::before {
+  content: counter(pc-step); grid-column: 1; grid-row: 1;
+  display: grid; place-items: center; min-width: 26px; height: 26px; box-sizing: border-box; margin-top: 0.9em;
+  border: 1.5px solid var(--text-muted); border-radius: 999px; color: var(--text-muted);
+  font: 700 0.8rem/1 var(--font); font-variant-numeric: tabular-nums; user-select: none;
+}
+.pc-steps > li.is-new::before { background: var(--mod-solid); border-color: var(--mod-solid); color: var(--mod-on); }
 .pc-steps li.is-new { animation: pc-in 0.35s ease-out; }
 @keyframes pc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pc-steps li.is-new { animation: none; } }

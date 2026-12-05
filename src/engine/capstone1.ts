@@ -189,7 +189,7 @@ export const GGB_1 = [
   't: y = 3/4 x + 9/4',
   'Máx = (0, 0)',
   'Mín = (2, 4)',
-  'T = (3, 4.5)',
+  'T = (3, 9/2)',
   'SetColor(f, "#2f6bd8")',
   'SetLineThickness(f, 7)',
   'SetColor(av, "#6b7686")',

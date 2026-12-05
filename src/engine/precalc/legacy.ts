@@ -1,3 +1,4 @@
+import { eqTex } from '../util'
 /* Lo que el formato de Pre-cálculo añade a las 14 lecciones originales: módulo, idea, errores, puente y reto. */
 import type { LessonExtra } from './base'
 import { choice, expr, fracTex, fracText, num, xp } from './helpers'
@@ -124,7 +125,7 @@ export const LEGACY: Record<string, LessonExtra> = {
         { a: '\\frac{2\\pi}{3}', f: 'cos', v: -0.5 }, { a: '\\frac{5\\pi}{6}', f: 'sin', v: 0.5 }, { a: '\\frac{3\\pi}{2}', f: 'sin', v: -1 },
         { a: '\\frac{7\\pi}{6}', f: 'cos', v: -Math.sqrt(3) / 2 }, { a: '\\frac{3\\pi}{4}', f: 'cos', v: -Math.SQRT1_2 },
       ])
-      return num(`Calcula $\\${t.f}\\left(${t.a}\\right)$ . Fíjate en el cuadrante.`, t.v, 'Busca el ángulo de referencia en el primer cuadrante y luego pon el signo del cuadrante.', `$\\${t.f}\\left(${t.a}\\right)\\approx ${+t.v.toFixed(4)}$`, `${+t.v.toFixed(4)}`, 1e-3)
+      return num(`Calcula $\\${t.f}\\left(${t.a}\\right)$ . Fíjate en el cuadrante.`, t.v, 'Busca el ángulo de referencia en el primer cuadrante y luego pon el signo del cuadrante.', `$${eqTex(`\\${t.f}\\left(${t.a}\\right)`, t.v)}$`, `${+t.v.toFixed(4)}`, 1e-3)
     },
   },
   logs: {

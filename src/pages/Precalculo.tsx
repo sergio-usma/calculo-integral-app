@@ -211,7 +211,7 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
       body: (
         <>
           <p><b><Inline>{l.example.title}</Inline></b></p>
-          <ol className="pc-steps">
+          <ol className="pc-steps" role="list">
             {l.example.steps.slice(0, step + 1).map((s, i) => (
               <li key={i} className={i === step ? 'is-new' : ''}>
                 <Tex block>{s.tex}</Tex>
@@ -227,7 +227,7 @@ function LessonPage({ l, volver }: { l: Lesson; volver: string | null }) {
           {l.more?.map((m, k) => (
             <details key={k} className="pc-more">
               <summary><Inline>{`Otro ejemplo: ${m.title}`}</Inline></summary>
-              <ol className="pc-steps">
+              <ol className="pc-steps" role="list">
                 {m.steps.map((s, i) => (
                   <li key={i}>
                     <Tex block>{s.tex}</Tex>

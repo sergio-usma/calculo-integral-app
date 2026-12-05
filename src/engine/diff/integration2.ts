@@ -1,12 +1,12 @@
 /* Cálculo II guiado por datos (segunda parte): Riemann, potencias de seno y coseno, impropias, arco y trabajo. */
 import type { Draft } from '../integrals'
 import type { Ask } from '../types'
-import { add, fr, mul, val } from '../util'
+import { add, fmtRead, fr, mul, val } from '../util'
 import type { Frac } from '../util'
 import { fn } from '../util'
 import { S, draft, fit, ftex } from './common'
 import type { DiffFamily } from './common'
-import { antiDraft, curve, dec, evalP, expr, exprP, fexpr, integer, num, plot, primitive, texP } from './integration'
+import { antiDraft, curve, evalP, expr, exprP, fexpr, integer, num, plot, primitive, texP } from './integration'
 import type { P } from './integration'
 
 // ================================================================== 304 · sumas de Riemann
@@ -392,7 +392,7 @@ function arc(q: ArcSpec): Draft {
       S('Integrar y evaluar', 'Con la raíz resuelta, es una integral definida común.', q.steps.slice(2)),
     ],
     answer: `L=${q.valueTex}`,
-    verification: [`L\\approx ${dec(q.value, 4)}`],
+    verification: [`L\\approx ${fmtRead(q.value)}`],
     hints: q.hints,
     diff: { kind: 'arc', f: q.f, df: q.df, a: q.a, b: q.b, value: q.value },
     usesTrig: q.trig,
@@ -502,7 +502,7 @@ function work(q: WorkSpec): Draft {
       S('Evaluar y restar', 'Teorema Fundamental: arriba menos abajo.', q.evalRows, { tip: 'Con fuerza en newtons y distancia en metros, el trabajo queda en joules.' }),
     ],
     answer: `W=${q.valueTex}\\ \\text{J}`,
-    verification: [`W\\approx ${dec(q.value, 4)}\\ \\text{J}`],
+    verification: [`W\\approx ${fmtRead(q.value)}\\ \\text{J}`],
     hints: q.hints,
     diff: { kind: 'definite', f: q.f, F: q.F, a: q.a, b: q.b, value: q.value },
     asks: [num('W', 'Trabajo realizado', 'Calcula el trabajo $W$ en joules.', q.valueExpr, ['Escribe $W=\\int_{a}^{b}F(x)\\,dx$.', 'Halla una antiderivada de la fuerza.', 'Evalúa arriba menos abajo.'], 'Es el área bajo la curva de la fuerza.', { final: true })],

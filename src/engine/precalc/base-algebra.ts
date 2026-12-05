@@ -1,3 +1,4 @@
+import { eqTex } from '../util'
 /* Las lecciones de álgebra con que nació la sección (sus ids no cambian: hay progreso guardado). */
 import { numberOf, sameExpr } from '../quiz'
 import type { BaseLesson } from './base'
@@ -178,7 +179,7 @@ export const ALGEBRA_LESSONS: BaseLesson[] = [
         { a: '\\pi', f: 'cos', v: -1 }, { a: '\\pi', f: 'sin', v: 0 }, { a: '0', f: 'cos', v: 1 }, { a: '2\\pi', f: 'cos', v: 1 },
         { a: '\\frac{\\pi}{4}', f: 'sin', v: Math.SQRT1_2 }, { a: '\\frac{\\pi}{3}', f: 'sin', v: Math.sqrt(3) / 2 },
       ])
-      return { prompt: `Calcula $\\${t.f}\\left(${t.a}\\right)$ . Puedes escribir una raíz, una fracción o un decimal.`, expected: `${Number(t.v.toFixed(4))}`, kind: 'num', hint: 'Usa el círculo unitario: cos es la coordenada x, sen la y.', explain: `$\\${t.f}\\left(${t.a}\\right)\\approx ${Number(t.v.toFixed(4))}$`, check: num(t.v, 1e-4) }
+      return { prompt: `Calcula $\\${t.f}\\left(${t.a}\\right)$ . Puedes escribir una raíz, una fracción o un decimal.`, expected: `${Number(t.v.toFixed(4))}`, kind: 'num', hint: 'Usa el círculo unitario: cos es la coordenada x, sen la y.', explain: `$${eqTex(`\\${t.f}\\left(${t.a}\\right)`, t.v)}$`, check: num(t.v, 1e-4) }
     },
   },
   {

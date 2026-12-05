@@ -125,7 +125,7 @@ export function KeypadDock() {
 
   const pad = (
     <Suspense fallback={null}>
-      <Keypad keys={active.keys} extras={active.extras} nudge={active.nudge} label={active.label} onPress={active.press} full={active.full} />
+      <Keypad keys={active.keys} extras={active.extras} nudge={active.nudge} label={active.label} onPress={active.press} full={active.full} side={!phone && !active.pinned} />
     </Suspense>
   )
 

@@ -6,6 +6,7 @@ import { LATEX_HINT, useAgent } from '../agent/AgentContext'
 import { attemptNote } from '../agent/shown'
 import { bumpCounter } from '../app-storage'
 import { answerExpr } from '../engine/latex'
+import { exactOf, fmtRead, withApprox } from '../engine/util'
 import { diagnose, finalQuestions, lessonFor } from '../engine/practice'
 import { buildQuiz, texPreview } from '../engine/quiz'
 import type { Question } from '../engine/quiz'
@@ -514,6 +515,16 @@ function Answer({ q, label, value, disabled, onChange, onEnter, message }: { q: 
 /** La respuesta de una pregunta, siempre como fórmula. */
 function Expected({ q }: { q: Question }) {
   if (q.kind === 'choice') return <Md>{q.choices![q.correct!]}</Md>
-  const tex = q.expectedTex ?? q.expected.split(';').map((e) => texPreview(e) ?? e).join(';\\ ')
+  // Una respuesta numérica guardada con decimales (1.333333) se lee exacta y con su decimal: «\frac{4}{3}\approx 1.33».
+  const part = (e: string) => {
+    const t = e.trim()
+    if ((q.kind === 'num' || q.kind === 'nums') && /^-?\d*\.\d+$/.test(t)) {
+      const v = Number(t)
+      const ex = exactOf(v, 5e-7)
+      return ex ? withApprox(ex.tex, v) : `\\approx ${fmtRead(v)}`
+    }
+    return texPreview(e) ?? e
+  }
+  const tex = q.expectedTex ?? q.expected.split(';').map(part).join(';\\ ')
   return <Tex block>{tex}</Tex>
 }

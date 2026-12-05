@@ -1,6 +1,6 @@
 /* Cómo comprobar con la Casio fx-570ES PLUS un ejercicio de Cálculo I. Solo teclas verificadas. */
 import type { CasioKeys, Problem } from '../types'
-import { fmtNum, fn, toCasio } from '../util'
+import { fmtNum, fmtRead, fn, toCasio } from '../util'
 import { riemannPoints } from './integration2'
 
 const PREP = (trig: boolean): CasioKeys => ({
@@ -9,7 +9,8 @@ const PREP = (trig: boolean): CasioKeys => ({
   note: trig ? 'Con funciones trigonométricas la calculadora debe estar en RADIANES (aparece una R pequeña arriba).' : 'MODE 1 es el modo de cálculo normal (COMP).',
 })
 
-const num = (v: number) => fmtNum(Math.abs(v) < 1e-9 ? 0 : v, 4)
+/** Lo que muestra la pantalla, para leer: 2 decimales (`fmtRead`). Lo que se teclea va con `fmtNum` y su precisión. */
+const num = (v: number) => fmtRead(Math.abs(v) < 1e-9 ? 0 : v)
 const X = (expr: string) => toCasio(expr)
 
 /** Escribir una expresión una vez y evaluarla con CALC en varios valores. */

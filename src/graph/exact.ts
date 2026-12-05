@@ -1,8 +1,11 @@
 /* El valor exacto de un sólido de revolución con SymPy (Python en el navegador): la misma integral que se muestra. */
 import type { Revolution } from './revolution'
+import { exactOf } from '../engine/util'
 
 /** mathjs → texto que entiende sympify. */
 const q = (s: string) => JSON.stringify(s.replace(/\^/g, '**').replace(/\s+/g, ''))
+/** Un límite exacto (√2, π/2) si se reconoce; si no, el número tal cual. */
+const limitOf = (v: number) => exactOf(v)?.plain ?? String(v)
 
 export interface ExactInput {
   /** Variable de integración: la que aparece en las curvas. */
@@ -37,7 +40,7 @@ t = symbols('t', real=True)
 LOCALS = {"${variable}": t, "e": E, "pi": pi}
 hi = sympify(${q(top)}, locals=LOCALS)
 lo = sympify(${q(bottom || '0')}, locals=LOCALS)
-a, b = sympify(${JSON.stringify(String(rev.from))}), sympify(${JSON.stringify(String(rev.to))})
+a, b = sympify(${q(limitOf(rev.from))}, locals=LOCALS), sympify(${q(limitOf(rev.to))}, locals=LOCALS)
 
 integrando = simplify(${integrand})
 V = simplify(integrate(integrando, (t, a, b)))

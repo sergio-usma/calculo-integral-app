@@ -6,7 +6,7 @@
 import type { Draft } from './integrals'
 import type { Level, Step } from './types'
 import type { Frac, Rng } from './util'
-import { add, fl, fr, mul, neg, term, val } from './util'
+import { add, exactOr, fl, fr, mul, neg, readText, term, val, fmtRead } from './util'
 
 const BLUE = '#1f5fa8'
 const RED = '#c0392b'
@@ -14,7 +14,8 @@ const FILL = '#9ec5f4'
 
 const S = (title: string, why: string, lines: string[], extra?: Partial<Step>): Step => ({ title, why, lines, ...extra })
 
-const num = (v: number) => String(Math.round(v * 100) / 100)
+/** Un número en una fórmula: exacto (√3, 3/2) si se reconoce; si no, con 2 decimales. */
+const num = (v: number) => exactOr(v)
 /** Número con paréntesis si es negativo. */
 const par = (v: number) => (v < 0 ? `\\left(${v}\\right)` : `${v}`)
 const piFrac = (q: Frac) => (q.d === 1 ? `${q.n === 1 ? '' : q.n}\\pi` : `\\frac{${q.n === 1 ? '' : q.n}\\pi}{${q.d}}`)
@@ -168,14 +169,14 @@ export function semicircles(R: number, r: number, h = 0, c = 0, half = false): D
     S(
       'Sumar los tramos',
       'El volumen total es la suma de los volúmenes de cada tramo.',
-      [`V=${values.map((_, i) => `V_{${i + 1}}`).join('+')}`, `V=${values.map((v) => piFrac(v)).join('+')}`, `V=${piFrac(total)}`, `V\\approx ${value.toFixed(3)}`],
+      [`V=${values.map((_, i) => `V_{${i + 1}}`).join('+')}`, `V=${values.map((v) => piFrac(v)).join('+')}`, `V=${piFrac(total)}`, `V\\approx ${fmtRead(value)}`],
     ),
     S(
       'Comprobar con geometría',
       `Al girar, ${half ? 'cada cuarto de círculo forma media esfera' : 'cada semicírculo forma una esfera'}. La región es la diferencia entre ambos, así que el sólido es la ${half ? 'media esfera' : 'esfera'} grande **menos** la pequeña. Sirve para verificar, pero en el parcial debes justificar con integrales.`,
       [`V=${check}\\ \\checkmark`],
     ),
-    S('Respuesta final', 'Un volumen se escribe con unidades cúbicas.', [`V=${piFrac(total)}\\ \\text{unidades}^{3}\\approx ${value.toFixed(3)}`]),
+    S('Respuesta final', 'Un volumen se escribe con unidades cúbicas.', [`V=${piFrac(total)}\\ \\text{unidades}^{3}\\approx ${fmtRead(value)}`]),
   ]
 
   const m = R + 1.5
@@ -188,7 +189,7 @@ export function semicircles(R: number, r: number, h = 0, c = 0, half = false): D
     method: 'Volumen por discos y arandelas (por tramos)',
     methodWhy: 'La frontera de abajo de la región **cambia**: en unos tramos es el eje $X$ (rebanadas tipo **disco**, $\\pi R^{2}dx$) y en otro es la semicircunferencia pequeña (rebanadas tipo **arandela**, $\\pi(R^{2}-r^{2})dx$). Se integra por tramos y se suma.',
     steps,
-    answer: `V=${piFrac(total)}\\ \\text{unidades}^{3}\\approx ${value.toFixed(3)}`,
+    answer: `V=${piFrac(total)}\\ \\text{unidades}^{3}\\approx ${fmtRead(value)}`,
     verification: [`V=${check}`],
     hints: ['Eleva al cuadrado cada función: son circunferencias.', `La región cambia de forma en x = ${half ? i1 : `${i0} y x = ${i1}`}: ahí se parte la integral.`, 'Fuera del círculo pequeño usa discos ($\\pi f^{2}$); sobre él usa arandelas ($\\pi(f^{2}-g^{2})$).'],
     py: { kind: 'parcial', pieces: pieces.map((p) => [arcExpr(R, h), p.washer ? arcExpr(r, k) : '0', `${p.a}`, `${p.b}`]) },
@@ -337,7 +338,8 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
   const tableTex = `\\begin{array}{c|${'c'.repeat(xs.length)}} x & ${xs.join(' & ')} \\\\ \\hline f(x) & ${xs.map((x) => num(f(x))).join(' & ')} \\\\ G(x) & ${xs.map((x) => num(g(x))).join(' & ')} \\end{array}`
 
   const statement = `f(x)=${fT},\\quad G(x)=${gT}`
-  const cutPt = (x: number) => `(${num(x)}, ${num(f(x))})`
+  /** El rótulo de un corte en el dibujo (texto simple, no LaTeX): exacto, «(√3, 4)». */
+  const cutPt = (x: number) => `(${readText(x)}, ${readText(f(x))})`
 
   const steps: Step[] = [
     S('Entender el enunciado', 'Se piden **dos cosas** sobre la misma región: (1) su **área** y (2) el **volumen** del sólido al girarla sobre el eje $X$.', [`f(x)=${fT}`, `G(x)=${gT}`, '\\text{pide: }A\\ (\\text{unidades}^{2})\\ \\text{y}\\ V\\ (\\text{unidades}^{3})']),
@@ -351,7 +353,7 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
     S(
       'Construir la gráfica y sombrear',
       '1. Dibuja los ejes y marca los puntos de la tabla.\n\n2. Traza cada parábola con un color.\n\n3. Marca los **dos cortes**.\n\n4. Sombrea la zona encerrada entre ellas y resalta el eje X (eje de giro).',
-      [`\\text{cortes: }x=${x1T}\\approx ${num(a1)},\\quad x=${x2T}\\approx ${num(a2)}`],
+      [`\\text{cortes: }x=${x1T}\\approx ${fmtRead(a1)},\\quad x=${x2T}\\approx ${fmtRead(a2)}`],
     ),
     S('¿Quién está arriba?', 'Se prueba un punto intermedio: la función con mayor valor es el borde superior.', [`f(${num(mid)})=${num(f(mid))}`, `G(${num(mid)})=${num(g(mid))}`, `G(x)\\ge f(x)\\ \\text{en }[${x1T},${x2T}]`]),
     S(
@@ -360,7 +362,7 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
       ['dA=\\left[G(x)-f(x)\\right]dx', `A=\\int_{${x1T}}^{${x2T}}\\left[\\left(${gT}\\right)-\\left(${fT}\\right)\\right]dx`, `A=\\int_{${x1T}}^{${x2T}}\\left(${poly(hC)}\\right)dx`],
       { warn: 'Pon f entre paréntesis: el signo menos cambia todos sus términos.' },
     ),
-    S('Área: resolver la integral', 'Regla de la potencia término a término y teorema fundamental del cálculo.', [...A.lines, `A=${aTex}\\ \\text{unidades}^{2}\\approx ${areaValue.toFixed(3)}`], { vars: { A: aTex } }),
+    S('Área: resolver la integral', 'Regla de la potencia término a término y teorema fundamental del cálculo.', [...A.lines, `A=${aTex}\\ \\text{unidades}^{2}\\approx ${fmtRead(areaValue)}`], { vars: { A: aTex } }),
     S(
       'Volumen: ¿qué elemento se forma?',
       'El mismo rectángulo **no toca el eje X** en general (su borde de abajo es $f$). Al girarlo se forma una **arandela**: radio exterior $R=G(x)$ y radio interior $r=f(x)$.',
@@ -377,8 +379,8 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
       'Eleva cada polinomio al cuadrado completo (con sus dobles productos) y resta agrupando términos semejantes.',
       [`R^{2}=${poly(ints(c * c, 2 * b * c, b * b - 2 * c * m, -2 * b * m, m * m))}`, `r^{2}=${poly(ints(s * s, 0, 2 * s * p, 0, p * p))}`, `R^{2}-r^{2}=${poly(wC)}`],
     ),
-    S('Volumen: resolver la integral', 'Integra término a término, evalúa en los cortes y multiplica por $\\pi$ al final.', [...W.lines, `V=${vTex}\\ \\text{unidades}^{3}\\approx ${value.toFixed(3)}`], { vars: { V: vTex } }),
-    S('¿Tiene sentido?', 'Área y volumen deben ser positivos y menores que el rectángulo (o cilindro) que encierra la región.', [`${areaValue.toFixed(3)}<${num(a2 - a1)}\\cdot ${num(top)}`, `${value.toFixed(3)}<\\pi\\cdot ${num(top)}^{2}\\cdot ${num(a2 - a1)}`]),
+    S('Volumen: resolver la integral', 'Integra término a término, evalúa en los cortes y multiplica por $\\pi$ al final.', [...W.lines, `V=${vTex}\\ \\text{unidades}^{3}\\approx ${fmtRead(value)}`], { vars: { V: vTex } }),
+    S('¿Tiene sentido?', 'Área y volumen deben ser positivos y menores que el rectángulo (o cilindro) que encierra la región.', [`${fmtRead(areaValue)}<${num(a2 - a1)}\\cdot ${num(top)}`, `${fmtRead(value)}<\\pi\\cdot ${num(top)}^{2}\\cdot ${num(a2 - a1)}`]),
     S('Respuesta final', 'Entrega las dos respuestas con sus unidades.', [`A=${aTex}\\ \\text{unidades}^{2}`, `V=${vTex}\\ \\text{unidades}^{3}`]),
   ]
 
@@ -391,8 +393,8 @@ export function parabolas(p: number, s: number, m: number, b: number, c: number)
     method: 'Área entre curvas y volumen por arandelas',
     methodWhy: 'Los cortes de las dos parábolas dan los límites. Para el **área** se integra la altura $G-f$; para el **volumen** cada rectángulo gira formando una arandela y se integra $\\pi(G^{2}-f^{2})$.',
     steps,
-    answer: `A=${aTex}\\ \\text{u}^{2}\\approx ${areaValue.toFixed(3)},\\qquad V=${vTex}\\ \\text{u}^{3}\\approx ${value.toFixed(3)}`,
-    verification: [`A\\approx ${areaValue.toFixed(4)}`, `V\\approx ${value.toFixed(4)}`],
+    answer: `A=${aTex}\\ \\text{u}^{2}\\approx ${fmtRead(areaValue)},\\qquad V=${vTex}\\ \\text{u}^{3}\\approx ${fmtRead(value)}`,
+    verification: [`A\\approx ${fmtRead(areaValue)}`, `V\\approx ${fmtRead(value)}`],
     hints: ['Iguala $f(x)=G(x)$ para hallar los límites.', 'Área: $\\int(G-f)\\,dx$. Volumen: $\\pi\\int(G^{2}-f^{2})\\,dx$.', symmetric ? 'La figura es simétrica: integra de 0 al corte positivo y multiplica por 2.' : 'Los cortes no son simétricos: evalúa $F(b)-F(a)$ con paréntesis.'],
     py: { kind: 'parcial', pieces: [[exprOf(gC), exprOf(fC), symmetric ? `-sqrt(${(c - s) / M})` : `${a1}`, symmetric ? `sqrt(${(c - s) / M})` : `${a2}`]], area: true },
     area: {

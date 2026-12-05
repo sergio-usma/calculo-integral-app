@@ -9,7 +9,7 @@ import { FactorTree, FractionBars, NumberLine, PlaceValue, SetsDiagram } from '.
 import { LogLadder, Plane, RightTriangle, UnitCircle } from './PlaneViz'
 
 const PALETTE = ['#1f5fa8', '#c0392b', '#2c6e3f', '#8a6100']
-const fmt = (v: number) => String(Math.round(v * 1000) / 1000)
+const fmt = (v: number) => String(Math.round(v * 100) / 100)
 
 export function VisualView({ v }: { v: Visual }) {
   return (

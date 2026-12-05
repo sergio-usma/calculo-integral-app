@@ -118,3 +118,14 @@
   --red: #fca5a5;
   --fb-curva: #6f9dff; --fb-arriba: #ff7a70; --fb-lado: #45c9b4; --fb-cara: #f5c357; --fb-uno: #7d9cee; --fb-solid: #6f8fe6; --fb-element: #ffa329; --fb-radius: #e3a3e3;
 }
+
+/* Colores de las funciones en Graficar (COLORS en graph/plane.ts): diez tonos que no se confunden entre sí, con
+   contraste de trazo (≥3:1) sobre el fondo de cada tema. */
+:root {
+  --plot-1: #1f5fa8; --plot-2: #c0392b; --plot-3: #2e8b57; --plot-4: #8e44ad; --plot-5: #b86e00;
+  --plot-6: #0f8b8d; --plot-7: #c2255c; --plot-8: #5c7a00; --plot-9: #8d5524; --plot-10: #4b5563;
+}
+:root[data-theme='dark'] {
+  --plot-1: #7aa7ff; --plot-2: #ff7b72; --plot-3: #4fd08a; --plot-4: #c39bff; --plot-5: #f0a63a;
+  --plot-6: #3cc9c9; --plot-7: #ff79b0; --plot-8: #b5c934; --plot-9: #d0a27f; --plot-10: #a8b3c4;
+}
