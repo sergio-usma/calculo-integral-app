@@ -732,10 +732,9 @@ export function PlaneMode({ solid }: { solid?: SolidLink } = {}) {
     >
       <WsSection
         title="Funciones"
-        hint="Toca una fila para escribir en ella; el teclado es de todas."
         action={
           <IconButton
-            icon="fnAdd"
+            icon="plus"
             className="btn ws-add"
             label="Añadir otra función"
             onClick={() => {

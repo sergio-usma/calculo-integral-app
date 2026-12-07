@@ -185,7 +185,7 @@ export function MathField({ label, value, onChange, variable = 'x', several = fa
 
   // Pedir el teclado compartido (o, sin proveedor, dibujar uno propio como antes).
   // En computador, «Graficar» le da al teclado un sitio fijo al pie del panel: ahí se abre y ahí se queda.
-  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: home ?? slot.current, pinned: !!home, full: !!home, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
+  const request = () => ({ owner, keys, extras, nudge: forgot, press, field: root.current!, slot: home ?? slot.current, pinned: !!home, focus: () => field.current?.focus(), label: `Teclado para ${label}: muévete con las flechas` })
   handlers.current.open = () => {
     if (kp && withPad && root.current) kp.attach(request())
   }

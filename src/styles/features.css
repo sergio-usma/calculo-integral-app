@@ -179,7 +179,7 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .key-fn { background: #c0392b; border-bottom-color: #7b2118; }
 .key-expr { background: #1f5fa8; border-bottom-color: #123a68; max-width: 100%; overflow-wrap: anywhere; }
 /* Graficar: filas de entrada con un solo teclado, y los resultados como filas de la hoja. */
-.gi-rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.gi-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .gi-line { display: flex; align-items: center; gap: 8px; }
 /* El campo es una rejilla: la pantalla en la primera fila y, encima de ella, el ojo (a la izquierda, centrado) y la
    papelera (arriba a la derecha); el teclado bajo el campo, cuando lo hay, en la segunda. Así la pantalla ocupa
@@ -195,17 +195,17 @@ table.vars td { padding: 4px 6px; border-bottom: 1px dashed var(--line); }
 .gi-field .gi-remove:hover, .gi-field .gi-remove:focus-visible { color: var(--warn-line); background: var(--surface-2); }
 .gi-field.can-remove .mf-host { padding-right: 46px; }
 /* Tope de letra de las filas de Graficar (el ajuste que achica la letra hasta 20 px es de todos los campos: keypad.css). */
-.gi-field .mathfield { --mf-max: 36px; }
-@media (max-width: 479px) { .gi-field .mathfield { --mf-max: 30px; } }
-.gi-field .mathfield { max-width: none; }
+.gi-field .mathfield { --mf-max: 30px; max-width: none; }
 .gi-swatch { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid var(--swatch); background: transparent; color: var(--swatch); cursor: pointer; }
 /* El ojo, del color de la tarjeta: blanco sobre los tonos del día, oscuro sobre los claros de la noche. */
 .gi-swatch[aria-pressed='true'] { background: var(--swatch); color: var(--card); }
 .gi-static { cursor: default; background: var(--swatch); }
 .gi-hint, .gi-error { margin: 4px 0 0; font-size: 0.9rem; }
 /* Una fórmula de un renglón: la pantalla de la fila no necesita el alto de la calculadora. Una fracción la agranda. */
-.gi-field .mf-screen { grid-template-rows: minmax(72px, auto) auto; }
-.gi-field .mathfield math-field { min-height: 60px; }
+/* Medida única de todas las filas de «Graficar» (Plano, Sólido…): 64 px de pantalla, letra de hasta 30 px. */
+.gi-field .mf-screen { grid-template-rows: minmax(64px, auto) auto; }
+.gi-field .mathfield math-field { min-height: 52px; }
+.gi-field .mf-host { padding-block: 2px; }
 .gi-row { scroll-margin: calc(var(--topbar-h) + 16px) 0 calc(var(--dock-h) + 16px); }
 .gi-error { color: var(--red); font-weight: 600; }
 /* Los puntos en dos columnas (PointsList decide si caben), las asas a y b alineadas en vertical y cifras de igual ancho.
@@ -353,16 +353,21 @@ label.gp-handle { cursor: default; }
 .ws-section > .seg { display: flex; width: 100%; max-width: 100%; }
 .ws-section > .seg > .seg-b { flex: 1 1 0; min-width: 0; min-height: 44px; text-align: center; }
 .ws-section > .gs-buttons, .ws-section > .res-actions { justify-self: start; }
-.ws-section { display: grid; gap: 10px; padding: 16px 0 18px; border-top: 1px solid var(--line); min-width: 0; }
-.ws-section:first-child { padding-top: 4px; border-top: 0; }
+/* Sin filetes entre bloques: el aire (10 px arriba, 6 abajo) los separa. */
+.ws-section { display: grid; gap: 10px; padding: 10px 0 6px; min-width: 0; }
+.ws-section:first-child { padding-top: 4px; }
 .ws-section h2 { margin: 0; font-size: 1.05rem; color: var(--blue); }
 .ws-hint { margin: -4px 0 0; color: var(--muted); font-size: 0.9rem; }
 /* Cabecera con acción: título y nota juntos a la izquierda, la acción (añadir) a la derecha. */
-.ws-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.ws-head { position: relative; min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .ws-head-text { display: grid; gap: 6px; min-width: 0; }
 .ws-head-text .ws-hint { margin: 0; }
-.ws-head .ws-add { flex: none; width: 48px; height: 48px; padding: 0; color: var(--mod-text); border-color: var(--mod-solid); }
-.ws-head .ws-add svg { width: 26px; height: 26px; }
+/* Añadir: un «+» en círculo (28 px) que flota en la esquina derecha de la cabecera, centrado con el título; no suma alto al bloque.
+   La zona táctil sigue siendo de 44 px (el ::before la amplía). */
+.ws-head .ws-add { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 1; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; color: var(--mod-text); border: 2px solid var(--mod-solid); background: transparent; }
+.ws-head .ws-add::before { content: ''; position: absolute; inset: -8px; }
+.ws-head .ws-add:hover, .ws-head .ws-add:focus-visible { background: var(--mod-tint); }
+.ws-head .ws-add svg { width: 16px; height: 16px; stroke-width: 2.4; }
 .ws-control { display: grid; gap: 4px; }
 .ws-control-head { display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; }
 .ws-control-value { font-variant-numeric: tabular-nums; color: var(--blue); }
@@ -438,12 +443,7 @@ label.gp-handle { cursor: default; }
   }
   /* Filas más bajas junto al teclado fijo (letra de hasta 30 px, que sigue achicándose sola): el panel entero cabe. */
   .ws-keyed .ws-section { padding-bottom: 0; }
-  .ws-keyed .gi-rows { margin-bottom: 0; }
-  .ws-keyed .gi-field .mathfield { --mf-max: 30px; }
-  .ws-keyed .gi-field .mf-screen { grid-template-rows: minmax(64px, auto) auto; }
-  .ws-keyed .gi-field .mathfield math-field { min-height: 52px; }
   /* Filas un 10 % más bajas (83 → 75 px): el marco ciñe la fórmula; su propio margen (0,2em) no se toca. */
-  .ws-keyed .gi-field .mf-host { padding-block: 2px; }
   /* La fila que recibe las teclas lleva el borde del módulo aunque el foco esté en el teclado. */
   .ws-keyed .mathfield.has-keypad .mf-screen { border-color: var(--mod-solid); }
 }
@@ -461,10 +461,10 @@ main:has(:is(.ws-keyed, .ws-fill)) { padding-bottom: 12px; }
 /* Ventanas bajas (portátil de 800 px): filas de 56 px y separaciones de 4 para que la mesa quepa bajo las pestañas. */
 @media (max-height: 820px) {
   .ws-keys .keypad, .ws-keys :is(.keypad-main, .keypad-functions) { gap: 4px; --kp-gap: 4px; }
-  .ws-keyed .gi-field .mf-screen { grid-template-rows: minmax(56px, auto) auto; }
-  .ws-keyed .gi-field .mathfield math-field { min-height: 46px; }
-  .ws-keyed .gi-field .mathfield { --mf-max: 28px; }
-  .ws-keyed .gi-field .mf-host { padding-block: 0; }
+  .gi-field .mf-screen { grid-template-rows: minmax(56px, auto) auto; }
+  .gi-field .mathfield math-field { min-height: 46px; }
+  .gi-field .mathfield { --mf-max: 28px; }
+  .gi-field .mf-host { padding-block: 0; }
   .ws-keyed .ws-section { gap: 8px; }
   .ws-keyed .ws-keys { padding-top: 6px; }
 }
@@ -1404,6 +1404,10 @@ pre.cx-py { background: #0f1720; color: #e6edf3; border-radius: var(--radius-m);
 .gs-modes > .seg:first-child { flex: 2 1 0; }
 .gs-modes > .seg:last-child { flex: 4 1 0; }
 .gs-modes .seg-b { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; text-align: center; white-space: nowrap; font-size: 0.92rem; }
+.gs-modes > .seg.gs-axis { flex: 4 1 0; }
+.gs-modes > .gs-k { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.gs-modes > .gs-k input { width: 100%; min-width: 0; min-height: 44px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; }
+.gs-modes > .gs-k input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 /* Resultado del sólido: método, volumen y área comparten la misma columna de rótulos (los valores nacen en el mismo borde) y la integral va centrada. */
 .gs-res { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 12px; padding-block: 2px; }
 .gs-res dt { font-size: 0.9rem; }

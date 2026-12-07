@@ -367,29 +367,24 @@ export function SolidMode() {
       }
     />
   ) : undefined
-  const axisBody = (
-    <>
-      <div className="seg" role="group" aria-label="Eje de giro">
-        {AXES.map(([kind, text]) => (
-          <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} onClick={() => setAxisKind(kind)}>
-            {text}
-          </button>
-        ))}
-      </div>
-      {(axisKind === 'h' || axisKind === 'v') && (
-        <div className="gp-area">
-          <label>
+  // En la región plana el eje es una sección aparte (la región ya es y = f(x)); como en 3D, en una sola línea: los cuatro ejes y, si hace falta, k.
+  const axisPanel = (
+    <WsSection title="Eje de giro" info="Perpendicular a las franjas da discos o arandelas; paralelo, capas. Con y = k o x = k, escribe el valor de k.">
+      <div className="gs-modes">
+        <div className="seg gs-axis" role="group" aria-label="Eje de giro">
+          {AXES.map(([kind, text, short]) => (
+            <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} aria-label={`Girar sobre ${text}`} title={`Girar sobre ${text}`} onClick={() => setAxisKind(kind)}>
+              {short}
+            </button>
+          ))}
+        </div>
+        {(axisKind === 'h' || axisKind === 'v') && (
+          <label className="gs-k">
             k =
             <input value={k} onChange={(e) => setK(e.target.value)} inputMode="decimal" />
           </label>
-        </div>
-      )}
-    </>
-  )
-  // En la región plana el eje es una sección aparte; en 3D va dentro de «Región».
-  const axisPanel = (
-    <WsSection title="Eje de giro" hint="Perpendicular a las franjas da discos o arandelas; paralelo, capas.">
-      {axisBody}
+        )}
+      </div>
     </WsSection>
   )
   // «Región plana» es la pestaña Plano entera; solo añade el eje de giro y el reflejo de la región sobre él.
