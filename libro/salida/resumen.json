@@ -1,0 +1,2198 @@
+{
+ "units": [
+  {
+   "id": "portadilla",
+   "kind": "front",
+   "title": "Portadilla",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "portada",
+   "kind": "front",
+   "title": "Portada y créditos",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "dedicatoria",
+   "kind": "front",
+   "title": "Dedicatoria",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "autores",
+   "kind": "front",
+   "title": "Sobre los autores",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "prologo",
+   "kind": "front",
+   "title": "Prólogo",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "como-usar",
+   "kind": "front",
+   "title": "Cómo usar este libro",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "contenido",
+   "kind": "front",
+   "title": "Contenido",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "figuras",
+   "kind": "front",
+   "title": "Lista de figuras",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "tablas",
+   "kind": "front",
+   "title": "Lista de tablas",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "p1",
+   "kind": "part",
+   "title": "Parte I · Pre-cálculo",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "c01",
+   "kind": "chapter",
+   "title": "Lenguaje matemático",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 1,
+   "lessons": [
+    {
+     "n": "1.1",
+     "title": "Expresión, ecuación, identidad y desigualdad"
+    },
+    {
+     "n": "1.2",
+     "title": "El orden de las operaciones"
+    },
+    {
+     "n": "1.3",
+     "title": "La propiedad distributiva"
+    },
+    {
+     "n": "1.4",
+     "title": "Signos y paréntesis"
+    },
+    {
+     "n": "1.5",
+     "title": "Del español al álgebra"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Tabla 1.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 1.2",
+     "id": null
+    },
+    {
+     "label": "Figura 1.1",
+     "id": "fig-1-1"
+    },
+    {
+     "label": "Figura 1.2",
+     "id": "fig-1-2"
+    },
+    {
+     "label": "Tabla 1.3",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "kind": "chapter",
+   "title": "Conjuntos y números reales",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 2,
+   "lessons": [
+    {
+     "n": "2.1",
+     "title": "Conjuntos y su notación"
+    },
+    {
+     "n": "2.2",
+     "title": "Naturales, enteros, racionales, irracionales y reales"
+    },
+    {
+     "n": "2.3",
+     "title": "La recta numérica y el valor absoluto"
+    },
+    {
+     "n": "2.4",
+     "title": "Números reales e intervalos"
+    },
+    {
+     "n": "2.5",
+     "title": "Desigualdades y valor absoluto"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 2.1",
+     "id": "fig-2-1"
+    },
+    {
+     "label": "Figura 2.2",
+     "id": "fig-2-2"
+    },
+    {
+     "label": "Figura 2.3",
+     "id": "fig-2-3"
+    },
+    {
+     "label": "Figura 2.4",
+     "id": "fig-2-4"
+    },
+    {
+     "label": "Figura 2.5",
+     "id": "fig-2-5"
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "kind": "chapter",
+   "title": "Operaciones sin miedo",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 3,
+   "lessons": [
+    {
+     "n": "3.1",
+     "title": "Fracciones"
+    },
+    {
+     "n": "3.2",
+     "title": "Multiplicar y dividir fracciones"
+    },
+    {
+     "n": "3.3",
+     "title": "Decimales y porcentajes"
+    },
+    {
+     "n": "3.4",
+     "title": "Potencias, raíces y negativos con números"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 3.1",
+     "id": "fig-3-1"
+    },
+    {
+     "label": "Figura 3.2",
+     "id": "fig-3-2"
+    },
+    {
+     "label": "Tabla 3.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 3.2",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "kind": "chapter",
+   "title": "Números grandes y primos",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 4,
+   "lessons": [
+    {
+     "n": "4.1",
+     "title": "Valor posicional: ver los números por dentro"
+    },
+    {
+     "n": "4.2",
+     "title": "Primos y descomposición en factores"
+    },
+    {
+     "n": "4.3",
+     "title": "Máximo común divisor y mínimo común múltiplo"
+    },
+    {
+     "n": "4.4",
+     "title": "Notación científica y estimación"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 4.1",
+     "id": "fig-4-1"
+    },
+    {
+     "label": "Figura 4.2",
+     "id": "fig-4-2"
+    },
+    {
+     "label": "Figura 4.3",
+     "id": "fig-4-3"
+    },
+    {
+     "label": "Tabla 4.1",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "kind": "chapter",
+   "title": "Atajos y trucos",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 5,
+   "lessons": [
+    {
+     "n": "5.1",
+     "title": "Multiplicar rápido: por 5, 9, 11 y 25"
+    },
+    {
+     "n": "5.2",
+     "title": "Cuadrados y productos con diferencia de cuadrados"
+    },
+    {
+     "n": "5.3",
+     "title": "Reglas de divisibilidad"
+    },
+    {
+     "n": "5.4",
+     "title": "Estimar antes de calcular"
+    },
+    {
+     "n": "5.5",
+     "title": "Comprobar sin calculadora: sustituir y estimar"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Tabla 5.1",
+     "id": null
+    },
+    {
+     "label": "Figura 5.1",
+     "id": "fig-5-1"
+    },
+    {
+     "label": "Tabla 5.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 5.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 5.4",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "kind": "chapter",
+   "title": "Álgebra esencial",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 6,
+   "lessons": [
+    {
+     "n": "6.1",
+     "title": "Términos semejantes"
+    },
+    {
+     "n": "6.2",
+     "title": "Despejar una incógnita"
+    },
+    {
+     "n": "6.3",
+     "title": "Ecuaciones con paréntesis y fracciones"
+    },
+    {
+     "n": "6.4",
+     "title": "Despejar una letra en una fórmula"
+    },
+    {
+     "n": "6.5",
+     "title": "Sistemas de dos ecuaciones"
+    },
+    {
+     "n": "6.6",
+     "title": "Ecuaciones de segundo grado"
+    },
+    {
+     "n": "6.7",
+     "title": "Ecuaciones y desigualdades con valor absoluto"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Tabla 6.1",
+     "id": null
+    },
+    {
+     "label": "Figura 6.1",
+     "id": "fig-6-1"
+    },
+    {
+     "label": "Figura 6.2",
+     "id": "fig-6-2"
+    },
+    {
+     "label": "Tabla 6.2",
+     "id": null
+    },
+    {
+     "label": "Figura 6.3",
+     "id": "fig-6-3"
+    },
+    {
+     "label": "Figura 6.4",
+     "id": "fig-6-4"
+    },
+    {
+     "label": "Figura 6.5",
+     "id": "fig-6-5"
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "kind": "chapter",
+   "title": "Productos notables y factorización",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 7,
+   "lessons": [
+    {
+     "n": "7.1",
+     "title": "Productos notables"
+    },
+    {
+     "n": "7.2",
+     "title": "Factor común y diferencia de cuadrados"
+    },
+    {
+     "n": "7.3",
+     "title": "Factorizar"
+    },
+    {
+     "n": "7.4",
+     "title": "Trinomios $ax^{2}+bx+c$ con $a\\neq1$"
+    },
+    {
+     "n": "7.5",
+     "title": "Suma y diferencia de cubos"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 7.1",
+     "id": "fig-7-1"
+    },
+    {
+     "label": "Tabla 7.1",
+     "id": null
+    },
+    {
+     "label": "Figura 7.2",
+     "id": "fig-7-2"
+    },
+    {
+     "label": "Tabla 7.2",
+     "id": null
+    },
+    {
+     "label": "Figura 7.3",
+     "id": "fig-7-3"
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "kind": "chapter",
+   "title": "Fracciones algebraicas",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 8,
+   "lessons": [
+    {
+     "n": "8.1",
+     "title": "Simplificar fracciones algebraicas"
+    },
+    {
+     "n": "8.2",
+     "title": "Sumar y restar fracciones algebraicas"
+    },
+    {
+     "n": "8.3",
+     "title": "Fracciones de fracciones"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 8.1",
+     "id": "fig-8-1"
+    },
+    {
+     "label": "Figura 8.2",
+     "id": "fig-8-2"
+    },
+    {
+     "label": "Tabla 8.1",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "kind": "chapter",
+   "title": "Exponentes y radicales",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 9,
+   "lessons": [
+    {
+     "n": "9.1",
+     "title": "Potencias y raíces"
+    },
+    {
+     "n": "9.2",
+     "title": "Exponentes negativos y fraccionarios"
+    },
+    {
+     "n": "9.3",
+     "title": "Simplificar y sumar raíces"
+    },
+    {
+     "n": "9.4",
+     "title": "Racionalizar"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Tabla 9.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 9.2",
+     "id": null
+    },
+    {
+     "label": "Figura 9.1",
+     "id": "fig-9-1"
+    },
+    {
+     "label": "Tabla 9.3",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "kind": "chapter",
+   "title": "Plano cartesiano y rectas",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 10,
+   "lessons": [
+    {
+     "n": "10.1",
+     "title": "Plano cartesiano y producto cartesiano"
+    },
+    {
+     "n": "10.2",
+     "title": "Distancia y punto medio"
+    },
+    {
+     "n": "10.3",
+     "title": "Pendiente: cuánto sube por cada paso"
+    },
+    {
+     "n": "10.4",
+     "title": "La recta"
+    },
+    {
+     "n": "10.5",
+     "title": "Rectas paralelas y perpendiculares"
+    },
+    {
+     "n": "10.6",
+     "title": "Puntos de corte con los ejes y cómo graficar"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 10.1",
+     "id": "fig-10-1"
+    },
+    {
+     "label": "Figura 10.2",
+     "id": "fig-10-2"
+    },
+    {
+     "label": "Figura 10.3",
+     "id": "fig-10-3"
+    },
+    {
+     "label": "Figura 10.4",
+     "id": "fig-10-4"
+    },
+    {
+     "label": "Figura 10.5",
+     "id": "fig-10-5"
+    },
+    {
+     "label": "Figura 10.6",
+     "id": "fig-10-6"
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "kind": "chapter",
+   "title": "Funciones",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 11,
+   "lessons": [
+    {
+     "n": "11.1",
+     "title": "Qué es una función y cómo se evalúa"
+    },
+    {
+     "n": "11.2",
+     "title": "Funciones: dominio y rango"
+    },
+    {
+     "n": "11.3",
+     "title": "Composición de funciones"
+    },
+    {
+     "n": "11.4",
+     "title": "Función inversa"
+    },
+    {
+     "n": "11.5",
+     "title": "Funciones a trozos"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Tabla 11.1",
+     "id": null
+    },
+    {
+     "label": "Figura 11.1",
+     "id": "fig-11-1"
+    },
+    {
+     "label": "Figura 11.2",
+     "id": "fig-11-2"
+    },
+    {
+     "label": "Figura 11.3",
+     "id": "fig-11-3"
+    },
+    {
+     "label": "Figura 11.4",
+     "id": "fig-11-4"
+    }
+   ]
+  },
+  {
+   "id": "c12",
+   "kind": "chapter",
+   "title": "Gráficas y transformaciones",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 12,
+   "lessons": [
+    {
+     "n": "12.1",
+     "title": "La función cuadrática"
+    },
+    {
+     "n": "12.2",
+     "title": "Raíz, racional, exponencial y logaritmo"
+    },
+    {
+     "n": "12.3",
+     "title": "Mover, estirar y reflejar gráficas"
+    },
+    {
+     "n": "12.4",
+     "title": "Funciones pares e impares (simetría)"
+    },
+    {
+     "n": "12.5",
+     "title": "Dónde sube, dónde baja y los picos"
+    },
+    {
+     "n": "12.6",
+     "title": "Leer una gráfica: crece, decrece, máximos y mínimos"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 12.1",
+     "id": "fig-12-1"
+    },
+    {
+     "label": "Figura 12.2",
+     "id": "fig-12-2"
+    },
+    {
+     "label": "Figura 12.3",
+     "id": "fig-12-3"
+    },
+    {
+     "label": "Figura 12.4",
+     "id": "fig-12-4"
+    },
+    {
+     "label": "Figura 12.5",
+     "id": "fig-12-5"
+    },
+    {
+     "label": "Figura 12.6",
+     "id": "fig-12-6"
+    }
+   ]
+  },
+  {
+   "id": "c13",
+   "kind": "chapter",
+   "title": "Polinomios y racionales",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 13,
+   "lessons": [
+    {
+     "n": "13.1",
+     "title": "División de polinomios y división sintética"
+    },
+    {
+     "n": "13.2",
+     "title": "Ceros de un polinomio y teorema del factor"
+    },
+    {
+     "n": "13.3",
+     "title": "Hacia dónde se va un polinomio"
+    },
+    {
+     "n": "13.4",
+     "title": "Funciones racionales y asíntotas"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Tabla 13.1",
+     "id": null
+    },
+    {
+     "label": "Figura 13.1",
+     "id": "fig-13-1"
+    },
+    {
+     "label": "Figura 13.2",
+     "id": "fig-13-2"
+    },
+    {
+     "label": "Figura 13.3",
+     "id": "fig-13-3"
+    }
+   ]
+  },
+  {
+   "id": "c14",
+   "kind": "chapter",
+   "title": "Exponenciales y logaritmos",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 14,
+   "lessons": [
+    {
+     "n": "14.1",
+     "title": "La función exponencial y el número $e$"
+    },
+    {
+     "n": "14.2",
+     "title": "Logaritmos y e"
+    },
+    {
+     "n": "14.3",
+     "title": "Qué es un logaritmo y sus propiedades"
+    },
+    {
+     "n": "14.4",
+     "title": "Cambio de base en logaritmos"
+    },
+    {
+     "n": "14.5",
+     "title": "Ecuaciones exponenciales y logarítmicas"
+    },
+    {
+     "n": "14.6",
+     "title": "Crecimiento, decaimiento e interés compuesto"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 14.1",
+     "id": "fig-14-1"
+    },
+    {
+     "label": "Figura 14.2",
+     "id": "fig-14-2"
+    },
+    {
+     "label": "Figura 14.3",
+     "id": "fig-14-3"
+    },
+    {
+     "label": "Tabla 14.1",
+     "id": null
+    },
+    {
+     "label": "Figura 14.4",
+     "id": "fig-14-4"
+    },
+    {
+     "label": "Figura 14.5",
+     "id": "fig-14-5"
+    }
+   ]
+  },
+  {
+   "id": "c15",
+   "kind": "chapter",
+   "title": "Trigonometría",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 15,
+   "lessons": [
+    {
+     "n": "15.1",
+     "title": "Ángulos: grados y radianes"
+    },
+    {
+     "n": "15.2",
+     "title": "El triángulo rectángulo: Pitágoras, seno, coseno y tangente"
+    },
+    {
+     "n": "15.3",
+     "title": "Trigonometría básica (círculo unitario)"
+    },
+    {
+     "n": "15.4",
+     "title": "Gráficas de seno, coseno y tangente"
+    },
+    {
+     "n": "15.5",
+     "title": "Recíprocas e inversas: secante, cosecante, cotangente y arcoseno"
+    },
+    {
+     "n": "15.6",
+     "title": "Ley de senos y ley de cosenos"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 15.1",
+     "id": "fig-15-1"
+    },
+    {
+     "label": "Figura 15.2",
+     "id": "fig-15-2"
+    },
+    {
+     "label": "Figura 15.3",
+     "id": "fig-15-3"
+    },
+    {
+     "label": "Figura 15.4",
+     "id": "fig-15-4"
+    },
+    {
+     "label": "Tabla 15.1",
+     "id": null
+    },
+    {
+     "label": "Figura 15.5",
+     "id": "fig-15-5"
+    },
+    {
+     "label": "Figura 15.6",
+     "id": "fig-15-6"
+    }
+   ]
+  },
+  {
+   "id": "c16",
+   "kind": "chapter",
+   "title": "Identidades trigonométricas",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 16,
+   "lessons": [
+    {
+     "n": "16.1",
+     "title": "Identidades pitagóricas y de cociente"
+    },
+    {
+     "n": "16.2",
+     "title": "Seno y coseno de una suma"
+    },
+    {
+     "n": "16.3",
+     "title": "Ángulo doble y ángulo mitad"
+    },
+    {
+     "n": "16.4",
+     "title": "De producto a suma"
+    },
+    {
+     "n": "16.5",
+     "title": "Ecuaciones trigonométricas"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 16.1",
+     "id": "fig-16-1"
+    },
+    {
+     "label": "Figura 16.2",
+     "id": "fig-16-2"
+    },
+    {
+     "label": "Figura 16.3",
+     "id": "fig-16-3"
+    },
+    {
+     "label": "Figura 16.4",
+     "id": "fig-16-4"
+    },
+    {
+     "label": "Figura 16.5",
+     "id": "fig-16-5"
+    }
+   ]
+  },
+  {
+   "id": "c17",
+   "kind": "chapter",
+   "title": "Puente a Cálculo",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 17,
+   "lessons": [
+    {
+     "n": "17.1",
+     "title": "Acercarse a un valor: la idea de límite"
+    },
+    {
+     "n": "17.2",
+     "title": "Continuidad: dibujar sin levantar el lápiz"
+    },
+    {
+     "n": "17.3",
+     "title": "La pendiente de una curva: la idea de derivada"
+    },
+    {
+     "n": "17.4",
+     "title": "El área bajo una curva: la idea de integral"
+    },
+    {
+     "n": "17.5",
+     "title": "Los errores de álgebra que reprueban Cálculo"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 17.1",
+     "id": "fig-17-1"
+    },
+    {
+     "label": "Tabla 17.1",
+     "id": null
+    },
+    {
+     "label": "Figura 17.2",
+     "id": "fig-17-2"
+    },
+    {
+     "label": "Figura 17.3",
+     "id": "fig-17-3"
+    },
+    {
+     "label": "Tabla 17.2",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c18",
+   "kind": "chapter",
+   "title": "Ejercicios resueltos: rectas y relaciones",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 18,
+   "lessons": [
+    {
+     "n": "18.1",
+     "title": "La recta"
+    },
+    {
+     "n": "18.2",
+     "title": "La circunferencia: relación, no función"
+    },
+    {
+     "n": "18.3",
+     "title": "Producto cartesiano y función"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 18.1",
+     "id": "fig-18-1"
+    },
+    {
+     "label": "Figura 18.2",
+     "id": "fig-18-2"
+    },
+    {
+     "label": "Tabla 18.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 18.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 18.3",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c19",
+   "kind": "chapter",
+   "title": "Ejercicios resueltos: funciones cuadráticas",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 19,
+   "lessons": [
+    {
+     "n": "19.1",
+     "title": "Analizar una parábola"
+    },
+    {
+     "n": "19.2",
+     "title": "Construir la función cuadrática"
+    },
+    {
+     "n": "19.3",
+     "title": "Problemas con parábolas"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 19.1",
+     "id": "fig-19-1"
+    },
+    {
+     "label": "Figura 19.2",
+     "id": "fig-19-2"
+    },
+    {
+     "label": "Figura 19.3",
+     "id": "fig-19-3"
+    },
+    {
+     "label": "Tabla 19.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 19.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 19.3",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c20",
+   "kind": "chapter",
+   "title": "Ejercicios resueltos: otras funciones",
+   "module": "precalculo",
+   "part": 1,
+   "chapter": 20,
+   "lessons": [
+    {
+     "n": "20.1",
+     "title": "Funciones con raíz"
+    },
+    {
+     "n": "20.2",
+     "title": "Funciones racionales"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 20.1",
+     "id": "fig-20-1"
+    },
+    {
+     "label": "Figura 20.2",
+     "id": "fig-20-2"
+    },
+    {
+     "label": "Tabla 20.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 20.2",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "part",
+   "title": "Parte II · Cálculo I",
+   "module": "calculo-1",
+   "part": 2,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "c21",
+   "kind": "chapter",
+   "title": "Límites y continuidad",
+   "module": "calculo-1",
+   "part": 2,
+   "chapter": 21,
+   "lessons": [
+    {
+     "n": "21.1",
+     "title": "Límites por factorización"
+    },
+    {
+     "n": "21.2",
+     "title": "Límites con raíz: el conjugado"
+    },
+    {
+     "n": "21.3",
+     "title": "Límites al infinito"
+    },
+    {
+     "n": "21.4",
+     "title": "Continuidad de funciones a trozos"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 21.1",
+     "id": "fig-21-1"
+    },
+    {
+     "label": "Figura 21.2",
+     "id": "fig-21-2"
+    },
+    {
+     "label": "Figura 21.3",
+     "id": "fig-21-3"
+    },
+    {
+     "label": "Figura 21.4",
+     "id": "fig-21-4"
+    },
+    {
+     "label": "Tabla 21.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 21.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 21.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 21.4",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c22",
+   "kind": "chapter",
+   "title": "La derivada",
+   "module": "calculo-1",
+   "part": 2,
+   "chapter": 22,
+   "lessons": [
+    {
+     "n": "22.1",
+     "title": "Derivada por definición: polinomios"
+    },
+    {
+     "n": "22.2",
+     "title": "Derivada por definición: raíces y fracciones"
+    },
+    {
+     "n": "22.3",
+     "title": "Rectas tangente, normal y paralela"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 22.1",
+     "id": "fig-22-1"
+    },
+    {
+     "label": "Figura 22.2",
+     "id": "fig-22-2"
+    },
+    {
+     "label": "Figura 22.3",
+     "id": "fig-22-3"
+    },
+    {
+     "label": "Tabla 22.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 22.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 22.3",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c23",
+   "kind": "chapter",
+   "title": "Reglas de derivación",
+   "module": "calculo-1",
+   "part": 2,
+   "chapter": 23,
+   "lessons": [
+    {
+     "n": "23.1",
+     "title": "Regla de la potencia"
+    },
+    {
+     "n": "23.2",
+     "title": "Regla del producto y del cociente"
+    },
+    {
+     "n": "23.3",
+     "title": "Regla de la cadena"
+    },
+    {
+     "n": "23.4",
+     "title": "Derivadas trigonométricas, exponenciales y logarítmicas"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 23.1",
+     "id": "fig-23-1"
+    },
+    {
+     "label": "Figura 23.2",
+     "id": "fig-23-2"
+    },
+    {
+     "label": "Figura 23.3",
+     "id": "fig-23-3"
+    },
+    {
+     "label": "Figura 23.4",
+     "id": "fig-23-4"
+    },
+    {
+     "label": "Tabla 23.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 23.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 23.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 23.4",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c24",
+   "kind": "chapter",
+   "title": "Aplicaciones de la derivada",
+   "module": "calculo-1",
+   "part": 2,
+   "chapter": 24,
+   "lessons": [
+    {
+     "n": "24.1",
+     "title": "Extremos, concavidad e inflexión"
+    },
+    {
+     "n": "24.2",
+     "title": "Optimización"
+    },
+    {
+     "n": "24.3",
+     "title": "Derivación implícita"
+    },
+    {
+     "n": "24.4",
+     "title": "Razones relacionadas"
+    },
+    {
+     "n": "24.5",
+     "title": "Regla de L’Hôpital"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 24.1",
+     "id": "fig-24-1"
+    },
+    {
+     "label": "Figura 24.2",
+     "id": "fig-24-2"
+    },
+    {
+     "label": "Figura 24.3",
+     "id": "fig-24-3"
+    },
+    {
+     "label": "Figura 24.4",
+     "id": "fig-24-4"
+    },
+    {
+     "label": "Tabla 24.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 24.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 24.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 24.4",
+     "id": null
+    },
+    {
+     "label": "Tabla 24.5",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "kind": "part",
+   "title": "Parte III · Cálculo II",
+   "module": "calculo-2",
+   "part": 3,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "c25",
+   "kind": "chapter",
+   "title": "La integral",
+   "module": "calculo-2",
+   "part": 3,
+   "chapter": 25,
+   "lessons": [
+    {
+     "n": "25.1",
+     "title": "Antiderivadas y regla de la potencia"
+    },
+    {
+     "n": "25.2",
+     "title": "Sumas de Riemann: aproximar un área"
+    },
+    {
+     "n": "25.3",
+     "title": "Integral definida y Teorema Fundamental"
+    },
+    {
+     "n": "25.4",
+     "title": "Derivar una integral con límite variable"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 25.1",
+     "id": "fig-25-1"
+    },
+    {
+     "label": "Figura 25.2",
+     "id": "fig-25-2"
+    },
+    {
+     "label": "Figura 25.3",
+     "id": "fig-25-3"
+    },
+    {
+     "label": "Figura 25.4",
+     "id": "fig-25-4"
+    },
+    {
+     "label": "Tabla 25.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 25.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 25.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 25.4",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c26",
+   "kind": "chapter",
+   "title": "Técnicas de integración",
+   "module": "calculo-2",
+   "part": 3,
+   "chapter": 26,
+   "lessons": [
+    {
+     "n": "26.1",
+     "title": "Sustitución (cambio de variable) con una potencia"
+    },
+    {
+     "n": "26.2",
+     "title": "Sustitución con raíz"
+    },
+    {
+     "n": "26.3",
+     "title": "Sustitución con exponencial"
+    },
+    {
+     "n": "26.4",
+     "title": "Integración por partes"
+    },
+    {
+     "n": "26.5",
+     "title": "Sustitución trigonométrica"
+    },
+    {
+     "n": "26.6",
+     "title": "Fracciones parciales"
+    },
+    {
+     "n": "26.7",
+     "title": "Potencias de seno y coseno"
+    },
+    {
+     "n": "26.8",
+     "title": "Integrales impropias"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 26.1",
+     "id": "fig-26-1"
+    },
+    {
+     "label": "Figura 26.2",
+     "id": "fig-26-2"
+    },
+    {
+     "label": "Tabla 26.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.4",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.5",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.6",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.7",
+     "id": null
+    },
+    {
+     "label": "Tabla 26.8",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c27",
+   "kind": "chapter",
+   "title": "Aplicaciones de la integral",
+   "module": "calculo-2",
+   "part": 3,
+   "chapter": 27,
+   "lessons": [
+    {
+     "n": "27.1",
+     "title": "Área entre rectas y parábolas"
+    },
+    {
+     "n": "27.2",
+     "title": "Área entre curvas: polinomios y exponenciales"
+    },
+    {
+     "n": "27.3",
+     "title": "Área entre curvas trigonométricas"
+    },
+    {
+     "n": "27.4",
+     "title": "Volumen por discos"
+    },
+    {
+     "n": "27.5",
+     "title": "Volumen por arandelas"
+    },
+    {
+     "n": "27.6",
+     "title": "Longitud de una curva"
+    },
+    {
+     "n": "27.7",
+     "title": "Trabajo de una fuerza variable"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 27.1",
+     "id": "fig-27-1"
+    },
+    {
+     "label": "Figura 27.2",
+     "id": "fig-27-2"
+    },
+    {
+     "label": "Figura 27.3",
+     "id": "fig-27-3"
+    },
+    {
+     "label": "Figura 27.4",
+     "id": "fig-27-4"
+    },
+    {
+     "label": "Figura 27.5",
+     "id": "fig-27-5"
+    },
+    {
+     "label": "Figura 27.6",
+     "id": "fig-27-6"
+    },
+    {
+     "label": "Figura 27.7",
+     "id": "fig-27-7"
+    },
+    {
+     "label": "Tabla 27.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 27.2",
+     "id": null
+    },
+    {
+     "label": "Tabla 27.3",
+     "id": null
+    },
+    {
+     "label": "Tabla 27.4",
+     "id": null
+    },
+    {
+     "label": "Tabla 27.5",
+     "id": null
+    },
+    {
+     "label": "Tabla 27.6",
+     "id": null
+    },
+    {
+     "label": "Tabla 27.7",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "c28",
+   "kind": "chapter",
+   "title": "Preparación del parcial",
+   "module": "calculo-2",
+   "part": 3,
+   "chapter": 28,
+   "lessons": [
+    {
+     "n": "28.1",
+     "title": "Volumen por tramos con semicircunferencias"
+    },
+    {
+     "n": "28.2",
+     "title": "Área y volumen entre parábolas"
+    }
+   ],
+   "captions": [
+    {
+     "label": "Figura 28.1",
+     "id": "fig-28-1"
+    },
+    {
+     "label": "Figura 28.2",
+     "id": "fig-28-2"
+    },
+    {
+     "label": "Tabla 28.1",
+     "id": null
+    },
+    {
+     "label": "Tabla 28.2",
+     "id": null
+    }
+   ]
+  },
+  {
+   "id": "formulario",
+   "kind": "back",
+   "title": "Formulario",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "glosario",
+   "kind": "back",
+   "title": "Glosario",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "bibliografia",
+   "kind": "back",
+   "title": "Bibliografía",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  },
+  {
+   "id": "indice",
+   "kind": "back",
+   "title": "Índice alfabético",
+   "module": null,
+   "part": null,
+   "chapter": null,
+   "lessons": [],
+   "captions": []
+  }
+ ],
+ "terms": [
+  {
+   "id": "a-trozos",
+   "term": "Función a trozos"
+  },
+  {
+   "id": "agrupacion",
+   "term": "Factorizar por agrupación"
+  },
+  {
+   "id": "amplitud",
+   "term": "Amplitud"
+  },
+  {
+   "id": "angulo",
+   "term": "Ángulo"
+  },
+  {
+   "id": "angulo-doble",
+   "term": "Ángulo doble"
+  },
+  {
+   "id": "arcoseno",
+   "term": "Arcoseno"
+  },
+  {
+   "id": "asintota",
+   "term": "Asíntota"
+  },
+  {
+   "id": "base",
+   "term": "Base"
+  },
+  {
+   "id": "binomio",
+   "term": "Binomio"
+  },
+  {
+   "id": "cambio-de-base",
+   "term": "Cambio de base"
+  },
+  {
+   "id": "cateto",
+   "term": "Cateto"
+  },
+  {
+   "id": "cero",
+   "term": "Cero (o raíz) de una función"
+  },
+  {
+   "id": "circulo-unitario",
+   "term": "Círculo unitario"
+  },
+  {
+   "id": "cociente",
+   "term": "Cociente"
+  },
+  {
+   "id": "coeficiente",
+   "term": "Coeficiente"
+  },
+  {
+   "id": "composicion",
+   "term": "Composición"
+  },
+  {
+   "id": "compuesto",
+   "term": "Número compuesto"
+  },
+  {
+   "id": "conjugado",
+   "term": "Conjugado"
+  },
+  {
+   "id": "conjunto",
+   "term": "Conjunto"
+  },
+  {
+   "id": "constante",
+   "term": "Constante"
+  },
+  {
+   "id": "continuidad",
+   "term": "Continuidad"
+  },
+  {
+   "id": "cosecante",
+   "term": "Cosecante"
+  },
+  {
+   "id": "coseno",
+   "term": "Coseno"
+  },
+  {
+   "id": "creciente",
+   "term": "Creciente / decreciente"
+  },
+  {
+   "id": "cuadrante",
+   "term": "Cuadrante"
+  },
+  {
+   "id": "cuadratica",
+   "term": "Ecuación cuadrática"
+  },
+  {
+   "id": "cubos",
+   "term": "Suma y diferencia de cubos"
+  },
+  {
+   "id": "decimal",
+   "term": "Número decimal"
+  },
+  {
+   "id": "denominador",
+   "term": "Denominador"
+  },
+  {
+   "id": "derivada",
+   "term": "Derivada"
+  },
+  {
+   "id": "desigualdad",
+   "term": "Desigualdad"
+  },
+  {
+   "id": "despejar",
+   "term": "Despejar"
+  },
+  {
+   "id": "diferencia-cuadrados",
+   "term": "Diferencia de cuadrados"
+  },
+  {
+   "id": "discriminante",
+   "term": "Discriminante"
+  },
+  {
+   "id": "distancia",
+   "term": "Distancia entre puntos"
+  },
+  {
+   "id": "distributiva",
+   "term": "Propiedad distributiva"
+  },
+  {
+   "id": "dominio",
+   "term": "Dominio"
+  },
+  {
+   "id": "e",
+   "term": "Número e"
+  },
+  {
+   "id": "ecuacion",
+   "term": "Ecuación"
+  },
+  {
+   "id": "enteros",
+   "term": "Números enteros"
+  },
+  {
+   "id": "exponencial",
+   "term": "Función exponencial"
+  },
+  {
+   "id": "exponente",
+   "term": "Exponente"
+  },
+  {
+   "id": "expresion",
+   "term": "Expresión"
+  },
+  {
+   "id": "factor",
+   "term": "Factor"
+  },
+  {
+   "id": "factor-comun",
+   "term": "Factor común"
+  },
+  {
+   "id": "factorizar",
+   "term": "Factorizar"
+  },
+  {
+   "id": "fraccion",
+   "term": "Fracción"
+  },
+  {
+   "id": "fraccion-algebraica",
+   "term": "Fracción algebraica"
+  },
+  {
+   "id": "funcion",
+   "term": "Función"
+  },
+  {
+   "id": "hipotenusa",
+   "term": "Hipotenusa"
+  },
+  {
+   "id": "identidad",
+   "term": "Identidad"
+  },
+  {
+   "id": "imagen",
+   "term": "Imagen"
+  },
+  {
+   "id": "impar",
+   "term": "Función impar"
+  },
+  {
+   "id": "incognita",
+   "term": "Incógnita"
+  },
+  {
+   "id": "indeterminado",
+   "term": "Forma indeterminada"
+  },
+  {
+   "id": "infinito",
+   "term": "Infinito"
+  },
+  {
+   "id": "integral",
+   "term": "Integral"
+  },
+  {
+   "id": "intercepto",
+   "term": "Intercepto (punto de corte)"
+  },
+  {
+   "id": "interseccion",
+   "term": "Intersección"
+  },
+  {
+   "id": "intervalo",
+   "term": "Intervalo"
+  },
+  {
+   "id": "inversa",
+   "term": "Función inversa"
+  },
+  {
+   "id": "irracionales",
+   "term": "Números irracionales"
+  },
+  {
+   "id": "jerarquia",
+   "term": "Jerarquía de operaciones"
+  },
+  {
+   "id": "ley-cosenos",
+   "term": "Ley de cosenos"
+  },
+  {
+   "id": "ley-senos",
+   "term": "Ley de senos"
+  },
+  {
+   "id": "limite",
+   "term": "Límite"
+  },
+  {
+   "id": "ln",
+   "term": "Logaritmo natural"
+  },
+  {
+   "id": "logaritmo",
+   "term": "Logaritmo"
+  },
+  {
+   "id": "maximo",
+   "term": "Máximo"
+  },
+  {
+   "id": "mcd",
+   "term": "Máximo común divisor"
+  },
+  {
+   "id": "mcm",
+   "term": "Mínimo común múltiplo"
+  },
+  {
+   "id": "minimo",
+   "term": "Mínimo"
+  },
+  {
+   "id": "naturales",
+   "term": "Números naturales"
+  },
+  {
+   "id": "notacion-cientifica",
+   "term": "Notación científica"
+  },
+  {
+   "id": "par",
+   "term": "Función par"
+  },
+  {
+   "id": "parabola",
+   "term": "Parábola"
+  },
+  {
+   "id": "paralelas",
+   "term": "Rectas paralelas"
+  },
+  {
+   "id": "parentesis",
+   "term": "Paréntesis"
+  },
+  {
+   "id": "pareja-ordenada",
+   "term": "Pareja ordenada"
+  },
+  {
+   "id": "pendiente",
+   "term": "Pendiente"
+  },
+  {
+   "id": "periodo",
+   "term": "Periodo"
+  },
+  {
+   "id": "perpendiculares",
+   "term": "Rectas perpendiculares"
+  },
+  {
+   "id": "pertenece",
+   "term": "Pertenece"
+  },
+  {
+   "id": "pitagoras",
+   "term": "Teorema de Pitágoras"
+  },
+  {
+   "id": "plano-cartesiano",
+   "term": "Plano cartesiano"
+  },
+  {
+   "id": "porcentaje",
+   "term": "Porcentaje"
+  },
+  {
+   "id": "potencia",
+   "term": "Potencia"
+  },
+  {
+   "id": "primo",
+   "term": "Número primo"
+  },
+  {
+   "id": "producto-cartesiano",
+   "term": "Producto cartesiano"
+  },
+  {
+   "id": "productos-notables",
+   "term": "Productos notables"
+  },
+  {
+   "id": "punto-medio",
+   "term": "Punto medio"
+  },
+  {
+   "id": "racional",
+   "term": "Función racional"
+  },
+  {
+   "id": "racionales",
+   "term": "Números racionales"
+  },
+  {
+   "id": "racionalizar",
+   "term": "Racionalizar"
+  },
+  {
+   "id": "radian",
+   "term": "Radián"
+  },
+  {
+   "id": "radical",
+   "term": "Radical"
+  },
+  {
+   "id": "raiz",
+   "term": "Raíz"
+  },
+  {
+   "id": "rango",
+   "term": "Rango (recorrido)"
+  },
+  {
+   "id": "reales",
+   "term": "Números reales"
+  },
+  {
+   "id": "reciproco",
+   "term": "Recíproco"
+  },
+  {
+   "id": "recta",
+   "term": "Recta"
+  },
+  {
+   "id": "recta-numerica",
+   "term": "Recta numérica"
+  },
+  {
+   "id": "residuo",
+   "term": "Residuo"
+  },
+  {
+   "id": "riemann",
+   "term": "Suma de Riemann"
+  },
+  {
+   "id": "secante",
+   "term": "Secante (función)"
+  },
+  {
+   "id": "secante-recta",
+   "term": "Recta secante"
+  },
+  {
+   "id": "semejantes",
+   "term": "Términos semejantes"
+  },
+  {
+   "id": "seno",
+   "term": "Seno"
+  },
+  {
+   "id": "signo",
+   "term": "Ley de los signos"
+  },
+  {
+   "id": "simetria",
+   "term": "Simetría"
+  },
+  {
+   "id": "sistema",
+   "term": "Sistema de ecuaciones"
+  },
+  {
+   "id": "subconjunto",
+   "term": "Subconjunto"
+  },
+  {
+   "id": "tangente",
+   "term": "Tangente (función)"
+  },
+  {
+   "id": "tangente-recta",
+   "term": "Recta tangente"
+  },
+  {
+   "id": "transformacion",
+   "term": "Transformación"
+  },
+  {
+   "id": "trinomio",
+   "term": "Trinomio"
+  },
+  {
+   "id": "union",
+   "term": "Unión"
+  },
+  {
+   "id": "vacio",
+   "term": "Conjunto vacío"
+  },
+  {
+   "id": "valor-absoluto",
+   "term": "Valor absoluto"
+  },
+  {
+   "id": "valor-posicional",
+   "term": "Valor posicional"
+  },
+  {
+   "id": "divisibilidad",
+   "term": "Divisibilidad"
+  },
+  {
+   "id": "estimacion",
+   "term": "Estimación"
+  },
+  {
+   "id": "grado",
+   "term": "Grado de un polinomio"
+  },
+  {
+   "id": "interes-compuesto",
+   "term": "Interés compuesto"
+  },
+  {
+   "id": "variable",
+   "term": "Variable"
+  },
+  {
+   "id": "vertice",
+   "term": "Vértice"
+  }
+ ]
+}

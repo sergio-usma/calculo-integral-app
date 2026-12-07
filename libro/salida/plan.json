@@ -1,0 +1,1325 @@
+{
+ "out": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\calculo-desde-cero-interior.pdf",
+ "overlay": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\capa-folios.pdf",
+ "units": [
+  {
+   "id": "portadilla",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\portadilla.pdf",
+   "pad": 1,
+   "first": 1,
+   "pages": 1,
+   "toc": []
+  },
+  {
+   "id": "portada",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\portada.pdf",
+   "pad": 0,
+   "first": 3,
+   "pages": 2,
+   "toc": []
+  },
+  {
+   "id": "dedicatoria",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\dedicatoria.pdf",
+   "pad": 1,
+   "first": 5,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Dedicatoria",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "autores",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\autores.pdf",
+   "pad": 1,
+   "first": 7,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Sobre los autores",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "prologo",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\prologo.pdf",
+   "pad": 1,
+   "first": 9,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Prólogo",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "como-usar",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\como-usar.pdf",
+   "pad": 1,
+   "first": 11,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Cómo usar este libro",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "contenido",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\contenido.pdf",
+   "pad": 1,
+   "first": 13,
+   "pages": 5,
+   "toc": [
+    [
+     1,
+     "Contenido",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "figuras",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\figuras.pdf",
+   "pad": 0,
+   "first": 19,
+   "pages": 4,
+   "toc": [
+    [
+     1,
+     "Lista de figuras",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "tablas",
+   "kind": "front",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\tablas.pdf",
+   "pad": 1,
+   "first": 23,
+   "pages": 3,
+   "toc": [
+    [
+     1,
+     "Lista de tablas",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "part",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\p1.pdf",
+   "pad": 1,
+   "first": 27,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Parte I · Pre-cálculo",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "c01",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c01.pdf",
+   "pad": 0,
+   "first": 29,
+   "pages": 14,
+   "toc": [
+    [
+     2,
+     "1. Lenguaje matemático",
+     0
+    ],
+    [
+     3,
+     "1.1 Expresión, ecuación, identidad y desigualdad",
+     2
+    ],
+    [
+     3,
+     "1.2 El orden de las operaciones",
+     4
+    ],
+    [
+     3,
+     "1.3 La propiedad distributiva",
+     6
+    ],
+    [
+     3,
+     "1.4 Signos y paréntesis",
+     8
+    ],
+    [
+     3,
+     "1.5 Del español al álgebra",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c02",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c02.pdf",
+   "pad": 0,
+   "first": 43,
+   "pages": 14,
+   "toc": [
+    [
+     2,
+     "2. Conjuntos y números reales",
+     0
+    ],
+    [
+     3,
+     "2.1 Conjuntos y su notación",
+     2
+    ],
+    [
+     3,
+     "2.2 Naturales, enteros, racionales, irracionales y reales",
+     4
+    ],
+    [
+     3,
+     "2.3 La recta numérica y el valor absoluto",
+     6
+    ],
+    [
+     3,
+     "2.4 Números reales e intervalos",
+     8
+    ],
+    [
+     3,
+     "2.5 Desigualdades y valor absoluto",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c03",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c03.pdf",
+   "pad": 0,
+   "first": 57,
+   "pages": 12,
+   "toc": [
+    [
+     2,
+     "3. Operaciones sin miedo",
+     0
+    ],
+    [
+     3,
+     "3.1 Fracciones",
+     2
+    ],
+    [
+     3,
+     "3.2 Multiplicar y dividir fracciones",
+     5
+    ],
+    [
+     3,
+     "3.3 Decimales y porcentajes",
+     7
+    ],
+    [
+     3,
+     "3.4 Potencias, raíces y negativos con números",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "c04",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c04.pdf",
+   "pad": 0,
+   "first": 69,
+   "pages": 12,
+   "toc": [
+    [
+     2,
+     "4. Números grandes y primos",
+     0
+    ],
+    [
+     3,
+     "4.1 Valor posicional: ver los números por dentro",
+     2
+    ],
+    [
+     3,
+     "4.2 Primos y descomposición en factores",
+     4
+    ],
+    [
+     3,
+     "4.3 Máximo común divisor y mínimo común múltiplo",
+     6
+    ],
+    [
+     3,
+     "4.4 Notación científica y estimación",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "c05",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c05.pdf",
+   "pad": 0,
+   "first": 81,
+   "pages": 14,
+   "toc": [
+    [
+     2,
+     "5. Atajos y trucos",
+     0
+    ],
+    [
+     3,
+     "5.1 Multiplicar rápido: por 5, 9, 11 y 25",
+     2
+    ],
+    [
+     3,
+     "5.2 Cuadrados y productos con diferencia de cuadrados",
+     4
+    ],
+    [
+     3,
+     "5.3 Reglas de divisibilidad",
+     6
+    ],
+    [
+     3,
+     "5.4 Estimar antes de calcular",
+     8
+    ],
+    [
+     3,
+     "5.5 Comprobar sin calculadora: sustituir y estimar",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c06",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c06.pdf",
+   "pad": 1,
+   "first": 95,
+   "pages": 19,
+   "toc": [
+    [
+     2,
+     "6. Álgebra esencial",
+     0
+    ],
+    [
+     3,
+     "6.1 Términos semejantes",
+     2
+    ],
+    [
+     3,
+     "6.2 Despejar una incógnita",
+     4
+    ],
+    [
+     3,
+     "6.3 Ecuaciones con paréntesis y fracciones",
+     6
+    ],
+    [
+     3,
+     "6.4 Despejar una letra en una fórmula",
+     8
+    ],
+    [
+     3,
+     "6.5 Sistemas de dos ecuaciones",
+     10
+    ],
+    [
+     3,
+     "6.6 Ecuaciones de segundo grado",
+     13
+    ],
+    [
+     3,
+     "6.7 Ecuaciones y desigualdades con valor absoluto",
+     15
+    ]
+   ]
+  },
+  {
+   "id": "c07",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c07.pdf",
+   "pad": 1,
+   "first": 115,
+   "pages": 15,
+   "toc": [
+    [
+     2,
+     "7. Productos notables y factorización",
+     0
+    ],
+    [
+     3,
+     "7.1 Productos notables",
+     2
+    ],
+    [
+     3,
+     "7.2 Factor común y diferencia de cuadrados",
+     4
+    ],
+    [
+     3,
+     "7.3 Factorizar",
+     6
+    ],
+    [
+     3,
+     "7.4 Trinomios ax^{2}+bx+c con a\\neq1",
+     9
+    ],
+    [
+     3,
+     "7.5 Suma y diferencia de cubos",
+     11
+    ]
+   ]
+  },
+  {
+   "id": "c08",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c08.pdf",
+   "pad": 1,
+   "first": 131,
+   "pages": 9,
+   "toc": [
+    [
+     2,
+     "8. Fracciones algebraicas",
+     0
+    ],
+    [
+     3,
+     "8.1 Simplificar fracciones algebraicas",
+     2
+    ],
+    [
+     3,
+     "8.2 Sumar y restar fracciones algebraicas",
+     4
+    ],
+    [
+     3,
+     "8.3 Fracciones de fracciones",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "c09",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c09.pdf",
+   "pad": 1,
+   "first": 141,
+   "pages": 11,
+   "toc": [
+    [
+     2,
+     "9. Exponentes y radicales",
+     0
+    ],
+    [
+     3,
+     "9.1 Potencias y raíces",
+     2
+    ],
+    [
+     3,
+     "9.2 Exponentes negativos y fraccionarios",
+     4
+    ],
+    [
+     3,
+     "9.3 Simplificar y sumar raíces",
+     6
+    ],
+    [
+     3,
+     "9.4 Racionalizar",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "c10",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c10.pdf",
+   "pad": 1,
+   "first": 153,
+   "pages": 17,
+   "toc": [
+    [
+     2,
+     "10. Plano cartesiano y rectas",
+     0
+    ],
+    [
+     3,
+     "10.1 Plano cartesiano y producto cartesiano",
+     2
+    ],
+    [
+     3,
+     "10.2 Distancia y punto medio",
+     4
+    ],
+    [
+     3,
+     "10.3 Pendiente: cuánto sube por cada paso",
+     6
+    ],
+    [
+     3,
+     "10.4 La recta",
+     8
+    ],
+    [
+     3,
+     "10.5 Rectas paralelas y perpendiculares",
+     10
+    ],
+    [
+     3,
+     "10.6 Puntos de corte con los ejes y cómo graficar",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "c11",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c11.pdf",
+   "pad": 0,
+   "first": 171,
+   "pages": 14,
+   "toc": [
+    [
+     2,
+     "11. Funciones",
+     0
+    ],
+    [
+     3,
+     "11.1 Qué es una función y cómo se evalúa",
+     2
+    ],
+    [
+     3,
+     "11.2 Funciones: dominio y rango",
+     4
+    ],
+    [
+     3,
+     "11.3 Composición de funciones",
+     6
+    ],
+    [
+     3,
+     "11.4 Función inversa",
+     8
+    ],
+    [
+     3,
+     "11.5 Funciones a trozos",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c12",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c12.pdf",
+   "pad": 1,
+   "first": 185,
+   "pages": 17,
+   "toc": [
+    [
+     2,
+     "12. Gráficas y transformaciones",
+     0
+    ],
+    [
+     3,
+     "12.1 La función cuadrática",
+     2
+    ],
+    [
+     3,
+     "12.2 Raíz, racional, exponencial y logaritmo",
+     4
+    ],
+    [
+     3,
+     "12.3 Mover, estirar y reflejar gráficas",
+     6
+    ],
+    [
+     3,
+     "12.4 Funciones pares e impares (simetría)",
+     9
+    ],
+    [
+     3,
+     "12.5 Dónde sube, dónde baja y los picos",
+     11
+    ],
+    [
+     3,
+     "12.6 Leer una gráfica: crece, decrece, máximos y mínimos",
+     13
+    ]
+   ]
+  },
+  {
+   "id": "c13",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c13.pdf",
+   "pad": 1,
+   "first": 203,
+   "pages": 11,
+   "toc": [
+    [
+     2,
+     "13. Polinomios y racionales",
+     0
+    ],
+    [
+     3,
+     "13.1 División de polinomios y división sintética",
+     2
+    ],
+    [
+     3,
+     "13.2 Ceros de un polinomio y teorema del factor",
+     4
+    ],
+    [
+     3,
+     "13.3 Hacia dónde se va un polinomio",
+     6
+    ],
+    [
+     3,
+     "13.4 Funciones racionales y asíntotas",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "c14",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c14.pdf",
+   "pad": 0,
+   "first": 215,
+   "pages": 16,
+   "toc": [
+    [
+     2,
+     "14. Exponenciales y logaritmos",
+     0
+    ],
+    [
+     3,
+     "14.1 La función exponencial y el número e",
+     2
+    ],
+    [
+     3,
+     "14.2 Logaritmos y e",
+     4
+    ],
+    [
+     3,
+     "14.3 Qué es un logaritmo y sus propiedades",
+     6
+    ],
+    [
+     3,
+     "14.4 Cambio de base en logaritmos",
+     8
+    ],
+    [
+     3,
+     "14.5 Ecuaciones exponenciales y logarítmicas",
+     10
+    ],
+    [
+     3,
+     "14.6 Crecimiento, decaimiento e interés compuesto",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "c15",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c15.pdf",
+   "pad": 0,
+   "first": 231,
+   "pages": 18,
+   "toc": [
+    [
+     2,
+     "15. Trigonometría",
+     0
+    ],
+    [
+     3,
+     "15.1 Ángulos: grados y radianes",
+     2
+    ],
+    [
+     3,
+     "15.2 El triángulo rectángulo: Pitágoras, seno, coseno y tangente",
+     4
+    ],
+    [
+     3,
+     "15.3 Trigonometría básica (círculo unitario)",
+     6
+    ],
+    [
+     3,
+     "15.4 Gráficas de seno, coseno y tangente",
+     8
+    ],
+    [
+     3,
+     "15.5 Recíprocas e inversas: secante, cosecante, cotangente y arcoseno",
+     10
+    ],
+    [
+     3,
+     "15.6 Ley de senos y ley de cosenos",
+     13
+    ]
+   ]
+  },
+  {
+   "id": "c16",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c16.pdf",
+   "pad": 0,
+   "first": 249,
+   "pages": 14,
+   "toc": [
+    [
+     2,
+     "16. Identidades trigonométricas",
+     0
+    ],
+    [
+     3,
+     "16.1 Identidades pitagóricas y de cociente",
+     2
+    ],
+    [
+     3,
+     "16.2 Seno y coseno de una suma",
+     4
+    ],
+    [
+     3,
+     "16.3 Ángulo doble y ángulo mitad",
+     6
+    ],
+    [
+     3,
+     "16.4 De producto a suma",
+     8
+    ],
+    [
+     3,
+     "16.5 Ecuaciones trigonométricas",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c17",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c17.pdf",
+   "pad": 0,
+   "first": 263,
+   "pages": 14,
+   "toc": [
+    [
+     2,
+     "17. Puente a Cálculo",
+     0
+    ],
+    [
+     3,
+     "17.1 Acercarse a un valor: la idea de límite",
+     2
+    ],
+    [
+     3,
+     "17.2 Continuidad: dibujar sin levantar el lápiz",
+     4
+    ],
+    [
+     3,
+     "17.3 La pendiente de una curva: la idea de derivada",
+     6
+    ],
+    [
+     3,
+     "17.4 El área bajo una curva: la idea de integral",
+     8
+    ],
+    [
+     3,
+     "17.5 Los errores de álgebra que reprueban Cálculo",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c18",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c18.pdf",
+   "pad": 1,
+   "first": 277,
+   "pages": 11,
+   "toc": [
+    [
+     2,
+     "18. Ejercicios resueltos: rectas y relaciones",
+     0
+    ],
+    [
+     3,
+     "18.1 La recta",
+     2
+    ],
+    [
+     3,
+     "18.2 La circunferencia: relación, no función",
+     5
+    ],
+    [
+     3,
+     "18.3 Producto cartesiano y función",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "c19",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c19.pdf",
+   "pad": 0,
+   "first": 289,
+   "pages": 12,
+   "toc": [
+    [
+     2,
+     "19. Ejercicios resueltos: funciones cuadráticas",
+     0
+    ],
+    [
+     3,
+     "19.1 Analizar una parábola",
+     2
+    ],
+    [
+     3,
+     "19.2 Construir la función cuadrática",
+     5
+    ],
+    [
+     3,
+     "19.3 Problemas con parábolas",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "c20",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c20.pdf",
+   "pad": 1,
+   "first": 301,
+   "pages": 9,
+   "toc": [
+    [
+     2,
+     "20. Ejercicios resueltos: otras funciones",
+     0
+    ],
+    [
+     3,
+     "20.1 Funciones con raíz",
+     2
+    ],
+    [
+     3,
+     "20.2 Funciones racionales",
+     5
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "part",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\p2.pdf",
+   "pad": 1,
+   "first": 311,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Parte II · Cálculo I",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "c21",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c21.pdf",
+   "pad": 1,
+   "first": 313,
+   "pages": 15,
+   "toc": [
+    [
+     2,
+     "21. Límites y continuidad",
+     0
+    ],
+    [
+     3,
+     "21.1 Límites por factorización",
+     2
+    ],
+    [
+     3,
+     "21.2 Límites con raíz: el conjugado",
+     5
+    ],
+    [
+     3,
+     "21.3 Límites al infinito",
+     8
+    ],
+    [
+     3,
+     "21.4 Continuidad de funciones a trozos",
+     11
+    ]
+   ]
+  },
+  {
+   "id": "c22",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c22.pdf",
+   "pad": 1,
+   "first": 329,
+   "pages": 15,
+   "toc": [
+    [
+     2,
+     "22. La derivada",
+     0
+    ],
+    [
+     3,
+     "22.1 Derivada por definición: polinomios",
+     2
+    ],
+    [
+     3,
+     "22.2 Derivada por definición: raíces y fracciones",
+     6
+    ],
+    [
+     3,
+     "22.3 Rectas tangente, normal y paralela",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "c23",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c23.pdf",
+   "pad": 1,
+   "first": 345,
+   "pages": 15,
+   "toc": [
+    [
+     2,
+     "23. Reglas de derivación",
+     0
+    ],
+    [
+     3,
+     "23.1 Regla de la potencia",
+     2
+    ],
+    [
+     3,
+     "23.2 Regla del producto y del cociente",
+     5
+    ],
+    [
+     3,
+     "23.3 Regla de la cadena",
+     8
+    ],
+    [
+     3,
+     "23.4 Derivadas trigonométricas, exponenciales y logarítmicas",
+     11
+    ]
+   ]
+  },
+  {
+   "id": "c24",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c24.pdf",
+   "pad": 1,
+   "first": 361,
+   "pages": 19,
+   "toc": [
+    [
+     2,
+     "24. Aplicaciones de la derivada",
+     0
+    ],
+    [
+     3,
+     "24.1 Extremos, concavidad e inflexión",
+     2
+    ],
+    [
+     3,
+     "24.2 Optimización",
+     6
+    ],
+    [
+     3,
+     "24.3 Derivación implícita",
+     9
+    ],
+    [
+     3,
+     "24.4 Razones relacionadas",
+     12
+    ],
+    [
+     3,
+     "24.5 Regla de L’Hôpital",
+     15
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "kind": "part",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\p3.pdf",
+   "pad": 1,
+   "first": 381,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Parte III · Cálculo II",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "c25",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c25.pdf",
+   "pad": 0,
+   "first": 383,
+   "pages": 18,
+   "toc": [
+    [
+     2,
+     "25. La integral",
+     0
+    ],
+    [
+     3,
+     "25.1 Antiderivadas y regla de la potencia",
+     2
+    ],
+    [
+     3,
+     "25.2 Sumas de Riemann: aproximar un área",
+     6
+    ],
+    [
+     3,
+     "25.3 Integral definida y Teorema Fundamental",
+     10
+    ],
+    [
+     3,
+     "25.4 Derivar una integral con límite variable",
+     14
+    ]
+   ]
+  },
+  {
+   "id": "c26",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c26.pdf",
+   "pad": 0,
+   "first": 401,
+   "pages": 32,
+   "toc": [
+    [
+     2,
+     "26. Técnicas de integración",
+     0
+    ],
+    [
+     3,
+     "26.1 Sustitución (cambio de variable) con una potencia",
+     2
+    ],
+    [
+     3,
+     "26.2 Sustitución con raíz",
+     6
+    ],
+    [
+     3,
+     "26.3 Sustitución con exponencial",
+     9
+    ],
+    [
+     3,
+     "26.4 Integración por partes",
+     12
+    ],
+    [
+     3,
+     "26.5 Sustitución trigonométrica",
+     15
+    ],
+    [
+     3,
+     "26.6 Fracciones parciales",
+     19
+    ],
+    [
+     3,
+     "26.7 Potencias de seno y coseno",
+     23
+    ],
+    [
+     3,
+     "26.8 Integrales impropias",
+     27
+    ]
+   ]
+  },
+  {
+   "id": "c27",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c27.pdf",
+   "pad": 0,
+   "first": 433,
+   "pages": 46,
+   "toc": [
+    [
+     2,
+     "27. Aplicaciones de la integral",
+     0
+    ],
+    [
+     3,
+     "27.1 Área entre rectas y parábolas",
+     2
+    ],
+    [
+     3,
+     "27.2 Área entre curvas: polinomios y exponenciales",
+     6
+    ],
+    [
+     3,
+     "27.3 Área entre curvas trigonométricas",
+     10
+    ],
+    [
+     3,
+     "27.4 Volumen por discos",
+     13
+    ],
+    [
+     3,
+     "27.5 Volumen por arandelas",
+     24
+    ],
+    [
+     3,
+     "27.6 Longitud de una curva",
+     38
+    ],
+    [
+     3,
+     "27.7 Trabajo de una fuerza variable",
+     41
+    ]
+   ]
+  },
+  {
+   "id": "c28",
+   "kind": "chapter",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\c28.pdf",
+   "pad": 1,
+   "first": 479,
+   "pages": 17,
+   "toc": [
+    [
+     2,
+     "28. Preparación del parcial",
+     0
+    ],
+    [
+     3,
+     "28.1 Volumen por tramos con semicircunferencias",
+     2
+    ],
+    [
+     3,
+     "28.2 Área y volumen entre parábolas",
+     10
+    ]
+   ]
+  },
+  {
+   "id": "formulario",
+   "kind": "back",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\formulario.pdf",
+   "pad": 0,
+   "first": 497,
+   "pages": 10,
+   "toc": [
+    [
+     1,
+     "Formulario",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "glosario",
+   "kind": "back",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\glosario.pdf",
+   "pad": 0,
+   "first": 507,
+   "pages": 6,
+   "toc": [
+    [
+     1,
+     "Glosario",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "bibliografia",
+   "kind": "back",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\bibliografia.pdf",
+   "pad": 1,
+   "first": 513,
+   "pages": 1,
+   "toc": [
+    [
+     1,
+     "Bibliografía",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "indice",
+   "kind": "back",
+   "file": "E:\\Documents\\ENAP\\Cálculo II\\calculo-integral-app\\libro\\salida\\unidades\\indice.pdf",
+   "pad": 0,
+   "first": 515,
+   "pages": 2,
+   "toc": [
+    [
+     1,
+     "Índice alfabético",
+     0
+    ]
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "startpage": 0,
+   "prefix": "",
+   "style": "r",
+   "firstpagenum": 1
+  },
+  {
+   "startpage": 26,
+   "prefix": "",
+   "style": "D",
+   "firstpagenum": 1
+  }
+ ],
+ "metadata": {
+  "title": "Cálculo desde cero",
+  "author": "Sergio Usma",
+  "subject": "Pre-cálculo, Cálculo I y Cálculo II paso a paso",
+  "keywords": "cálculo, precálculo, cálculo diferencial, cálculo integral, matemáticas, ejercicios resueltos",
+  "lang": "es-CO"
+ }
+}

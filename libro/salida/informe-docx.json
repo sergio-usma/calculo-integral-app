@@ -1,0 +1,130 @@
+[
+ {
+  "archivo": "libro\\salida\\calculo-desde-cero.docx",
+  "errores": [],
+  "correcciones": [
+   "44 elementos con hijos reordenados según el esquema",
+   "1 elementos con hijos reordenados según el esquema"
+  ],
+  "dibujos": 319,
+  "estilos_CDC": [
+   "CDC-Antetítulo",
+   "CDC-Bibliografía",
+   "CDC-Créditos",
+   "CDC-Cuerpo",
+   "CDC-Dedicatoria",
+   "CDC-Ecuación",
+   "CDC-Ejemplo",
+   "CDC-Enunciado",
+   "CDC-Figura",
+   "CDC-Fuentes",
+   "CDC-Glosario",
+   "CDC-Lección",
+   "CDC-Leyenda",
+   "CDC-Lista",
+   "CDC-Marcador-COMPLETAR",
+   "CDC-Nota-margen",
+   "CDC-Número-línea",
+   "CDC-Paso",
+   "CDC-Pie",
+   "CDC-Porqué",
+   "CDC-Portada-autores",
+   "CDC-Portada-subtítulo",
+   "CDC-Portada-título",
+   "CDC-Prosa",
+   "CDC-Recuadro",
+   "CDC-Respuesta",
+   "CDC-Rótulo",
+   "CDC-Sección",
+   "CDC-Subtítulo",
+   "CDC-Título-preliminar"
+  ],
+  "alias": [
+   "heading 1 → CDC-Parte",
+   "heading 2 → CDC-Capítulo"
+  ],
+  "campos": 572,
+  "campos_por_tipo": {
+   "TOC": 3,
+   "XE": 378,
+   "SEQ": 168,
+   "INDEX": 1
+  },
+  "ecuaciones": 6695,
+  "secciones": 44,
+  "secciones_que_reinician_folio": 2,
+  "tamanos_pagina_twips": [
+   [
+    "12420",
+    "16200"
+   ]
+  ],
+  "compatibilityMode": [
+   "15"
+  ],
+  "margenes_espejo": true,
+  "actualizar_campos_al_abrir": true,
+  "autor": "Sergio Usma"
+ },
+ {
+  "archivo": "libro\\salida\\plantilla\\calculo-desde-cero.dotx",
+  "errores": [],
+  "correcciones": [
+   "1 elementos con hijos reordenados según el esquema"
+  ],
+  "dibujos": 0,
+  "estilos_CDC": [
+   "CDC-Antetítulo",
+   "CDC-Bibliografía",
+   "CDC-Créditos",
+   "CDC-Cuerpo",
+   "CDC-Dedicatoria",
+   "CDC-Ecuación",
+   "CDC-Ejemplo",
+   "CDC-Enunciado",
+   "CDC-Figura",
+   "CDC-Fuentes",
+   "CDC-Glosario",
+   "CDC-Lección",
+   "CDC-Leyenda",
+   "CDC-Lista",
+   "CDC-Marcador-COMPLETAR",
+   "CDC-Nota-margen",
+   "CDC-Número-línea",
+   "CDC-Paso",
+   "CDC-Pie",
+   "CDC-Porqué",
+   "CDC-Portada-autores",
+   "CDC-Portada-subtítulo",
+   "CDC-Portada-título",
+   "CDC-Prosa",
+   "CDC-Recuadro",
+   "CDC-Respuesta",
+   "CDC-Rótulo",
+   "CDC-Sección",
+   "CDC-Subtítulo",
+   "CDC-Título-preliminar"
+  ],
+  "alias": [
+   "heading 1 → CDC-Parte",
+   "heading 2 → CDC-Capítulo"
+  ],
+  "campos": 0,
+  "campos_por_tipo": {},
+  "ecuaciones": 0,
+  "secciones": 1,
+  "secciones_que_reinician_folio": 0,
+  "tamanos_pagina_twips": [
+   [
+    "12420",
+    "16200"
+   ]
+  ],
+  "compatibilityMode": [
+   "15"
+  ],
+  "margenes_espejo": true,
+  "actualizar_campos_al_abrir": false,
+  "autor": "Sergio Usma"
+ }
+]

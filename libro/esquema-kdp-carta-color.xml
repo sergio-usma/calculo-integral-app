@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Esquema del manuscrito «Cálculo desde cero» (Pre-cálculo, Cálculo I y Cálculo II en un solo tomo)
+  para Amazon KDP: tapa blanda, 8,5 x 11 in, interior en color estándar, entregado en PDF.
+  Parte del formato aprobado en formato-kdp.xml y corrige lo que allí quedó al límite.
+  Unidades: in, salvo donde se indica pt.
+-->
+<esquema-kdp libro="Cálculo desde cero" tomos="1" entrega="PDF">
+
+  <producto tipo="tapa blanda" tinta="color estándar" papel="blanco" acabado_portada="mate">
+    <limites_kdp paginas_min="72" paginas_max="600" nota="Si el total pasara de 600, el color estándar deja de estar disponible: habría que pasar a color premium (hasta 828) o recortar."/>
+  </producto>
+
+  <pagina>
+    <corte ancho="8.5" alto="11"/>
+    <sangrado activo="true" in="0.125" pdf_ancho="8.625" pdf_alto="11.25"
+              motivo="pestañas de módulo en el canto y bandas de color que llegan al borde. Sin elementos al borde, exportar a 8,5 x 11 sin sangrado."/>
+    <margenes_espejo activo="true">
+      <interior valor="0.875" minimo_kdp_301_500="0.625" minimo_kdp_501_600="0.75" nota="0,875 cubre cualquier total hasta 600 sin rehacer la maqueta."/>
+      <exterior valor="0.6" minimo_kdp_con_sangrado="0.375"/>
+      <superior valor="0.6"/>
+      <inferior valor="0.75"/>
+      <caja_texto ancho="7.025" alto="9.65"/>
+    </margenes_espejo>
+    <zona_segura_sangrado nota="Todo texto a 0,375 in o más del corte; solo las pestañas y las bandas de color cruzan el borde."/>
+  </pagina>
+
+  <paginacion>
+    <pie fuente="Atkinson Hyperlegible" tamano_pt="9" distancia_al_corte="0.45">
+      <exterior contenido="número de página" espejo="true"/>
+      <interior contenido="módulo · capítulo actual" espejo="true"/>
+    </pie>
+    <encabezado activo="false"/>
+    <preliminares numeracion="romana minúscula" pie_visible="desde el índice"/>
+    <cuerpo numeracion="arábiga" empieza_en="1" desde="primera página de la Parte I"/>
+    <aperturas lado="impar" nota="Partes y capítulos empiezan en página impar; la par anterior queda en blanco y sin pie."/>
+  </paginacion>
+
+  <estructura>
+    <preliminares>
+      <item>Portadilla (impar)</item>
+      <item>Créditos: copyright, ISBN, edición, créditos de las fuentes (par)</item>
+      <item>Sobre los autores (impar)</item>
+      <item>Cómo usar este libro: la app, las variantes, Python y la Casio fx-570ES PLUS (impar)</item>
+      <item>Índice general (impar)</item>
+    </preliminares>
+    <parte numero="I" nombre="Pre-cálculo" color="#0f766e">
+      <portadilla_de_parte lado="impar" fondo="color del módulo a sangre"/>
+      <capitulos origen="unidades de Pre-cálculo" contenido="85 lecciones + 8 ejercicios resueltos"/>
+    </parte>
+    <parte numero="II" nombre="Cálculo I" color="#be185d">
+      <portadilla_de_parte lado="impar" fondo="color del módulo a sangre"/>
+      <capitulos origen="límites, derivadas, reglas, aplicaciones" contenido="16 ejercicios resueltos con su teoría"/>
+    </parte>
+    <parte numero="III" nombre="Cálculo II" color="#3730a3">
+      <portadilla_de_parte lado="impar" fondo="color del módulo a sangre"/>
+      <capitulos origen="antiderivadas, técnicas de integración, áreas, volúmenes, parcial" contenido="21 ejercicios resueltos con su teoría"/>
+    </parte>
+    <finales>
+      <item>Formulario (la hoja de fórmulas de Consultar)</item>
+      <item>Glosario</item>
+      <item>Índice alfabético</item>
+    </finales>
+  </estructura>
+
+  <pestanas_canto activo="true" nota="Rectángulo del color del módulo en el borde exterior, a distinta altura por parte: I arriba, II al centro, III abajo.">
+    <pestana parte="I" color="#0f766e" y_desde_arriba="1.0" alto="2.0" ancho_visible="0.25" sangrado="0.125"/>
+    <pestana parte="II" color="#be185d" y_desde_arriba="3.5" alto="2.0" ancho_visible="0.25" sangrado="0.125"/>
+    <pestana parte="III" color="#3730a3" y_desde_arriba="6.0" alto="2.0" ancho_visible="0.25" sangrado="0.125"/>
+  </pestanas_canto>
+
+  <tipografia>
+    <cuerpo fuente="Atkinson Hyperlegible" tamano_pt="11" interlineado="1.35" alineacion="izquierda" nota="La app ya imprime a 11 pt; texto en bandera, sin justificar, para lectura con TDAH."/>
+    <titulos fuente="Barlow Condensed" peso="800" mayusculas="true"/>
+    <matematica motor="KaTeX" linea_pt="10" enunciado_pt="14.4" minimo_pt="7"/>
+    <codigo fuente="Cascadia Mono" tamano_pt="9"/>
+    <graficas letra_minima_pt="10" color="colores de módulo + trazo distinto por serie"/>
+  </tipografia>
+
+  <exportacion_pdf>
+    <fuentes incrustadas="todas"/>
+    <imagenes resolucion_min_ppp="300"/>
+    <sin marcas_de_corte="true" anotaciones="false" capas="planas" contrasena="false"/>
+  </exportacion_pdf>
+
+  <estimacion_paginas fuente="motor de impresión de la app, hojas Carta medidas el 2026-12-03">
+    <medido tipo="lección de Pre-cálculo" muestras="44 de 85" paginas_por_doc="3"/>
+    <medido tipo="ejercicio resuelto de Pre-cálculo" muestras="8 de 8" total="23"/>
+    <medido tipo="ejercicio resuelto de Cálculo I" muestras="14 de 16" promedio="3.2"/>
+    <medido tipo="ejercicio resuelto de Cálculo II" muestras="18 de 21" promedio="4.1"/>
+    <parte nombre="Pre-cálculo" paginas="≈ 278"/>
+    <parte nombre="Cálculo I" paginas="≈ 52"/>
+    <parte nombre="Cálculo II" paginas="≈ 85"/>
+    <contenido paginas="≈ 415"/>
+    <aparato_editorial paginas="≈ 45" detalle="preliminares, portadillas de parte, páginas en blanco por aperturas en impar, formulario, glosario e índice alfabético"/>
+    <total paginas="≈ 460" rango="380–520" margen_hasta_limite="≈ 140"/>
+    <lomo papel="blanco" in_por_pagina="0.002252" ancho_a_460_paginas="≈ 1.04"/>
+    <cubierta_kdp ancho="0.125 + 8.5 + lomo + 8.5 + 0.125" alto="11.25" a_460_paginas="≈ 18.29 x 11.25"/>
+  </estimacion_paginas>
+</esquema-kdp>

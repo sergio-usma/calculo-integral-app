@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Formato de interior para Amazon KDP (tapa blanda), extraído del PDF
+  C:\Users\sergi\Downloads\Documents\KDP_PRINT_BOOK_PUBLISHER_INTERIOR.pdf
+  (590 páginas, exportado desde Word para Microsoft 365, aceptado por KDP sin observaciones).
+
+  Unidades: pt (1 in = 72 pt). Las posiciones "desde_borde_pagina" se miden sobre la página del PDF,
+  que incluye el sangrado; las "desde_corte" descuentan el sangrado (lo que queda en el libro cortado).
+  Valores medidos con PyMuPDF sobre las páginas 17–580; las tolerancias de ±2 pt vienen del ancho
+  lateral de los glifos en texto justificado.
+-->
+<formato-kdp origen="KDP_PRINT_BOOK_PUBLISHER_INTERIOR.pdf" paginas="590" generador="Microsoft Word 365">
+
+  <!-- ============================== PÁGINA ============================== -->
+  <pagina>
+    <corte ancho_in="7" alto_in="10" nombre="7 x 10 in (17,78 x 25,4 cm)"/>
+    <sangrado activo="true" in="0.125" nota="Página del PDF = 7,125 x 10,25 in (513 x 738 pt): +0,125 in en el borde exterior, arriba y abajo; nada en el lomo."/>
+    <pdf ancho_pt="513" alto_pt="738" mediabox="0 0 513 738" trimbox="igual a mediabox" bleedbox="igual a mediabox"/>
+    <margenes_espejo activo="true">
+      <!-- Caja de texto: 405 pt (5,625 in) de ancho; filete del capítulo de x=63,7 a x=468,7 en impares. -->
+      <interior_lomo pt="63.7" in="0.885" desde_corte_in="0.885" minimo_kdp_501_700_pag_in="0.75"/>
+      <exterior pt="44.3" in="0.615" desde_corte_in="0.49" minimo_kdp_con_sangrado_in="0.375"/>
+      <superior pt="45" in="0.625" desde_corte_in="0.50" nota="primera línea de texto en y=50 pt"/>
+      <inferior pt="49" in="0.68" desde_corte_in="0.555" nota="última línea de texto termina en y=689 pt"/>
+      <caja_texto ancho_pt="405" ancho_in="5.625" alto_pt="639" alto_in="8.875"/>
+    </margenes_espejo>
+    <pagina_impar x_texto_pt="65.2" lado_lomo="izquierdo"/>
+    <pagina_par x_texto_pt="45.9" lado_lomo="derecho"/>
+  </pagina>
+
+  <!-- ===================== ENCABEZADO, PIE Y PAGINACIÓN ===================== -->
+  <paginacion>
+    <encabezado activo="false"/>
+    <pie activo="true" fuente="Calibri" tamano_pt="9" color="#000000" linea_base_y_pt="706" desde_borde_inferior_pt="31.5">
+      <izquierda contenido="titulo_corto_del_libro" ejemplo="Local AI with NVIDIA Jetson AGX Orin (JetPack 7.2)"/>
+      <derecha contenido="Page {n}" ejemplo="Page 25"/>
+      <espejo activo="false" nota="El mismo pie en pares e impares: el título va siempre a la izquierda y el número siempre a la derecha (en las pares, el número queda del lado del lomo)."/>
+    </pie>
+    <numeracion estilo="arabigo" empieza_en="1" desde="portadilla" nota="Una sola numeración desde la página 1; no hay romanos en las páginas preliminares."/>
+    <sin_pie paginas="1-6" nota="Portadilla, páginas en blanco, Sobre el autor y Prefacio. El pie empieza en el índice (p. 7)."/>
+    <paginas_en_blanco ejemplos="2, 4, 16" nota="Se usan para que cada bloque empiece en página impar."/>
+  </paginacion>
+
+  <!-- ============================== ESTRUCTURA ============================== -->
+  <estructura>
+    <bloque orden="1" nombre="portadilla" pagina="1" lado="impar">
+      <titulo fuente="Calibri" tamano_pt="60" alineacion="centrado" y_pt="146"/>
+      <subtitulo fuente="Calibri" tamano_pt="22" alineacion="centrado" y_pt="212"/>
+      <autor fuente="Calibri" tamano_pt="22" alineacion="centrado" y_pt="380"/>
+      <creditos fuente="Calibri" tamano_pt="8.5" interlineado_pt="10.8" alineacion="izquierda" posicion="pie de la misma página" lineas="Copyright © año Autor | All rights reserved. | Créditos tipográficos | Printed in … | ISBN"/>
+    </bloque>
+    <bloque orden="2" nombre="blanco" pagina="2"/>
+    <bloque orden="3" nombre="sobre_el_autor" pagina="3" lado="impar">
+      <titulo fuente="Calibri" tamano_pt="12" mayusculas="true" alineacion="centrado"/>
+      <nombre fuente="Calibri" estilo="negrita cursiva" tamano_pt="11" alineacion="centrado"/>
+      <texto fuente="Calibri" tamano_pt="10" alineacion="justificado" nota="columna desplazada hacia el exterior (x≈206–466)"/>
+      <dedicatoria fuente="Calibri" tamano_pt="9" alineacion="derecha" posicion="parte baja de la página"/>
+    </bloque>
+    <bloque orden="4" nombre="blanco" pagina="4"/>
+    <bloque orden="5" nombre="prefacio" paginas="5-6" lado_inicio="impar" firma="nombre del autor + cargo, alineado a la izquierda"/>
+    <bloque orden="6" nombre="indice" paginas="7-15" lado_inicio="impar">
+      <titulo fuente="Calibri" tamano_pt="12" mayusculas="true" alineacion="centrado"/>
+      <nivel_1 fuente="Calibri" tamano_pt="11" mayusculas="true" numero_pagina="alineado a la derecha, tabulación sin relleno"/>
+      <nivel_2 fuente="Calibri" tamano_pt="10" sangria_pt="0" numero_pagina="alineado a la derecha"/>
+    </bloque>
+    <bloque orden="7" nombre="introduccion" pagina="17" lado="impar"/>
+    <bloque orden="8" nombre="parte" ejemplo_pagina="21" lado="impar">
+      <portadilla_de_parte fuente="Calibri" tamano_pt="22" alineacion="centrado" y_pt="209" formato="PART A — TÍTULO" subtitulo_tamano_pt="22"/>
+      <apertura_de_parte pagina="23" titulo_tamano_pt="18" alineacion="centrado" nota="Página impar siguiente con el resumen de la parte."/>
+    </bloque>
+    <bloque orden="9" nombre="capitulos" lado_inicio="impar" ejemplos_inicio="25, 33, 45, 57, 67, 75, 85, 97, 107, 123, 143" nota="Todos los capítulos empiezan en página impar; si hace falta, se deja una par en blanco."/>
+    <bloque orden="10" nombre="apendices" nota="Numerados A.1, A.2, …, con el mismo formato que los capítulos."/>
+  </estructura>
+
+  <!-- ============================== ESTILOS ============================== -->
+  <estilos>
+    <estilo id="cuerpo" fuente="Calibri" tamano_pt="10" color="#000000" alineacion="justificado"
+            interlineado_pt="12.7" interlineado_word="sencillo (1,0)" sangria_primera_linea_pt="0"
+            espacio_despues_pt="5" nota="Los párrafos se separan con espacio, no con sangría."/>
+
+    <estilo id="titulo_capitulo" nivel="1" fuente="Calibri" tamano_pt="13" mayusculas="true" alineacion="centrado"
+            formato="CHAPTER n — TÍTULO" y_pt="53" espacio_antes_pt="0" espacio_despues_pt="16">
+      <filete posicion="arriba" y_pt="48.7" grosor_pt="0.5" color="#000000" ancho="caja de texto completa"/>
+      <filete posicion="abajo" y_pt="67.1" grosor_pt="0.5" color="#000000" ancho="caja de texto completa" nota="Si el título ocupa dos líneas, el filete baja con él."/>
+    </estilo>
+    <estilo id="titulo_seccion" nivel="2" fuente="Calibri" tamano_pt="12" alineacion="izquierda" espacio_antes_pt="11-18" espacio_despues_pt="7.6" ejemplo="About this book"/>
+    <estilo id="titulo_subseccion" nivel="3" fuente="Calibri" tamano_pt="11" alineacion="izquierda" espacio_antes_pt="11" espacio_despues_pt="4" ejemplo="Who is this for?"/>
+    <estilo id="titulo_bloque" nivel="4" fuente="Calibri" tamano_pt="10" alineacion="izquierda" espacio_antes_pt="12" espacio_despues_pt="8" ejemplo="Code blocks"/>
+
+    <estilo id="vineta" fuente="Calibri" tamano_pt="10" simbolo="•" sangria_izquierda_pt="18" sangria_francesa_pt="18" espacio_entre_items_pt="3"/>
+
+    <estilo id="nota" fuente="Cambria" tamano_pt="9" interlineado_pt="11" alineacion="justificado"
+            sangria_izquierda_pt="11" sangria_derecha_pt="8" espacio_antes_pt="18" espacio_despues_pt="18"
+            etiqueta="NOTE: | TIP: | IMPORTANT: | WARNING:" etiqueta_estilo="Cambria negrita, mayúsculas"/>
+
+    <estilo id="codigo" fuente="Courier New" tamano_pt="8" interlineado_pt="11" sangria_izquierda_pt="10"
+            espacio_antes_pt="12" espacio_despues_pt="12" color="#000000"/>
+    <estilo id="codigo_comentario" fuente="Courier New" estilo="cursiva" tamano_pt="8" color="#666666"/>
+    <estilo id="codigo_largo" nota="Las líneas que no caben se reducen hasta 5,4–7,7 pt; conviene partirlas en lugar de encoger la letra."/>
+
+    <estilo id="tabla" fuente="Calibri" tamano_pt="8" alineacion_celdas="centrado" alto_fila_pt="20">
+      <encabezado fondo="#1A5A6A" texto="#FFFFFF"/>
+    </estilo>
+    <estilo id="matematica" fuente="Cambria Math" nota="Ecuaciones de Word (OMML), exportadas como texto vectorial."/>
+  </estilos>
+
+  <!-- ============================== EXPORTACIÓN ============================== -->
+  <exportacion_pdf>
+    <fuentes incrustadas="todas" subconjunto="true" encontradas="Calibri, Cambria, Cambria Math, Courier New, Arial, Segoe UI Symbol, Segoe UI Emoji, Roboto"/>
+    <color texto="negro puro #000000" nota="Interior en blanco y negro salvo los fondos de tabla."/>
+    <cajas mediabox="0 0 513 738" trimbox="igual" nota="Word no escribe TrimBox distinta; KDP la calcula a partir del tamaño elegido + sangrado."/>
+  </exportacion_pdf>
+
+  <!-- ===================== REFERENCIA: PLANTILLAS OFICIALES KDP ===================== -->
+  <referencia_plantillas_oficiales carpeta="E:\Documents\Amazon KDP\Amazon_Endure_Templates">
+    <plantilla archivo="7 x 10 in_Spanish.docx" pagina_in="7 x 10" sangrado="no"
+               superior_in="0.6" inferior_in="0.6" exterior_in="0.6" interior_in="0.76"
+               encabezado_in="0.35" pie_in="0.35" preliminares="números romanos en minúscula"
+               primera_pagina_distinta="true"/>
+    <plantilla archivo="6 x 9 in_Spanish.docx" pagina_in="6 x 9" sangrado="no"
+               superior_in="0.6" inferior_in="0.6" exterior_in="0.6" interior_in="0.76"
+               encabezado_in="0.35" pie_in="0.35" preliminares="números romanos en minúscula"/>
+    <minimos_kdp_margen_interior unidad="in">
+      <rango paginas="24-150" minimo="0.375"/>
+      <rango paginas="151-300" minimo="0.5"/>
+      <rango paginas="301-500" minimo="0.625"/>
+      <rango paginas="501-700" minimo="0.75"/>
+      <rango paginas="701-828" minimo="0.875"/>
+    </minimos_kdp_margen_interior>
+    <minimos_kdp_margen_exterior sin_sangrado_in="0.25" con_sangrado_in="0.375" aplica_a="exterior, superior e inferior"/>
+  </referencia_plantillas_oficiales>
+</formato-kdp>
