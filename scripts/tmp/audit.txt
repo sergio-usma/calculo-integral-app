@@ -1,0 +1,26 @@
+
+✗ /precalculo/leccion/porcentajes  320px light
+   página   desplazamiento horizontal: 326 > 320
+   fuera    span.katex llega a 326 px de 320
+
+✗ /precalculo/leccion/leer-grafica  320px light
+   página   desplazamiento horizontal: 406 > 320
+   fuera    span.katex llega a 406 px de 320
+
+✗ /precalculo/leccion/ceros  320px light
+   página   desplazamiento horizontal: 448 > 320
+   fuera    span.katex llega a 448 px de 320
+
+✗ /precalculo/leccion/triangulo  320px light
+   página   desplazamiento horizontal: 335 > 320
+   fuera    span.katex llega a 335 px de 320
+
+✗ /precalculo/leccion/leer-grafica  390px light
+   página   desplazamiento horizontal: 406 > 390
+   fuera    span.katex llega a 406 px de 390
+
+✗ /precalculo/leccion/ceros  390px light
+   página   desplazamiento horizontal: 448 > 390
+   fuera    span.katex llega a 448 px de 390
+
+157 rutas × 5 anchos × 1 esquemas: 12 problemas

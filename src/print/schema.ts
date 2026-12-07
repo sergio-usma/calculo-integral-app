@@ -59,10 +59,10 @@ export type Block =
   /** Procedimiento numerado. `start` es el número de la primera línea (para citarla en la app como @L). */
   | { t: 'steps'; steps: PrintStep[]; start?: number }
   /** Figura: un dibujo de la app, una gráfica descrita con datos o una imagen. */
-  | { t: 'figure'; caption: string; alt: string; plot?: PlotSpec; node?: ReactNode; src?: string; size?: 'small' | 'medium' | 'large' }
+  | { t: 'figure'; caption: string; alt: string; plot?: PlotSpec; node?: ReactNode; src?: string; size?: 'small' | 'medium' | 'large'; /** Rótulo numerado del libro («Figura 3.2»). */ number?: string; /** Identificador estable para exportarla (DOCX). */ id?: string }
   /** Varias figuras lado a lado (dos por fila). */
   | { t: 'figures'; items: Extract<Block, { t: 'figure' }>[] }
-  | { t: 'table'; head: string[]; rows: string[][]; /** Celdas en LaTeX en vez de texto. */ math?: boolean; caption?: string }
+  | { t: 'table'; head: string[]; rows: string[][]; /** Celdas en LaTeX en vez de texto. */ math?: boolean; caption?: string; /** Rótulo numerado del libro («Tabla 3.1»). */ number?: string }
   /** Recuadro. `label` es su título (opcional) bajo el rótulo fijo del tipo; `wide` lo lleva a todo el ancho. */
   | { t: 'note'; tone: Tone; label?: string; md: string; wide?: boolean }
   /** El resultado, marcado con resaltador. */
@@ -73,7 +73,7 @@ export type Block =
   /** Teclas de la Casio. */
   | { t: 'keys'; title: string; keys: string[]; expect?: string }
   /** Apertura de una lección del libro: libro, capítulo, número de lección, título y objetivos. */
-  | { t: 'opener'; book: string; chapter: number; chapterTitle: string; lesson: string; title: string; goals: string[] }
+  | { t: 'opener'; book: string; chapter: number; chapterTitle: string; lesson: string; title: string; goals: string[]; /** En el libro: QR a la lección en la app. */ href?: string }
   /** El enunciado en un recuadro de libro con su rótulo («Ejemplo 2.4»). */
   | { t: 'example'; label: string; blocks: Block[] }
   /** Párrafo de teoría: justificado, como en un libro. */
@@ -116,6 +116,9 @@ export interface PrintOptions {
   casio: boolean
   /** La lección del tema (teoría, fórmulas, recuadros) antes del ejercicio. */
   theory: boolean
+  /** Composición de libro: sin cabecera ni pie por documento y con los títulos un nivel más abajo
+      (el capítulo es h1 y la lección h2), para que el índice del PDF salga de los títulos. */
+  book?: boolean
   /** Datos del estudiante: solo se imprimen, no se guardan. */
   name: string
   course: string
@@ -155,11 +158,17 @@ export const PAPER = {
 export const MARGIN_MM = { top: 20, side: 18, bottom: 20 } as const
 export const textWidthMm = (paper: PrintOptions['paper']) => PAPER[paper].width - 2 * MARGIN_MM.side
 
+/** El libro impreso (KDP, 8,5 x 11 in): caja de texto de 8,5 − 0,875 (lomo) − 0,6 (exterior) = 7,025 in. */
+export const BOOK_TEXT_MM = 7.025 * 25.4
+
 /** La rejilla del área de texto: 12 columnas con 4 mm de separación. El riel (columnas 1–4) lleva las
     notas y los recuadros; el cuerpo (5–12), el número de línea y la fórmula. */
 export const GRID = { cols: 12, gutter: 4, rail: 5 } as const
 export function gridMm(paper: PrintOptions['paper']) {
-  const text = textWidthMm(paper)
+  return gridForWidth(textWidthMm(paper))
+}
+/** La rejilla para cualquier ancho de texto (el libro tiene el suyo). */
+export function gridForWidth(text: number) {
   const col = (text - (GRID.cols - 1) * GRID.gutter) / GRID.cols
   const span = (n: number) => n * col + (n - 1) * GRID.gutter
   return { text, col, gutter: GRID.gutter, rail: span(GRID.rail), main: span(GRID.cols - GRID.rail) }

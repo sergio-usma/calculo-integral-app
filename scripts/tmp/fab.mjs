@@ -1,0 +1,13 @@
+﻿import { chromium } from 'playwright-core'
+const b = await chromium.launch({ channel: 'chrome' })
+const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+const p = await ctx.newPage()
+await p.goto('http://localhost:5179/#/graficar', { waitUntil: 'networkidle' }); await p.waitForTimeout(2500)
+console.log('peek', await p.evaluate(() => document.querySelector('.fab-radial').className))
+await p.screenshot({ path: process.argv[2] + '/fab-peek.png' })
+await p.locator('.fab-ball').tap(); await p.waitForTimeout(500)
+console.log('open', await p.evaluate(() => [document.querySelector('.fab-radial').className, [...document.querySelectorAll('.fab-item')].map((i) => Math.round(i.getBoundingClientRect().left))]))
+await p.screenshot({ path: process.argv[2] + '/fab-open.png' })
+await p.goto('http://localhost:5179/#/', { waitUntil: 'networkidle' }); await p.waitForTimeout(2000)
+console.log('home', await p.evaluate(() => document.querySelector('.fab-radial').className))
+await b.close()

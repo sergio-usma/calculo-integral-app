@@ -174,7 +174,8 @@ const CALC_COLORS = ['#1f5fa8', '#c0392b', '#2c6e3f', '#8a6100']
 export function calcDoc(res: CalcResult, href: string, view: [number, number, number, number] | null): PrintDoc {
   const steps = res.steps.map((s) => ({ title: s.title, why: s.why, lines: s.lines, notes: s.notes }))
   const blocks: Block[] = [{ t: 'section', title: 'Operación', blocks: [{ t: 'math', tex: res.input_tex }] }]
-  const solved: Block[] = [{ t: 'answer', tex: res.result_tex, extra: res.decimal ? `Valor aproximado: $\\approx ${res.decimal}$` : undefined }]
+  // El exacto y su decimal en el mismo renglón, como en la pantalla.
+  const solved: Block[] = [{ t: 'answer', tex: res.decimal ? `${res.result_tex}\\approx ${res.decimal}` : res.result_tex }]
   if (res.alt.length) solved.push({ t: 'heading', text: 'Otras formas del resultado' }, ...res.alt.map((tex): Block => ({ t: 'math', tex })))
   if (res.plot && view) {
     const plot: PlotSpec = {

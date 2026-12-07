@@ -15,11 +15,18 @@ window.addEventListener('vite:preloadError', (e) => {
   location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// El libro impreso (scripts/book): una página aparte, sin la app alrededor. Solo en desarrollo o con ?libro.
+const bookMode = location.hash.startsWith('#/libro') && (import.meta.env.DEV || new URLSearchParams(location.search).has('libro'))
+
+if (bookMode) {
+  void import('./book/BookApp').then(({ BookApp }) => createRoot(document.getElementById('root')!).render(<BookApp />))
+} else {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

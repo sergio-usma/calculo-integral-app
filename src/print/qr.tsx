@@ -1,8 +1,14 @@
 /* Código QR en SVG: con el celular se abre en la app el mismo ejercicio, paso a paso. */
 import qrcode from 'qrcode-generator'
 
+/** Base fija de las direcciones: el libro impreso apunta a la app publicada, no a donde se compuso. */
+let fixedBase: string | null = null
+export const setAppBase = (base: string | null) => {
+  fixedBase = base
+}
+
 /** Dirección completa de una pantalla de la app (la app usa direcciones con #). */
-export const appUrl = (href: string) => `${window.location.origin}${window.location.pathname}#${href}`
+export const appUrl = (href: string) => `${fixedBase ?? `${window.location.origin}${window.location.pathname}`}#${href}`
 
 /** Los módulos oscuros como un solo trazo: liviano y nítido a cualquier tamaño. */
 export function qrPath(text: string): { d: string; size: number } {

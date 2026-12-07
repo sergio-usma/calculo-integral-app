@@ -1,0 +1,698 @@
+[
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/angulo-doble",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/a-trozos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/aplicaciones-exp",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/angulos-radianes",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/area-curva",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/asintotas",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/cambio-base",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/ceros",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/comportamiento-extremos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/comprobar",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/composicion",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/cortes",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/crecimiento-extremos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/cuadrados-rapidos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/cuadratica",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/conjuntos",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/continuidad",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/cubos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/desigualdades-abs",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/divisibilidad",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/desigualdades",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/distributiva",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/despejar",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/distancia-punto-medio",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/division-sintetica",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/estimacion",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/ecuaciones-fracciones",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/ecuaciones-trig",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/errores-fatales",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/ecuaciones-exp",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/ecuacion-cuadratica",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/factorizar",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/exponencial",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/expresiones",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/factor-comun",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/exponentes-fraccionarios",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/fracciones",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/fraccion-producto",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/inversa",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/intervalos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/graficas-trig",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/leer-grafica",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/fracciones-complejas",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/funciones",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/limite-intuitivo",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/ley-senos-cosenos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/jerarquia",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/notacion-cientifica",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/literales",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/multiplicar-rapido",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/mcd-mcm",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/logs",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/numeros-reales",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/otras",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/pitagoricas",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/paralelas",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/pendiente-curva",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/porcentajes",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/pendiente",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/par-impar",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/plano",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/primos",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/potencias",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/potencias-basicas",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/propiedades-log",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/productos-notables",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/producto-suma",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/que-es-funcion",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/rectas",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/racionalizar",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/signos",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/semejantes",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/simplificar-racionales",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/sistemas",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/suma-angulos",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/simplificar-raices",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/trig",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/trig-inversas",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/traducir",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/transformaciones",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/sumar-racionales",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/trinomio-general",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/triangulo",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/valor-posicional",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "precalculo-leccion",
+  "route": "/precalculo/leccion/valor-absoluto",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/5",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/2",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/4",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/3",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/1",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/7",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/6",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/8",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/9",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/11",
+  "pages": null,
+  "note": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator"
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/10",
+  "pages": null,
+  "note": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator"
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/101",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/102",
+  "pages": null,
+  "note": "sin botón"
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/103",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/13",
+  "pages": 7
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/12",
+  "pages": 8
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/104",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/106",
+  "pages": 4
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/105",
+  "pages": 4
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/110",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/109",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/107",
+  "pages": 4
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/108",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/112",
+  "pages": 4
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/111",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/113",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/115",
+  "pages": 2
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/201",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/202",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/114",
+  "pages": 3
+ },
+ {
+  "group": "calculo-1-resuelto",
+  "route": "/calculo-1/resueltos/116",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/203",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/204",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/205",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/206",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/207",
+  "pages": 3
+ },
+ {
+  "group": "precalculo-resuelto",
+  "route": "/precalculo/resueltos/208",
+  "pages": 2
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/301",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/302",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/304",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/303",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/305",
+  "pages": 4
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/306",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/307",
+  "pages": 3
+ },
+ {
+  "group": "calculo-2-resuelto",
+  "route": "/calculo-2/resueltos/308",
+  "pages": 3
+ }
+]

@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core'
+const out = process.argv[2]
+const b = await chromium.launch({ channel: 'chrome' })
+const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
+p.on('pageerror', (e) => console.log('ERROR', e.message))
+await p.goto('http://localhost:5179/#/graficar', { waitUntil: 'networkidle' })
+await p.waitForFunction(() => !document.querySelector('main .loading'), null, { timeout: 30000 })
+const tabs = await p.$$eval('main button, main a', (els) => els.map((e) => e.textContent.trim()).filter(Boolean).slice(0, 30))
+console.log(tabs.join(' | '))
+const solid = await p.$('text=/3D|Sólido/i')
+if (solid) await solid.click().catch(() => {})
+await p.waitForTimeout(2500)
+await p.screenshot({ path: `${out}/g-dark.png` })
+await p.click('.btn-top-theme')
+await p.waitForTimeout(1200)
+await p.screenshot({ path: `${out}/g-light.png` })
+await b.close()

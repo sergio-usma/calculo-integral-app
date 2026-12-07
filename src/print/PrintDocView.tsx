@@ -108,7 +108,7 @@ function Note({ tone, label, md, wide = false }: { tone: Tone; label?: string; m
 function FigureView({ f }: { f: Figure }) {
   const legend = f.plot?.curves.filter((c) => c.label)
   return (
-    <figure className={`pd-figure pd-figure-${f.size ?? 'medium'}`}>
+    <figure className={`pd-figure pd-figure-${f.size ?? 'medium'}`} data-fig={f.id}>
       <div className="pd-figure-art">
         {f.plot ? <PlotSvg spec={f.plot} label={f.alt} widthMm={FIGURE_MM[f.size ?? 'medium']} /> : f.src ? <img src={f.src} alt={f.alt} /> : f.node}
       </div>
@@ -125,6 +125,7 @@ function FigureView({ f }: { f: Figure }) {
         </ul>
       )}
       <figcaption>
+        {f.number && <b className="pd-label">{f.number}. </b>}
         <MdInline text={f.caption} />
         {f.plot?.note && <> <MdInline text={f.plot.note} /></>}
       </figcaption>
@@ -141,12 +142,12 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
     case 'section':
       return (
         <section className={b.page ? 'pd-section pd-page' : 'pd-section'}>
-          <h2><MdInline text={b.title} /></h2>
+          {o.book ? <h3 className="pd-h2"><MdInline text={b.title} /></h3> : <h2><MdInline text={b.title} /></h2>}
           <Blocks blocks={b.blocks} o={o} />
         </section>
       )
     case 'heading':
-      return <h3 className="pd-h3"><MdInline text={b.text} /></h3>
+      return o.book ? <h4 className="pd-h3"><MdInline text={b.text} /></h4> : <h3 className="pd-h3"><MdInline text={b.text} /></h3>
     case 'text':
       return (
         <div className="pd-text">
@@ -188,7 +189,12 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
               ))}
             </tbody>
           </table>
-          {b.caption && <figcaption>{b.caption}</figcaption>}
+          {(b.caption || b.number) && (
+            <figcaption>
+              {b.number && <b className="pd-label">{b.number}. </b>}
+              {b.caption && <MdInline text={b.caption} />}
+            </figcaption>
+          )}
         </figure>
       )
     case 'note':
@@ -235,6 +241,12 @@ function BlockView({ b, o }: { b: Block; o: PrintOptions }): ReactNode {
             <p className="pd-opener-book">{b.book}</p>
             <p className="pd-opener-chapter">Capítulo {b.chapter} · {b.chapterTitle}</p>
             <span className="pd-opener-n" aria-label={`Lección ${b.lesson}`}>{b.lesson}</span>
+            {b.href && (
+              <span className="pd-opener-qr">
+                <QrCode href={b.href} label={`Código QR de la lección ${b.lesson}`} />
+                <span>Ábrela en la app</span>
+              </span>
+            )}
           </div>
           <div className="pd-opener-body">
             <h2><MdInline text={b.title} /></h2>
@@ -310,6 +322,13 @@ const hasSteps = (blocks: Block[]): boolean => blocks.some((b) => b.t === 'steps
 const today = () => new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
 
 export function PrintDocView({ doc, o }: { doc: PrintDoc; o: PrintOptions }) {
+  // En el libro, el capítulo y la lección ya llevan su apertura: el documento es solo su contenido.
+  if (o.book)
+    return (
+      <article className="pd pd-book" lang="es" data-module={doc.module}>
+        <Blocks blocks={doc.blocks} o={o} />
+      </article>
+    )
   const student = doc.student || !!o.name.trim() || !!o.course.trim()
   return (
     <article className="pd" lang="es" data-module={doc.module}>
