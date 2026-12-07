@@ -3,7 +3,7 @@ import { Inline } from './Tex'
 import { paint } from './paint'
 import { speak } from '../speak'
 import { FullscreenTool, Tool } from './Workspace'
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import type { Region } from '../engine/types'
 import { snapTo } from '../graph/plane'
@@ -14,7 +14,7 @@ type Rect = { x0: number; x1: number; y0: number; y1: number }
 
 export interface GraphProps {
   /** `inverse`: la curva es x = g(y) y `expr` está escrita en y. */
-  curves: { expr: string; color: string; label?: string; dashed?: boolean; inverse?: boolean }[]
+  curves: { expr: string; color: string; label?: string; dashed?: boolean; inverse?: boolean; reflect?: boolean }[]
   /** `along: 'y'`: la región se describe con x entre dos curvas de y (franjas horizontales). */
   regions?: (Region & { fill?: string; along?: 'y'; label?: string })[]
   points?: { x: number; y: number; label: string }[]
@@ -22,6 +22,8 @@ export interface GraphProps {
   vline?: number
   /** Recta horizontal y = hline (por ejemplo el eje de giro). */
   hline?: number
+  /** El reflejo sobre el eje de giro (y = c si `horizontal`, x = c si no): las curvas con `reflect` y las regiones se repiten punteadas y rayadas. */
+  mirror?: { horizontal: boolean; c: number }
   rects?: Rect[]
   highlightRect?: Rect | null
   height?: number
@@ -74,7 +76,7 @@ const fmtTick = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r)
 }
 
-export function Graph({ curves, regions = [], points = [], view, vline, hline, rects = [], highlightRect, height = 440, onPick, marks = [], onMark, limits, onView, fill = false, onAspect, bare = false, handle }: GraphProps) {
+export function Graph({ curves, regions = [], points = [], view, vline, hline, mirror, rects = [], highlightRect, height = 440, onPick, marks = [], onMark, limits, onView, fill = false, onAspect, bare = false, handle }: GraphProps) {
   const [v, setV] = useState<View>(view)
   const viewKey = view.join(',')
   useEffect(() => {
@@ -172,6 +174,7 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
     watch.observe(el)
     return () => watch.disconnect()
   }, [])
+  const hatchId = useId().replace(/:/g, '')
   const sx = (x: number) => ((x - x0) / (x1 - x0)) * W
   const sy = (y: number) => H - ((y - y0) / (y1 - y0)) * H
   const fns = useMemo(() => curves.map((c) => mk(c.expr, c.inverse ? 'y' : 'x')), [curves])
@@ -380,6 +383,23 @@ export function Graph({ curves, regions = [], points = [], view, vline, hline, r
         {regions.map((r, i) => (
           <path key={i} d={regionPath(i)} style={{ fill: paint(r.fill ?? r.color) }} fillOpacity={0.55} stroke="none" />
         ))}
+        {mirror && (
+          <g className="g-mirror" transform={mirror.horizontal ? `translate(0 ${2 * sy(mirror.c)}) scale(1 -1)` : `translate(${2 * sx(mirror.c)} 0) scale(-1 1)`}>
+            <defs>
+              {regions.map((r, i) => (
+                <pattern key={i} id={`${hatchId}${i}`} width={7 * unit} height={7 * unit} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1={0} x2={0} y1={0} y2={7 * unit} style={{ stroke: paint(r.fill ?? r.color) }} strokeWidth={2.2 * unit} />
+                </pattern>
+              ))}
+            </defs>
+            {regions.map((_, i) => (
+              <path key={i} d={regionPath(i)} fill={`url(#${hatchId}${i})`} stroke="none" />
+            ))}
+            {fns.map((f, i) =>
+              curves[i].reflect ? <path key={i} d={curves[i].inverse ? pathInverse(f) : path(f)} fill="none" style={{ stroke: paint(curves[i].color) }} strokeWidth={2.4} strokeDasharray="3 5" strokeLinecap="round" /> : null,
+            )}
+          </g>
+        )}
         {rects.map((r, i) => (
           <rect key={i} x={sx(r.x0)} y={sy(Math.max(r.y0, r.y1))} width={Math.max(0, sx(r.x1) - sx(r.x0))} height={Math.abs(sy(r.y0) - sy(r.y1))} className="g-rect" />
         ))}

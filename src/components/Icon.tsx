@@ -2,6 +2,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 const PATHS = {
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5" />
+      <path d="M12 7.8h.01" />
+    </>
+  ),
   calculator: (
     <>
       <rect x="5" y="3" width="14" height="18" rx="2" />
@@ -197,6 +204,15 @@ const PATHS = {
     </>
   ),
   layers: <path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4ZM3.500 12.500 12 17l8.500-4.500M3.500 16.500 12 21l8.500-4.500" />,
+  /* Sacar una pieza del sólido: un disco arriba, el cilindro abajo y una flecha hacia arriba entre los dos. */
+  lift: (
+    <>
+      <ellipse cx="12" cy="4.500" rx="5.500" ry="2" />
+      <path d="M12 14V9M9.500 11.500 12 9l2.500 2.500" />
+      <path d="M5 15.500v3c0 1.100 3.100 2 7 2s7-.9 7-2v-3" />
+      <path d="M5 15.500c0 1.100 3.100 2 7 2s7-.9 7-2" />
+    </>
+  ),
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   shrink: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,
   fit: (
@@ -269,6 +285,13 @@ const PATHS = {
       <ellipse cx="16" cy="12" rx="2.500" ry="6.500" />
       <path d="M16 5.500H8.500C6.600 5.500 5 8.400 5 12s1.600 6.500 3.500 6.500H16" />
       <path d="M2.500 12h19" strokeDasharray="2 2.500" />
+    </>
+  ),
+  /* Rayos-x: un cubo de contorno con sus aristas ocultas a trazos. */
+  xray: (
+    <>
+      <path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z" />
+      <path d="M12 12l8-4.500M12 12L4 7.500M12 12v9" strokeDasharray="2 2.500" />
     </>
   ),
   /* Superficie z = f(x, y): dos ondas unidas por la rejilla. */

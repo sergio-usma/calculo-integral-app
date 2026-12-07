@@ -169,7 +169,10 @@ describe('auditoría móvil: reglas que no deben volver atrás', async () => {
   it('las herramientas van en una sola barra de iconos bajo el dibujo, y nada flota sobre él salvo la esquina', () => {
     const f = css('features.css')
     expect(f).toContain('.ws-dock {')
-    expect(f).not.toContain('.ws-rail')
+    // Sobre el dibujo solo la esquina y la columna lateral; el cajón del riel (Sólido) cuelga del dock, nunca flota.
+    expect(f).toContain('.ws-slot')
+    // La marca de cada barra de deslizador con valor de fábrica es un botón que restablece, no un adorno.
+    expect(f).toContain('.ws-slider-mark.is-action')
     // Una sola barra: ni franja aparte para los elementos ni botones de cantidad sueltos.
     expect(f).not.toContain('.ws-strip')
     expect(f).not.toContain('.els-chip')
@@ -202,5 +205,44 @@ describe('borde del dominio', () => {
   })
   it('ln x no cuenta su borde (allí se va a −∞)', () => {
     expect(roots((x) => Math.log(x), -1.0013, 3).map((x) => +x.toFixed(6))).toEqual([1])
+  })
+})
+
+describe('sólido 3D: rayos-x y área', async () => {
+  const { INITIAL_VIEW } = await import('./graph/revolutionContent')
+  const { readFileSync } = await import('node:fs')
+  it('rayos-x arranca apagado y el área no se oculta con los elementos', () => {
+    expect(INITIAL_VIEW.xray).toBe(false)
+    const src = readFileSync('src/graph/revolutionContent.ts', 'utf8')
+    expect(src).not.toContain('!view.show.slices) {')
+    expect(src).toContain("'behind'")
+  })
+})
+
+describe('sólido 3D: figuras didácticas', async () => {
+  const { readFileSync } = await import('node:fs')
+  it('las tres figuras están en el panel de imágenes y entran en la hoja', () => {
+    const page = readFileSync('src/pages/GraficarSolid.tsx', 'utf8')
+    for (const id of ["id: 'rayosx'", "id: 'elemento'", "id: 'suma'", "id: 'cortado'"]) expect(page).toContain(id)
+    expect(page).toContain('figures={figures}')
+    // Rayos-x abre la hoja y la isométrica suroeste ya no se genera; las figuras van antes que las vistas fijas.
+    expect(page.indexOf("id: 'rayosx'")).toBeLessThan(page.indexOf("id: 'elemento'"))
+    expect(page).toContain("skip={['iso-so']}")
+    const panel = readFileSync('src/components/ViewsPanel.tsx', 'utf8')
+    expect(panel).toContain('renderShots')
+    expect(panel).toContain('figures.map((f) => f.name)')
+    expect(panel.indexOf('...figures.map((f) => f.camera)')).toBeLessThan(panel.indexOf('...views.map((v) => v.id)'))
+  })
+})
+
+describe('mesa de Graficar a alto de pantalla: la página no se desplaza sola', async () => {
+  const { readFileSync } = await import('node:fs')
+  it('Plano y Sólido quitan el relleno de abajo de la página y el panel no abre barra en X', () => {
+    const f = readFileSync('src/styles/features.css', 'utf8')
+    expect(f).toContain('main:has(:is(.ws-keyed, .ws-fill)) { padding-bottom: 12px; }')
+    expect(f).not.toMatch(/\.ws-fill \.ws-panel \{[^}]*scrollbar-gutter: stable/)
+    expect(f).toMatch(/\.ws-fill \.ws-panel \{[^}]*scrollbar-width: none/)
+    // La nota ⓘ se ancla al bloque y no al icono: así nunca se sale del panel.
+    expect(f).toMatch(/\.ws-info-pop \{[^}]*left: 0; right: 0/)
   })
 })

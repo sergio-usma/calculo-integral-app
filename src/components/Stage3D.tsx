@@ -10,8 +10,13 @@ import type { Palette } from '../solid/scene'
 import type { Vector2 } from 'three'
 import { useTheme } from '../theme'
 
+export type CameraPose = Parameters<GraphStage['restore']>[0]
+
 export interface Stage3DHandle {
   setView: (view: ViewId) => void
+  /** La cámara de ahora y volver a ella (por ejemplo, al salir de rayos-x). */
+  pose: () => CameraPose | null
+  restore: (pose: CameraPose) => void
   zoom: (factor: number) => void
   /** La imagen actual (PNG en data URL). */
   png: () => string | null
@@ -24,10 +29,12 @@ interface Props {
   fitKey: string
   description: string
   spin?: boolean
+  /** Encuadre ajustado: lo más cerca que deja los ejes completos. */
+  tight?: boolean
   handle?: Ref<Stage3DHandle>
 }
 
-export function Stage3D({ build, fitKey, description, spin = false, handle }: Props) {
+export function Stage3D({ build, fitKey, description, spin = false, tight = false, handle }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const stage = useRef<GraphStage | null>(null)
@@ -37,7 +44,7 @@ export function Stage3D({ build, fitKey, description, spin = false, handle }: Pr
   const dark = useTheme() === 'dark'
 
   useEffect(() => {
-    const made = createGraphStage(canvas.current!, readPalette())
+    const made = createGraphStage(canvas.current!, readPalette(), true, tight)
     if (!made) {
       setFailed(true)
       return
@@ -77,7 +84,7 @@ export function Stage3D({ build, fitKey, description, spin = false, handle }: Pr
     stage.current?.spin(spin && visible)
   }, [spin, visible])
 
-  useImperativeHandle(handle, () => ({ setView: (view) => stage.current?.setView(view), zoom: (f) => stage.current?.zoom(f), png: () => stage.current?.toPNG() ?? null }))
+  useImperativeHandle(handle, () => ({ setView: (view) => stage.current?.setView(view), pose: () => stage.current?.pose() ?? null, restore: (pose) => stage.current?.restore(pose), zoom: (f) => stage.current?.zoom(f), png: () => stage.current?.toPNG() ?? null }))
 
   if (failed) return <p className="note" role="status">Este navegador no pudo abrir el dibujo en 3D. La gráfica plana y los números funcionan igual.</p>
   return (

@@ -13,7 +13,7 @@ import { FullscreenTool, Tool, ToolMenu } from './Workspace'
 const SHORT: Record<ViewId, string> = { 'iso-ne': 'Noreste', 'iso-no': 'Noroeste', 'iso-se': 'Sureste', 'iso-so': 'Suroeste', frente: 'Frente', planta: 'Arriba', lateral: 'Lado' }
 
 /** Las siete vistas (cuatro isométricas) y la imagen actual. */
-export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | null>; name: string }) {
+export function ViewTools3D({ stage, name, size, onImages, imagesBusy }: { stage: RefObject<Stage3DHandle | null>; name: string; size?: 'sm'; onImages?: () => void; imagesBusy?: boolean }) {
   const save = () => {
     const png = stage.current?.png()
     if (png) download(png, fileName(name, 'iso-se'))
@@ -21,13 +21,16 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
   return (
     <ToolMenu
       icon="camera"
+      size={size}
       label="Vistas del dibujo"
      
       title="Vistas del dibujo"
       actions={
-        <button type="button" className="pop-icon" aria-label="Descargar esta vista (PNG)" title="Descargar esta vista (PNG)" onClick={save}>
-          <Icon name="download" size={22} />
-        </button>
+        onImages && (
+          <button type="button" className="pop-icon view-images" aria-label="Generar las imágenes del sólido (vistas y figuras)" data-tip="Generar las imágenes" disabled={imagesBusy} onClick={onImages}>
+            <Icon name="image" size={22} />
+          </button>
+        )
       }
     >
       <div className="view-grid" role="group" aria-label="Elige una vista">
@@ -36,7 +39,15 @@ export function ViewTools3D({ stage, name }: { stage: RefObject<Stage3DHandle | 
             <ViewGlyph view={v.id} />
           </button>
         ))}
+        {/* La descarga va con las vistas, a la derecha de la última, a su mismo tamaño: descarga la vista que se está viendo. */}
+        <button type="button" className="pop-icon" aria-label="Descargar esta vista (PNG)" data-tip="Descargar esta vista (PNG)" onClick={save}>
+          <Icon name="download" size={22} />
+        </button>
       </div>
+      {/* Solo en celular: la × va al lado de la cuadrícula (no dentro de ella) y mide lo mismo que cada vista. */}
+      <button type="button" className="pop-icon tool-pop-close view-close" aria-label="Cerrar" data-tip="Cerrar (Esc)" onClick={() => window.dispatchEvent(new CustomEvent('ci-tool-open', { detail: 'none' }))}>
+          <Icon name="close" size={22} />
+      </button>
     </ToolMenu>
   )
 }

@@ -15,6 +15,7 @@ const EXCEPTIONS = [
   '.pc-drawer', // el panel del glosario
   '.pv-stage', // la vista previa del PDF (las hojas)
   '.pv-bar', // las opciones de la vista previa en computador
+  '.ws-fill .ws-panel', // el panel de Graficar · Sólido: la mesa mide el alto de la ventana y lo que crece (teclado, funciones) se desplaza dentro
   '.ws-keyed .gi', // la lista de funciones de Graficar junto al teclado fijo: crece por dentro, la mesa no cambia de alto
   'math-field::part(content)', // una fórmula de Graficar más ancha que el campo aun a 26 px se corre con el cursor, sin barra
 ]

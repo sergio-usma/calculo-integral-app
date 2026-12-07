@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { KeyboardEvent } from 'react'
@@ -10,7 +11,7 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon, IconButton } from '../components/Icon'
 import type { IconName } from '../components/Icon'
-import { ElementsSelector, RuleSelector, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
+import { ElementsSelector, ModeSlot, RuleSelector, Tool, ToolMenu, Tools, Workspace, WsSection } from '../components/Workspace'
 import { Tex } from '../components/Tex'
 import { paint } from '../components/paint'
 import { exactOf, fmtRead } from '../engine/util'
@@ -24,7 +25,7 @@ import type { Mode } from '../graph/persist'
 import { ParametricMode } from './GraficarParametric'
 import { SolidMode } from './GraficarSolid'
 import { SurfaceMode } from './GraficarSurface'
-import { COLORS, DEFAULT_VIEW, autoRegion, autoView, compileRow, elementsView, cutPairs, distinctColors, evaluator, freeColor, limitFor, limitText, plotInk, pointsOfInterest, riemannStrips, shown, stepped } from '../graph/plane'
+import { COLORS, DEFAULT_VIEW, autoRegion, autoView, compileRow, elementsView, mirroredView, cutPairs, distinctColors, evaluator, freeColor, limitFor, limitText, plotInk, pointsOfInterest, riemannStrips, shown, stepped } from '../graph/plane'
 import type { RiemannRule } from '../graph/plane'
 import type { View } from '../graph/plane'
 
@@ -94,6 +95,18 @@ export function Graficar() {
   }
   // Pestañas con el teclado: las flechas (e Inicio / Fin) mueven el foco y Enter o Espacio abren el modo, porque cambiar
   // de modo monta un dibujo entero.
+  // En computador (la página con dos columnas) el selector de modo vive en el primer bloque del panel, junto a lo que
+  // configura; en pantalla angosta queda en el encabezado.
+  const page = useRef<HTMLDivElement>(null)
+  const [wide, setWide] = useState(false)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const el = page.current
+    if (!el) return
+    const watch = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 980))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
     const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
     const at = list.indexOf(document.activeElement as HTMLButtonElement)
@@ -103,26 +116,32 @@ export function Graficar() {
     e.preventDefault()
     list[next].focus()
   }
+  const tabs = (
+    <div className="gtabs" role="tablist" aria-label="Qué quieres graficar" onKeyDown={tabKeys}>
+          {MODES.map(([id, short, full, icon]) => (
+            <button key={id} id={`gtab-${id}`} type="button" role="tab" aria-selected={mode === id} aria-controls="graficar-modo" aria-label={full} title={full} tabIndex={mode === id ? 0 : -1} className="gtab" onClick={() => setMode(id)}>
+              <Icon name={icon} size={wide ? 20 : 26} />
+              <span>{short}</span>
+            </button>
+          ))}
+        </div>
+  )
   return (
-    <div className="page graficar">
+    <div className="page graficar" ref={page}>
       <div className="gh">
         <h1>Graficar</h1>
         <button type="button" className="btn btn-with-icon gh-share" aria-live="polite" onClick={() => void share()}>
           <Icon name={copied ? 'check' : 'share'} />
           <span>{copied ? 'Enlace copiado' : 'Compartir'}</span>
         </button>
-        <div className="gtabs" role="tablist" aria-label="Qué quieres graficar" onKeyDown={tabKeys}>
-          {MODES.map(([id, short, full, icon]) => (
-            <button key={id} id={`gtab-${id}`} type="button" role="tab" aria-selected={mode === id} aria-controls="graficar-modo" aria-label={full} title={full} tabIndex={mode === id ? 0 : -1} className="gtab" onClick={() => setMode(id)}>
-              <Icon name={icon} size={26} />
-              <span>{short}</span>
-            </button>
-          ))}
+        {!wide && tabs}
+      </div>
+      {wide && slot && createPortal(tabs, slot)}
+      <ModeSlot.Provider value={wide ? setSlot : null}>
+        <div id="graficar-modo" role="tabpanel" aria-labelledby={`gtab-${mode}`}>
+          {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
         </div>
-      </div>
-      <div id="graficar-modo" role="tabpanel" aria-labelledby={`gtab-${mode}`}>
-        {mode === 'plano' ? <PlaneMode /> : mode === 'solido' ? <SolidMode /> : mode === 'superficie' ? <SurfaceMode /> : <ParametricMode />}
-      </div>
+      </ModeSlot.Provider>
     </div>
   )
 }
@@ -221,9 +240,19 @@ function PointsList({ count, children }: { count: number; children: ReactNode })
   )
 }
 
-function PlaneMode() {
+/** Lo que el Sólido le pasa a Plano para su vista «Región plana»: el conmutador, el eje (y su reflejo) y a dónde avisar la región. */
+export interface SolidLink {
+  views: ReactNode
+  mirror?: { horizontal: boolean; c: number }
+  axisPanel: ReactNode
+  onRegion: (r: { top: string; bottom: string; from: string; to: string }) => void
+}
+
+export function PlaneMode({ solid }: { solid?: SolidLink } = {}) {
+  const ns = solid ? 'solido-plano' : 'plano'
+
   const gr = useRef<GraphHandle>(null)
-  const [rawEntries, setRawEntries] = useField<string>('plano', 'entries', JSON.stringify(START))
+  const [rawEntries, setRawEntries] = useField<string>(ns, 'entries', JSON.stringify(START))
   const entries = useMemo(() => parseEntries(rawEntries), [rawEntries])
   const setEntries = (update: Entry[] | ((list: Entry[]) => Entry[])) => setRawEntries(JSON.stringify(typeof update === 'function' ? update(entries) : update))
   const nextId = useState(() => ({ current: Math.max(2, ...entries.map((e) => e.id)) + 1 }))[0]
@@ -243,17 +272,17 @@ function PlaneMode() {
 
   // Área entre dos curvas y = f(x), o entre una y el eje X.
   const funs = curves.map((c, i) => ({ c, n: i + 1 })).filter(({ c }) => c.kind === 'fun' && c.result.ok)
-  const [top, setTop] = useField<number>('plano', 'top', 1)
-  const [bottom, setBottom] = useField<number>('plano', 'bottom', 0) // 0 es el eje X
-  const [from, setFrom] = useField<string>('plano', 'from', '0')
-  const [to, setTo] = useField<string>('plano', 'to', '1')
+  const [top, setTop] = useField<number>(ns, 'top', solid ? 2 : 1)
+  const [bottom, setBottom] = useField<number>(ns, 'bottom', solid ? 1 : 0) // 0 es el eje X
+  const [from, setFrom] = useField<string>(ns, 'from', '0')
+  const [to, setTo] = useField<string>(ns, 'to', '1')
   // El área entre dos curvas se enciende con Σ (apagada por defecto; clave nueva para que todos arranquen apagados).
   // Con una sola función el plano es solo el dibujo: sin área, sin barra de elementos ni lecturas.
-  const [showArea, setShowArea] = useField<boolean>('plano', 'area', false)
+  const [showArea, setShowArea] = useField<boolean>(ns, 'area', !!solid)
   const areaOn = showArea && funs.length >= 2
   // Los rectángulos de la suma de Riemann bajo el área: cuántos y si se ven.
-  const [n, setN] = useField<number>('plano', 'n', 8)
-  const [showRects, setShowRects] = useField<boolean>('plano', 'rects', false)
+  const [n, setN] = useField<number>(ns, 'n', solid ? 4 : 8)
+  const [showRects, setShowRects] = useField<boolean>(ns, 'rects', !!solid)
   // Dónde se mide cada rectángulo; con el punto medio, una recta da el área exacta con cualquier n.
   // Siempre arranca en el punto medio (pedido del usuario): no se guarda entre visitas.
   const [rule, setRule] = useState<RiemannRule>('mid')
@@ -262,6 +291,18 @@ function PlaneMode() {
   const fBottom = bottom === 0 ? null : (funs.find((q) => q.n === bottom && q.n !== fTop?.n) ?? null)
   const a = numberFrom(from)
   const b = numberFrom(to)
+  // Con el Sólido, las dos curvas de la región se reflejan sobre el eje de giro.
+  const drawn = useMemo(() => {
+    const ids = solid ? [fTop?.c.id, fBottom?.c.id] : []
+    const shownIds = curves.filter((c) => c.visible && c.result.ok).map((c) => c.id)
+    return plotted.map((p, i) => ({ ...p, reflect: ids.includes(shownIds[i]) }))
+  }, [plotted, curves, solid, fTop, fBottom])
+  // Avisa al Sólido de la región elegida: él la gira en 3D.
+  const topLatex = fTop?.c.latex
+  const bottomLatex = fBottom ? fBottom.c.latex : '0'
+  useEffect(() => {
+    if (solid && topLatex && a !== null && b !== null && b > a) solid.onRegion({ top: topLatex, bottom: bottomLatex, from: from, to: to })
+  }, [topLatex, bottomLatex, from, to]) // eslint-disable-line react-hooks/exhaustive-deps
   // Qué límite se está escribiendo: ese muestra su texto completo; el otro, 2 decimales.
   const [editing, setEditing] = useState<'a' | 'b' | null>(null)
   const areaProblem = !fTop ? 'Escribe al menos una función y = f(x).' : a === null || b === null ? 'Escribe los dos límites como números (por ejemplo 0, 2 o pi/2).' : !(b > a) ? 'El límite de arriba debe ser mayor que el de abajo.' : null
@@ -283,7 +324,7 @@ function PlaneMode() {
 
   // Qué dice el rótulo del área en el dibujo (4 decimales, pedido del usuario 2026-12-05): el área completa (fija) o
   // la suma de los rectángulos a la vista, que cambia con n y con la regla.
-  const [areaRead, setAreaRead] = useField<string>('plano', 'read', 'exact')
+  const [areaRead, setAreaRead] = useField<string>(ns, 'read', 'exact')
   const readSum = areaRead === 'sum' && showRects && !!riemann
   const regionShown = region.length && area !== null
     ? [{ ...region[0], label: readSum ? `Σ ≈ ${riemann!.sum.toFixed(4)}` : `A ${isWhole(area) ? '=' : '≈'} ${isWhole(area) ? Math.round(area) : area.toFixed(4)}` }]
@@ -426,7 +467,7 @@ function PlaneMode() {
   // rectángulos no mueve la vista (pedido del usuario). Solo Σ (encender o apagar el área) cambia el foco.
   const onElements = !!(riemann && riemann.strips.length && a !== null && b !== null)
   const fit = () => {
-    const v = onElements ? elementsView(riemann!.strips, a!, b!, aspect.current, [evaluator(fTop!.c)!, fBottom ? evaluator(fBottom.c)! : () => 0]) : autoView(curves, aspect.current)
+    const v = onElements && solid?.mirror ? mirroredView(riemann!.strips, a!, b!, aspect.current, [evaluator(fTop!.c)!, fBottom ? evaluator(fBottom.c)! : () => 0], solid.mirror) : onElements ? elementsView(riemann!.strips, a!, b!, aspect.current, [evaluator(fTop!.c)!, fBottom ? evaluator(fBottom.c)! : () => 0]) : autoView(curves, aspect.current)
     setFitted(v)
     setSeen(v)
   }
@@ -439,6 +480,14 @@ function PlaneMode() {
     }
     fit()
   }, [onElements]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Con el Sólido, otro eje de giro cambia el reflejo: la vista lo vuelve a encuadrar.
+  const axisKey = solid?.mirror ? `${solid.mirror.horizontal}:${solid.mirror.c}` : ''
+  const lastAxis = useRef(axisKey)
+  useEffect(() => {
+    if (axisKey === lastAxis.current) return
+    lastAxis.current = axisKey
+    fit()
+  }, [axisKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const onAspect = (a: number) => {
     if (aspect.current && Math.abs(a - aspect.current) / aspect.current < 0.04) return
     aspect.current = a
@@ -475,6 +524,7 @@ function PlaneMode() {
       }
       lead={
         <>
+          {solid?.views}
           <ToolMenu size="sm" icon="pin" label="Puntos de corte" badge={points.length || undefined} title="Puntos" >
             {points.length ? <p className="gp-points-head">Puntos de corte</p> : null}
             {points.length ? (
@@ -667,7 +717,8 @@ function PlaneMode() {
           fill
           bare
           handle={gr}
-          curves={plotted}
+          curves={drawn}
+          mirror={areaOn && region.length ? solid?.mirror : undefined}
           view={fitted ?? DEFAULT_VIEW}
           regions={regionShown}
           rects={showRects && riemann ? riemann.strips : undefined}
@@ -702,6 +753,7 @@ function PlaneMode() {
           onRemove={(id) => setEntries((list) => list.filter((e) => e.id !== id))}
         />
       </WsSection>
+      {solid?.axisPanel}
     </Workspace>
   )
 }

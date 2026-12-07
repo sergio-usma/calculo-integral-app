@@ -117,6 +117,35 @@ export function elementsView(strips: Strip[], a: number, b: number, aspect = ASP
   return shape((a + b) / 2, (y0 + y1) / 2, span * 1.36, y1 - y0, aspect)
 }
 
+/**
+ * Como `elementsView`, pero con el reflejo de la región sobre el eje de giro (y = c si `horizontal`, x = c si no): la
+ * ventana abarca la región, su reflejo y el eje, centrada en el conjunto.
+ */
+export function mirroredView(
+  strips: Strip[],
+  a: number,
+  b: number,
+  aspect = ASPECT,
+  curves: ((x: number) => number)[] = [],
+  mirror: { horizontal: boolean; c: number },
+): View {
+  const along = Array.from({ length: 41 }, (_, i) => a + ((b - a) * i) / 40)
+  const ys = [0, ...strips.flatMap((s) => [s.y0, s.y1]), ...curves.flatMap((f) => along.map(f))].filter(Number.isFinite)
+  let [xl, xh] = [a, b]
+  let [lo, hi] = [Math.min(...ys), Math.max(...ys)]
+  const { horizontal, c } = mirror
+  if (horizontal) {
+    ;[lo, hi] = [Math.min(lo, 2 * c - hi, c), Math.max(hi, 2 * c - lo, c)]
+  } else {
+    ;[xl, xh] = [Math.min(a, 2 * c - b, c), Math.max(b, 2 * c - a, c)]
+  }
+  const span = Math.max(xh - xl, 1e-6)
+  const tall = Math.max(hi - lo, span * 0.2, 0.4)
+  const y0 = lo - tall * 0.25
+  const y1 = hi + tall * 0.15
+  return shape((xl + xh) / 2, (y0 + y1) / 2, span * 1.36, y1 - y0, aspect)
+}
+
 export interface Point {
   x: number
   y: number

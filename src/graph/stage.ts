@@ -90,6 +90,9 @@ export interface GraphStage {
   setPalette: (palette: Palette) => void
   setContent: (content: Content | null, refit?: boolean) => void
   setView: (view: ViewId) => void
+  /** La cámara como está ahora, para volver a ella. */
+  pose: () => { position: Vector3; target: Vector3 }
+  restore: (pose: { position: Vector3; target: Vector3 }) => void
   resize: (width: number, height: number) => void
   zoom: (factor: number) => void
   spin: (on: boolean) => void
@@ -100,7 +103,8 @@ export interface GraphStage {
 }
 
 /** `null` si el navegador no puede dibujar en 3D. */
-export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, interactive = true): GraphStage | null {
+/** `tight`: encuadre ajustado, lo más cerca que deja los ejes y sus letras completos dentro del dibujo (los sólidos de revolución). */
+export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, interactive = true, tight = false): GraphStage | null {
   let renderer: WebGLRenderer
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
@@ -130,12 +134,15 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
   let box: Bounds | null = null
   let controls: OrbitControls | null = null
   let spinning = 0
+  // La persona movió la cámara (giró, acercó, desplazó): un cambio de contenido o de tamaño ya no la devuelve al encuadre inicial.
+  let touched = false
   let last = 0
   const render = () => renderer.render(scene, camera)
   if (interactive) {
     controls = new OrbitControls(camera, canvas)
     controls.autoRotateSpeed = 1.4
     controls.addEventListener('change', render)
+    controls.addEventListener('start', () => (touched = true))
   }
 
   const refit = () => {
@@ -145,6 +152,42 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
     radius = f.radius
     // Cada vista se encuadra con las esquinas de la caja, no con la esfera que la envuelve.
     distance = fitDistance(withOrigin(box), [direction.x, direction.y, direction.z], FOV, aspect, 1.12)
+    if (tight) {
+      // Los ejes con sitio para sus letras; se parte de un encuadre cerrado y se aleja la cámara, de a poco, hasta que
+      // las ocho esquinas (proyectadas con la cámara real) caben dentro del dibujo. Así sirve en cualquier proporción.
+      const base = withOrigin(box)
+      const pad = base.max.map((m, k) => (m - base.min[k]) * 0.06)
+      const wide: Bounds = { min: base.min.map((m, k) => m - pad[k]) as Vec, max: base.max.map((m, k) => m + pad[k]) as Vec }
+      let d = fitDistance(wide, [direction.x, direction.y, direction.z], FOV, aspect, 0.9)
+      const corner = new Vector3()
+      // Lo que de verdad se dibuja: los extremos de los tres ejes (con sitio para su letra) y las cuatro esquinas del piso.
+      const spots: Vec[] = []
+      for (let k = 0; k < 3; k++)
+        for (const end of [wide.min[k], wide.max[k]]) {
+          const p: Vec = [0, 0, 0]
+          p[k] = end
+          spots.push(p)
+        }
+      for (const x of [base.min[0], base.max[0]])
+        for (const z of [base.min[2], base.max[2]]) spots.push([x, base.min[1], z])
+      camera.aspect = aspect
+      camera.far = d * 40 + radius * 40
+      camera.near = Math.max(0.01, radius / 200)
+      camera.updateProjectionMatrix()
+      for (let i = 0; i < 60; i++) {
+        camera.position.copy(direction).multiplyScalar(d).add(target)
+        camera.lookAt(target)
+        camera.updateMatrixWorld(true)
+        let out = false
+        for (const [x, y, z] of spots) {
+          corner.set(x, y, z).project(camera)
+          if (Math.abs(corner.x) > 0.96 || Math.abs(corner.y) > 0.96) out = true
+        }
+        if (!out) break
+        d *= 1.03
+      }
+      distance = d
+    }
     camera.near = Math.max(0.01, radius / 200)
     camera.far = distance + radius * 20
     camera.updateProjectionMatrix()
@@ -190,12 +233,27 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
         scene.add(group)
         lines(group)
       }
-      if (fit) refit()
-      look()
+      if (fit) {
+        refit()
+        touched = false
+        look()
+      } else render()
     },
     setView(view) {
       direction.set(...viewDirection(view)).normalize()
       refit()
+      touched = false
+      look()
+    },
+    pose: () => ({ position: camera.position.clone(), target: (controls?.target ?? target).clone() }),
+    restore(pose) {
+      const offset = pose.position.clone().sub(pose.target)
+      if (offset.length() > 0) {
+        direction.copy(offset).normalize()
+        distance = offset.length()
+        target.copy(pose.target)
+      }
+      touched = true
       look()
     },
     resize(width, height) {
@@ -205,12 +263,24 @@ export function createGraphStage(canvas: HTMLCanvasElement, palette: Palette, in
       renderer.setSize(width, height, false)
       resolution.set(width, height)
       camera.aspect = aspect
-      refit()
+      if (touched) camera.updateProjectionMatrix()
+      else refit()
       if (group) lines(group)
-      look()
+      if (touched) render()
+      else look()
     },
     zoom(factor) {
+      // Se acerca desde donde está la cámara ahora (con lo que se giró o desplazó), no desde el encuadre inicial.
+      if (controls) {
+        const from = camera.position.clone().sub(controls.target)
+        if (from.length() > 0) {
+          direction.copy(from).normalize()
+          distance = from.length()
+          target.copy(controls.target)
+        }
+      }
       distance = Math.min(radius * 20, Math.max(radius * 0.3, distance * factor))
+      touched = true
       look()
     },
     spin(on) {
@@ -255,6 +325,20 @@ export function renderViews(build: (p: Palette) => Content | null, views: ViewId
   return images
 }
 
+/** Lo mismo, con un contenido distinto para cada imagen (las figuras didácticas). */
+export function renderShots(shots: { build: (p: Palette) => Content | null; view: ViewId }[], width = 1000, height = 750): string[] | null {
+  const stage = createGraphStage(document.createElement('canvas'), PAPER, false)
+  if (!stage) return null
+  stage.resize(width, height)
+  const images = shots.map(({ build, view }) => {
+    stage.setContent(build(PAPER))
+    stage.setView(view)
+    return stage.toPNG()
+  })
+  stage.dispose()
+  return images
+}
+
 export const boundsOfMesh = boundsOf
 
 const loadImage = (src: string) =>
@@ -266,7 +350,7 @@ const loadImage = (src: string) =>
   })
 
 /** Una sola imagen con todas las vistas en cuadrícula, el título y las líneas de datos (ecuaciones, volumen…). */
-export async function contactSheet(images: string[], views: ViewId[], title: string, facts: string[]): Promise<string> {
+export async function contactSheet(images: string[], views: ViewId[], title: string, facts: string[], labels?: string[]): Promise<string> {
   const cell = { width: 640, height: 480 }
   const gap = 20
   const header = 130
@@ -295,7 +379,7 @@ export async function contactSheet(images: string[], views: ViewId[], title: str
     ctx.strokeRect(x, y, cell.width, cell.height)
     ctx.fillStyle = '#22262e'
     ctx.font = '700 24px "Atkinson Hyperlegible", "Segoe UI", sans-serif'
-    ctx.fillText(nameOf(views[i]), x + 14, y + 12)
+    ctx.fillText(labels?.[i] ?? nameOf(views[i]), x + 14, y + 12, cell.width - 28)
   })
   // La casilla de datos.
   const { x, y } = layout.cells[images.length]

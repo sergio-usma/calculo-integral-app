@@ -316,9 +316,20 @@ label.gp-handle { cursor: default; }
 @container (min-width: 900px) {
   .gh { grid-template-columns: auto minmax(0, 1fr) auto; }
   .gh h1 { grid-column: 1; grid-row: 1; }
-  .gtabs { grid-column: 2; grid-row: 1; max-width: 640px; }
+  .gh > .gtabs { grid-column: 2; grid-row: 1; max-width: 640px; }
   .gh-share { grid-column: 3; grid-row: 1; }
-  .gtab { flex-direction: row; gap: 8px; min-height: 56px; font-size: 0.98rem; }
+  .gh > .gtabs .gtab { flex-direction: row; gap: 8px; min-height: 56px; font-size: 0.98rem; }
+}
+/* Computador: el selector de modo abre el panel. Es lo que decide qué se configura debajo, así que va primero, en una
+   sola fila de cuatro, con el icono chico sobre el rótulo y el activo relleno (forma y color). */
+@container (min-width: 980px) {
+  .gh { grid-template-columns: minmax(0, 1fr) auto; }
+  .ws-modes { padding: 4px 0 14px; }
+  .ws-modes:empty { display: none; }
+  .ws-modes .gtabs { border-width: 1.5px; border-radius: var(--radius-m); }
+  .ws-modes .gtab { gap: 3px; min-height: 54px; padding: 6px 2px; border-right-width: 1.5px; font-size: 0.84rem; letter-spacing: -0.01em; }
+  .ws-modes .gtab svg { opacity: 0.9; }
+  .ws-modes .gtab:focus-visible { outline-offset: -4px; }
 }
 
 .ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -387,9 +398,19 @@ label.gp-handle { cursor: default; }
      queda de ventana bajo las pestañas (`--ws-max`, Workspace), para ver todo sin desplazarse; con muchas
      funciones el dibujo se queda en el tope y la página crece. */
   /* La mesa mide siempre el alto disponible (`--ws-max`): llena la pantalla con pocas o muchas funciones. */
-  .ws-keyed { align-items: stretch; height: var(--ws-max, auto); }
-  .ws-keyed .ws-stage { max-height: var(--ws-max, none); padding-bottom: 0; }
-  .ws-keyed .ws-view { flex: 1 1 0; height: auto; min-height: 420px; }
+  :is(.ws-keyed, .ws-fill) { align-items: stretch; height: var(--ws-max, auto); }
+  :is(.ws-keyed, .ws-fill) .ws-stage { max-height: var(--ws-max, none); padding-bottom: 0; }
+  :is(.ws-keyed, .ws-fill) .ws-view { flex: 1 1 0; height: auto; min-height: 420px; }
+  /* Sólido (sin teclado fijo): la fila mide el alto de la mesa y el panel se desplaza por dentro si crece. */
+  .ws-fill { grid-template-rows: minmax(0, 1fr); }
+  /* Se desplaza (rueda, tacto, teclado) pero sin barra visible: ni ocupa ancho ni mueve el contenido. */
+  /* 8 px a cada lado: el anillo de foco (3 px, fuera de la caja) no se recorta contra el borde del panel. */
+  /* El filete queda a la mitad entre la mesa y el contenido del panel: 22 px a cada lado. */
+  .ws-fill { column-gap: 22px; }
+  .ws-fill .ws-panel { padding-inline: 22px 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .ws-fill .ws-panel::-webkit-scrollbar { display: none; }
+  /* Las imágenes solo salen en computador cuando se piden (desde «Vistas del dibujo»). */
+  .ws-below:has(.vp.is-idle) { display: none; }
   /* El panel queda pegado arriba junto al dibujo, con la misma regla: bajo la barra superior o, si es más alto que
      la ventana, por abajo. */
   .ws-keyed .ws-panel { display: flex; flex-direction: column; padding-top: 4px; position: sticky; top: min(calc(var(--topbar-h) + 2px), calc(100dvh - var(--stage-h, 0px) - 8px)); }
@@ -429,7 +450,7 @@ label.gp-handle { cursor: default; }
 .ws-keys:empty { display: none; }
 /* Con la mesa fija, el relleno de abajo de la página (para el botón «Volver arriba») haría que, al desplazar hasta el
    fondo, la mesa se fuera hacia arriba: la página termina justo bajo la mesa. */
-main:has(.ws-keyed) { padding-bottom: 12px; }
+main:has(:is(.ws-keyed, .ws-fill)) { padding-bottom: 12px; }
 /* El teclado fijo (solo existe en dos columnas). Fuera del bloque @container: dentro del teclado, que es su propio
    contenedor, esa consulta se mediría contra el teclado y no contra la página. */
 .ws-keys .keypad-dock.is-pinned { max-width: none; margin: 0; padding: 8px; animation: none; }
@@ -459,7 +480,7 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .ws-corner .tool svg { width: 62%; height: 62%; }
 .ws-corner .tool-wrap { display: flex; }
 /* La columna de arriba a la izquierda (Plano): las herramientas que abren cajones, gemela de la esquina de zoom. */
-.ws-lead { position: absolute; left: 12px; top: 11px; display: flex; flex-direction: column; gap: 2px; width: 40px; padding: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-sizing: border-box; }
+.ws-lead { position: absolute; left: 12px; top: 11px; display: flex; flex-direction: column; gap: 5px; width: 48px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-sizing: border-box; }
 .ws-lead .tool-menu { display: flex; }
 .ws-lead .tool.tool-sm { width: 100%; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 9px; }
 .ws-lead .tool svg { width: 62%; height: 62%; }
@@ -475,6 +496,9 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .ws-group { display: flex; flex-wrap: wrap; gap: 4px; }
 .ws-views { display: flex; }
 .ws-icons .ws-switch { display: flex; flex-wrap: nowrap; margin: 0; }
+.ws-lead .ws-switch-v { flex: none; display: flex; flex-direction: column; width: 100%; gap: 5px; padding: 0 0 3px; margin: 0 0 1px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+.ws-lead .ws-switch-v .seg-b { flex: none; width: 100%; height: auto; min-height: 0; aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px; }
+.ws-lead .ws-switch-v .seg-b svg { width: 62%; height: 62%; }
 .ws-switch .seg-b { display: inline-grid; place-items: center; width: var(--tool); min-height: var(--tool); padding: 0; }
 .tool-divider { flex: none; align-self: stretch; width: 1px; margin: 4px 2px; background: var(--line); }
 .tool-menu { display: inline-flex; }
@@ -492,6 +516,60 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .ws-tray.ws-tray-over { position: absolute; z-index: 6; top: var(--tray-top, 11px); left: var(--tray-left, 60px); width: min(720px, calc(100% - var(--tray-left, 60px) - 12px)); }
 .ws-tray-over .tool-pop { box-shadow: 0 8px 24px rgb(0 0 0 / 0.14); transform-origin: 0 0; }
 .tool-pop { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px 12px; padding: 10px 10px 10px 14px; background: var(--panel); border: 2px solid var(--blue); border-radius: 16px; font-size: 1rem; transform-origin: 50% 0; animation: pop-out 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+/* Sólido: al abrir una herramienta del riel, su deslizador ocupa el lugar del de los elementos en la barra del dock:
+   una sola barra a la vez. */
+.ws-slot:empty { display: none; }
+.ws-slot { flex: 1 1 100%; min-width: 0; }
+.ws-elements:has(> .ws-slot:not(:empty)) > :not(.ws-slot) { display: none !important; }
+.ws-slot .tool-pop.is-docked { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0; border: 0; border-radius: 0; background: none; animation: none; }
+.ws-slot .tool-pop-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* Una herramienta con dos deslizadores (el elemento): dos filas en angosto, una sola fila en computador. */
+.ws-slot .tool-pop-body > .ws-slider-line { flex: 1 1 100%; min-width: 0; }
+@container (min-width: 980px) { .ws-slot .tool-pop-body > .ws-slider-line { flex: 1 1 0; } }
+.ws-slot .tool-pop-actions { flex-direction: row; }
+/* Celular: las acciones (la × y el ojo) en columna, la × arriba, cada una del tamaño de la marca de la barra (--tool). */
+@container (max-width: 979px) {
+  .ws-slot .tool-pop-actions { flex-direction: column-reverse; gap: 8px; }
+  .ws-slot .tool-pop-actions > .pop-icon, .ws-slot .tool-pop-actions > .tool-pop-close { width: var(--tool); height: var(--tool); border-radius: 12px; }
+}
+/* Menús del riel que flotan sobre el dibujo (Aspecto, Vistas): el cajón se ciñe a su contenido y todos los iconos de su barra
+   miden lo mismo (--pi), la × y el ojo incluidos. */
+.tool-pop.is-float { --pi: 40px; width: fit-content; max-width: 100%; }
+.tool-pop.is-float .pop-icon, .tool-pop.is-float .tool-pop-close { width: var(--pi); height: var(--pi); border-radius: 10px; }
+.tool-pop.is-float .pop-icon .icon { width: 22px; height: 22px; }
+.tool-pop.is-float .tool-pop-actions { flex-direction: row; }
+.tool-pop.is-float:has(.view-images) .tool-pop-actions { flex-direction: column-reverse; }
+.tool-pop:not(.is-float) .view-images { display: none; }
+/* Celular: el botón de generar las imágenes ocupa todo el ancho de su sección. */
+.vp-actions .btn-primary { flex: 1 1 0; min-width: 0; }
+@container (min-width: 980px) { .vp-actions .btn-primary { flex: 0 0 auto; } }
+.pop-mobile-eye { display: none; }
+.tool-pop-body > .view-close { display: none; }
+/* Celular: el ojo del cajón «Aspecto» pasa de la esquina a la fila de iconos, a la derecha del último. */
+@container (max-width: 979px) {
+  .pop-mobile-eye { display: contents; }
+  .tool-pop:has(.pop-mobile-eye) .tool-pop-actions > .pop-toggle { display: none; }
+  /* La × de cada cajón del riel mide lo mismo que sus iconos: en Aspecto, 44 px; en Vistas va dentro de la cuadrícula. */
+  .tool-pop:has(.pop-mobile-eye) .tool-pop-close { width: 44px; height: 44px; border-radius: 10px; }
+  .tool-pop:has(.view-close) .tool-pop-actions { display: none; }
+  /* Vistas: la cuadrícula y la × son dos piezas en una fila (flex). La × mide una casilla: con 8 casillas, un hueco entre
+     cada pieza y la × (9p + 8 huecos = ancho), p = (ancho − 48 px) / 9. */
+  .tool-pop:has(.view-close) { grid-template-columns: minmax(0, 1fr); }
+  .tool-pop-body:has(> .view-close) { display: flex; align-items: flex-start; gap: 6px; }
+  .tool-pop-body:has(> .view-close) > .view-grid { flex: 1 1 0; min-width: 0; }
+  .tool-pop:not(.is-float) .tool-pop-body > .view-close { display: inline-grid; flex: none; width: max(34px, calc((100% - 48px) / 9)); height: auto; aspect-ratio: 1; padding: 0; border-radius: 10px; }
+}
+.view-grid > .pop-icon { justify-self: center; align-self: center; }
+/* Celular (el cajón bajo la barra): las 7 vistas y la descarga se reparten todo el ancho del cajón, en una sola fila si
+   caben (cada una cuadrada); si no, en las filas que hagan falta, con 34 px como mínimo (el alto de la × del cajón). */
+.tool-pop:not(.is-float) .view-grid { --gap: 6px; --cells: 8; grid-template-columns: repeat(auto-fit, minmax(max(34px, calc((100% - (var(--cells) - 1) * var(--gap)) / var(--cells))), 1fr)); gap: var(--gap); }
+.tool-pop:not(.is-float) .view-grid > :is(.view-pick, .pop-icon) { width: 100%; height: auto; aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 10px; }
+.tool-pop:not(.is-float) .view-glyph { width: 80%; height: auto; }
+.tool-pop.is-float .view-grid { grid-template-columns: repeat(4, var(--pi)); gap: 6px; }
+/* Cada vista del mismo tamaño que los demás iconos del cajón (--pi), con su dibujo ajustado dentro. */
+.tool-pop.is-float .view-pick { width: var(--pi); height: var(--pi); min-height: 0; padding: 0; border-radius: 10px; }
+.tool-pop.is-float .view-glyph { width: calc(var(--pi) - 8px); height: auto; }
+@media (pointer: coarse) { .tool-pop.is-float { --pi: 44px; } }
 @keyframes pop-out { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tool-pop { animation: none; } }
 /* Botones obvios solo con icono (cerrar, descargar): nombre accesible y tooltip, sin palabra. */
@@ -519,13 +597,19 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 .swatch-height { background: linear-gradient(to top, #2f5fae, #1f9d8b, #ffd54a); }
 .swatch-flat { background: #2f6bd8; }
 /* Deslizador en una fila: el icono (o la letra) en lugar de la etiqueta escrita. */
-.ws-slider-line { display: grid; grid-template-columns: 32px auto minmax(60px, 1fr) auto minmax(4.5ch, auto); align-items: center; gap: 6px; }
-.ws-slider-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--muted); cursor: default; }
+/* Todas las barras de deslizador (la de los elementos y la de cada herramienta) comparten una geometría: marca, −, pista, +
+   y valor, todo a --tool de alto. */
+.ws-slider-line { --tool: 48px; flex-basis: 100%; }
+.ws-slider-mark { display: inline-grid; place-items: center; flex: none; width: var(--tool); height: var(--tool); border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--muted); cursor: default; }
+.ws-slider-mark.is-action { cursor: pointer; padding: 0; font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ws-slider-mark.is-action:hover:not(:disabled) { background: var(--mark); color: var(--blue); border-color: var(--blue); }
+.ws-slider-mark.is-action:active:not(:disabled) { background: var(--mark); }
+.ws-slider-mark.is-action:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ws-slider-mark.is-action:disabled { opacity: 0.4; cursor: default; }
 .ws-slider-mark i { font: italic 700 1.3rem/1 'KaTeX_Main', serif; color: var(--text); }
 .ws-slider-line .hold { width: 40px; height: 40px; }
-.ws-slider-line input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--blue); }
-.ws-slider-line .ws-control-value { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-@media (pointer: coarse) { .pop-icon:not(.tool-pop-close) { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } .tool-pop .ws-slider-line .hold { width: 44px; height: 44px; } }
+.ws-slider-line .els-n { min-width: 4.5ch; text-align: right; }
+@media (pointer: coarse) { .pop-icon:not(.tool-pop-close) { width: 44px; height: 44px; } .pop-icon-sm { width: 40px; height: 40px; } }
 /* Con espacio, la esquina del cajón va en fila: el cajón queda tan bajo como su contenido. */
 @container (min-width: 640px) { .tool-pop-actions { flex-direction: row; } }
 .tool-pop-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 24px; align-items: start; min-width: 0; overflow-wrap: anywhere; }
@@ -555,9 +639,9 @@ main:has(.ws-keyed) { padding-bottom: 12px; }
 
 /* Deslizador con − y + a los lados: un toque por paso o mantener pulsado. */
 .ws-slider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.ws-slider input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--blue); }
-.ws-slider input[type='range']::-webkit-slider-thumb { width: 30px; height: 30px; }
-.ws-slider input[type='range']::-moz-range-thumb { width: 30px; height: 30px; }
+.ws-slider-row input[type='range'] { width: 100%; height: 40px; margin: 0; accent-color: var(--blue); }
+.ws-slider-row input[type='range']::-webkit-slider-thumb { width: 30px; height: 30px; }
+.ws-slider-row input[type='range']::-moz-range-thumb { width: 30px; height: 30px; }
 .hold { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--outline); border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .hold:hover:not(:disabled) { background: var(--mark); }
 .hold:active:not(:disabled) { background: var(--mod-solid); color: var(--mod-on); }
@@ -717,12 +801,12 @@ html .ws-view .graph-legend.is-dense .graph-key .katex { font-size: 14px; }
 }
 /* Tablero digital y pantallas táctiles: todo un poco más grande, se toca de pie y con el brazo extendido. */
 @media (pointer: coarse) {
-  .ws-dock { --tool: 52px; }
+  .ws-dock, .ws-slider-line { --tool: 52px; }
   .els-track { --thumb: 38px; }
   .tool.tool-sm { width: 56px; min-width: 56px; height: 56px; }
   .hold { width: 56px; height: 56px; }
-  .ws-slider input[type='range']::-webkit-slider-thumb { width: 36px; height: 36px; }
-  .ws-slider input[type='range']::-moz-range-thumb { width: 36px; height: 36px; }
+  .ws-slider-row input[type='range']::-webkit-slider-thumb { width: 36px; height: 36px; }
+  .ws-slider-row input[type='range']::-moz-range-thumb { width: 36px; height: 36px; }
 }
 
 /* Los números de los ejes y las etiquetas son parte del dibujo: no se seleccionan como texto al arrastrar. */
@@ -1273,3 +1357,62 @@ pre.cx-py { background: #0f1720; color: #e6edf3; border-radius: var(--radius-m);
 .pc-machine { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 1.1rem; }
 .pc-ball { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 999px; background: var(--mark); font-weight: 700; }
 .pc-ball.is-out { background: var(--ok); outline: 2px solid var(--ok-line); }
+/* El riel de herramientas del sólido: en computador sigue a los botones de vista dentro de la columna; en celular es una fila propia bajo la barra (siete lugares, el giro al centro). */
+.rail-sep { display: none; }
+.ws-lead .ws-rail > .rail-sep { display: block; align-self: stretch; height: 1px; margin: 3px 4px; background: var(--line); }
+/* Celular (una columna): la columna de arriba a la izquierda va sin separadores (ni el del conmutador de vistas ni el del riel). */
+@container (max-width: 979px) {
+  .ws-lead .ws-switch-v { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .ws-lead .ws-rail > .rail-sep { display: none; }
+}
+.ws-lead .ws-rail { display: flex; flex-direction: column; gap: 5px; }
+.ws-lead .ws-rail .tool-wrap, .ws-lead .ws-rail .tool-menu { display: flex; }
+.ws-rail-solo { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 6px; margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+/* Solo en celular (la fila de herramientas existe solo allí): la fila va arriba y la barra de elementos / deslizador, debajo. */
+.ws-dock:has(> .ws-rail-solo) > .ws-rail-solo { order: 1; margin-top: 0; margin-bottom: 8px; }
+.ws-dock:has(> .ws-rail-solo) > .ws-toolbar { order: 2; }
+/* Solo en celular: «Trazar el giro desde cero» va antes que «Girar sin parar» (en computador, al revés). */
+.ws-rail-solo > :nth-child(1) { order: 1; }
+.ws-rail-solo > :nth-child(2) { order: 2; }
+.ws-rail-solo > :nth-child(3) { order: 4; }
+.ws-rail-solo > :nth-child(4) { order: 3; }
+.ws-rail-solo > :nth-child(n + 5) { order: 5; }
+.ws-rail-solo .tool, .ws-rail-solo .tool-menu, .ws-rail-solo .tool-menu > .tool { width: 100%; min-width: 0; }
+.ws-rail-solo .tool-menu { display: flex; }
+/* Región del sólido: «x desde · x hasta · Entre los cortes» siempre en un solo renglón (es un control sencillo: no cuesta altura). */
+.gp-area.gp-area-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
+.gp-area.gp-area-row label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-area.gp-area-row input { padding-inline: 8px; }
+.gp-area.gp-area-row > .btn { grid-column: auto; justify-self: stretch; min-height: 44px; padding-inline: 10px; white-space: nowrap; font-size: 0.9rem; }
+@container (max-width: 380px) { .gp-area.gp-area-row > .btn { padding-inline: 8px; font-size: 0.82rem; } }
+/* La nota de una sección como icono «i»: se abre al pasar el cursor o al tocar, sin ocupar una línea. */
+.ws-title { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ws-section { position: relative; }
+/* La nota se ancla al bloque (no al icono): ocupa el ancho del bloque y nunca se sale del panel. */
+.ws-info { display: inline-flex; }
+.ws-info-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: help; }
+.ws-info-btn:hover, .ws-info-btn[aria-expanded="true"] { color: var(--blue); }
+.ws-info-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.ws-info-pop { position: absolute; z-index: 20; left: 0; right: 0; top: 40px; width: auto; max-width: none; padding: 8px 12px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 0.9rem; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / 0.22); visibility: hidden; opacity: 0; transition: opacity 0.12s ease-out; pointer-events: none; }
+.ws-info-pop[data-open] { visibility: visible; opacity: 1; }
+@media (hover: hover) { .ws-info:hover .ws-info-pop { visibility: visible; opacity: 1; } }
+@media (pointer: coarse) { .ws-info-btn { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ws-info-pop { transition: none; } }
+/* Región y eje de giro en una sola línea de botones: dos grupos (2 + 4) con un hueco entre ellos. */
+.gs-modes { display: flex; gap: 8px; min-width: 0; }
+.gs-modes > .seg { display: flex; min-width: 0; }
+.gs-modes > .seg:first-child { flex: 2 1 0; }
+.gs-modes > .seg:last-child { flex: 4 1 0; }
+.gs-modes .seg-b { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; text-align: center; white-space: nowrap; font-size: 0.92rem; }
+/* Resultado del sólido: método, volumen y área comparten la misma columna de rótulos (los valores nacen en el mismo borde) y la integral va centrada. */
+.gs-res { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 12px; padding-block: 2px; }
+.gs-res dt { font-size: 0.9rem; }
+.gs-res-main dd { font-size: 1.35rem; color: var(--blue); }
+.ws-section > .tex-block { text-align: center; padding-inline: 0; }
+.ws-section > .tex-block .katex-display, .ws-section > .tex-block .katex-display > .katex { text-align: center; margin-inline: auto; }
+/* Con una recta de giro, k entra en la misma fila de los límites. */
+.gp-area.gp-area-row.gp-area-k { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto; }
+/* La leyenda del sólido en 3D: la lectura Σ · Volumen · Δ sobre el borde inferior del dibujo, entre las columnas de herramientas. Vacía (celular) no se ve. */
+.ws-view > .s3d-legend { position: absolute; left: 64px; right: 64px; bottom: 6px; justify-content: center; padding: 4px 10px; pointer-events: none; background: color-mix(in srgb, var(--panel) 82%, transparent); border-radius: 10px; width: max-content; max-width: calc(100% - 128px); margin-inline: auto; }
+.ws-view > .s3d-legend:empty { display: none; }
+.ws-view > .s3d-legend .els-read { border-left: 0; padding-left: 0; }

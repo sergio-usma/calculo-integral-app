@@ -29,17 +29,41 @@ interface WorkspaceProps {
   below?: ReactNode
   /** Con dos columnas, el dibujo toma la altura del panel (y el panel reserva el sitio de las funciones plegadas). */
   match?: boolean
+  /** Con dos columnas, la mesa mide el alto de la ventana como con `match`, pero sin teclado fijo (el panel se desplaza). */
+  fill?: boolean
 }
 
 /** Dónde se está pintando `Tools`: dentro del dibujo (solo la esquina) o en la barra de abajo (todo lo demás). */
 const Slot = createContext<'view' | 'dock'>('view')
+/** Dos columnas (computador): el riel de herramientas va sobre el dibujo; si no, en su propia fila bajo la barra. */
+const Wide = createContext(false)
 
-export function Workspace({ stage, bar, tools, children, below, match = false }: WorkspaceProps) {
+/** Si la página ofrece un sitio para el selector de modo (Graficar), la mesa deja su primer bloque del panel libre para él. */
+export const ModeSlot = createContext<((el: HTMLElement | null) => void) | null>(null)
+
+export function Workspace({ stage, bar, tools, children, below, match = false, fill = false }: WorkspaceProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const wsRef = useRef<HTMLDivElement>(null)
   const keysRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const modeSlot = useContext(ModeSlot)
   const kp = useKeypad()
+  const [wide, setWide] = useState(false)
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const check = () => setWide(getComputedStyle(stage).position === 'sticky' && !matchMedia(PHONE).matches)
+    check()
+    const watch = new ResizeObserver(check)
+    watch.observe(stage)
+    stage.addEventListener('transitionrun', check)
+    window.addEventListener('resize', check)
+    return () => {
+      watch.disconnect()
+      stage.removeEventListener('transitionrun', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [])
   const setHome = kp?.setHome
   const close = kp?.close
   // En computador (dos columnas, sin la hoja del celular) el teclado tiene sitio fijo al pie del panel, como una
@@ -134,19 +158,20 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
   }, [])
   return (
     <>
-      <div className={match ? 'ws ws-match' : 'ws'} ref={wsRef}>
+      <div className={match ? 'ws ws-match' : fill ? 'ws ws-fill' : 'ws'} ref={wsRef}>
         <div className="ws-stage" ref={stageRef}>
           <Tip host={stageRef} />
           {bar && <div className="ws-bar">{bar}</div>}
           <div className="ws-view">
             {stage}
-            <Slot.Provider value="view">{tools}</Slot.Provider>
+            <Wide.Provider value={wide}><Slot.Provider value="view">{tools}</Slot.Provider></Wide.Provider>
           </div>
-          <Slot.Provider value="dock">{tools}</Slot.Provider>
+          <Wide.Provider value={wide}><Slot.Provider value="dock">{tools}</Slot.Provider></Wide.Provider>
           {/* El cajón de la herramienta abierta: bajo la barra, a todo el ancho del dibujo. */}
           <div className="ws-tray" />
         </div>
         <div className="ws-panel" ref={panelRef}>
+          {modeSlot && <section className="ws-section ws-modes" ref={modeSlot} />}
           {children}
           {match && <div className="ws-keys" ref={keysRef} />}
         </div>
@@ -157,10 +182,45 @@ export function Workspace({ stage, bar, tools, children, below, match = false }:
 }
 
 /** Un bloque del panel: título en tinta azul con un filete encima, sin caja. */
-export function WsSection({ title, hint, action, children }: { title: string; hint?: ReactNode; action?: ReactNode; children: ReactNode }) {
+/** Una nota que se abre al pasar el cursor (computador) o al tocar el icono (celular); se cierra con Escape o al tocar fuera. */
+function InfoTip({ text }: { text: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLSpanElement>(null)
+  const id = useId()
+  useEffect(() => {
+    if (!open) return
+    const out = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', out)
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('pointerdown', out)
+      document.removeEventListener('keydown', key)
+    }
+  }, [open])
+  return (
+    <span className="ws-info" ref={box}>
+      <button type="button" className="ws-info-btn" aria-label="Más información" aria-expanded={open} aria-describedby={id} onClick={() => setOpen((o) => !o)}>
+        <Icon name="info" size={20} />
+      </button>
+      <span className="ws-info-pop" id={id} role="tooltip" data-open={open || undefined}>
+        {text}
+      </span>
+    </span>
+  )
+}
+
+export function WsSection({ title, hint, info, action, children }: { title: string; hint?: ReactNode; info?: ReactNode; action?: ReactNode; children: ReactNode }) {
   const head = (
     <>
-      <h2>{title}</h2>
+      {info ? (
+        <div className="ws-title">
+          <h2>{title}</h2>
+          <InfoTip text={info} />
+        </div>
+      ) : (
+        <h2>{title}</h2>
+      )}
       {hint && <p className="ws-hint">{hint}</p>}
     </>
   )
@@ -341,13 +401,17 @@ interface ToolsProps {
 /** Las herramientas de la mesa: la esquina sobre el dibujo y una sola barra de iconos bajo él. */
 export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProps) {
   const slot = useContext(Slot)
+  const wide = useContext(Wide)
+  // El riel: sobre el dibujo (en columna, tras `lead`) en computador; en celular, una fila propia bajo la barra.
+  const railUp = !!rail && wide
   if (slot === 'view') {
-    if (!corner && !lead) return null
+    if (!corner && !lead && !railUp) return null
     return (
       <div className="ws-tools">
-        {lead && (
+        {(lead || railUp) && (
           <div className="ws-lead" role="toolbar" aria-label="Herramientas del dibujo" onKeyDown={arrows}>
             {lead}
+            {railUp && <div className="ws-rail">{rail}</div>}
           </div>
         )}
         {corner && (
@@ -358,13 +422,20 @@ export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProp
       </div>
     )
   }
-  const groups = [rail, top, dock].filter(Boolean)
-  if (!groups.length && !views && !strip) return null
+  const groups = [top, dock].filter(Boolean)
+  const solo = !!rail && !wide
+  if (!groups.length && !views && !strip && !solo) return null
   // Una sola barra: los elementos de integración (si hay) y luego los iconos, en grupos separados por un filete.
   return (
     <div className="ws-dock">
+      {(strip || views || groups.length > 0) && (
       <div className="ws-toolbar" role="toolbar" aria-label={lead ? 'Elementos de integración' : 'Herramientas del dibujo'} onKeyDown={arrows}>
-        {strip && <div className="ws-elements">{strip}</div>}
+        {(strip || rail) && (
+          <div className="ws-elements">
+            {strip}
+            <div className="ws-slot" />
+          </div>
+        )}
         {(views || groups.length > 0) && (
           <div className="ws-icons">
             {views && <div className="ws-views">{views}</div>}
@@ -377,14 +448,20 @@ export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProp
           </div>
         )}
       </div>
+      )}
+      {solo && (
+        <div className="ws-rail-solo" role="toolbar" aria-label="Herramientas del sólido" onKeyDown={arrows}>
+          {rail}
+        </div>
+      )}
     </div>
   )
 }
 
 /** Un conmutador de vista con iconos («Sólido en 3D», «Región plana» van en el nombre y en el tooltip). */
-export function ViewSwitch<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, IconName][]; onChange: (v: T) => void }) {
+export function ViewSwitch<T extends string>({ label, value, options, onChange, vertical = false }: { label: string; value: T; options: [T, string, IconName][]; onChange: (v: T) => void; vertical?: boolean }) {
   return (
-    <div className="seg ws-switch" role="group" aria-label={label}>
+    <div className={vertical ? 'seg ws-switch ws-switch-v' : 'seg ws-switch'} role="group" aria-label={label}>
       {options.map(([id, text, icon]) => (
         <button key={id} type="button" className={value === id ? 'seg-b on' : 'seg-b'} aria-pressed={value === id} aria-label={text} data-tip={text} onClick={() => onChange(id)}>
           <Icon name={icon} size={24} />
@@ -428,6 +505,8 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
   actions?: ReactNode
   /** El ojo de la esquina: mostrar u ocultar en el dibujo lo que el cajón ajusta. */
   show?: { on: boolean; onChange: (on: boolean) => void; label: string }
+  /** Del riel (Sólido): su deslizador ocupa la barra del dock en vez de abrir un cajón sobre el dibujo. */
+  dock?: boolean
   children: ReactNode
 }
 
@@ -435,12 +514,16 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
  * Un botón que abre un cajón con controles bajo la barra: el dibujo queda entero a la vista mientras se mueve un deslizador.
  * Se cierra con «Cerrar», con Escape, al tocar fuera de la mesa o al abrir otro; solo hay uno abierto.
  */
-export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps) {
+export function ToolMenu({ title, actions, show, dock = false, children, ...tool }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const [host, setHost] = useState<Element | null>(null)
+  // Los menús del riel (Sólido) no flotan sobre el dibujo: su cajón se abre bajo el dock, unido a él.
+  const [docked, setDocked] = useState(false)
+  // Del riel de computador y flotando sobre el dibujo: se cierra al tocar fuera y se ciñe a su contenido.
+  const [floating, setFloating] = useState(false)
   // Abierto con el teclado (Enter o Espacio no traen puntero): el foco entra al cajón.
   const byKey = useRef(false)
   // Recién abierto, el cajón se pone a la vista (con la ventana baja queda bajo el borde) y, desde el teclado, recibe el foco.
@@ -495,6 +578,7 @@ export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps)
     const lead = wrap.current?.closest('.ws-lead')
     const stage = wrap.current?.closest<HTMLElement>('.ws-stage')
     if (!open || !host || !lead || !stage) return
+    if (docked) return
     const place = () => {
       // La mesa es «sticky» justo cuando cabe al lado del panel (≥ 980 px): la misma condición que el diseño ancho.
       const wide = getComputedStyle(stage).position === 'sticky'
@@ -513,15 +597,24 @@ export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps)
       watch.disconnect()
       host.classList.remove('ws-tray-over')
     }
-  }, [open, host])
+  }, [open, host, docked])
 
   useEffect(() => {
     if (!open) return
-    setHost(wrap.current?.closest('.ws-stage')?.querySelector('.ws-tray') ?? null)
+    const stage = wrap.current?.closest<HTMLElement>('.ws-stage')
+    // Un menú del riel (Sólido) no abre cajón: su deslizador ocupa el lugar del que ya hay en el dock, así hay una sola barra a la vez.
+    const inRail = !!wrap.current?.closest('.ws-rail, .ws-rail-solo')
+    const slot = dock && inRail ? stage?.querySelector('.ws-slot') : null
+    setDocked(!!slot)
+    setFloating(!slot && !!wrap.current?.closest('.ws-rail'))
+    if (slot && stage) stage.dataset.dockOpen = ''
+    setHost(slot ?? stage?.querySelector('.ws-tray') ?? null)
     // Tocar el dibujo (girar, arrastrar un asa) no cierra el cajón: se está mirando el efecto de lo que hay en él.
     const away = (e: PointerEvent) => {
       const el = e.target as Element
-      if (!wrap.current?.closest('.ws-stage')?.contains(el) && !pop.current?.contains(el)) setOpen(false)
+      // Los menús flotantes del riel se cierran al tocar fuera de ellos (también el dibujo); los demás, solo fuera de la mesa.
+      const outside = wrap.current?.closest('.ws-rail') && !slot ? !wrap.current.contains(el) : !wrap.current?.closest('.ws-stage')?.contains(el)
+      if (outside && !pop.current?.contains(el)) setOpen(false)
     }
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -534,6 +627,8 @@ export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps)
     window.addEventListener('ci-tool-open', other)
     window.dispatchEvent(new CustomEvent('ci-tool-open', { detail: id }))
     return () => {
+      setDocked(false)
+      delete stage?.dataset.dockOpen
       window.removeEventListener('pointerdown', away, true)
       window.removeEventListener('keydown', key)
       window.removeEventListener('ci-tool-open', other)
@@ -553,11 +648,11 @@ export function ToolMenu({ title, actions, show, children, ...tool }: MenuProps)
       {open &&
         host &&
         createPortal(
-          <div className="tool-pop" role="group" aria-label={title ?? tool.label} ref={pop}>
+          <div className={docked ? 'tool-pop is-docked' : floating ? 'tool-pop is-float' : 'tool-pop'} role="group" aria-label={title ?? tool.label} ref={pop}>
             {/* Sin cabecera: el contenido ocupa todo el ancho y la esquina derecha lleva el ojo, las acciones y la ×. */}
             <div className="tool-pop-body">{children}</div>
             <div className="tool-pop-actions">
-              {show && <IconToggle icon={show.on ? 'eye' : 'eyeOff'} label={show.label} pressed={show.on} onChange={show.onChange} />}
+              {show && <IconToggle icon={show.on ? 'eyeOff' : 'eye'} label={show.label} pressed={show.on} onChange={show.onChange} />}
               {actions}
               <button type="button" className="pop-icon tool-pop-close" aria-label="Cerrar" data-tip="Cerrar (Esc)" onClick={() => close(true)}>
                 <Icon name="close" size={22} />
@@ -669,23 +764,33 @@ interface SliderProps {
   /** En una sola fila con un icono (o una letra, como «z») en lugar de la etiqueta escrita, que pasa al globo. */
   icon?: IconName
   glyph?: string
+  /** Con un valor de fábrica, la marca de la fila es un botón que lo restablece (y se apaga si ya está ahí). */
+  reset?: { value: number; onReset: () => void }
 }
 
 /** Un deslizador con − y + a los lados: se mueve arrastrando, con un toque por paso o manteniendo pulsado. */
-export function Slider({ label, value, min, max, step = 1, onChange, format = String, icon, glyph }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, onChange, format = String, icon, glyph, reset }: SliderProps) {
   const id = useId()
   const move = (dir: 1 | -1) => onChange(clamp(snap(value + dir * step, step, min), min, max))
   if (icon || glyph)
     return (
-      <div className="ws-slider ws-slider-line">
-        <label htmlFor={id} className="ws-slider-mark" data-tip={label}>
-          {icon ? <Icon name={icon} size={22} /> : <i aria-hidden="true">{glyph}</i>}
-          <span className="visually-hidden">{label}</span>
-        </label>
+      <div className="ws-slider ws-slider-line els">
+        {reset ? (
+          <button type="button" className="ws-slider-mark is-action" aria-label={`Restablecer: ${label}`} data-tip={`Restablecer ${label.toLowerCase()}`} disabled={Math.abs(value - reset.value) < 1e-9} onClick={reset.onReset}>
+            {icon ? <Icon name={icon} size={22} /> : <i aria-hidden="true">{glyph}</i>}
+          </button>
+        ) : (
+          <label htmlFor={id} className="ws-slider-mark" data-tip={label}>
+            {icon ? <Icon name={icon} size={22} /> : <i aria-hidden="true">{glyph}</i>}
+            <span className="visually-hidden">{label}</span>
+          </label>
+        )}
         <HoldButton icon="minus" label={`Bajar ${label.toLowerCase()}`} onStep={() => move(-1)} disabled={value <= min} />
-        <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={format(value)} onChange={(e) => onChange(Number(e.target.value))} />
+        <span className="els-track" style={{ '--p': (value - min) / (max - min) } as CSSProperties}>
+          <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={format(value)} onChange={(e) => onChange(Number(e.target.value))} />
+        </span>
         <HoldButton icon="plus" label={`Subir ${label.toLowerCase()}`} onStep={() => move(1)} disabled={value >= max} />
-        <b className="ws-control-value">{format(value)}</b>
+        <b className="els-n ws-control-value" aria-hidden="true">{format(value)}</b>
       </div>
     )
   return (
@@ -725,6 +830,8 @@ interface ElementsProps {
   rule?: RiemannRule
   /** Decimales fijos de las tres lecturas (el Plano usa 4, pedido del usuario 2026-12-05): solo decimales, sin exacto. */
   decimals?: number
+  /** Un interruptor extra a la derecha del ojo (Sólido: rayos-x). */
+  extra?: { icon: IconName; label: string; pressed: boolean; onToggle: () => void }
 }
 
 const RULES: { id: RiemannRule; short: string; tiny: string; name: string }[] = [
@@ -785,7 +892,7 @@ export function readGap(gap: number, exact: number, decimals?: number): string {
  * deslizador logarítmico con topes en 1, 4, 8, 16, 32 y 64. Al lado, la suma, el valor exacto y la diferencia con
  * símbolos (Σ, ∫, Δ): la palabra va en el tooltip y para los lectores de pantalla.
  */
-export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon, sum, exact, exactLabel, exactTex: tex, rule, decimals }: ElementsProps) {
+export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon, sum, exact, exactLabel, exactTex: tex, rule, decimals, extra }: ElementsProps) {
   // Con decimales fijos, solo decimales: sin fracciones, π ni raíces.
   const exactTex = decimals === undefined ? tex : null
   const read = (v: number) => (decimals === undefined ? fmtRead(v) : fixedRead(v, decimals))
@@ -804,8 +911,13 @@ export function ElementsSelector({ n, onN, max = 80, shown, onShown, many, icon,
     <>
       <div className="els" role="group" aria-label={`Elementos de integración: ${n} ${many}`}>
         <button type="button" className="els-eye" aria-pressed={shown} aria-label={`${shown ? 'Ocultar' : 'Mostrar'} los ${n} ${many} en el dibujo`} data-tip={`${shown ? 'Ocultar' : 'Mostrar'} en el dibujo`} onClick={() => onShown(!shown)}>
-          <Icon name={shown ? icon : 'eyeOff'} size={24} />
+          <Icon name={shown ? 'eyeOff' : icon} size={24} />
         </button>
+        {extra && (
+          <button type="button" className="els-eye" aria-pressed={extra.pressed} aria-label={extra.label} data-tip={extra.label} onClick={extra.onToggle}>
+            <Icon name={extra.icon} size={24} />
+          </button>
+        )}
         <HoldButton icon="minus" label="Uno menos" onStep={() => set(n - 1)} disabled={n <= 1} />
         <span className="els-track" style={{ '--p': t / SPAN } as CSSProperties}>
           <input

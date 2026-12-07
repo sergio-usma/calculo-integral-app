@@ -10,15 +10,17 @@ import { GraphInputs } from '../components/GraphInputs'
 import type { InputRow } from '../components/GraphInputs'
 import { Icon } from '../components/Icon'
 import { Stage3D } from '../components/Stage3D'
-import type { Stage3DHandle } from '../components/Stage3D'
+import type { CameraPose, Stage3DHandle } from '../components/Stage3D'
 import { ViewTools3D, ZoomCorner2D, ZoomCorner3D } from '../components/StageKit'
 import { Tex } from '../components/Tex'
-import { ViewsPanel } from '../components/ViewsPanel'
+import { ViewsPanel, useViews } from '../components/ViewsPanel'
+import type { Figure } from '../components/ViewsPanel'
 import { ElementsSelector, IconChoice, IconToggle, Slider, StageMessage, Swatch, Tool, ToolMenu, Tools, ViewSwitch, Workspace, WsSection } from '../components/Workspace'
 import { exactOf, fmtRead, withApprox } from '../engine/util'
 import { exactScript, parseExact } from '../graph/exact'
 import { fn1, numberFrom, rhs, swapVariable } from '../graph/expressions'
 import { useField } from '../graph/persist'
+import { PlaneMode } from './Graficar'
 import { outline } from '../graph/meshes'
 import { intersections } from '../graph/numeric'
 import type { View } from '../graph/plane'
@@ -40,11 +42,11 @@ const COLORS: [Colors, string, ReactNode][] = [
   ['uno', 'Un solo color', <Swatch key="u" kind="flat" />],
 ]
 
-const AXES: [AxisSpec['kind'], string][] = [
-  ['x', 'Eje X'],
-  ['y', 'Eje Y'],
-  ['h', 'Recta y = k'],
-  ['v', 'Recta x = k'],
+const AXES: [AxisSpec['kind'], string, string][] = [
+  ['x', 'Eje X', 'x'],
+  ['y', 'Eje Y', 'y'],
+  ['h', 'Recta y = k', 'y=k'],
+  ['v', 'Recta x = k', 'x=k'],
 ]
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -144,7 +146,20 @@ export function SolidMode() {
 
   // Lo que se dibuja en 3D: cambia de identidad solo cuando cambia algo de verdad.
   const live = useCallback((p: Palette, res: Vector2) => (ready ? revolutionContent(region, axis, rev, view, p, res) : null), [ready, region, axis, rev, view])
-  const paper = useCallback((p: Palette) => (ready ? revolutionContent(region, axis, rev, { ...view, pure: false, show: { region: false, solid: true, slices: false, element: false }, angle: 360 }, p, new Vector2(1000, 750)) : null), [ready, region, axis, rev, view])
+  const paper = useCallback((p: Palette) => (ready ? revolutionContent(region, axis, rev, { ...view, pure: false, xray: false, show: { region: false, solid: true, slices: false, element: false }, angle: 360 }, p, new Vector2(1000, 750)) : null), [ready, region, axis, rev, view])
+  // Tres figuras didácticas para el libro de ejercicios: el elemento al girar (con R y r), el sólido como suma de
+  // elementos y el mismo sólido cortado. Siempre sobre papel y con la región y el eje que se escribieron.
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+  const figures = useMemo<Figure[]>(() => {
+    if (!ready || !info) return []
+    const shot = (v: Partial<SolidView>) => (p: Palette) => revolutionContent(region, axis, rev, { ...INITIAL_VIEW, pure: false, xray: false, ...v }, p, new Vector2(1000, 750))
+    return [
+      { id: 'rayosx', name: 'Rayos-x', camera: 'frente', build: shot({ angle: 360, xray: true, show: { region: true, solid: true, slices: true, element: false } }) },
+      { id: 'elemento', name: cap(info.element), camera: 'iso-se', build: shot({ angle: 360, pos: 0.5, radii: rev.method !== 'capas', show: { region: true, solid: false, slices: false, element: true } }) },
+      { id: 'suma', name: `Suma de ${info.many}`, camera: 'iso-se', build: shot({ angle: 270, n: 12, gap: 0, show: { region: false, solid: false, slices: true, element: false } }) },
+      { id: 'cortado', name: 'Sólido cortado', camera: 'iso-se', build: shot({ angle: 270, colors: 'partes', show: { region: false, solid: true, slices: false, element: false } }) },
+    ]
+  }, [ready, info, region, axis, rev])
   const fitKey = `${variable}|${top}|${bottom}|${from}|${to}|${axisKind}|${k}`
 
   // Giro animado, como en el laboratorio del Final Boss.
@@ -162,15 +177,29 @@ export function SolidMode() {
     setView((v) => ({ ...v, angle: 0, pure: false }))
     frame.current = requestAnimationFrame(tick)
   }
+  // Cierra el cajón o el deslizador que esté abierto: la barra de abajo vuelve a ser la de los elementos de integración.
+  const closeMenus = () => window.dispatchEvent(new CustomEvent('ci-tool-open', { detail: 'none' }))
   const set = (change: Partial<SolidView>) => {
     stop()
     setView((v) => ({ ...v, ...change }))
+  }
+  // Rayos-x: la cámara pasa de frente al plano de la región y, al salir, vuelve a donde estaba.
+  const beforeXray = useRef<CameraPose | null>(null)
+  const toggleXray = () => {
+    if (!view.xray) {
+      beforeXray.current = s3.current?.pose() ?? null
+      s3.current?.setView('frente')
+      set({ xray: true, pure: false, show: { ...view.show, slices: view.show.element ? view.show.slices : true, solid: true } })
+    } else {
+      if (beforeXray.current) s3.current?.restore(beforeXray.current)
+      set({ xray: false })
+    }
   }
   const show = (change: Partial<SolidView['show']>) => set({ pure: false, show: { ...view.show, ...change } })
 
   const rows: InputRow[] = [
     { id: 1, latex: top, color: '#1f5fa8', visible: true, label: variable === 'x' ? 'Curva de arriba, y = f(x)' : 'Curva de la derecha, x = f(y)', leads: [`f(${variable})=`], error: ft.ok || !top.trim() ? undefined : ft.error },
-    { id: 2, latex: bottom, color: '#c0392b', visible: true, label: variable === 'x' ? 'Curva de abajo, y = g(x)' : 'Curva de la izquierda, x = g(y)', leads: [`g(${variable})=`], error: fb.ok ? undefined : fb.error, hint: 'Déjala vacía para usar el eje.' },
+    { id: 2, latex: bottom, color: '#c0392b', visible: true, label: variable === 'x' ? 'Curva de abajo, y = g(x)' : 'Curva de la izquierda, x = g(y)', leads: [`g(${variable})=`], error: fb.ok ? undefined : fb.error },
   ]
   const edit = (id: number, latex: string) => (id === 1 ? setTop(latex) : setBottom(latex))
 
@@ -195,6 +224,14 @@ export function SolidMode() {
       ]
     : []
   const signature = `${fitKey}|${view.colors}`
+  // Las imágenes se piden desde «Vistas del dibujo» (computador) o desde su sección (celular).
+  const pictures = useViews({ build: paper, signature, name: 'solido-de-revolucion', title: 'Sólido de revolución', facts, figures, skip: ['iso-so'] })
+  const imagesRef = useRef<HTMLDivElement>(null)
+  const askImages = () => {
+    pictures.generate()
+    // La sección aparece al haber imágenes: se lleva a la vista cuando ya está.
+    setTimeout(() => imagesRef.current?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 400)
+  }
 
   // El valor exacto con SymPy: es el mismo plan de integral, resuelto en Python. Se borra cuando cambia lo escrito.
   const exactKey = `${variable}|${top}|${bottom}|${from}|${to}|${axisKind}|${k}`
@@ -264,19 +301,21 @@ export function SolidMode() {
   const message = problems[0] ?? 'Cuando la región y el eje estén bien escritos, el sólido aparece aquí.'
   // Cambiar la cantidad muestra los elementos (en 3D, en lugar del sólido entero).
   const setN = (n: number) => set({ n, pure: false, show: { ...view.show, slices: true, solid: tab === '3d' ? false : view.show.solid, element: false } })
+  const views = (
+    <ViewSwitch
+      label="Qué se ve"
+      value={tab}
+      onChange={setTab}
+      vertical
+      options={[
+        ['plano', 'Región plana', 'shape'],
+        ['3d', 'Sólido en 3D', 'revolve'],
+      ]}
+    />
+  )
   const tools = ready ? (
     <Tools
-      views={
-        <ViewSwitch
-          label="Qué se ve"
-          value={tab}
-          onChange={setTab}
-          options={[
-            ['3d', 'Sólido en 3D', 'revolve'],
-            ['plano', 'Región plana', 'shape'],
-          ]}
-        />
-      }
+      lead={views}
       strip={
         <ElementsSelector
           n={view.n}
@@ -287,82 +326,138 @@ export function SolidMode() {
           icon={rev.method === 'capas' ? 'ring' : 'discs'}
           sum={sum}
           exact={rev.volume}
-          exactLabel="Volumen exacto"
-            exactTex={volTex}
+          decimals={4}
+          exactLabel="Volumen"
+          extra={tab === '3d' ? { icon: 'xray', label: view.xray ? 'Salir de rayos-x' : 'Rayos-x: el área y los elementos, de frente', pressed: view.xray, onToggle: toggleXray } : undefined}
         />
       }
-      top={tab === '3d' ? <ViewTools3D stage={s3} name="solido-de-revolucion" /> : undefined}
       corner={tab === '3d' ? <ZoomCorner3D stage={s3} /> : <ZoomCorner2D graph={gr} />}
-      dock={
-        <>
-          {tab === '3d' && (
-            <>
-              <ToolMenu icon="cube" label="Aspecto del sólido" pressed={view.show.solid} title="Aspecto del sólido" show={{ on: view.show.solid, onChange: (on) => show({ solid: on }), label: view.show.solid ? 'Ocultar el sólido' : 'Mostrar el sólido' }}>
-                <div className="pop-row">
-                  <IconToggle icon="shape" label="La región plana dentro del dibujo" pressed={view.show.region} onChange={(on) => show({ region: on })} />
-                  <IconChoice label="Colores del sólido" value={view.colors} options={COLORS} onChange={(mode) => set({ colors: mode })} />
-                  <IconToggle icon="axesOff" label="Solo el sólido, sin ejes" pressed={view.pure} onChange={(on) => set({ pure: on, angle: 360, show: { ...view.show, solid: true } })} />
-                </div>
-              </ToolMenu>
-              <Tool icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
-              <ToolMenu
-                icon="angle"
-                label="Ángulo girado"
-                title="Ángulo del giro"
-                actions={
-                  <button type="button" className="pop-icon" aria-label="Trazar el giro desde cero" data-tip="Trazar el giro desde cero" onClick={trace}>
-                    <Icon name="retrace" size={22} />
-                  </button>
-                }
-              >
-                <Slider icon="angle" label="Ángulo girado" value={view.angle} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
-              </ToolMenu>
-              <ToolMenu icon="layers" label={`Separar las ${info!.many}`} title={`Separar las ${info!.many}`}>
-                <Slider icon="layers" label="Separación" value={view.gap} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
-              </ToolMenu>
-            </>
-          )}
-          <ToolMenu icon="ring" label="Elemento de integración" pressed={view.show.element} title={`Un elemento: ${info!.element}`} show={{ on: view.show.element, onChange: (on) => show({ element: on }), label: `${view.show.element ? 'Ocultar' : 'Mostrar'} ${info!.element}` }}>
-            <Slider icon="pin" label="Posición del elemento" value={view.pos} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pos: v, pure: false, show: { ...view.show, element: true } })} />
-            {tab === '3d' && (
-              <Slider icon="expand" label="Sacarlo del sólido" value={view.pull} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pull: v, pure: false, show: { ...view.show, element: true } })} />
-            )}
-          </ToolMenu>
-        </>
+      // El riel: aspecto (aspecto, vistas) · giro (girar, trazar de nuevo) · ajustes (ángulo, elemento, separar).
+      rail={
+        tab === '3d' ? (
+          <>
+            <ToolMenu size="sm" icon="cube" label="Aspecto del sólido" pressed={view.show.solid} title="Aspecto del sólido" show={{ on: view.show.solid, onChange: (on) => show({ solid: on }), label: view.show.solid ? 'Ocultar el sólido' : 'Mostrar el sólido' }}>
+              <div className="pop-row">
+                <IconToggle icon="shape" label="La región plana dentro del dibujo" pressed={view.show.region} onChange={(on) => show({ region: on })} />
+                <IconChoice label="Colores del sólido" value={view.colors} options={COLORS} onChange={(mode) => set({ colors: mode })} />
+                <IconToggle icon="axesOff" label="Solo el sólido, sin ejes" pressed={view.pure} onChange={(on) => set({ pure: on, angle: 360, show: { ...view.show, solid: true } })} />
+                {/* Solo en celular: el ojo del sólido va aquí, a la derecha del último icono, y no en la esquina del cajón. */}
+                <span className="pop-mobile-eye">
+                  <IconToggle icon={view.show.solid ? 'eyeOff' : 'eye'} label={view.show.solid ? 'Ocultar el sólido' : 'Mostrar el sólido'} pressed={view.show.solid} onChange={(on) => show({ solid: on })} />
+                </span>
+              </div>
+            </ToolMenu>
+            <ViewTools3D stage={s3} name="solido-de-revolucion" size="sm" onImages={askImages} imagesBusy={pictures.busy} />
+            <Tool size="sm" icon={turning ? 'pause' : 'play'} label={turning ? 'Detener el giro' : 'Girar sin parar'} pressed={turning} onClick={() => setTurning((t) => !t)} />
+            <Tool size="sm" icon="restart" label="Trazar el giro desde cero" onClick={() => { closeMenus(); trace() }} />
+            {/* Entre el giro y los ajustes del sólido: solo en la columna de computador (en celular no se pinta). */}
+            <span className="rail-sep" aria-hidden="true" />
+            <ToolMenu size="sm" icon="angle" dock label="Ángulo girado" title="Ángulo del giro">
+              <Slider icon="angle" label="Ángulo girado" value={view.angle} reset={{ value: INITIAL_VIEW.angle, onReset: () => set({ angle: INITIAL_VIEW.angle, pure: false }) }} min={0} max={360} step={5} format={(v) => `${v}°`} onChange={(v) => set({ angle: v, pure: false })} />
+            </ToolMenu>
+            <ToolMenu size="sm" icon="ring" dock label="Elemento de integración" pressed={view.show.element} title={`Un elemento: ${info!.element}`} show={{ on: view.show.element, onChange: (on) => show({ element: on }), label: `${view.show.element ? 'Ocultar' : 'Mostrar'} ${info!.element}` }}>
+              <Slider icon="pin" label="Posición del elemento" value={view.pos} reset={{ value: INITIAL_VIEW.pos, onReset: () => set({ pos: INITIAL_VIEW.pos, pure: false }) }} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pos: v, pure: false, show: { ...view.show, element: true } })} />
+              <Slider icon="lift" label="Sacarlo del sólido" value={view.pull} reset={{ value: INITIAL_VIEW.pull, onReset: () => set({ pull: INITIAL_VIEW.pull, pure: false }) }} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ pull: v, pure: false, show: { ...view.show, element: true } })} />
+            </ToolMenu>
+            <ToolMenu size="sm" icon="layers" dock label={`Separar las ${info!.many}`} title={`Separar las ${info!.many}`}>
+              <Slider icon="layers" label="Separación" value={view.gap} reset={{ value: INITIAL_VIEW.gap, onReset: () => set({ gap: INITIAL_VIEW.gap, pure: false }) }} min={0} max={1} step={0.02} format={(v) => `${Math.round(v * 100)} %`} onChange={(v) => set({ gap: v, pure: false, show: { ...view.show, slices: true, solid: false, element: false } })} />
+            </ToolMenu>
+          </>
+        ) : undefined
       }
     />
   ) : undefined
+  const axisBody = (
+    <>
+      <div className="seg" role="group" aria-label="Eje de giro">
+        {AXES.map(([kind, text]) => (
+          <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} onClick={() => setAxisKind(kind)}>
+            {text}
+          </button>
+        ))}
+      </div>
+      {(axisKind === 'h' || axisKind === 'v') && (
+        <div className="gp-area">
+          <label>
+            k =
+            <input value={k} onChange={(e) => setK(e.target.value)} inputMode="decimal" />
+          </label>
+        </div>
+      )}
+    </>
+  )
+  // En la región plana el eje es una sección aparte; en 3D va dentro de «Región».
+  const axisPanel = (
+    <WsSection title="Eje de giro" hint="Perpendicular a las franjas da discos o arandelas; paralelo, capas.">
+      {axisBody}
+    </WsSection>
+  )
+  // «Región plana» es la pestaña Plano entera; solo añade el eje de giro y el reflejo de la región sobre él.
+  if (tab === 'plano') {
+    return (
+      <PlaneMode
+        solid={{
+          views,
+          mirror: geometry ?? undefined,
+          axisPanel,
+          onRegion: (r) => {
+            if (variable !== 'x') setVariable('x')
+            if (r.top !== top) setTop(r.top)
+            if (r.bottom !== bottom) setBottom(r.bottom)
+            if (r.from !== from) setFrom(r.from)
+            if (r.to !== to) setTo(r.to)
+          },
+        }}
+      />
+    )
+  }
   return (
     <Workspace
+      fill
       tools={tools}
       stage={
         !ready ? (
           <StageMessage tone={problems.length ? 'problem' : 'plain'}>{message}</StageMessage>
         ) : tab === '3d' ? (
-          <Stage3D handle={s3} build={live} fitKey={fitKey} description={`Sólido de revolución sobre ${axisText}, ${view.angle} grados`} spin={turning} />
+          <>
+            <Stage3D handle={s3} build={live} fitKey={fitKey} tight description={`Sólido de revolución sobre ${axisText}, ${view.angle} grados`} spin={turning} />
+            {/* Donde, en computador, va la lectura Σ · Volumen · Δ (como la leyenda de la gráfica plana): la barra de abajo queda solo con el control. */}
+            <div className="graph-legend is-flat s3d-legend" />
+          </>
         ) : (
           <Graph fill bare handle={gr} curves={curves} regions={regions} view={planeView} rects={strips} highlightRect={element} vline={geometry && !geometry.horizontal ? geometry.c : undefined} hline={geometry?.horizontal ? geometry.c : undefined} />
         )
       }
       below={
         ready ? (
-          <WsSection title="Imágenes" hint="Siete vistas, cada una descargable, y una hoja con todas.">
-            <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} />
+          <WsSection title="Imágenes" hint="Diez vistas, cada una descargable, y una hoja con todas.">
+            <div ref={imagesRef}>
+              <ViewsPanel build={paper} signature={signature} name="solido-de-revolucion" title="Sólido de revolución" facts={facts} figures={figures} skip={['iso-so']} controller={pictures} />
+            </div>
           </WsSection>
         ) : undefined
       }
     >
-      <WsSection title="Región" hint="Entre dos curvas. Con el teclado de abajo o con el del dispositivo.">
-        <div className="seg" role="group" aria-label="Cómo se describe la región">
-          <button type="button" className={variable === 'x' ? 'seg-b on' : 'seg-b'} aria-pressed={variable === 'x'} onClick={() => swap('x')}>
-            Curvas y = f(x)
-          </button>
-          <button type="button" className={variable === 'y' ? 'seg-b on' : 'seg-b'} aria-pressed={variable === 'y'} onClick={() => swap('y')}>
-            Curvas x = g(y)
-          </button>
+      <WsSection title="Región y eje de giro" info="Izquierda: cómo escribes la región, y = f(x) o x = g(y). Derecha: el eje de giro (x, y, y = k o x = k). Curva de abajo vacía: usa el eje. Escribe con el teclado de abajo o el del dispositivo.">
+        {/* Una sola línea: cómo se escribe la región (y = f(x) o x = g(y)) y sobre qué eje gira (x, y, y = k, x = k). */}
+        <div className="gs-modes">
+          <div className="seg" role="group" aria-label="Cómo se describe la región">
+            {(['x', 'y'] as const).map((v) => (
+              <button key={v} type="button" className={variable === v ? 'seg-b on' : 'seg-b'} aria-pressed={variable === v} aria-label={v === 'x' ? 'Curvas y = f(x)' : 'Curvas x = g(y)'} title={v === 'x' ? 'Curvas y = f(x)' : 'Curvas x = g(y)'} onClick={() => swap(v)}>
+                {v === 'x' ? 'f(x)' : 'g(y)'}
+              </button>
+            ))}
+          </div>
+          <div className="seg" role="group" aria-label="Eje de giro">
+            {AXES.map(([kind, text, short]) => (
+              <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} aria-label={`Girar sobre ${text}`} title={`Girar sobre ${text}`} onClick={() => setAxisKind(kind)}>
+                {short}
+              </button>
+            ))}
+          </div>
         </div>
         <GraphInputs rows={rows} vars={[variable]} onLatex={edit} />
-        <div className="gp-area">
+        <div className={axisKind === 'h' || axisKind === 'v' ? 'gp-area gp-area-row gp-area-k' : 'gp-area gp-area-row'}>
           <label>
             {variable} desde
             <input value={from} onChange={(e) => setFrom(e.target.value)} inputMode="decimal" />
@@ -371,28 +466,16 @@ export function SolidMode() {
             {variable} hasta
             <input value={to} onChange={(e) => setTo(e.target.value)} inputMode="decimal" />
           </label>
-          <button type="button" className="btn" onClick={between}>
-            Entre los cortes
-          </button>
-        </div>
-      </WsSection>
-
-      <WsSection title="Eje de giro" hint="Perpendicular a las franjas da discos o arandelas; paralelo, capas.">
-        <div className="seg" role="group" aria-label="Eje de giro">
-          {AXES.map(([kind, text]) => (
-            <button key={kind} type="button" className={axisKind === kind ? 'seg-b on' : 'seg-b'} aria-pressed={axisKind === kind} onClick={() => setAxisKind(kind)}>
-              {text}
-            </button>
-          ))}
-        </div>
-        {(axisKind === 'h' || axisKind === 'v') && (
-          <div className="gp-area">
+          {(axisKind === 'h' || axisKind === 'v') && (
             <label>
               k =
               <input value={k} onChange={(e) => setK(e.target.value)} inputMode="decimal" />
             </label>
-          </div>
-        )}
+          )}
+          <button type="button" className="btn" onClick={between}>
+            Entre los cortes
+          </button>
+        </div>
       </WsSection>
 
       <WsSection title="Resultado">
@@ -405,19 +488,24 @@ export function SolidMode() {
         ) : (
           ready && (
             <>
-              {/* El volumen y el área, exactos (8π/15, 2√2…) con su decimal en el mismo renglón; sin forma exacta, con ≈. */}
-              <p className="res-value res-tex" role="status" aria-label={`Volumen ${num(rev.volume)}`}>
-                <Tex>{volTex ? `V=${withApprox(volTex, rev.volume)}` : `V\\approx ${num(rev.volume)}`}</Tex>
-              </p>
-              <dl className="res-dl">
+              {/* Primero el método y la integral, luego el volumen y el área, exactos (8π/15, 2√2…) con su decimal en el mismo renglón; sin forma exacta, con ≈. */}
+              <dl className="res-dl gs-res">
                 <dt>Método</dt>
                 <dd>{info!.name}</dd>
-                <dt>Área de la región</dt>
-                <dd className="res-tex">
-                  <Tex>{areaTex ? withApprox(areaTex, rev.area) : `\\approx ${num(rev.area)}`}</Tex>
-                </dd>
               </dl>
               {rev.integralTex && <Tex block>{rev.integralTex}</Tex>}
+              <dl className="res-dl gs-res gs-res-main">
+                <dt>Volumen</dt>
+                <dd className="res-tex" role="status" aria-label={`Volumen ${num(rev.volume)}`}>
+                  <Tex>{volTex ? `V=${withApprox(volTex, rev.volume)}` : `V\approx ${num(rev.volume)}`}</Tex>
+                </dd>
+              </dl>
+              <dl className="res-dl gs-res">
+                <dt>Área</dt>
+                <dd className="res-tex">
+                  <Tex>{areaTex ? withApprox(areaTex, rev.area) : `\approx ${num(rev.area)}`}</Tex>
+                </dd>
+              </dl>
               {rev.notes.map((n) => (
                 <p key={n} className="note tip">
                   {n}

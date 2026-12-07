@@ -100,18 +100,21 @@ export interface Paint {
   opacity: number
   depth: boolean
   side?: FaceSide
+  /** `behind`: se pinta antes que lo demás translúcido (nada suyo tapa lo que va delante). `front`: encima de todo, sin ocultarse tras el sólido. */
+  layer?: 'behind' | 'front'
 }
 
-const material = ({ color, opacity, depth, side = DoubleSide }: Paint) =>
-  new MeshStandardMaterial({ color: new Color(depth ? '#ffffff' : color), vertexColors: depth, roughness: 0.42, metalness: 0.08, side, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 })
+const material = ({ color, opacity, depth, side = DoubleSide, layer }: Paint) =>
+  new MeshStandardMaterial({ color: new Color(depth ? '#ffffff' : color), vertexColors: depth, roughness: 0.42, metalness: 0.08, side, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 && !layer, depthTest: layer !== 'front' })
 
 /** Una superficie; si es translúcida se pinta primero por dentro y luego por fuera, para que no se mezclen mal. */
 export function surface(g: BufferGeometry, paint: Paint): Object3D {
-  if (paint.opacity >= 1) return new Mesh(g, material(paint))
+  if (paint.opacity >= 1 && !paint.layer) return new Mesh(g, material(paint))
   const group = new Group()
+  const base = paint.layer === 'behind' ? -3 : paint.layer === 'front' ? 10 : 0
   for (const [side, order] of [[BackSide, 1], [FrontSide, 2]] as const) {
     const mesh = new Mesh(g, material({ ...paint, side }))
-    mesh.renderOrder = order
+    mesh.renderOrder = base + order
     group.add(mesh)
   }
   return group
