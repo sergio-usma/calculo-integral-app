@@ -295,6 +295,28 @@ const PATHS = {
     </>
   ),
   /* Superficie z = f(x, y): dos ondas unidas por la rejilla. */
+  /* Ejemplos de superficie: cada uno dibuja su forma. */
+  surfWave: <path d="M3 9c2.500-4 4.500-4 6.500 0s4 4 6.500 0 2.500-2 5-2M3 16c2.500-4 4.500-4 6.500 0s4 4 6.500 0 2.500-2 5-2" />,
+  surfBowl: (
+    <>
+      <ellipse cx="12" cy="6" rx="8" ry="2.500" />
+      <path d="M4 6c0 9 3.500 13 8 13s8-4 8-13" />
+    </>
+  ),
+  surfSaddle: (
+    <>
+      <path d="M3 7c4 8 14 8 18 0" />
+      <path d="M6 10.500c0 5 2.500 7.500 6 7.500s6-2.500 6-7.500" />
+      <path d="M3 7l3 3.500M21 7l-3 3.500" />
+    </>
+  ),
+  surfHat: (
+    <>
+      <ellipse cx="12" cy="16" rx="9.500" ry="3.500" />
+      <path d="M7.500 14.500V9a4.500 4.500 0 0 1 9 0v5.500" />
+    </>
+  ),
+  surfBell: <path d="M3 19c5 0 6-1.500 7.500-7 .8-3 1.100-6.500 1.500-6.500s.7 3.500 1.500 6.500c1.500 5.500 2.500 7 7.500 7" />,
   surface: <path d="M3 8.500c3-3 6-3 9 0s6 3 9 0M3 15.500c3-3 6-3 9 0s6 3 9 0M3 8.500v7M12 8.500v7M21 8.500v7" />,
   /* Sumas de Riemann: rectángulos bajo una curva. */
   bars: <path d="M3.500 20.500h17M4.500 20.500v-7h3.500v7M8 20.500v-10h3.500v10M11.500 20.500V8H15v12.500M15 20.500V10h3.500v10.500" />,

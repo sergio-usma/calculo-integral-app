@@ -31,6 +31,8 @@ interface WorkspaceProps {
   match?: boolean
   /** Con dos columnas, la mesa mide el alto de la ventana como con `match`, pero sin teclado fijo (el panel se desplaza). */
   fill?: boolean
+  /** Opt-in (Superficie): el globo con el nombre de los iconos también sale en el panel, no solo sobre el dibujo. */
+  panelTips?: boolean
 }
 
 /** Dónde se está pintando `Tools`: dentro del dibujo (solo la esquina) o en la barra de abajo (todo lo demás). */
@@ -41,7 +43,7 @@ const Wide = createContext(false)
 /** Si la página ofrece un sitio para el selector de modo (Graficar), la mesa deja su primer bloque del panel libre para él. */
 export const ModeSlot = createContext<((el: HTMLElement | null) => void) | null>(null)
 
-export function Workspace({ stage, bar, tools, children, below, match = false, fill = false }: WorkspaceProps) {
+export function Workspace({ stage, bar, tools, children, below, match = false, fill = false, panelTips = false }: WorkspaceProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const wsRef = useRef<HTMLDivElement>(null)
   const keysRef = useRef<HTMLDivElement>(null)
@@ -158,9 +160,9 @@ export function Workspace({ stage, bar, tools, children, below, match = false, f
   }, [])
   return (
     <>
-      <div className={match ? 'ws ws-match' : fill ? 'ws ws-fill' : 'ws'} ref={wsRef}>
+      <div className={match ? (fill ? 'ws ws-match ws-fill' : 'ws ws-match') : fill ? 'ws ws-fill' : 'ws'} ref={wsRef}>
         <div className="ws-stage" ref={stageRef}>
-          <Tip host={stageRef} />
+          <Tip host={panelTips ? wsRef : stageRef} />
           {bar && <div className="ws-bar">{bar}</div>}
           <div className="ws-view">
             {stage}
@@ -396,20 +398,26 @@ interface ToolsProps {
   corner?: ReactNode
   /** Herramientas que abren cajones, en columna sobre el dibujo, en la esquina superior izquierda (Plano). */
   lead?: ReactNode
+  /** Opt-in (Superficie): en celular, `lead` va en la fila del riel, a la izquierda del primer botón, en vez de sobre el dibujo. Sin esto no cambia nada. */
+  leadInRow?: boolean
+  /** Opt-in (Paramétricas): el riel se queda sobre el dibujo (`ws-lead`) también en celular, en vez de pasar a una fila bajo la barra. */
+  railOnDrawing?: boolean
 }
 
 /** Las herramientas de la mesa: la esquina sobre el dibujo y una sola barra de iconos bajo él. */
-export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProps) {
+export function Tools({ views, strip, rail, top, dock, corner, lead: leadProp, leadInRow = false, railOnDrawing = false }: ToolsProps) {
   const slot = useContext(Slot)
   const wide = useContext(Wide)
   // El riel: sobre el dibujo (en columna, tras `lead`) en computador; en celular, una fila propia bajo la barra.
-  const railUp = !!rail && wide
+  const railUp = !!rail && (wide || railOnDrawing)
+  const leadInBar = leadInRow && !!rail && !wide && !!leadProp
+  const lead = leadInBar ? undefined : leadProp
   if (slot === 'view') {
     if (!corner && !lead && !railUp) return null
     return (
       <div className="ws-tools">
         {(lead || railUp) && (
-          <div className="ws-lead" role="toolbar" aria-label="Herramientas del dibujo" onKeyDown={arrows}>
+          <div className="ws-lead" role="toolbar" aria-label="Herramientas del dibujo" data-over={railOnDrawing ? '' : undefined} onKeyDown={arrows}>
             {lead}
             {railUp && <div className="ws-rail">{rail}</div>}
           </div>
@@ -423,7 +431,7 @@ export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProp
     )
   }
   const groups = [top, dock].filter(Boolean)
-  const solo = !!rail && !wide
+  const solo = !!rail && !wide && !railOnDrawing
   if (!groups.length && !views && !strip && !solo) return null
   // Una sola barra: los elementos de integración (si hay) y luego los iconos, en grupos separados por un filete.
   return (
@@ -452,6 +460,7 @@ export function Tools({ views, strip, rail, top, dock, corner, lead }: ToolsProp
       {solo && (
         <div className="ws-rail-solo" role="toolbar" aria-label="Herramientas del sólido" onKeyDown={arrows}>
           {rail}
+          {leadInBar && leadProp}
         </div>
       )}
     </div>
@@ -507,6 +516,8 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
   show?: { on: boolean; onChange: (on: boolean) => void; label: string }
   /** Del riel (Sólido): su deslizador ocupa la barra del dock en vez de abrir un cajón sobre el dibujo. */
   dock?: boolean
+  /** Opt-in (Superficie): el cajón anclado a la barra no lleva la ×; se cierra con el mismo botón del riel, con Escape o al abrir otro. */
+  noClose?: boolean
   children: ReactNode
 }
 
@@ -514,7 +525,7 @@ interface MenuProps extends Omit<ToolProps, 'onClick'> {
  * Un botón que abre un cajón con controles bajo la barra: el dibujo queda entero a la vista mientras se mueve un deslizador.
  * Se cierra con «Cerrar», con Escape, al tocar fuera de la mesa o al abrir otro; solo hay uno abierto.
  */
-export function ToolMenu({ title, actions, show, dock = false, children, ...tool }: MenuProps) {
+export function ToolMenu({ title, actions, show, dock = false, noClose = false, children, ...tool }: MenuProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLSpanElement>(null)
@@ -581,7 +592,8 @@ export function ToolMenu({ title, actions, show, dock = false, children, ...tool
     if (docked) return
     const place = () => {
       // La mesa es «sticky» justo cuando cabe al lado del panel (≥ 980 px): la misma condición que el diseño ancho.
-      const wide = getComputedStyle(stage).position === 'sticky'
+      // Con `data-over` (Paramétricas) el cajón también flota sobre el dibujo en celular.
+      const wide = getComputedStyle(stage).position === 'sticky' || lead.hasAttribute('data-over')
       host.classList.toggle('ws-tray-over', wide)
       if (!wide) return
       const s = stage.getBoundingClientRect()
@@ -648,15 +660,17 @@ export function ToolMenu({ title, actions, show, dock = false, children, ...tool
       {open &&
         host &&
         createPortal(
-          <div className={docked ? 'tool-pop is-docked' : floating ? 'tool-pop is-float' : 'tool-pop'} role="group" aria-label={title ?? tool.label} ref={pop}>
+          <div className={docked ? (noClose ? 'tool-pop is-docked is-bare' : 'tool-pop is-docked') : floating ? 'tool-pop is-float' : 'tool-pop'} role="group" aria-label={title ?? tool.label} ref={pop}>
             {/* Sin cabecera: el contenido ocupa todo el ancho y la esquina derecha lleva el ojo, las acciones y la ×. */}
             <div className="tool-pop-body">{children}</div>
             <div className="tool-pop-actions">
               {show && <IconToggle icon={show.on ? 'eyeOff' : 'eye'} label={show.label} pressed={show.on} onChange={show.onChange} />}
               {actions}
-              <button type="button" className="pop-icon tool-pop-close" aria-label="Cerrar" data-tip="Cerrar (Esc)" onClick={() => close(true)}>
-                <Icon name="close" size={22} />
-              </button>
+              {!(noClose && docked) && (
+                <button type="button" className="pop-icon tool-pop-close" aria-label="Cerrar" data-tip="Cerrar (Esc)" onClick={() => close(true)}>
+                  <Icon name="close" size={22} />
+                </button>
+              )}
             </div>
           </div>,
           host,

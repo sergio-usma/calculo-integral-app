@@ -387,6 +387,18 @@ label.gp-handle { cursor: default; }
 .ws-section-body { display: grid; gap: 12px; padding: 4px 0 10px; }
 .ws-panel .nb-details > summary { min-height: 40px; padding: 6px 0; }
 .ws-panel .gs-buttons { margin-top: 0; }
+/* Ejemplos de Superficie y Paramétricas: centrados, en una sola fila; si no caben, la segunda fila también va centrada. */
+.ws-section > .gs-buttons.gs-buttons-center { justify-self: stretch; justify-content: center; gap: 6px; }
+/* Título y ejemplos en un solo contenedor: los ejemplos a la derecha del título; si no caben en una fila, debajo y centrados. */
+.ws-head:has(> .gs-buttons-center) { flex-wrap: wrap; gap: 8px 12px; }
+.ws-head > .gs-buttons-center { flex: 0 1 auto; margin: 0 0 0 auto; justify-content: flex-end; }
+/* Los ejemplos del encabezado son compactos para que, si caben, título y ejemplos queden en una sola línea. */
+.ws-head > .gs-buttons-center { gap: 4px; }
+.ws-panel .ws-head > .gs-buttons-center .btn-tiny { min-height: 32px; padding: 4px 8px; font-size: 0.78rem; }
+/* Muy angosto: aún más compactos, y el título más justo, para seguir en una sola línea. */
+@container (max-width: 400px) { .ws-head > .gs-buttons-center { gap: 3px; } .ws-panel .ws-head > .gs-buttons-center .btn-tiny { padding: 4px 6px; font-size: 0.74rem; } .ws-head .ws-title h2 { font-size: 0.98rem; } .ws-head .ws-info-btn { width: 28px; height: 28px; } }
+@container (max-width: 340px) { .ws-head > .gs-buttons-center { gap: 2px; } .ws-panel .ws-head > .gs-buttons-center .btn-tiny { padding: 4px 3px; font-size: 0.7rem; } .ws-head .ws-title h2 { font-size: 0.9rem; } .ws-head:has(> .gs-buttons-center) { gap: 4px 6px; } }
+.ws-panel .gs-buttons-center .btn-tiny { flex: 0 1 auto; min-width: 0; padding-inline: 10px; font-size: 0.85rem; }
 .res-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 @container (min-width: 640px) { .ws-view { height: clamp(280px, 46vh, 440px); } }
 /* Dos columnas: el dibujo mide al menos el 70 % del alto de la pantalla (es lo principal) y la barra va debajo.
@@ -527,6 +539,8 @@ main:has(:is(.ws-keyed, .ws-fill)) { padding-bottom: 12px; }
 .ws-slot .tool-pop-body > .ws-slider-line { flex: 1 1 100%; min-width: 0; }
 @container (min-width: 980px) { .ws-slot .tool-pop-body > .ws-slider-line { flex: 1 1 0; } }
 .ws-slot .tool-pop-actions { flex-direction: row; }
+/* Sin la ×: el ojo que queda mide lo mismo que el resto de botones de la barra (--tool), también en computador. */
+.ws-slot .tool-pop.is-bare .tool-pop-actions > .pop-icon { width: var(--tool); height: var(--tool); border-radius: 12px; }
 /* Celular: las acciones (la × y el ojo) en columna, la × arriba, cada una del tamaño de la marca de la barra (--tool). */
 @container (max-width: 979px) {
   .ws-slot .tool-pop-actions { flex-direction: column-reverse; gap: 8px; }
@@ -558,6 +572,9 @@ main:has(:is(.ws-keyed, .ws-fill)) { padding-bottom: 12px; }
   .tool-pop-body:has(> .view-close) { display: flex; align-items: flex-start; gap: 6px; }
   .tool-pop-body:has(> .view-close) > .view-grid { flex: 1 1 0; min-width: 0; }
   .tool-pop:not(.is-float) .tool-pop-body > .view-close { display: inline-grid; flex: none; width: max(34px, calc((100% - 48px) / 9)); height: auto; aspect-ratio: 1; padding: 0; border-radius: 10px; }
+  /* Paramétricas: el cajón de vistas flota sobre el dibujo, con su × y el botón de imágenes en la esquina como en computador. */
+  .ws-tray-over .tool-pop.is-float:has(.view-close) { grid-template-columns: minmax(0, 1fr) auto; }
+  .ws-tray-over .tool-pop.is-float:has(.view-close) .tool-pop-actions { display: flex; }
 }
 .view-grid > .pop-icon { justify-self: center; align-self: center; }
 /* Celular (el cajón bajo la barra): las 7 vistas y la descarga se reparten todo el ancho del cajón, en una sola fila si
@@ -1377,7 +1394,27 @@ pre.cx-py { background: #0f1720; color: #e6edf3; border-radius: var(--radius-m);
 .ws-rail-solo > :nth-child(3) { order: 4; }
 .ws-rail-solo > :nth-child(4) { order: 3; }
 .ws-rail-solo > :nth-child(n + 5) { order: 5; }
+/* El conmutador de vistas (Sólido, Superficie) va a la izquierda del primer botón, en horizontal y con el aspecto de las demás teclas del riel:
+   cada vista es una tecla suelta (sin marco de segmentado) y la activa se marca como un botón pulsado. */
+.ws-rail-solo > .ws-switch { display: contents; }
+.ws-rail-solo > .ws-switch .seg-b { order: 0; display: grid; place-items: center; width: 100%; min-width: 0; height: var(--tool); min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ink); }
+.ws-rail-solo > .ws-switch .seg-b:hover { border-color: var(--line); background: var(--bg); }
+.ws-rail-solo > .ws-switch .seg-b:active { background: var(--mark); }
+.ws-rail-solo > .ws-switch .seg-b[aria-pressed='true'] { background: var(--mark); border-color: var(--blue); color: var(--blue); }
+.ws-rail-solo > .ws-switch .seg-b svg { width: 22px; height: 22px; }
 .ws-rail-solo .tool, .ws-rail-solo .tool-menu, .ws-rail-solo .tool-menu > .tool { width: 100%; min-width: 0; }
+/* Paramétricas en celular: la mesa es el punto de referencia del cajón que flota sobre el dibujo. */
+@container (max-width: 979px) { .ws-stage:has(.ws-lead[data-over]) { position: relative; } }
+/* Superficie: la barra de abajo trae por defecto el plano de corte (ojo y deslizador). */
+.ws-merged { flex: 1 1 100%; min-width: 0; display: grid; gap: 6px; }
+.ws-merged-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ws-merged-row > .ws-slider-line { flex: 1 1 0; min-width: 0; }
+/* En celular el restablecer de la altura (la «z») se oculta: la barra queda con el ojo y el deslizador. */
+@media (max-width: 700px) { .ws-merged-row.is-cut .ws-slider-mark { display: none; } }
+.ws-merged .els-n { min-width: 4.5ch; text-align: right; }
+/* Con pocos iconos (Superficie, Paramétricas) la fila no los estira en siete columnas: quedan juntos y centrados. */
+.ws-rail-solo:not(:has(> :nth-child(5))) { display: flex; justify-content: center; gap: 8px; }
+.ws-rail-solo:not(:has(> :nth-child(5))) > * { flex: 0 0 48px; }
 .ws-rail-solo .tool-menu { display: flex; }
 /* Región del sólido: «x desde · x hasta · Entre los cortes» siempre en un solo renglón (es un control sencillo: no cuesta altura). */
 .gp-area.gp-area-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
@@ -1411,10 +1448,30 @@ pre.cx-py { background: #0f1720; color: #e6edf3; border-radius: var(--radius-m);
 /* Resultado del sólido: método, volumen y área comparten la misma columna de rótulos (los valores nacen en el mismo borde) y la integral va centrada. */
 .gs-res { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 12px; padding-block: 2px; }
 .gs-res dt { font-size: 0.9rem; }
+/* El selector «Curva | Superficie» no suma su margen inferior (.graficar .seg, 12 px) al aire de la sección que sigue. */
+/* Ejemplos con icono (Superficie): teclas cuadradas, sin texto; el nombre sale en el globo. */
+.ws-panel .ws-head > .gs-buttons-center .btn-tiny.ex-icon { display: inline-grid; place-items: center; width: 36px; min-height: 36px; height: 36px; padding: 0; }
+/* Superficie con teclado fijo (computador): el teclado va justo bajo la fórmula; el dominio y el resultado, después. */
+.ws-keyed .ws-panel:has(.ex-icon) > .ws-keys { order: 1; }
+.ws-keyed .ws-panel:has(.ex-icon) > .ws-section:nth-child(n + 3) { order: 2; }
+/* Teclas de 36 px, 12 px de aire sobre el teclado y la función sin encogerse: así el teclado cabe bajo la fórmula sin pisarla; si la ventana es muy baja, el panel se desplaza. */
+.ws-keyed .ws-panel:has(.ex-icon) > .ws-section:nth-child(2) { flex: none; }
+.ws-keyed .ws-panel:has(.ex-icon) > .ws-keys { padding-top: 12px; }
+/* Una sola fórmula, sin lista que desplazar: el campo ocupa el mismo ancho que el teclado (sin el hueco de la barra de desplazamiento). */
+.ws-keyed .ws-panel:has(.ex-icon) .gi { margin-right: 0; padding-right: 0; scrollbar-gutter: auto; }
+.ws-keyed .ws-panel:has(.ex-icon) .ws-keys .key-math { min-height: 36px; }
+.ws-panel:has(.ws-head > .gs-buttons-center) .gs-modes > .seg { margin-bottom: 0; }
+/* Con la ventana alta (800 px o más) todo el panel de Paramétricas cabe: sin desplazamiento interior. En ventanas más bajas se conserva como respaldo. */
+@media (min-height: 800px) { .ws-fill .ws-panel:has(.ws-head > .gs-buttons-center) { overflow-y: visible; } }
+/* z mínima y z máxima, una junto a la otra en una sola fila (Superficie y Paramétricas). */
+.gs-res-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.gs-res-pair .gs-res { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; min-width: 0; }
 .gs-res-main dd { font-size: 1.35rem; color: var(--blue); }
 .ws-section > .tex-block { text-align: center; padding-inline: 0; }
 .ws-section > .tex-block .katex-display, .ws-section > .tex-block .katex-display > .katex { text-align: center; margin-inline: auto; }
 /* Con una recta de giro, k entra en la misma fila de los límites. */
+.gp-area.gp-area-row.gp-area-quad { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.gp-area.gp-area-row.gp-area-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gp-area.gp-area-row.gp-area-k { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto; }
 /* La leyenda del sólido en 3D: la lectura Σ · Volumen · Δ sobre el borde inferior del dibujo, entre las columnas de herramientas. Vacía (celular) no se ve. */
 .ws-view > .s3d-legend { position: absolute; left: 64px; right: 64px; bottom: 6px; justify-content: center; padding: 4px 10px; pointer-events: none; background: color-mix(in srgb, var(--panel) 82%, transparent); border-radius: 10px; width: max-content; max-width: calc(100% - 128px); margin-inline: auto; }
