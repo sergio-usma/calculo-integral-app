@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T22:02:35.307Z",
+  "generatedAt": "2026-12-08T02:16:43.119771+00:00",
   "title": "Design System: Cálculo Integral desde cero",
   "extensions": {
     "colorMeta": {
@@ -700,6 +700,34 @@
       "description": "Acciones del paso a paso fijas abajo, con una sola principal.",
       "html": "<div class=\"ds-actions\"><button class=\"ds-act\">Atrás</button><button class=\"ds-act ds-act-main\">Siguiente línea</button></div>",
       "css": ".ds-actions { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line, #c9d9e6); } .ds-act { min-height: 44px; padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line, #c9d9e6); background: var(--panel, #ffffff); color: var(--ink, #2b2b2b); } .ds-act-main { flex: 1; background: var(--blue, #1f3a93); color: var(--on-blue, #ffffff); border-color: var(--blue, #1f3a93); font-weight: 700; }"
+    },
+    {
+      "name": "Riel de herramientas del sólido",
+      "kind": "custom",
+      "description": "Columna flotante arriba a la izquierda del dibujo: botones cuadrados de icono, con filetes entre grupos.",
+      "html": "<div class=\"ds-rail\" role=\"toolbar\" aria-label=\"Herramientas\"><button aria-pressed=\"true\" aria-label=\"Sólido en 3D\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg></button><button aria-label=\"Región plana\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg></button><hr><button aria-label=\"Girar\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg></button><button aria-label=\"Trazar de nuevo\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg></button></div>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:5px;width:48px;padding:6px;background:var(--panel,#fff);border:1px solid var(--line,#c9d9e6);border-radius:12px;box-sizing:border-box}.ds-rail button{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--outline,#1f3a93);border-radius:9px;background:transparent;color:var(--text,#2b2b2b);cursor:pointer}.ds-rail button:hover{background:var(--mark,#fff1b8)}.ds-rail button[aria-pressed=true]{background:var(--blue,#1f3a93);color:#fff}.ds-rail button:focus-visible{outline:3px solid var(--blue,#1f3a93);outline-offset:2px}.ds-rail hr{width:100%;height:1px;margin:3px 0;border:0;background:var(--line,#c9d9e6)}.ds-rail svg{width:62%;height:62%}"
+    },
+    {
+      "name": "Conmutadores de método y eje",
+      "kind": "custom",
+      "description": "Dos conmutadores segmentados en una sola fila: cómo se escribe la región (2) y el eje de giro (4).",
+      "html": "<div class=\"ds-modes\"><div class=\"ds-seg m\"><button class=\"on\">f(x)</button><button>g(y)</button></div><div class=\"ds-seg a\"><button class=\"on\">x</button><button>y</button><button>y=k</button><button>x=k</button></div></div>",
+      "css": ".ds-modes{display:flex;gap:8px}.ds-seg{display:flex;border:2px solid var(--outline,#1f3a93);border-radius:10px;overflow:hidden}.ds-seg.m{flex:2 1 0}.ds-seg.a{flex:4 1 0}.ds-seg button{flex:1 1 0;min-height:44px;border:0;background:transparent;font:600 .92rem inherit;color:var(--text,#2b2b2b);cursor:pointer}.ds-seg button+button{border-left:2px solid var(--border,#c9d9e6)}.ds-seg button.on{background:var(--blue,#1f3a93);color:#fff}.ds-seg button:hover:not(.on){background:var(--mark,#fff1b8)}.ds-seg button:focus-visible{outline:3px solid var(--blue,#1f3a93);outline-offset:-5px}"
+    },
+    {
+      "name": "Fila de límites",
+      "kind": "input",
+      "description": "«desde», «hasta» y «Entre los cortes» en una sola fila de campos de 44 px.",
+      "html": "<div class=\"ds-lim\"><label>x desde<input value=\"0\"></label><label>x hasta<input value=\"1\"></label><button>Entre los cortes</button></div>",
+      "css": ".ds-lim{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.ds-lim label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted,#525c6b)}.ds-lim input{min-height:44px;padding:8px;border:1px solid var(--line,#c9d9e6);border-radius:8px;font:16px inherit;font-variant-numeric:tabular-nums}.ds-lim input:focus-visible{outline:2px solid var(--blue,#1f3a93);outline-offset:1px;border-color:var(--blue,#1f3a93)}.ds-lim button{min-height:44px;padding-inline:10px;border:2px solid var(--outline,#1f3a93);border-radius:10px;background:transparent;font-size:.9rem;white-space:nowrap;cursor:pointer}.ds-lim button:hover{background:var(--mark,#fff1b8)}"
+    },
+    {
+      "name": "Bloque de resultado",
+      "kind": "custom",
+      "description": "Rótulo y valor en dos columnas; el volumen es el único dato grande y azul.",
+      "html": "<dl class=\"ds-res\"><dt>Método</dt><dd>Arandelas</dd></dl><dl class=\"ds-res main\"><dt>Volumen</dt><dd>3π/10 ≈ 0,9425</dd></dl>",
+      "css": ".ds-res{display:grid;grid-template-columns:5.5rem 1fr;gap:0 12px;padding-block:2px;margin:0}.ds-res dt{font-size:.9rem;color:var(--muted,#525c6b)}.ds-res dd{margin:0}.ds-res.main dd{font-size:1.35rem;color:var(--blue,#1f3a93)}"
     }
   ],
   "narrative": {
@@ -743,6 +771,21 @@
         "name": "Regla del papel plano",
         "body": "Nada se levanta del papel salvo lo que de verdad tapa otra cosa.",
         "section": "elevation"
+      },
+      {
+        "name": "The Sin Palabras Rule",
+        "body": "Las herramientas del dibujo son iconos con globo; las palabras solo viven en el panel y en los avisos.",
+        "section": "components"
+      },
+      {
+        "name": "The Una Línea Rule",
+        "body": "Lo que se elige entre pocas opciones es un conmutador segmentado en una sola fila; nunca una lista desplegable.",
+        "section": "components"
+      },
+      {
+        "name": "The Dato Principal Rule",
+        "body": "En «Resultado», el volumen es lo único en 1,35 rem y azul.",
+        "section": "components"
       }
     ],
     "dos": [
